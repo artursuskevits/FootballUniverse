@@ -1,72 +1,103 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { BrowserRouter, Link, NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api, J } from "./api";
 import {
   AssociationPage, Associations, ClubPage, CompetitionPage, Home, PersonPage, PlayersPage, Setup, StaffPage,
 } from "./pages";
-import { fmt, World } from "./ui";
+import { Crumb, fmt, MetaCtx, PrefsCtx, Saved, World } from "./ui";
 
-function SearchBox() {
+const ROUTE: J = { association: "association", competition: "competition", club: "club", player: "person", staff: "person" };
+
+function load<T>(key: string, dflt: T): T {
+  try { const v = localStorage.getItem(key); return v ? (JSON.parse(v) as T) : dflt; } catch { return dflt; }
+}
+function save(key: string, v: unknown) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
+
+/** Ctrl+K command palette: server-side search + commands. */
+function Palette({ onClose, status, advance, prefs }: { onClose: () => void; status: J; advance: (d: number) => void; prefs: J }) {
   const [q, setQ] = useState("");
   const [res, setRes] = useState<J>(null);
-  const [open, setOpen] = useState(false);
+  const [idx, setIdx] = useState(0);
   const nav = useNavigate();
   const timer = useRef<number>();
+  const commands = useMemo(() => [
+    { label: "Advance 1 day", run: () => advance(1) }, { label: "Advance 1 week", run: () => advance(7) },
+    { label: "Advance 1 month", run: () => advance(30) },
+    { label: "Toggle compact tables", run: () => prefs.setDensity(prefs.density === "compact" ? "normal" : "compact") },
+    { label: "Toggle light/dark theme", run: () => prefs.setTheme(prefs.theme === "light" ? "dark" : "light") },
+    { label: "Go to Players", run: () => nav("/players") }, { label: "Go to Associations", run: () => nav("/associations") },
+    { label: "Go to World", run: () => nav("/") }, { label: "Go to Worlds & saves", run: () => nav("/setup") },
+  ], [advance, prefs, nav]);
   useEffect(() => {
     window.clearTimeout(timer.current);
     if (q.trim().length < 2) { setRes(null); return; }
-    timer.current = window.setTimeout(() => api("/api/search", { params: { q } }).then(setRes).catch(() => setRes(null)), 200);
+    timer.current = window.setTimeout(() => api("/api/search", { params: { q } }).then(setRes).catch(() => setRes(null)), 120);
   }, [q]);
-  const route: J = { association: "association", competition: "competition", club: "club", player: "person", staff: "person" };
+  const items: { group: string; label: string; sub?: string; run: () => void }[] = [];
+  if (q.trim().length < 2) {
+    prefs.recent.forEach((r: Saved) => items.push({ group: "Recent", label: r.title || r.path, run: () => nav(r.path) }));
+    commands.forEach((c) => items.push({ group: "Commands", label: c.label, run: c.run }));
+  } else {
+    (res?.groups ?? []).forEach((g: J) => g.items.forEach((it: J) =>
+      items.push({ group: `${g.type}${g.total ? ` (${fmt(g.total)})` : ""}`, label: it.name, sub: it.extra, run: () => nav(`/${ROUTE[g.type]}/${it.id}`) })));
+    commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase())).forEach((c) => items.push({ group: "Commands", label: c.label, run: c.run }));
+  }
+  useEffect(() => setIdx(0), [q, res]);
+  const key = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") onClose();
+    else if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(items.length - 1, i + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(0, i - 1)); }
+    else if (e.key === "Enter" && items[idx]) { items[idx].run(); onClose(); }
+  };
+  let last = "";
   return (
-    <div className="search">
-      <input placeholder="Search players, clubs, competitions, countries…" value={q} onFocus={() => setOpen(true)}
-             onChange={(e) => { setQ(e.target.value); setOpen(true); }} onBlur={() => setTimeout(() => setOpen(false), 150)} />
-      {open && res && (
-        <div className="dropdown">
-          {res.groups.length === 0 && <div className="muted pad">No matches</div>}
-          {res.groups.map((g: J) => (
-            <div key={g.type}>
-              <div className="grp">{g.type}{g.total ? ` (${fmt(g.total)})` : ""}</div>
-              {g.items.map((it: J) => (
-                <div key={it.id} className="item" onMouseDown={() => { nav(`/${route[g.type]}/${it.id}`); setQ(""); setOpen(false); }}>
-                  {it.name} {it.extra && <span className="muted">{it.extra}</span>}
+    <div className="overlay" onMouseDown={onClose}>
+      <div className="palette" role="dialog" aria-label="Search and commands" onMouseDown={(e) => e.stopPropagation()}>
+        <input autoFocus placeholder="Search players, clubs, competitions, countries… or type a command" value={q}
+               onChange={(e) => setQ(e.target.value)} onKeyDown={key} aria-label="Search" />
+        <div className="list" role="listbox">
+          {items.length === 0 && <div className="muted pad">{q.trim().length < 2 ? "Type at least 2 characters." : res ? "No matches" : "Searching…"}</div>}
+          {items.map((it, i) => {
+            const head = it.group !== last ? <div className="grp">{it.group}</div> : null;
+            last = it.group;
+            return (
+              <div key={i}>
+                {head}
+                <div className={`row ${i === idx ? "active" : ""}`} role="option" aria-selected={i === idx} onMouseEnter={() => setIdx(i)}
+                     onMouseDown={() => { it.run(); onClose(); }}>
+                  <span>{it.label}</span>{it.sub && <span className="sub">{it.sub}</span>}<span className="kbd">↵</span>
                 </div>
-              ))}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
-      )}
+        <div className="foot"><span><span className="kbd">↑↓</span> move</span><span><span className="kbd">↵</span> open</span><span><span className="kbd">Esc</span> close</span>
+          <span style={{ marginLeft: "auto" }}>{status?.date}</span></div>
+      </div>
     </div>
   );
 }
 
-function TimeControls({ status, refresh }: { status: J; refresh: () => void }) {
-  const [msg, setMsg] = useState("");
+function TimeControls({ status, refresh, advance, msg }: { status: J; refresh: () => void; advance: (d: number) => void; msg: string }) {
   const job = status?.job;
   const running = job?.state === "running";
-  const go = async (days: number) => {
-    setMsg("");
-    try { await api("/api/time/advance", { body: { days } }); refresh(); } catch (e: J) { setMsg(e.message); }
-  };
-  const save = async () => {
+  const save_ = async () => {
     const name = window.prompt("Save name (letters, digits, _ and -):", status.name || "save1");
     if (!name) return;
-    try { const r = await api("/api/world/save", { body: { name } }); setMsg(`Saved (${r.seconds}s)`); refresh(); } catch (e: J) { setMsg(e.message); }
+    try { await api("/api/world/save", { body: { name } }); refresh(); } catch (e: J) { window.alert(e.message); }
   };
   const pct = job && job.total ? Math.round((job.done / job.total) * 100) : 0;
   return (
     <div className="timebar">
-      <div className="date">{status.date}</div>
-      {[["1 day", 1], ["1 week", 7], ["1 month", 30], ["3 months", 91], ["1 year", 365]].map(([l, d]) => (
-        <button key={l as string} disabled={running} onClick={() => go(d as number)}>{l}</button>))}
+      <div className="date" title="Current game date">{status.date}</div>
+      {[["1d", 1], ["1w", 7], ["1m", 30], ["3m", 91], ["1y", 365]].map(([l, d]) => (
+        <button key={l as string} disabled={running} onClick={() => advance(d as number)} aria-label={`Advance ${l}`}>{l}</button>))}
       {job && job.state !== "idle" && (
-        <div className="progress" title={job.error || ""}>
+        <div className="progress" title={job.error || ""} aria-live="polite">
           <div className={`bar ${job.state}`} style={{ width: `${pct}%` }} />
-          <span>{job.state === "running" ? `${job.done}/${job.total} days · ${job.date}` : job.state === "done" ? `Done: ${job.total} days, ${fmt(job.matches)} matches, ${job.elapsed}s` : `FAILED: ${job.error}`}</span>
+          <span>{job.state === "running" ? `${job.done}/${job.total} d · ${job.date}` : job.state === "done" ? `Done: ${job.total} d, ${fmt(job.matches)} matches, ${job.elapsed}s` : `FAILED: ${job.error}`}</span>
         </div>)}
-      <button disabled={running} onClick={save}>Save</button>
-      <Link to="/setup"><button disabled={running}>Worlds</button></Link>
+      <button disabled={running} onClick={save_}>Save</button>
       {msg && <span className="muted small">{msg}</span>}
     </div>
   );
@@ -75,10 +106,42 @@ function TimeControls({ status, refresh }: { status: J; refresh: () => void }) {
 function Shell() {
   const [status, setStatus] = useState<J>(null);
   const [tick, setTick] = useState(0);
-  const refresh = useCallback(() => {
-    api("/api/status").then(setStatus).catch(() => {});
-  }, []);
-  // reload every data view whenever a time-advance job finishes (or the loaded world changes)
+  const [msg, setMsg] = useState("");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [crumbs, setCrumbs] = useState<Crumb[]>([]);
+  const nav = useNavigate();
+  const loc = useLocation();
+
+  // preferences (theme, density, bookmarks per world, recent pages) persisted in localStorage
+  const [theme, setThemeS] = useState<string>(() => load("fu.theme", "dark"));
+  const [density, setDensityS] = useState<string>(() => load("fu.density", "normal"));
+  const [collapsed, setCollapsedS] = useState<boolean>(() => load("fu.collapsed", false));
+  const wname = status?.loaded ? String(status.name) : "";
+  const [bookmarks, setBookmarks] = useState<Saved[]>([]);
+  const [recent, setRecent] = useState<Saved[]>([]);
+  useEffect(() => { setBookmarks(load(`fu.bm.${wname}`, [])); setRecent(load(`fu.recent.${wname}`, [])); }, [wname]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme; document.documentElement.dataset.density = density;
+  }, [theme, density]);
+  const setTheme = (t: string) => { setThemeS(t); save("fu.theme", t); };
+  const setDensity = (d: string) => { setDensityS(d); save("fu.density", d); };
+  const setCollapsed = (c: boolean) => { setCollapsedS(c); save("fu.collapsed", c); };
+  const toggleBookmark = (s: Saved) => setBookmarks((b) => {
+    const n = b.some((x) => x.path === s.path) ? b.filter((x) => x.path !== s.path) : [...b, s].slice(-30);
+    save(`fu.bm.${wname}`, n); return n;
+  });
+  const setMeta = useCallback((title: string, c: Crumb[], path: string) => {
+    setCrumbs(c);
+    if (!title || !wname) return;
+    setRecent((r) => { const n = [{ path, title }, ...r.filter((x) => x.path !== path)].slice(0, 12); save(`fu.recent.${wname}`, n); return n; });
+  }, [wname]);
+
+  const refresh = useCallback(() => { api("/api/status").then(setStatus).catch(() => {}); }, []);
+  const advance = useCallback(async (days: number) => {
+    setMsg("");
+    try { await api("/api/time/advance", { body: { days } }); refresh(); } catch (e: J) { setMsg(e.message); }
+  }, [refresh]);
+
   const jobKey = status?.job ? `${status.job.state}:${status.job.started}` : "none";
   const worldKey = status?.loaded ? `${status.name}:${status.seed}` : "";
   const prevKey = useRef("");
@@ -93,42 +156,88 @@ function Shell() {
     const h = window.setInterval(refresh, 350);
     return () => window.clearInterval(h);
   }, [status?.job?.state, refresh]);
+
+  // global shortcuts: Ctrl/Cmd+K palette, [ and ] history, \ compact, g+key navigation
+  useEffect(() => {
+    let g = false;
+    const on = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPaletteOpen((o) => !o); return; }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (g) { g = false; const m: J = { p: "/players", a: "/associations", s: "/staff", h: "/" }; if (m[e.key]) nav(m[e.key]); return; }
+      if (e.key === "g") { g = true; window.setTimeout(() => { g = false; }, 800); }
+      else if (e.key === "[") nav(-1); else if (e.key === "]") nav(1);
+      else if (e.key === "\\") setDensity(density === "compact" ? "normal" : "compact");
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  });
+
   const loaded = !!status?.loaded;
+  const prefs = { theme, density, bookmarks, recent, collapsed, setTheme, setDensity, toggleBookmark, setCollapsed };
   return (
     <World.Provider value={{ status, tick, refresh }}>
-      <div className="app">
-        <aside>
-          <Link to="/" className="brand">Football<br />Universe</Link>
-          <nav>
-            <NavLink to="/" end>World</NavLink>
-            <NavLink to="/associations">Associations</NavLink>
-            <NavLink to="/players">Players</NavLink>
-            <NavLink to="/staff">Staff</NavLink>
-            <NavLink to="/setup">Worlds &amp; saves</NavLink>
-          </nav>
-          <div className="aside-foot muted small">Browser v0 · Phase 1C/1D<br />All data from the live simulation</div>
-        </aside>
-        <div className="main">
-          <header className="topbar">{loaded ? <><SearchBox /><TimeControls status={status} refresh={refresh} /></> : <div className="muted">No world loaded</div>}</header>
-          <main className="content">
-            {!status ? <div className="muted pad">Connecting to the server…</div> : !loaded ? <Setup /> : (
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/setup" element={<Setup />} />
-                <Route path="/associations" element={<Associations />} />
-                <Route path="/confederation/:id" element={<Associations />} />
-                <Route path="/association/:id" element={<AssociationPage />} />
-                <Route path="/competition/:id" element={<CompetitionPage />} />
-                <Route path="/club/:id" element={<ClubPage />} />
-                <Route path="/players" element={<PlayersPage />} />
-                <Route path="/staff" element={<StaffPage />} />
-                <Route path="/person/:id" element={<PersonPage />} />
-                <Route path="*" element={<div className="notice error">Page not found.</div>} />
-              </Routes>
-            )}
-          </main>
-        </div>
-      </div>
+      <PrefsCtx.Provider value={prefs}>
+        <MetaCtx.Provider value={{ crumbs, set: setMeta }}>
+          <div className={`app ${collapsed ? "collapsed" : ""}`}>
+            <aside aria-label="Primary">
+              <Link to="/" className="brand"><span className="mark">FU</span><span>Football Universe</span></Link>
+              <nav>
+                <NavLink to="/" end><span className="t">World</span></NavLink>
+                <NavLink to="/associations"><span className="t">Associations</span></NavLink>
+                <NavLink to="/players"><span className="t">Players</span></NavLink>
+                <NavLink to="/staff"><span className="t">Staff</span></NavLink>
+                <NavLink to="/setup"><span className="t">Worlds &amp; saves</span></NavLink>
+              </nav>
+              {bookmarks.length > 0 && <><div className="side-h">Bookmarks</div>
+                <div className="side-list">{bookmarks.map((b) => <NavLink key={b.path} to={b.path} className="side-link" title={b.title}>★ {b.title}</NavLink>)}</div></>}
+              {recent.length > 0 && <><div className="side-h">Recent</div>
+                <div className="side-list">{recent.slice(0, 8).map((b) => <Link key={b.path} to={b.path} className="side-link" title={b.title}>{b.title}</Link>)}</div></>}
+              <div className="aside-foot">
+                <div style={{ display: "flex", gap: 4, marginBottom: 6 }}>
+                  <button onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label="Toggle theme" title="Toggle theme">{theme === "light" ? "☾" : "☀"}</button>
+                  <button className={density === "compact" ? "on" : ""} onClick={() => setDensity(density === "compact" ? "normal" : "compact")} title="Compact tables (\)">Compact</button>
+                </div>
+                Browser v0.3 · all data from the live simulation
+              </div>
+            </aside>
+            <div className="main">
+              <header className="topbar">
+                <div className="nav-btns">
+                  <button onClick={() => nav(-1)} aria-label="Back" title="Back ([)">‹</button>
+                  <button onClick={() => nav(1)} aria-label="Forward" title="Forward (])">›</button>
+                </div>
+                {loaded ? <>
+                  <div className="crumbs" aria-label="Breadcrumb">
+                    {crumbs.map((c, i) => <span key={i} style={{ display: "contents" }}>{i > 0 && <span className="sep">›</span>}{c.to ? <Link to={c.to}>{c.label}</Link> : <span>{c.label}</span>}</span>)}
+                  </div>
+                  <button className="trigger" onClick={() => setPaletteOpen(true)} aria-label="Open search"><span>Search or run a command…</span><span className="kbd">Ctrl K</span></button>
+                  <TimeControls status={status} refresh={refresh} advance={advance} msg={msg} />
+                </> : <div className="muted">No world loaded</div>}
+              </header>
+              <main className="content">
+                {!status ? <div className="muted pad">Connecting to the server…</div> : !loaded ? <Setup /> : (
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/setup" element={<Setup />} />
+                    <Route path="/associations" element={<Associations />} />
+                    <Route path="/confederation/:id" element={<Associations />} />
+                    <Route path="/association/:id" element={<AssociationPage />} />
+                    <Route path="/competition/:id" element={<CompetitionPage />} />
+                    <Route path="/club/:id" element={<ClubPage />} />
+                    <Route path="/players" element={<PlayersPage />} />
+                    <Route path="/staff" element={<StaffPage />} />
+                    <Route path="/person/:id" element={<PersonPage />} />
+                    <Route path="*" element={<div className="notice error">Page not found.</div>} />
+                  </Routes>
+                )}
+              </main>
+            </div>
+          </div>
+          {paletteOpen && <Palette onClose={() => setPaletteOpen(false)} status={status} advance={advance} prefs={prefs} />}
+        </MetaCtx.Provider>
+      </PrefsCtx.Provider>
     </World.Provider>
   );
 }

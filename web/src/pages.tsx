@@ -3,8 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, J, useApi } from "./api";
 import {
   AssocLink, Card, ClubLink, Col, CompLink, fmt, Loading, MONTHS, NotImplemented, PlayerLink, Rating, ServerTable,
-  Tabs, useTable, useWorld,
-} from "./ui";
+  Tabs, useTable, useWorld, Facts, PageHeader } from "./ui";
 
 // ------------------------------------------------------------------------------------------------ world setup
 export function Setup() {
@@ -76,7 +75,7 @@ export function Home() {
   const o = ov.data;
   return (
     <div>
-      <h1>Football world</h1>
+      <PageHeader title="Football world" tile={false} chips={o && <><span className="chip">{o.data_origin}</span><span className="mono">{o.date}</span></>} />
       <Loading error={ov.error} />
       {o && (
         <>
@@ -87,14 +86,10 @@ export function Home() {
             <div className="notice warn"><b>{o.data_origin === "hybrid" ? "Hybrid" : "Real"} world.</b> {fmt(o.real_data.real_persons)} real players in {fmt(o.real_data.clubs)} real clubs / {o.real_data.leagues} leagues
               (Transfermarkt-derived, licence unverified). Abilities are estimates from market value; {fmt(o.real_data.synthetic_persons)} synthetic people (managers{o.data_origin === "hybrid" ? " and uncovered countries" : ""}).</div>
           )}
-          <div className="stats">
-            {[["Date", o.date], ["Associations", o.counts.associations], ["Competitions", o.counts.competitions], ["Clubs", fmt(o.counts.clubs)],
-              ["Active players", fmt(o.counts.players_active)], ["Matches played", fmt(o.counts.matches_played)],
-              ["Matches scheduled", fmt(o.counts.matches_scheduled)], ["Matches today", fmt(o.matches_today)],
-              ["Associations in season", `${o.associations_in_season} / ${o.counts.associations}`]].map(([k, v]) => (
-              <div className="stat" key={k as string}><div className="v">{v as string}</div><div className="k">{k}</div></div>
-            ))}
-          </div>
+          <Facts items={[["Associations", o.counts.associations], ["Competitions", o.counts.competitions], ["Clubs", fmt(o.counts.clubs)],
+              ["Active players", fmt(o.counts.players_active)], ["Played", fmt(o.counts.matches_played)],
+              ["Scheduled", fmt(o.counts.matches_scheduled)], ["Today", fmt(o.matches_today)],
+              ["In season", `${o.associations_in_season} / ${o.counts.associations}`]]} />
           <div className="grid2">
             <Card title="Confederations">
               <table className="data"><thead><tr><th>Confederation</th><th style={{ textAlign: "right" }}>Associations</th><th style={{ textAlign: "right" }}>Clubs</th></tr></thead>
@@ -161,16 +156,10 @@ export function AssociationPage() {
   const cal = a.calendar;
   return (
     <div>
-      <div className="crumbs"><Link to="/associations">Associations</Link> / <Link to={`/confederation/${a.confed_id}`}>{a.confed}</Link></div>
-      <h1>{a.name} <span className="muted">{a.code}</span></h1>
-      <div className="stats">
-        <div className="stat"><div className="v">{cal.state}</div><div className="k">Season status</div></div>
-        <div className="stat"><div className="v">{MONTHS[cal.season_start_month]}</div><div className="k">Season starts (typical)</div></div>
-        <div className="stat"><div className="v">{cal.current_or_last_season ?? "—"}</div><div className="k">Current / last season</div></div>
-        <div className="stat"><div className="v">{cal.next_season_starts}</div><div className="k">Next season starts</div></div>
-        <div className="stat"><div className="v">{fmt(a.clubs)}</div><div className="k">Clubs</div></div>
-        <div className="stat"><div className="v">{fmt(a.players_of_nationality)}</div><div className="k">Active players (nationality)</div></div>
-      </div>
+      <PageHeader title={a.name} crumbs={[{ label: "Associations", to: "/associations" }, { label: a.confed, to: `/confederation/${a.confed_id}` }, { label: a.name }]}
+                  chips={<><span className="pill">{a.code}</span><span className="chip">{cal.state}</span></>} />
+      <Facts items={[["Season starts (typical)", MONTHS[cal.season_start_month]], ["Current / last season", cal.current_or_last_season ?? "—"],
+        ["Next season starts", cal.next_season_starts], ["Clubs", fmt(a.clubs)], ["Active players (nationality)", fmt(a.players_of_nationality)]]} />
       <Tabs tabs={["Competitions", "Clubs", "Players", "National team"]} active={tab} onChange={setTab} />
       {tab === "Competitions" && (
         <table className="data"><thead><tr><th>Competition</th><th>Type</th><th>Tier</th><th style={{ textAlign: "right" }}>Clubs</th><th>Simulation</th></tr></thead>
@@ -238,8 +227,8 @@ export function CompetitionPage() {
   const s = standings.data;
   return (
     <div>
-      <div className="crumbs"><AssocLink id={c.assoc_id} name={c.assoc} /></div>
-      <h1>{c.name} <span className="muted">tier {c.tier}</span></h1>
+      <PageHeader title={c.name} crumbs={[{ label: "Associations", to: "/associations" }, ...(c.assoc_id ? [{ label: c.assoc, to: `/association/${c.assoc_id}` }] : []), { label: c.name }]}
+                  chips={<><span className="chip">{c.kind}</span><span className="chip">tier {c.tier}</span>{c.origin && <span className="chip">{c.origin}</span>}</>} />
       {!c.simulated ? <NotImplemented>{c.note}</NotImplemented> : (
         <>
           <div className="toolbar">
@@ -256,7 +245,7 @@ export function CompetitionPage() {
           {!isCup && tab === "Table" && (s?.rows?.length ? (
             <table className="data table-league"><thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead>
               <tbody>{s.rows.map((r: J, i: number) => (
-                <tr key={r.club_id} className={i === 0 ? "first" : ""}><td>{r.pos}</td><td><ClubLink id={r.club_id} name={r.club} /></td>
+                <tr key={r.club_id} className={`${i === 0 ? "first" : ""} ${c.tier > 1 && i < 2 ? "zone-up" : ""} ${i >= s.rows.length - 2 && s.rows.length >= 8 ? "zone-down" : ""}`}><td>{r.pos}</td><td><ClubLink id={r.club_id} name={r.club} /></td>
                   <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td><td><b>{r.pts}</b></td></tr>
               ))}</tbody></table>
           ) : <div className="muted pad">{s?.note ?? "Loading…"}</div>)}
@@ -306,14 +295,11 @@ export function ClubPage() {
       : sortKey === "age" ? a.age - b.age : sortKey === "perceived" ? b.perceived - a.perceived : a.name.localeCompare(b.name));
   return (
     <div>
-      <div className="crumbs"><AssocLink id={c.assoc_id} name={c.assoc} /> / <CompLink id={c.comp_id} name={c.competition} /></div>
-      <h1>{c.name}</h1>
-      <div className="stats">
-        <div className="stat"><div className="v">{c.reputation}</div><div className="k">Reputation (1–99)</div></div>
-        {c.table?.row && <div className="stat"><div className="v">#{c.table.row.pos}</div><div className="k">{c.table.label} · {c.table.row.pts} pts</div></div>}
-        <div className="stat"><div className="v">{c.staff.find((s: J) => s.role === "Manager")?.name ?? "—"}</div><div className="k">Manager</div></div>
-        <div className="stat"><div className="v">{squad.data?.rows.length ?? "…"}</div><div className="k">Squad size</div></div>
-      </div>
+      <PageHeader title={c.name} crumbs={[{ label: "Associations", to: "/associations" }, { label: c.assoc, to: `/association/${c.assoc_id}` },
+                  ...(c.comp_id ? [{ label: c.competition, to: `/competition/${c.comp_id}` }] : []), { label: c.name }]}
+                  chips={<><AssocLink id={c.assoc_id} name={c.assoc} /><span>·</span><CompLink id={c.comp_id} name={c.competition} />{c.origin && <span className="chip">{c.origin}</span>}</>} />
+      <Facts items={[["Reputation (1–99)", c.reputation], ...(c.table?.row ? [[`${c.table.label} · ${c.table.row.pts} pts`, `#${c.table.row.pos}`] as [string, any]] : []),
+        ["Manager", c.staff.find((s: J) => s.role === "Manager")?.name ?? "—"], ["Squad size", squad.data?.rows.length ?? "…"]]} />
       <div className="grid2">
         <Card title="Squad" right={<span className="muted small">Sort by </span>}>
           <div className="toolbar">{["position", "name", "age", "perceived"].map((k) => (
@@ -402,15 +388,11 @@ export function PersonPage() {
   const isPlayer = p.kind === "player";
   return (
     <div>
-      <div className="crumbs"><ClubLink id={p.club_id} name={p.club} /> / <AssocLink id={p.nation_id} name={p.nation} /></div>
-      <h1>{p.name} <span className="pill">{isPlayer ? "Player" : p.role}</span> <span className="pill">{p.status}</span></h1>
-      <div className="stats">
-        <div className="stat"><div className="v">{p.age}</div><div className="k">Age (born {p.born})</div></div>
-        <div className="stat"><div className="v">{isPlayer ? p.position : p.role}</div><div className="k">{isPlayer ? "Position" : "Role"}</div></div>
-        <div className="stat"><div className="v">{p.nation}</div><div className="k">Nationality</div></div>
-        {isPlayer && <div className="stat"><div className="v"><Rating value={p.perceived} /></div><div className="k">Perceived rating</div></div>}
-        {p.retired_on && <div className="stat"><div className="v">{p.retired_on}</div><div className="k">Retired from playing</div></div>}
-      </div>
+      <PageHeader title={p.name} crumbs={[{ label: "Players", to: "/players" }, ...(p.club_id ? [{ label: p.club, to: `/club/${p.club_id}` }] : []), { label: p.name }]}
+                  chips={<><span className="pill">{isPlayer ? "Player" : p.role}</span><span className="pill">{p.status}</span><ClubLink id={p.club_id} name={p.club} /><span>·</span><AssocLink id={p.nation_id} name={p.nation} /><span className="chip">{p.origin}</span></>} />
+      <Facts items={[[`Age (born ${p.born})`, p.age], [isPlayer ? "Position" : "Role", isPlayer ? p.position : p.role], ["Nationality", p.nation],
+        ...(isPlayer ? [["Perceived rating ±3", <Rating value={p.perceived} />] as [string, any]] : []),
+        ...(p.retired_on ? [["Retired from playing", p.retired_on] as [string, any]] : [])]} />
       <div className="grid2">
         <Card title="Public information">
           <p className="muted small">{p.perceived_note ?? "Public profile."} Data origin: <b>{p.origin}</b> — {p.origin_note}</p>

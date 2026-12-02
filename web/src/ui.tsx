@@ -1,10 +1,21 @@
-import { createContext, ReactNode, useContext, useState } from "react";
-import { Link } from "react-router-dom";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { J, useApi } from "./api";
 
 export type WorldCtx = { status: J; tick: number; refresh: () => void };
 export const World = createContext<WorldCtx>({ status: null, tick: 0, refresh: () => {} });
 export const useWorld = () => useContext(World);
+
+export type Crumb = { label: string; to?: string };
+export type Saved = { path: string; title: string };
+export type Prefs = {
+  theme: string; density: string; bookmarks: Saved[]; recent: Saved[]; collapsed: boolean;
+  setTheme: (t: string) => void; setDensity: (d: string) => void; toggleBookmark: (s: Saved) => void; setCollapsed: (c: boolean) => void;
+};
+export const PrefsCtx = createContext<Prefs>({ theme: "dark", density: "normal", bookmarks: [], recent: [], collapsed: false,
+  setTheme: () => {}, setDensity: () => {}, toggleBookmark: () => {}, setCollapsed: () => {} });
+export const usePrefs = () => useContext(PrefsCtx);
+export const MetaCtx = createContext<{ crumbs: Crumb[]; set: (title: string, crumbs: Crumb[], path: string) => void }>({ crumbs: [], set: () => {} });
 
 export const fmt = (n: number | undefined | null) => (n === undefined || n === null ? "–" : n.toLocaleString("en-US"));
 
@@ -115,8 +126,43 @@ export const AssocLink = ({ id, name }: { id?: number | null; name?: string | nu
 export const CompLink = ({ id, name }: { id?: number | null; name?: string | null }) =>
   id ? <Link to={`/competition/${id}`}>{name}</Link> : <span className="muted">—</span>;
 
+/** Stable identity colour per entity name (fixed saturation/lightness keeps contrast). */
+export function identityColor(name: string) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+  return `hsl(${h} 38% 36%)`;
+}
+export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
+
+/** Page header: identity tile, title, meta chips, bookmark; also publishes breadcrumbs and the title for history/recent. */
+export function PageHeader({ title, crumbs = [], chips, actions, tile = true }: { title: ReactNode; crumbs?: Crumb[]; chips?: ReactNode; actions?: ReactNode; tile?: boolean }) {
+  const loc = useLocation();
+  const { set } = useContext(MetaCtx);
+  const { bookmarks, toggleBookmark } = usePrefs();
+  const text = typeof title === "string" ? title : "";
+  const key = JSON.stringify(crumbs);
+  useEffect(() => { set(text, crumbs, loc.pathname); /* eslint-disable-next-line */ }, [text, key, loc.pathname]);
+  const on = bookmarks.some((b) => b.path === loc.pathname);
+  return (
+    <div className="page-head">
+      {tile && text && <div className="tile" style={{ background: identityColor(text) }} aria-hidden>{initials(text)}</div>}
+      <div className="titles">
+        <h1>{title}</h1>
+        {chips && <div className="meta">{chips}</div>}
+      </div>
+      {actions}
+      {text && <button className={`star ${on ? "on" : ""}`} aria-pressed={on} aria-label={on ? "Remove bookmark" : "Bookmark this page"}
+                       title={on ? "Remove bookmark" : "Bookmark"} onClick={() => toggleBookmark({ path: loc.pathname, title: text })}>{on ? "★" : "☆"}</button>}
+    </div>
+  );
+}
+
+export function Facts({ items }: { items: [string, ReactNode][] }) {
+  return <div className="facts">{items.map(([k, v]) => <div className="fact" key={k}><div className="v">{v}</div><div className="k">{k}</div></div>)}</div>;
+}
+
 export function Rating({ value }: { value: number }) {
-  const cls = value >= 15 ? "r-top" : value >= 12 ? "r-high" : value >= 8 ? "r-mid" : "r-low";
+  const cls = value >= 18 ? "r-elite" : value >= 16 ? "r-high" : value >= 13 ? "r-good" : value >= 10 ? "r-mid" : "r-low";
   return <span className={`rating ${cls}`} title="Public perceived rating (1–20), margin of error about 3">{value}</span>;
 }
 
