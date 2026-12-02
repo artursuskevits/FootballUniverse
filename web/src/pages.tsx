@@ -178,6 +178,36 @@ export function AssociationPage() {
 }
 
 // ------------------------------------------------------------------------------------------------ competition
+function scoreText(l: J) {
+  if (!l.played) return "vs";
+  return `${l.hg} – ${l.ag}${l.extra_time ? " aet" : ""}${l.pens ? ` (${l.pens[0]}–${l.pens[1]} pens)` : ""}`;
+}
+
+function CupView({ c, id, b, s, mt }: { c: J; id?: string; b: J; s?: number; mt: J }) {
+  const [tab, setTab] = useState("Bracket");
+  return (
+    <>
+      <Tabs tabs={["Bracket", "History"]} active={tab} onChange={setTab} />
+      {tab === "Bracket" && (!b || !b.rounds?.length ? <div className="muted pad">{b?.note ?? "Loading…"}</div> : (
+        <div>
+          <div className="muted small">Season {b.season} · {b.state} · {b.entrants} clubs · {b.format_note}</div>
+          {b.rounds.map((r: J) => (
+            <div key={r.round} className="card"><header><h3>{r.name}</h3><span className="muted small">{r.ties.length} tie(s)</span></header>
+              <div className="body"><table className="data"><tbody>{r.ties.map((t: J) => (
+                <tr key={t.tie}>
+                  <td style={{ textAlign: "right" }}><ClubLink id={t.a_id} name={t.a} /></td>
+                  <td style={{ textAlign: "center", whiteSpace: "nowrap" }}>{t.legs.map((l: J, i: number) => <div key={i}>{scoreText(l)}</div>)}
+                    {t.aggregate && <div className="muted small">agg {t.aggregate[0]}–{t.aggregate[1]}</div>}</td>
+                  <td><ClubLink id={t.b_id} name={t.b} /></td>
+                  <td className="muted small">{t.winner ? <>→ <b>{t.winner}</b></> : t.legs[0].date}</td></tr>))}</tbody></table></div></div>))}
+        </div>))}
+      {tab === "History" && (c.champions.length === 0 ? <div className="muted pad">No completed seasons yet.</div> :
+        <table className="data"><thead><tr><th>Season</th><th>Winner</th><th>Runner-up</th></tr></thead>
+          <tbody>{c.champions.map((h: J) => (<tr key={h.season}><td>{h.label}</td><td><ClubLink id={h.champion_id} name={h.champion} /></td><td>{h.runner_up}</td></tr>))}</tbody></table>)}
+    </>
+  );
+}
+
 export function CompetitionPage() {
   const { id } = useParams();
   const { tick } = useWorld();
@@ -186,8 +216,10 @@ export function CompetitionPage() {
   const [season, setSeason] = useState<number | undefined>(undefined);
   const [round, setRound] = useState(0);
   const mt = useTable("name");
-  const standings = useApi(c?.simulated ? `/api/competitions/${id}/standings` : null, { season }, [tick]);
-  const scorers = useApi(c?.simulated && tab === "Top scorers" ? `/api/competitions/${id}/scorers` : null, { season }, [tick, tab]);
+  const isCup = c?.kind === "cup";
+  const standings = useApi(c?.simulated && !isCup ? `/api/competitions/${id}/standings` : null, { season }, [tick]);
+  const bracket = useApi(isCup ? `/api/competitions/${id}/bracket` : null, { season }, [tick]);
+  const scorers = useApi(c?.simulated && !isCup && tab === "Top scorers" ? `/api/competitions/${id}/scorers` : null, { season }, [tick, tab]);
   if (!c) return <Loading error={error} loading />;
   const s = standings.data;
   return (
@@ -205,16 +237,17 @@ export function CompetitionPage() {
             </label>
             {s?.label && <span className="muted">Showing {s.label}</span>}
           </div>
-          <Tabs tabs={["Table", "Matches", "Top scorers", "History"]} active={tab} onChange={setTab} />
-          {tab === "Table" && (s?.rows?.length ? (
+          {isCup && <CupView c={c} id={id} b={bracket.data} s={season} mt={mt} />}
+          {!isCup && <Tabs tabs={["Table", "Matches", "Top scorers", "History"]} active={tab} onChange={setTab} />}
+          {!isCup && tab === "Table" && (s?.rows?.length ? (
             <table className="data table-league"><thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead>
               <tbody>{s.rows.map((r: J, i: number) => (
                 <tr key={r.club_id} className={i === 0 ? "first" : ""}><td>{r.pos}</td><td><ClubLink id={r.club_id} name={r.club} /></td>
                   <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td><td><b>{r.pts}</b></td></tr>
               ))}</tbody></table>
           ) : <div className="muted pad">{s?.note ?? "Loading…"}</div>)}
-          {s?.rule && tab === "Table" && <div className="muted small">{s.rule}</div>}
-          {tab === "Matches" && (
+          {!isCup && s?.rule && tab === "Table" && <div className="muted small">{s.rule}</div>}
+          {!isCup && tab === "Matches" && (
             <>
               <div className="toolbar"><label className="inline">Round
                 <input type="number" min={0} max={s?.rounds ?? 0} value={round} onChange={(e) => { setRound(Number(e.target.value)); mt.reset(); }} /> <span className="muted">0 = all</span></label></div>
@@ -225,7 +258,7 @@ export function CompetitionPage() {
                   { key: "away", label: "Away", render: (r) => <ClubLink id={r.away_id} name={r.away} /> }]} />
             </>
           )}
-          {tab === "Top scorers" && (
+          {!isCup && tab === "Top scorers" && (
             <table className="data"><thead><tr><th>Player</th><th>Club</th><th>Apps</th><th>Goals</th><th>Assists</th></tr></thead>
               <tbody>{(scorers.data?.rows ?? []).map((r: J) => (
                 <tr key={r.person_id}><td><PlayerLink id={r.person_id} name={r.name} /></td><td><ClubLink id={r.club_id} name={r.club} /></td>
@@ -233,7 +266,7 @@ export function CompetitionPage() {
                 {scorers.data && scorers.data.rows.length === 0 && <tr><td colSpan={5} className="muted pad">No goals scored yet in this season.</td></tr>}
               </tbody></table>
           )}
-          {tab === "History" && (
+          {!isCup && tab === "History" && (
             c.champions.length === 0 ? <div className="muted pad">No completed seasons yet.</div> :
               <table className="data"><thead><tr><th>Season</th><th>Champion</th><th style={{ textAlign: "right" }}>Points</th></tr></thead>
                 <tbody>{c.champions.map((h: J) => (

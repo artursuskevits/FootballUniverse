@@ -12,9 +12,11 @@ def check_competition_consistency(w: World) -> list:
     mt, sd, ps = w.tables["matches"], w.tables["standings"], w.tables["pstats"]
     if not mt.n:
         return v
-    idx = np.nonzero(mt.col("status") == 1)[0]
+    allp = np.nonzero(mt.col("status") == 1)[0]
+    idx = allp[mt.col("tie")[allp] == 0]                      # league matches feed standings
     hr, ar = mt.col("hrow")[idx], mt.col("arow")[idx]
     hg, ag = mt.col("hg")[idx].astype(np.int64), mt.col("ag")[idx].astype(np.int64)
+    ahg, aag = mt.col("hg")[allp].astype(np.int64), mt.col("ag")[allp].astype(np.int64)
     n = sd.n
     exp = {k: np.zeros(n, dtype=np.int64) for k in ("played", "won", "drawn", "lost", "gf", "ga", "pts")}
     for rr, f, a in ((hr, hg, ag), (ar, ag, hg)):
@@ -30,14 +32,36 @@ def check_competition_consistency(w: World) -> list:
             v.append(f"standings.{k} differs from match history")
     if np.any(sd.col("won") + sd.col("drawn") + sd.col("lost") != sd.col("played")):
         v.append("standings: W+D+L != played")
-    if int(ps.col("goals").sum()) != int((hg + ag).sum()):
+    if int(ps.col("goals").sum()) != int((ahg + aag).sum()):
         v.append("player goals != match goals")
-    if int(ps.col("apps").sum()) > 22 * len(idx):
+    if int(ps.col("apps").sum()) > 22 * len(allp):
         v.append("more appearances than lineup slots")
     if int(ps.col("assists").sum()) > int(ps.col("goals").sum()):
         v.append("more assists than goals")
-    if np.any(ps.col("minutes") != 90 * ps.col("apps").astype(np.int64)):
-        v.append("minutes != 90 * apps (substitutions are not modelled)")
+    extra = int(ps.col("minutes").sum()) - 90 * int(ps.col("apps").astype(np.int64).sum())
+    n_et = int(mt.col("et")[allp].sum())
+    if extra < 0 or extra % 30 or extra > 30 * 22 * n_et:
+        v.append("minutes inconsistent with 90 per appearance + 30 per extra-time starter (substitutions are not modelled)")
+    # knockout rules
+    pen = (mt.col("hpen")[allp] != 0) | (mt.col("apen")[allp] != 0)
+    if np.any(pen & (mt.col("et")[allp] == 0)):
+        v.append("penalties without extra time")
+    ko_pen_level = pen & (mt.col("hpen")[allp] == mt.col("apen")[allp])
+    if np.any(ko_pen_level):
+        v.append("shoot-out without a winner")
+    # no club plays twice on one day
+    if mt.n:
+        clubs = np.concatenate([mt.col("home"), mt.col("away")])
+        days = np.concatenate([mt.col("day"), mt.col("day")]).astype(np.int64)
+        key = np.stack([days, clubs], axis=1)
+        _, cnt = np.unique(key, axis=0, return_counts=True)
+        if np.any(cnt > 1):
+            v.append(f"calendar conflict: {int((cnt > 1).sum())} club-days with two matches")
+    cu = w.tables["cups"]
+    if cu.n:
+        done = np.nonzero(cu.col("state") == 1)[0]
+        if np.any(cu.col("winner")[done] == 0):
+            v.append("finished cup without a winner")
     if np.any(mt.col("home") == mt.col("away")):
         v.append("a club plays itself")
     ct, cl = w.tables["comps"], w.tables["clubs"]

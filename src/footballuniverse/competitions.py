@@ -3,7 +3,7 @@ selection, match simulation, standings, per-club/competition/season player stati
 relegation. Everything lives in the World tables (saved, hashed); ``Runtime`` holds only derived caches that are pure
 functions of the persisted state (so a reloaded world plays exactly like a continuous one).
 
-Not implemented yet (explicit): cups, continental and international competitions, substitutions, injuries/cards, fatigue,
+Not implemented yet (explicit): continental and international competitions, substitutions, injuries/cards, fatigue,
 playoffs, head-to-head tiebreaks, transfers. Only league competitions (kind 0) are simulated.
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import cups
 from .calendar import day_to_date
 from .calendars import has_winter_break, next_start_on_or_after, season_start_day
 from .ids import Kind
@@ -72,6 +73,8 @@ class Runtime:
         self.lu = {}                  # club id -> Lineup, valid while ver == version
         self.pidx = {}                # (person, club, comp, season) -> pstats row (current seasons only)
         self.comps_of_assoc = {}      # assoc id -> list of comp ids (leagues, by tier)
+        self.tie_rows = {}            # tie id -> match rows (knockout)
+        self.round_ties = {}          # (comp, season, round) -> tie ids
         self._pend_days = np.zeros(0, dtype=np.int64)
         self._pend_rows = np.zeros(0, dtype=np.int64)
         self.rebuild()
@@ -86,6 +89,15 @@ class Runtime:
                 d.setdefault(int(ct.cols["assoc_id"][r]), []).append(int(ct.id[r]))
         self.comps_of_assoc = d
         self._rebuild_pending()
+        self.tie_rows, self.round_ties = {}, {}
+        mt = w.tables["matches"]
+        if mt.n:
+            for r in np.nonzero(mt.col("tie") != 0)[0].tolist():
+                t = int(mt.cols["tie"][r])
+                self.tie_rows.setdefault(t, []).append(r)
+                lst = self.round_ties.setdefault((int(mt.cols["comp_id"][r]), int(mt.cols["season"][r]), int(mt.cols["round"][r])), [])
+                if t not in lst:
+                    lst.append(t)
         ps = w.tables["pstats"]
         if ps.n:
             keep = np.nonzero(ps.col("season") >= self._min_active_season())[0]
@@ -105,6 +117,13 @@ class Runtime:
         days = m.col("day")[idx].astype(np.int64)
         o = np.argsort(days, kind="stable")
         self._pend_days, self._pend_rows = days[o], idx[o]
+
+    def register_ties(self, comp: int, season: int, rnd: int, ties: np.ndarray, rows: np.ndarray) -> None:
+        lst = self.round_ties.setdefault((comp, season, rnd), [])
+        for t, r in zip(ties.tolist(), rows.tolist()):
+            self.tie_rows.setdefault(t, []).append(r)
+            if t not in lst:
+                lst.append(t)
 
     def add_pending(self, rows: np.ndarray, days: np.ndarray) -> None:
         d = np.concatenate([self._pend_days, days.astype(np.int64)])
@@ -290,6 +309,9 @@ def start_season(w: World, assoc_row: int) -> None:
         rt.add_pending(np.arange(m0, mt.n), day_arr)
         last_day = max(last_day, int(day_arr.max()))
         started.append(cid)
+    cup_end = cups.start_national_cup(w, rt, assoc_row, season, start)
+    sc = cups.start_supercup(w, rt, aid, season, start)
+    last_day = max(last_day, cup_end, sc)
     at.cols["state"][assoc_row] = 1
     at.cols["season_year"][assoc_row] = season
     at.cols["season_end"][assoc_row] = last_day
@@ -362,13 +384,26 @@ def play_day(w: World) -> None:
     att_h = np.array([l.att for l in lus_h]); def_h = np.array([l.dfn for l in lus_h])
     att_a = np.array([l.att for l in lus_a]); def_a = np.array([l.dfn for l in lus_a])
     rng = w.rng.get("match")
-    hg = rng.poisson(HOME_BASE * np.exp(GOAL_K * (att_h - def_a)))
-    ag = rng.poisson(AWAY_BASE * np.exp(GOAL_K * (att_a - def_h)))
+    neutral = mt.cols["neutral"][rows] == 1
+    h_rate = np.where(neutral, (HOME_BASE + AWAY_BASE) / 2, HOME_BASE) * np.exp(GOAL_K * (att_h - def_a))
+    a_rate = np.where(neutral, (HOME_BASE + AWAY_BASE) / 2, AWAY_BASE) * np.exp(GOAL_K * (att_a - def_h))
+    hg = rng.poisson(h_rate)
+    ag = rng.poisson(a_rate)
     hg, ag = np.minimum(hg, 12), np.minimum(ag, 12)
     mt.cols["hg"][rows], mt.cols["ag"][rows], mt.cols["status"][rows] = hg, ag, 1
-    # standings
-    hr, ar = mt.cols["hrow"][rows], mt.cols["arow"][rows]
-    for rr, f, a in ((hr, hg, ag), (ar, ag, hg)):
+    ko = mt.cols["tie"][rows] != 0
+    if ko.any():
+        kr = rows[ko]
+        khg, kag, ket, khp, kap = cups.play_knockout_extras(w, rt, kr, hg[ko], ag[ko], rng, h_rate[ko], a_rate[ko])
+        hg[ko], ag[ko] = khg, kag
+        mt.cols["hg"][rows], mt.cols["ag"][rows] = hg, ag
+        mt.cols["et"][kr], mt.cols["hpen"][kr], mt.cols["apen"][kr] = ket, khp, kap
+    et_flag = mt.cols["et"][rows] == 1
+    # standings (league matches only)
+    lg = ~ko
+    hr, ar = mt.cols["hrow"][rows][lg], mt.cols["arow"][rows][lg]
+    hgl, agl = hg[lg], ag[lg]
+    for rr, f, a in ((hr, hgl, agl), (ar, agl, hgl)):
         np.add.at(sd.cols["played"], rr, 1)
         np.add.at(sd.cols["gf"], rr, f)
         np.add.at(sd.cols["ga"], rr, a)
@@ -381,7 +416,7 @@ def play_day(w: World) -> None:
         prow = np.stack([l.prow for l in lus])
         valid = prow >= 0
         np.add.at(ps.cols["apps"], prow[valid], 1)
-        np.add.at(ps.cols["minutes"], prow[valid], 90)
+        np.add.at(ps.cols["minutes"], prow[valid], np.where(et_flag[:, None] & valid, 120, 90)[valid])
         sw = np.stack([l.scorer_w for l in lus]); aw = np.stack([l.assist_w for l in lus])
         cs, ca = np.cumsum(sw, axis=1), None
         for g in range(int(goals.max()) if n else 0):
@@ -405,7 +440,7 @@ def sys_competitions(w: World) -> None:
     at = w.tables["assocs"]
     if not at.n:
         return
-    runtime(w)
+    rt = runtime(w)
     today = w.calendar.today
     state, end, nxt = at.col("state"), at.col("season_end"), at.col("next_start")
     for r in np.nonzero((state == 1) & (end < today))[0].tolist():
@@ -413,3 +448,4 @@ def sys_competitions(w: World) -> None:
     for r in np.nonzero((at.col("state") == 0) & (at.col("next_start") == today))[0].tolist():
         start_season(w, r)
     play_day(w)
+    cups.advance_cups(w, rt)

@@ -115,8 +115,8 @@ def overview(w: World) -> dict:
             "associations_waiting": int((st == 0).sum()),
             "matches_today": today_matches,
             "recent_champions": recent,
-            "notes": ["Cups, continental and international competitions, transfers, injuries and the director career are "
-                      "not implemented yet.", "All players and clubs are synthetic unless the data origin says otherwise."]}
+            "notes": ["Continental and international competitions, transfers, injuries and the director career are "
+                      "not implemented yet. National cups and super cups use a synthetic default format.", "All players and clubs are synthetic unless the data origin says otherwise."]}
 
 
 def confederations(w: World) -> list:
@@ -168,7 +168,7 @@ def association_profile(w: World, aid: int) -> dict:
     for cr in np.nonzero(ct.col("assoc_id") == aid)[0].tolist():
         cid = int(ct.id[cr])
         comps.append({"id": cid, "name": ct.str_cols["name"][cr], "kind": KIND_NAMES[int(ct.cols["kind"][cr])],
-                      "tier": int(ct.cols["tier"][cr]), "simulated": bool(ct.cols["kind"][cr] == 0),
+                      "tier": int(ct.cols["tier"][cr]), "simulated": bool(ct.cols["kind"][cr] in (0, 1)),
                       "clubs": int((cl.col("comp_id") == cid).sum())})
     comps.sort(key=lambda c: (c["kind"] != "league", c["tier"]))
     nat = pt.col("nation_assoc") == aid
@@ -195,7 +195,21 @@ def competition_profile(w: World, cid: int) -> dict:
     kind = int(ct.cols["kind"][r])
     aid = int(ct.cols["assoc_id"][r])
     out = {"id": cid, "name": ct.str_cols["name"][r], "kind": KIND_NAMES[kind], "tier": int(ct.cols["tier"][r]),
-           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind == 0}
+           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1)}
+    if kind == 1:
+        cu = w.tables["cups"]
+        sel = np.nonzero(cu.col("comp_id") == cid)[0] if cu.n else []
+        out["seasons"] = [{"season": int(cu.cols["season"][i]), "label": str(int(cu.cols["season"][i])) } for i in sel]
+        sr = w.tables["season_results"]
+        hist = []
+        for i in sel:
+            if cu.cols["state"][i] == 1:
+                wn, ru = int(cu.cols["winner"][i]), int(cu.cols["runner"][i])
+                hist.append({"season": int(cu.cols["season"][i]), "label": str(int(cu.cols["season"][i])), "champion_id": wn,
+                             "champion": _club_name(w, wn), "runner_up": _club_name(w, ru), "points": None})
+        out["champions"] = sorted(hist, key=lambda h: h["season"], reverse=True)
+        out["format_note"] = "Knockout format: " + ("synthetic default (not a real regulation)")
+        return out
     if kind != 0:
         out["note"] = "This competition type is not simulated yet. No fixtures, tables or statistics exist for it."
         return out
@@ -212,6 +226,61 @@ def competition_profile(w: World, cid: int) -> dict:
                          "points": int(sr.cols["pts"][i])})
     out["champions"] = sorted(hist, key=lambda h: h["season"], reverse=True)
     return out
+
+
+def bracket(w: World, cid: int, season: int | None = None) -> dict:
+    """Knockout rounds of one cup season: ties with legs, aggregate, extra time and penalties (all from match rows)."""
+    from ..cups import round_name
+    ct, cu, mt = w.tables["comps"], w.tables["cups"], w.tables["matches"]
+    if not ct.has(cid):
+        raise KeyError("competition")
+    sel = np.nonzero(cu.col("comp_id") == cid)[0] if cu.n else np.zeros(0, dtype=int)
+    if not len(sel):
+        return {"competition_id": cid, "season": None, "rounds": [], "note": "No season of this knockout has started yet."}
+    if season is None:
+        season = int(cu.col("season")[sel].max())
+    ci = next((int(i) for i in sel if int(cu.cols["season"][i]) == season), None)
+    if ci is None:
+        raise KeyError("season")
+    rounds_total = int(cu.cols["rounds"][ci])
+    idx = np.nonzero((mt.col("comp_id") == cid) & (mt.col("season") == season))[0]
+    byround: dict = {}
+    for i in idx[np.argsort(mt.col("day")[idx], kind="stable")].tolist():
+        byround.setdefault(int(mt.cols["round"][i]), {}).setdefault(int(mt.cols["tie"][i]), []).append(i)
+    out = []
+    for rnd in sorted(byround):
+        ties = []
+        for t, rows in byround[rnd].items():
+            r0 = rows[0]
+            a, b = int(mt.cols["home"][r0]), int(mt.cols["away"][r0])
+            legs = []
+            tot = {a: 0, b: 0}
+            done = True
+            for r in rows:
+                played = mt.cols["status"][r] == 1
+                done &= bool(played)
+                h, aw = int(mt.cols["home"][r]), int(mt.cols["away"][r])
+                if played:
+                    tot[h] += int(mt.cols["hg"][r]); tot[aw] += int(mt.cols["ag"][r])
+                legs.append({"match_id": int(mt.id[r]), "date": format_day(int(mt.cols["day"][r])), "home": _club_name(w, h), "away": _club_name(w, aw),
+                             "home_id": h, "away_id": aw, "played": bool(played), "hg": int(mt.cols["hg"][r]) if played else None,
+                             "ag": int(mt.cols["ag"][r]) if played else None, "extra_time": bool(mt.cols["et"][r]),
+                             "pens": [int(mt.cols["hpen"][r]), int(mt.cols["apen"][r])] if (mt.cols["hpen"][r] or mt.cols["apen"][r]) else None,
+                             "neutral": bool(mt.cols["neutral"][r])})
+            winner = None
+            if done:
+                last = rows[-1]
+                if tot[a] != tot[b]:
+                    winner = a if tot[a] > tot[b] else b
+                else:
+                    winner = int(mt.cols["home"][last]) if mt.cols["hpen"][last] > mt.cols["apen"][last] else int(mt.cols["away"][last])
+            ties.append({"tie": t, "a_id": a, "a": _club_name(w, a), "b_id": b, "b": _club_name(w, b), "legs": legs,
+                         "aggregate": [tot[a], tot[b]] if done and len(rows) > 1 else None, "winner_id": winner,
+                         "winner": _club_name(w, winner) if winner else None})
+        out.append({"round": rnd, "name": round_name(rnd - 1, rounds_total), "ties": ties})
+    return {"competition_id": cid, "season": season, "rounds_total": rounds_total, "rounds": out,
+            "state": "finished" if cu.cols["state"][ci] == 1 else "in progress", "entrants": int(cu.cols["entrants"][ci]),
+            "format_note": "synthetic default format; clubs with a bye skip round 1"}
 
 
 def standings(w: World, cid: int, season: int | None = None) -> dict:
@@ -265,7 +334,9 @@ def matches(w: World, cid: int, season: int | None = None, rnd: int = 0, club: i
                      "home_id": int(mt.cols["home"][i]), "home": _club_name(w, int(mt.cols["home"][i])),
                      "away_id": int(mt.cols["away"][i]), "away": _club_name(w, int(mt.cols["away"][i])),
                      "played": bool(played), "hg": int(mt.cols["hg"][i]) if played else None,
-                     "ag": int(mt.cols["ag"][i]) if played else None})
+                     "ag": int(mt.cols["ag"][i]) if played else None,
+                     "extra_time": bool(mt.cols["et"][i]),
+                     "pens": [int(mt.cols["hpen"][i]), int(mt.cols["apen"][i])] if (mt.cols["hpen"][i] or mt.cols["apen"][i]) else None})
     return {"total": int(len(idx)), "page": page, "size": size, "season": season, "rows": rows}
 
 

@@ -40,7 +40,13 @@ class SaveInjectedFailure(RuntimeError):
 
 
 # schema migrations: version N -> N+1, operating on the raw meta dict (arrays migrate in later phases)
-MIGRATIONS: dict = {}
+def _v1_to_v2(meta: dict) -> dict:
+    # v2 adds knockout columns/tables (tie, leg, legs, et, hpen, apen, neutral; cups, cup_byes): missing arrays load as zeros.
+    # League matches of v1 saves have hrow/arow >= 0, so the zero defaults of the new columns are correct for them.
+    return {**meta, "schema_version": 2}
+
+
+MIGRATIONS: dict = {1: _v1_to_v2}
 
 
 def new_world(seed: int, start_day: int) -> World:

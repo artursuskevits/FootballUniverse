@@ -151,10 +151,35 @@ def test_save_load_roundtrip_through_api(client):
 
 def test_unimplemented_mechanics_are_labelled(client):
     new_world(client, "tiny")
-    a = client.get("/api/associations?size=1").json()["rows"][0]["id"]
-    comps = client.get(f"/api/associations/{a}").json()["competitions"]
-    cup = next(c for c in comps if c["kind"] == "cup")
-    assert cup["simulated"] is False
-    cp = client.get(f"/api/competitions/{cup['id']}").json()
-    assert "not simulated" in cp["note"]
-    assert client.get(f"/api/competitions/{cup['id']}/standings").json()["rows"] == []
+    w = client.app.state.session.world
+    ct = w.tables["comps"]
+    cid = int(ct.ids()[ct.col("kind") == 2][0])                 # continental competitions are not simulated yet
+    cp = client.get(f"/api/competitions/{cid}").json()
+    assert cp["simulated"] is False and "not simulated" in cp["note"]
+    assert client.get(f"/api/competitions/{cid}/standings").json()["rows"] == []
+
+
+def test_cup_bracket_api_matches_match_history(client):
+    new_world(client)
+    advance(client, 400)
+    assocs = client.get("/api/associations", params={"size": 211}).json()["rows"]
+    found = 0
+    for a in assocs:
+        prof = client.get(f"/api/associations/{a['id']}").json()
+        cup = next((c for c in prof["competitions"] if c["kind"] == "cup" and c["tier"] == 1), None)
+        if not cup:
+            continue
+        b = client.get(f"/api/competitions/{cup['id']}/bracket").json()
+        if not b["rounds"]:
+            continue
+        found += 1
+        assert b["rounds"] and b["rounds"][-1]["name"] == "Final" or b["state"] == "in progress"
+        for r in b["rounds"]:
+            for t in r["ties"]:
+                if t["winner_id"]:
+                    assert t["winner_id"] in (t["a_id"], t["b_id"])
+        text = json.dumps(b).lower()
+        assert "ability" not in text and "potential" not in text
+        if found >= 10:
+            break
+    assert found >= 5

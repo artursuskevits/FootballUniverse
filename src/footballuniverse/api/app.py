@@ -199,6 +199,10 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def comp_standings(cid: int, season: int | None = None):
         return guarded(lambda: Q.standings(w(), cid, season))
 
+    @app.get("/api/competitions/{cid}/bracket")
+    def comp_bracket(cid: int, season: int | None = None):
+        return guarded(lambda: Q.bracket(w(), cid, season))
+
     @app.get("/api/competitions/{cid}/matches")
     def comp_matches(cid: int, season: int | None = None, round: int = 0, club: int = 0, page: int = 1, size: int = 50):
         return guarded(lambda: Q.matches(w(), cid, season, round, club, page, size))

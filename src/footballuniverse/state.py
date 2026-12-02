@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class EntityTable:
@@ -89,7 +89,10 @@ class EntityTable:
         return out
 
     def load_arrays(self, arrs, strs: dict) -> None:
-        ids = np.asarray(arrs[f"{self.name}.id"])
+        if f"{self.name}.id" not in arrs:        # table introduced by a newer schema: starts empty
+            ids = np.zeros(0, dtype=np.int64)
+        else:
+            ids = np.asarray(arrs[f"{self.name}.id"])
         self.n = 0
         self._cap = 1024
         self.id = np.zeros(self._cap, dtype=np.int64)
@@ -97,7 +100,8 @@ class EntityTable:
         self._grow(len(ids))
         self.id[:len(ids)] = ids
         for k in self.cols:
-            self.cols[k][:len(ids)] = arrs[f"{self.name}.{k}"]
+            if f"{self.name}.{k}" in arrs:
+                self.cols[k][:len(ids)] = arrs[f"{self.name}.{k}"]
         self.str_cols = {k: list(strs.get(f"{self.name}.{k}", [])) for k in self.str_cols}
         self._row = {int(e): i for i, e in enumerate(ids.tolist())} if self.indexed else {}
         self.n = len(ids)
@@ -131,7 +135,14 @@ def make_tables() -> dict:
                              str_columns=("name",)),
         "matches": EntityTable("matches", Kind.MATCH,
                                {"comp_id": "i8", "season": "i2", "round": "i2", "day": "i4", "home": "i8", "away": "i8",
-                                "hg": "i1", "ag": "i1", "status": "i1", "hrow": "i4", "arow": "i4"}, indexed=False),
+                                "hg": "i1", "ag": "i1", "status": "i1", "hrow": "i4", "arow": "i4",
+                                "tie": "i8", "leg": "i1", "legs": "i1", "et": "i1", "hpen": "i1", "apen": "i1", "neutral": "i1"},
+                               indexed=False),
+        "cups": EntityTable("cups", Kind.RECORD,
+                            {"comp_id": "i8", "season": "i2", "base_day": "i4", "rounds": "i1", "cur_round": "i1",
+                             "round_last": "i4", "state": "i1", "winner": "i8", "runner": "i8", "entrants": "i2", "ctype": "i1"},
+                            indexed=False),
+        "cup_byes": EntityTable("cup_byes", Kind.RECORD, {"comp_id": "i8", "season": "i2", "club_id": "i8"}, indexed=False),
         "standings": EntityTable("standings", Kind.RECORD,
                                  {"comp_id": "i8", "season": "i2", "club_id": "i8", "played": "i2", "won": "i2",
                                   "drawn": "i2", "lost": "i2", "gf": "i2", "ga": "i2", "pts": "i2"}, indexed=False),
