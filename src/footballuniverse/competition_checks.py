@@ -49,6 +49,15 @@ def check_competition_consistency(w: World) -> list:
     ko_pen_level = pen & (mt.col("hpen")[allp] == mt.col("apen")[allp])
     if np.any(ko_pen_level):
         v.append("shoot-out without a winner")
+    # minimum rest: no club has two matches less than 2 days apart
+    if mt.n:
+        clubs2 = np.concatenate([mt.col("home"), mt.col("away")])
+        days2 = np.concatenate([mt.col("day"), mt.col("day")]).astype(np.int64)
+        o = np.lexsort((days2, clubs2))
+        c2, d2 = clubs2[o], days2[o]
+        close = (c2[1:] == c2[:-1]) & (d2[1:] - d2[:-1] < 2)
+        if np.any(close):
+            v.append(f"rest violation: {int(close.sum())} consecutive-day or same-day matches for a club")
     # no club plays twice on one day
     if mt.n:
         clubs = np.concatenate([mt.col("home"), mt.col("away")])

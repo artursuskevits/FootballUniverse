@@ -75,6 +75,7 @@ class Runtime:
         self.comps_of_assoc = {}      # assoc id -> list of comp ids (leagues, by tier)
         self.tie_rows = {}            # tie id -> match rows (knockout)
         self.round_ties = {}          # (comp, season, round) -> tie ids
+        self.busy = {}                # day -> set of club ids with a pending match (calendar conflict detection)
         self._pend_days = np.zeros(0, dtype=np.int64)
         self._pend_rows = np.zeros(0, dtype=np.int64)
         self.rebuild()
@@ -115,6 +116,10 @@ class Runtime:
         st = m.col("status")
         idx = np.nonzero(st == 0)[0]
         days = m.col("day")[idx].astype(np.int64)
+        self.busy = {}
+        for r, d in zip(idx.tolist(), days.tolist()):
+            s = self.busy.setdefault(d, set())
+            s.add(int(m.cols["home"][r])); s.add(int(m.cols["away"][r]))
         o = np.argsort(days, kind="stable")
         self._pend_days, self._pend_rows = days[o], idx[o]
 
@@ -125,7 +130,21 @@ class Runtime:
             if t not in lst:
                 lst.append(t)
 
+    def free_day(self, clubs, preferred: int, max_shift: int = 28) -> int:
+        """First day >= preferred on which none of ``clubs`` has a match the day before, that day or the day after
+        (minimum rest). Scheduling conflicts are resolved by postponing, never by double-booking."""
+        cl = set(int(c) for c in clubs)
+        for shift in range(max_shift + 1):
+            d = preferred + shift
+            if not any(cl & self.busy.get(x, set()) for x in (d - 1, d, d + 1)):
+                return d
+        raise RuntimeError(f"no free day within {max_shift} days of {preferred} for {len(cl)} clubs")
+
     def add_pending(self, rows: np.ndarray, days: np.ndarray) -> None:
+        m = self.w.tables["matches"]
+        for r, d in zip(rows.tolist(), days.tolist()):
+            s = self.busy.setdefault(int(d), set())
+            s.add(int(m.cols["home"][r])); s.add(int(m.cols["away"][r]))
         d = np.concatenate([self._pend_days, days.astype(np.int64)])
         r = np.concatenate([self._pend_rows, rows.astype(np.int64)])
         o = np.argsort(d, kind="stable")
@@ -135,6 +154,7 @@ class Runtime:
         lo = np.searchsorted(self._pend_days, day, "left")
         hi = np.searchsorted(self._pend_days, day, "right")
         rows = self._pend_rows[lo:hi]
+        self.busy.pop(int(day), None)
         self._pend_days, self._pend_rows = self._pend_days[hi:], self._pend_rows[hi:]
         return rows
 
@@ -443,7 +463,10 @@ def sys_competitions(w: World) -> None:
     rt = runtime(w)
     today = w.calendar.today
     state, end, nxt = at.col("state"), at.col("season_end"), at.col("next_start")
+    waiting = cups.assocs_with_active_cups(w)
     for r in np.nonzero((state == 1) & (end < today))[0].tolist():
+        if int(at.id[r]) in waiting:
+            continue                      # season closes only after the association's cups are decided
         close_season(w, r)
     for r in np.nonzero((at.col("state") == 0) & (at.col("next_start") == today))[0].tolist():
         start_season(w, r)

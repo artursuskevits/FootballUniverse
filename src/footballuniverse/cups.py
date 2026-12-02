@@ -74,15 +74,33 @@ def _append_matches(w, rt, comp: int, season: int, rnd: int, days: list, pairs: 
     last = 0
     n = len(pairs)
     ties = w.ids.allocate_many(Kind.RECORD, n)
+    all_clubs = pairs.ravel()
+    prev = 0
     for k in range(legs):
         h, a = (pairs[:, 0], pairs[:, 1]) if k % 2 == 0 else (pairs[:, 1], pairs[:, 0])
         m0 = mt.n
+        pref = max(days[k], prev + 3)
+        day = rt.free_day(all_clubs, pref)          # conflict resolution: postpone to a free day
+        days = list(days)
+        days[k] = day
+        prev = day
         mt.append(w.ids.allocate_many(Kind.MATCH, n), comp_id=comp, season=season, round=rnd, day=days[k], home=h, away=a,
                   hg=0, ag=0, status=0, hrow=-1, arow=-1, tie=ties, leg=k + 1, legs=legs, neutral=1 if neutral else 0)
         rt.add_pending(np.arange(m0, mt.n), np.full(n, days[k]))
         rt.register_ties(comp, season, rnd, ties, np.arange(m0, mt.n))
         last = max(last, days[k])
     return last
+
+
+def assocs_with_active_cups(w) -> set:
+    cu, ct = w.tables["cups"], w.tables["comps"]
+    if not cu.n:
+        return set()
+    act = cu.col("comp_id")[cu.col("state") == 0]
+    if not len(act):
+        return set()
+    rows = np.searchsorted(ct.ids(), act) if False else [ct.row(int(c)) for c in act]
+    return {int(ct.cols["assoc_id"][r]) for r in rows}
 
 
 def cup_last_day(base: int, rounds: int, entrants: int, fmt: KnockoutFormat) -> int:
@@ -242,7 +260,7 @@ def advance_cups(w, rt) -> None:
         pairs, _ = draw_round(rng, field, np.zeros(len(field), dtype=np.int64), False, len(field))
         nxt = rnd + 1
         legs = fmt.legs_for(nxt - 1, rounds, int(cups.cols["entrants"][ci]))
-        base = int(cups.cols["base_day"][ci]) + ROUND_GAP * (nxt - 1)
+        base = max(int(cups.cols["base_day"][ci]) + ROUND_GAP * (nxt - 1), today + 6)
         last = _append_matches(w, rt, comp, season, nxt, [base + 7 * k for k in range(legs)], pairs, legs, fmt.neutral_for(nxt - 1, rounds))
         cups.cols["cur_round"][ci], cups.cols["round_last"][ci] = nxt, last
         w.log_event("CupRoundDrawn", {"comp_id": comp, "season": season, "round": nxt, "name": round_name(nxt - 1, rounds), "ties": int(len(pairs)), "legs": legs})
