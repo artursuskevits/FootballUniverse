@@ -9,6 +9,7 @@ from ..ids import IdAllocator, Kind, kinds_of, seq_of
 from ..persistence import new_world
 from ..state import ACTIVE, ROLE_PLAYER, ROLE_STAFF
 from .catalog import Catalog
+from .structure import populate_structure
 
 _POS = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
 
@@ -17,7 +18,7 @@ def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026):
     w = new_world(seed, ymd_to_day(start_year, 7, 1))
     rng = w.rng.get("worldgen")
     today = w.calendar.today
-    clubs = cat.conn.execute("SELECT id, assoc_id, name, reputation FROM clubs ORDER BY id").fetchall()
+    clubs = cat.conn.execute("SELECT id, assoc_id, name, reputation, competition_id FROM clubs ORDER BY id").fetchall()
     persons = cat.conn.execute("SELECT id, name, birth_day, nation_assoc_id, role, position, club_id FROM persons ORDER BY id").fetchall()
     ids = [r[0] for r in clubs] + [r[0] for r in persons]
     counters: dict = {}
@@ -31,7 +32,8 @@ def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026):
         cid = np.array([r[0] for r in clubs], dtype=np.int64)
         rep = np.array([r[3] for r in clubs], dtype=np.int64)
         w.tables["clubs"].append(cid, assoc_id=np.array([r[1] for r in clubs], dtype=np.int64), balance=rep * 150_000,
-                                 reputation=rep, founded_day=today - 365 * 60, alive=1, name=[r[2] for r in clubs])
+                                 reputation=rep, founded_day=today - 365 * 60, alive=1,
+                                 comp_id=np.array([r[4] or 0 for r in clubs], dtype=np.int64), name=[r[2] for r in clubs])
     if persons:
         pid = np.array([r[0] for r in persons], dtype=np.int64)
         club_rep = {r[0]: r[3] for r in clubs}
@@ -44,6 +46,7 @@ def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026):
             role=np.array([ROLE_STAFF if r[4] == "staff" else ROLE_PLAYER for r in persons], dtype=np.int8),
             position=np.array([_POS.get(r[5], 4) for r in persons], dtype=np.int8),
             staff_role=np.array([1 if r[4] == "staff" else 0 for r in persons], dtype=np.int8), name=[r[1] for r in persons])
+    populate_structure(w, cat)
     w.log_event("WorldLoadedFromCatalog", {"clubs": len(clubs), "persons": len(persons)})
     srcs = sorted({r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons")})
     w.meta["data_origin"] = "synthetic" if srcs and all(x.startswith("synthetic") for x in srcs) else "imported:" + ",".join(srcs)

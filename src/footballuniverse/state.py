@@ -18,8 +18,10 @@ SCHEMA_VERSION = 1
 class EntityTable:
     """Struct-of-arrays table. Rows are append-only: entities are never removed, only flagged (stable ids, history)."""
 
-    def __init__(self, name: str, kind: Kind, columns: dict, str_columns: tuple = (), hidden: tuple = ()):
+    def __init__(self, name: str, kind: Kind, columns: dict, str_columns: tuple = (), hidden: tuple = (),
+                 indexed: bool = True):
         self.name, self.kind = name, kind
+        self.indexed = indexed
         self.dtypes = {k: np.dtype(v) for k, v in columns.items()}
         self.hidden = frozenset(hidden)
         self.n = 0
@@ -46,9 +48,10 @@ class EntityTable:
         m = len(ids)
         self._grow(self.n + m)
         s = slice(self.n, self.n + m)
-        for i, e in enumerate(ids.tolist()):
-            if e in self._row:
-                raise ValueError(f"duplicate id {e} in {self.name}")
+        if self.indexed:
+            for e in ids.tolist():
+                if e in self._row:
+                    raise ValueError(f"duplicate id {e} in {self.name}")
         self.id[s] = ids
         for k in self.dtypes:
             if k in values:
@@ -58,8 +61,9 @@ class EntityTable:
             if len(v) != m:
                 raise ValueError("string column length mismatch")
             self.str_cols[k].extend(str(x) for x in v)
-        for i, e in enumerate(ids.tolist()):
-            self._row[e] = self.n + i
+        if self.indexed:
+            for i, e in enumerate(ids.tolist()):
+                self._row[e] = self.n + i
         self.n += m
         return s
 
@@ -95,7 +99,7 @@ class EntityTable:
         for k in self.cols:
             self.cols[k][:len(ids)] = arrs[f"{self.name}.{k}"]
         self.str_cols = {k: list(strs.get(f"{self.name}.{k}", [])) for k in self.str_cols}
-        self._row = {int(e): i for i, e in enumerate(ids.tolist())}
+        self._row = {int(e): i for i, e in enumerate(ids.tolist())} if self.indexed else {}
         self.n = len(ids)
 
     def feed_hash(self, h) -> None:
@@ -117,9 +121,29 @@ POSITIONS = ("GK", "DEF", "MID", "FWD", "")   # index 4 = not applicable (staff)
 
 def make_tables() -> dict:
     return {
+        "confeds": EntityTable("confeds", Kind.CONFEDERATION, {}, str_columns=("code", "name")),
+        "assocs": EntityTable("assocs", Kind.ASSOCIATION,
+                              {"confed_id": "i8", "strength": "f4", "start_month": "i1", "start_offset": "i2",
+                               "next_start": "i4", "season_year": "i2", "state": "i1", "season_end": "i4"},
+                              str_columns=("code", "name")),
+        "comps": EntityTable("comps", Kind.COMPETITION,
+                             {"assoc_id": "i8", "confed_id": "i8", "tier": "i1", "kind": "i1", "strength": "f4"},
+                             str_columns=("name",)),
+        "matches": EntityTable("matches", Kind.MATCH,
+                               {"comp_id": "i8", "season": "i2", "round": "i2", "day": "i4", "home": "i8", "away": "i8",
+                                "hg": "i1", "ag": "i1", "status": "i1", "hrow": "i4", "arow": "i4"}, indexed=False),
+        "standings": EntityTable("standings", Kind.RECORD,
+                                 {"comp_id": "i8", "season": "i2", "club_id": "i8", "played": "i2", "won": "i2",
+                                  "drawn": "i2", "lost": "i2", "gf": "i2", "ga": "i2", "pts": "i2"}, indexed=False),
+        "pstats": EntityTable("pstats", Kind.RECORD,
+                              {"person_id": "i8", "club_id": "i8", "comp_id": "i8", "season": "i2", "apps": "i2",
+                               "minutes": "i4", "goals": "i2", "assists": "i2"}, indexed=False),
+        "season_results": EntityTable("season_results", Kind.RECORD,
+                                      {"comp_id": "i8", "season": "i2", "club_id": "i8", "pos": "i2", "pts": "i2",
+                                       "gf": "i2", "ga": "i2", "move": "i1"}, indexed=False),
         "clubs": EntityTable("clubs", Kind.CLUB,
                              {"assoc_id": "i8", "balance": "i8", "reputation": "i2", "founded_day": "i4",
-                              "alive": "i1"}, str_columns=("name",)),
+                              "alive": "i1", "comp_id": "i8"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
                                 "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1"},
@@ -140,6 +164,8 @@ class World:
         self.meta = {}
         self.poisoned = False
         self.day_counter = 0
+        self.version = 0      # bumped whenever squads/abilities/clubs change; invalidates derived caches (not saved)
+        self.rt = None        # competition runtime caches (derived, rebuilt after load)
 
     def log_event(self, etype: str, payload: dict | None = None):
         return self.events.append(self.calendar.today, etype, payload)

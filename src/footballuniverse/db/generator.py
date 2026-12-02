@@ -16,6 +16,7 @@ from ..persistence import new_world
 from ..state import ACTIVE, ROLE_PLAYER, ROLE_STAFF, World
 from . import refdata
 from .catalog import Catalog
+from .structure import populate_structure
 
 SYNTH_SOURCE = "synthetic:v1"
 
@@ -133,7 +134,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
         club_rows.append((int(club_ids_all[c]), int(assoc_ids[club_assoc[c]]), int(club_comp[c]), nm, int(rep[c]), SYNTH_SOURCE))
     cat.insert_clubs(club_rows)
     w.tables["clubs"].append(club_ids_all, assoc_id=assoc_ids[club_assoc], balance=rep * 150_000, reputation=rep,
-                             founded_day=today - 365 * 60, alive=1, name=[r[3] for r in club_rows])
+                             founded_day=today - 365 * 60, alive=1, comp_id=club_comp, name=[r[3] for r in club_rows])
 
     # --- players + one manager per club
     n_p = tc * sq
@@ -174,6 +175,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
         + [int(x) for x in pids] + [int(x) for x in mids]
     cat.insert_provenance([(e, "*", SYNTH_SOURCE, stamp, "generated-internal", 1.0, f"seed={seed}") for e in ent])
 
+    populate_structure(w, cat)
     w.log_event("WorldGenerated", {"scale": scale, "seed": seed, "associations": n_a, "clubs": tc, "persons": n_p + tc})
     w.meta["data_origin"] = "synthetic"
     w.meta["generator"] = {"name": "synthetic", "version": 1, "scale": scale, "seed": seed, "clubs": tc, "squad": sq}

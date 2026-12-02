@@ -15,6 +15,7 @@ api = ["fastapi", "uvicorn"]
 
 [project.scripts]
 fu-run = "footballuniverse.runner:main"
+fu-serve = "footballuniverse.api.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

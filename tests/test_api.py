@@ -1,0 +1,160 @@
+import json
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from footballuniverse.api.app import create_app
+
+
+@pytest.fixture()
+def client(tmp_path):
+    app = create_app(tmp_path / "saves", static_dir=tmp_path / "nostatic")
+    with TestClient(app) as c:
+        yield c
+
+
+def advance(client, days, timeout=120):
+    r = client.post("/api/time/advance", json={"days": days})
+    assert r.status_code == 200, r.text
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        j = client.get("/api/time/job").json()
+        if j["state"] != "running":
+            return j
+        time.sleep(0.05)
+    raise TimeoutError
+
+
+def new_world(client, scale="small", seed=3):
+    r = client.post("/api/world/new", json={"scale": scale, "seed": seed})
+    assert r.status_code == 200, r.text
+
+
+def test_no_world_is_reported(client):
+    s = client.get("/api/status").json()
+    assert s["loaded"] is False and "small" in s["scales"]
+    assert client.get("/api/overview").status_code == 409
+
+
+def test_full_navigation_confederation_to_player(client):
+    new_world(client)
+    ov = client.get("/api/overview").json()
+    assert ov["counts"]["associations"] == 211 and ov["data_origin"] == "synthetic"
+    confs = client.get("/api/confederations").json()
+    assert len(confs) == 6 and sum(c["associations"] for c in confs) == 211
+    uefa = next(c for c in confs if c["code"] == "UEFA")
+    assocs = client.get("/api/associations", params={"confed": uefa["id"], "size": 100}).json()
+    assert assocs["total"] == 55
+    a = client.get(f"/api/associations/{assocs['rows'][0]['id']}").json()
+    assert a["competitions"] and a["national_team"]["implemented"] is False
+    league = next(c for c in a["competitions"] if c["kind"] == "league")
+    advance(client, 400)
+    comp = client.get(f"/api/competitions/{league['id']}").json()
+    assert comp["simulated"] is True
+    st = client.get(f"/api/competitions/{league['id']}/standings").json()
+    clubs = client.get("/api/clubs", params={"comp": league["id"]}).json()
+    assert len(st["rows"]) == clubs["total"] > 0
+    club_id = st["rows"][0]["club_id"]
+    cp = client.get(f"/api/clubs/{club_id}").json()
+    assert cp["staff"] and cp["finance"]["implemented"] is False
+    squad = client.get(f"/api/clubs/{club_id}/squad").json()["rows"]
+    assert len(squad) >= 14
+    pid = squad[0]["id"]
+    pp = client.get(f"/api/persons/{pid}").json()
+    assert pp["club_id"] == club_id and pp["scouting"]["implemented"] is False
+    assert client.get(f"/api/persons/{cp['staff'][0]['id']}").json()["kind"] == "staff"
+    m = client.get(f"/api/competitions/{league['id']}/matches", params={"club": club_id}).json()
+    assert m["total"] > 0 and any(r["played"] for r in m["rows"])
+
+
+def test_hidden_attributes_never_leak(client):
+    new_world(client)
+    advance(client, 200)
+    blob = []
+    for url in ("/api/players?size=100", "/api/clubs", "/api/overview", "/api/staff"):
+        blob.append(client.get(url).text)
+    squad_club = client.get("/api/players?size=1").json()["rows"][0]["club_id"]
+    blob.append(client.get(f"/api/clubs/{squad_club}/squad").text)
+    pid = client.get("/api/players?size=1").json()["rows"][0]["id"]
+    blob.append(client.get(f"/api/persons/{pid}").text)
+    blob.append(client.get("/api/search?q=ba").text)
+    text = " ".join(blob).lower()
+    for forbidden in ("potential", '"ability"', "true_ability", "hidden"):
+        assert forbidden not in text
+    for bad_sort in ("ability", "potential", "hidden"):
+        assert client.get("/api/players", params={"sort": bad_sort}).status_code == 400
+    assert client.get("/api/players", params={"ability_min": 150}).json()["total"] == \
+        client.get("/api/players").json()["total"]                       # unknown filter is ignored, never applied
+
+
+def test_perceived_rating_is_not_true_ability(client):
+    new_world(client)
+    world = client.app.state.session.world
+    import numpy as np
+    from footballuniverse.api.queries import perceived_rating
+    pt = world.tables["persons"]
+    ab = pt.col("ability")
+    pr = perceived_rating(pt.ids(), ab)
+    err = np.abs(pr - np.clip(np.rint(ab / 10.0), 1, 20))
+    assert err.max() <= 4 and err.mean() > 0.5                          # noisy by construction
+
+
+def test_server_side_pagination_filters_sorting(client):
+    new_world(client, "small")
+    tot = client.get("/api/players", params={"size": 25}).json()
+    assert len(tot["rows"]) == 25 and tot["total"] > 20000
+    assert client.get("/api/players", params={"size": 1000}).json()["size"] == 100       # capped
+    p2 = client.get("/api/players", params={"size": 25, "page": 2}).json()
+    assert {r["id"] for r in tot["rows"]}.isdisjoint({r["id"] for r in p2["rows"]})
+    names = [r["name"].lower() for r in tot["rows"]]
+    assert names == sorted(names)
+    old = client.get("/api/players", params={"sort": "age", "order": "desc", "size": 10}).json()["rows"]
+    assert [r["age"] for r in old] == sorted((r["age"] for r in old), reverse=True)
+    f = client.get("/api/players", params={"position": "GK", "age_min": 30, "age_max": 34, "size": 100}).json()
+    assert f["total"] > 0 and all(r["position"] == "GK" and 30 <= r["age"] <= 34 for r in f["rows"])
+    s = client.get("/api/players", params={"q": tot["rows"][0]["name"][:6], "size": 100}).json()
+    assert s["total"] >= 1
+    n = client.get("/api/players", params={"nation": tot["rows"][0]["nation_id"], "size": 100}).json()
+    assert all(r["nation_id"] == tot["rows"][0]["nation_id"] for r in n["rows"])
+    assert client.get("/api/players", params={"position": "XX"}).status_code == 400
+    sr = client.get("/api/search", params={"q": "Cup"}).json()
+    assert any(g["type"] == "competition" for g in sr["groups"])
+    assert client.get("/api/search", params={"q": "a"}).json()["groups"] == []
+
+
+def test_time_advance_progress_and_consistency(client):
+    new_world(client, "tiny")
+    d0 = client.get("/api/status").json()["date"]
+    j = advance(client, 300)
+    assert j["state"] == "done" and j["done"] == 300 and j["matches"] > 0
+    assert client.get("/api/status").json()["date"] != d0
+    h = client.get("/api/health").json()
+    assert h["violations"] == []
+    assert client.post("/api/time/advance", json={"days": 0}).status_code == 400
+    assert client.post("/api/time/advance", json={"days": 9999}).status_code == 400
+
+
+def test_save_load_roundtrip_through_api(client):
+    new_world(client, "tiny", seed=5)
+    advance(client, 250)
+    h1 = client.get("/api/health").json()["state_hash"]
+    assert client.post("/api/world/save", json={"name": "slot1"}).status_code == 200
+    advance(client, 20)
+    assert client.get("/api/health").json()["state_hash"] != h1
+    r = client.post("/api/world/load", json={"name": "slot1"}).json()
+    assert r["hash"] == h1 and client.get("/api/health").json()["state_hash"] == h1
+    assert [s["name"] for s in client.get("/api/saves").json()["saves"]] == ["slot1"]
+    assert client.post("/api/world/save", json={"name": "../evil"}).status_code == 400
+    assert client.post("/api/world/load", json={"name": "missing"}).status_code == 422
+
+
+def test_unimplemented_mechanics_are_labelled(client):
+    new_world(client, "tiny")
+    a = client.get("/api/associations?size=1").json()["rows"][0]["id"]
+    comps = client.get(f"/api/associations/{a}").json()["competitions"]
+    cup = next(c for c in comps if c["kind"] == "cup")
+    assert cup["simulated"] is False
+    cp = client.get(f"/api/competitions/{cup['id']}").json()
+    assert "not simulated" in cp["note"]
+    assert client.get(f"/api/competitions/{cup['id']}/standings").json()["rows"] == []

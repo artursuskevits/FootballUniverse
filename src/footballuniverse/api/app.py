@@ -1,0 +1,280 @@
+"""FastAPI backend of the Football Browser. One live world per server process; all data comes from the simulation state."""
+from __future__ import annotations
+
+import os
+import re
+import threading
+import time
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from ..db.generator import SCALES, generate_world
+from ..invariants import check_invariants
+from ..persistence import SaveError, WorldLocked, list_snapshots, load_world, save_world
+from ..sim import Simulation
+from . import queries as Q
+
+_NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,40}$")
+MAX_ADVANCE_DAYS = 400
+
+
+class NewWorld(BaseModel):
+    scale: str = "tiny"
+    seed: int = 1
+    name: str = ""
+
+
+class NameBody(BaseModel):
+    name: str
+
+
+class AdvanceBody(BaseModel):
+    days: int = 1
+
+
+class Session:
+    def __init__(self, saves_dir: Path):
+        self.saves = Path(saves_dir)
+        self.world = None
+        self.sim = None
+        self.views = None
+        self.name = ""
+        self.lock = threading.RLock()
+        self.job: dict | None = None
+        self.last_error = ""
+
+    def need_world(self):
+        if self.world is None:
+            raise HTTPException(409, "No world loaded. Create or load one first.")
+        return self.world
+
+    def set_world(self, w, name: str):
+        self.world, self.sim, self.views, self.name = w, Simulation(w), Q.Views(w), name
+
+
+def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | None = None) -> FastAPI:
+    sess = Session(Path(saves_dir or os.environ.get("FU_SAVES", "saves")))
+    app = FastAPI(title="Football Universe", version="0.2")
+    app.state.session = sess
+
+    def guarded(fn):
+        try:
+            with sess.lock:
+                return fn()
+        except Q.BadRequest as e:
+            raise HTTPException(400, str(e))
+        except KeyError as e:
+            raise HTTPException(404, f"not found: {e.args[0]}")
+
+    def w():
+        return sess.need_world()
+
+    # ---------------------------------------------------------------- world lifecycle
+    @app.get("/api/status")
+    def status():
+        job = dict(sess.job) if sess.job else None
+        if sess.world is None:
+            return {"loaded": False, "scales": {k: {"clubs": v[0], "players_per_club": v[1], "approx_persons": v[0] * (v[1] + 1)} for k, v in SCALES.items()},
+                    "saves": _saves(sess), "job": job}
+        return {"loaded": True, "name": sess.name, **guarded(lambda: Q.world_status(sess.world)), "job": job, "saves": _saves(sess)}
+
+    @app.post("/api/world/new")
+    def new_world(body: NewWorld):
+        if body.scale not in SCALES:
+            raise HTTPException(400, f"scale must be one of {sorted(SCALES)}")
+        if sess.job and sess.job["state"] == "running":
+            raise HTTPException(409, "time is being advanced")
+        t0 = time.perf_counter()
+        with sess.lock:
+            world, _cat = generate_world(body.scale, seed=body.seed)
+            sess.set_world(world, body.name or f"{body.scale}-{body.seed}")
+        return {"ok": True, "seconds": round(time.perf_counter() - t0, 2), "name": sess.name}
+
+    @app.post("/api/world/save")
+    def save(body: NameBody):
+        if not _NAME_RE.match(body.name):
+            raise HTTPException(400, "name: letters, digits, _ and - only (max 40)")
+        world = w()
+        if sess.job and sess.job["state"] == "running":
+            raise HTTPException(409, "wait until time advance finishes (saves happen at day boundaries)")
+        t0 = time.perf_counter()
+        try:
+            with sess.lock:
+                snap = save_world(world, sess.saves / body.name)
+                sess.name = body.name
+        except WorldLocked as e:
+            raise HTTPException(423, str(e))
+        except SaveError as e:
+            raise HTTPException(500, str(e))
+        return {"ok": True, "snapshot": snap, "seconds": round(time.perf_counter() - t0, 2)}
+
+    @app.post("/api/world/load")
+    def load(body: NameBody):
+        if not _NAME_RE.match(body.name):
+            raise HTTPException(400, "bad name")
+        if sess.job and sess.job["state"] == "running":
+            raise HTTPException(409, "time is being advanced")
+        t0 = time.perf_counter()
+        try:
+            with sess.lock:
+                world, snap = load_world(sess.saves / body.name)
+                sess.set_world(world, body.name)
+        except SaveError as e:
+            raise HTTPException(422, str(e))
+        return {"ok": True, "snapshot": snap, "seconds": round(time.perf_counter() - t0, 2), "hash": world.state_hash()}
+
+    @app.get("/api/saves")
+    def saves():
+        return {"saves": _saves(sess)}
+
+    # ---------------------------------------------------------------- time
+    @app.post("/api/time/advance")
+    def advance(body: AdvanceBody):
+        world = w()
+        if not 1 <= body.days <= MAX_ADVANCE_DAYS:
+            raise HTTPException(400, f"days must be 1..{MAX_ADVANCE_DAYS}")
+        if sess.job and sess.job["state"] == "running":
+            raise HTTPException(409, "already advancing")
+        job = {"state": "running", "total": body.days, "done": 0, "started": time.time(), "from": Q.format_day(world.calendar.today),
+               "date": Q.format_day(world.calendar.today), "matches": 0, "error": ""}
+        sess.job = job
+
+        def run():
+            try:
+                m0 = int((world.tables["matches"].col("status") == 1).sum())
+                for i in range(body.days):
+                    with sess.lock:
+                        sess.sim.step_day()
+                    job["done"] = i + 1
+                    job["date"] = Q.format_day(world.calendar.today)
+                    time.sleep(0.002)          # RLock is not fair: let readers (UI polls) in between days
+                with sess.lock:
+                    job["matches"] = int((world.tables["matches"].col("status") == 1).sum()) - m0
+                job["state"] = "done"
+            except BaseException as e:      # surfaced to the UI; the world is poisoned and must be reloaded
+                job["state"] = "failed"
+                job["error"] = f"{type(e).__name__}: {e}"
+            job["elapsed"] = round(time.time() - job["started"], 2)
+
+        threading.Thread(target=run, daemon=True).start()
+        return job
+
+    @app.get("/api/time/job")
+    def get_job():
+        if sess.job:
+            sess.job["elapsed"] = sess.job.get("elapsed", round(time.time() - sess.job["started"], 2))
+        return sess.job or {"state": "idle"}
+
+    @app.get("/api/health")
+    def health():
+        world = w()
+        return {"violations": guarded(lambda: check_invariants(world)), "state_hash": world.state_hash()}
+
+    # ---------------------------------------------------------------- browser
+    @app.get("/api/overview")
+    def overview():
+        return guarded(lambda: Q.overview(w()))
+
+    @app.get("/api/confederations")
+    def confederations():
+        return guarded(lambda: Q.confederations(w()))
+
+    @app.get("/api/associations")
+    def associations(confed: int = 0, q: str = "", sort: str = "name", order: str = "asc", page: int = 1, size: int = 50):
+        return guarded(lambda: Q.associations(w(), confed, q, sort, order, page, size))
+
+    @app.get("/api/associations/{aid}")
+    def association(aid: int):
+        return guarded(lambda: Q.association_profile(w(), aid))
+
+    @app.get("/api/competitions/{cid}")
+    def competition(cid: int):
+        return guarded(lambda: Q.competition_profile(w(), cid))
+
+    @app.get("/api/competitions/{cid}/standings")
+    def comp_standings(cid: int, season: int | None = None):
+        return guarded(lambda: Q.standings(w(), cid, season))
+
+    @app.get("/api/competitions/{cid}/matches")
+    def comp_matches(cid: int, season: int | None = None, round: int = 0, club: int = 0, page: int = 1, size: int = 50):
+        return guarded(lambda: Q.matches(w(), cid, season, round, club, page, size))
+
+    @app.get("/api/competitions/{cid}/scorers")
+    def comp_scorers(cid: int, season: int | None = None):
+        return guarded(lambda: Q.scorers(w(), cid, season))
+
+    @app.get("/api/clubs")
+    def clubs(assoc: int = 0, comp: int = 0, q: str = "", sort: str = "name", order: str = "asc", page: int = 1, size: int = 50):
+        return guarded(lambda: Q.clubs(w(), assoc, comp, q, sort, order, page, size))
+
+    @app.get("/api/clubs/{cid}")
+    def club(cid: int):
+        return guarded(lambda: Q.club_profile(w(), cid, sess.views))
+
+    @app.get("/api/clubs/{cid}/squad")
+    def club_squad(cid: int):
+        return guarded(lambda: {"rows": Q.squad(w(), cid, sess.views)})
+
+    @app.get("/api/players")
+    def players(q: str = "", nation: int = 0, confed: int = 0, club: int = 0, comp: int = 0, position: str = "",
+                age_min: int = 0, age_max: int = 0, perceived_min: int = 0, status: str = "active",
+                sort: str = "name", order: str = "asc", page: int = 1, size: int = 50):
+        return guarded(lambda: Q.players(w(), sess.views, q, nation, confed, club, comp, position, age_min, age_max,
+                                         perceived_min, status, sort, order, page, size))
+
+    @app.get("/api/staff")
+    def staff(q: str = "", club: int = 0, role: str = "", page: int = 1, size: int = 50):
+        return guarded(lambda: Q.staff(w(), q, club, role, page, size))
+
+    @app.get("/api/persons/{pid}")
+    def person(pid: int):
+        return guarded(lambda: Q.person_profile(w(), pid))
+
+    @app.get("/api/search")
+    def search(q: str = Query("", max_length=80)):
+        return guarded(lambda: Q.search(w(), sess.views, q))
+
+    # ---------------------------------------------------------------- frontend
+    sd = Path(static_dir) if static_dir else Path(__file__).resolve().parents[3] / "web" / "dist"
+    if sd.is_dir():
+        app.mount("/assets", StaticFiles(directory=sd / "assets"), name="assets")
+
+        @app.get("/{path:path}")
+        def spa(path: str):
+            f = sd / path
+            if path and f.is_file() and sd in f.resolve().parents:
+                return FileResponse(f)
+            return FileResponse(sd / "index.html")
+    return app
+
+
+def _saves(sess: Session) -> list:
+    out = []
+    if sess.saves.is_dir():
+        for d in sorted(sess.saves.iterdir()):
+            if d.is_dir() and list_snapshots(d):
+                out.append({"name": d.name, "snapshots": len(list_snapshots(d)), "modified": time.strftime("%Y-%m-%d %H:%M", time.localtime(d.stat().st_mtime))})
+    return out
+
+
+app = create_app()
+
+
+def main(argv=None) -> int:
+    import argparse
+    import uvicorn
+    ap = argparse.ArgumentParser(prog="fu-serve", description="Football Universe: API + Football Browser")
+    ap.add_argument("--saves", default="saves")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8000)
+    a = ap.parse_args(argv)
+    uvicorn.run(create_app(a.saves), host=a.host, port=a.port, log_level="info")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

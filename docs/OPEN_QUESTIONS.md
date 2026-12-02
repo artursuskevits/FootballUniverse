@@ -40,6 +40,6 @@
 | Q29 (новый) | Платформа UI: веб в браузере / десктоп-оболочка / движок. Влияет на границу ядро↔UI | Нет, но до начала UI |
 
 ## Phase 1B additions
-- Q-1B-1: reconcile `db/refdata.py` against the official FIFA member list (list built from memory; 1 entry, New Caledonia, flagged `unverified` to reach 211).
+- Q-1B-1 (RESOLVED in 1C: list replaced by the official FIFA catalog, 211 members incl. New Caledonia; fifa_members.txt): reconcile `db/refdata.py` against the official FIFA member list (list built from memory; 1 entry, New Caledonia, flagged `unverified` to reach 211).
 - Q-1B-2: Sofascore and Transfermarkt Terms of Use are unreadable; need owner decision before any network pilot.
 - Q-1B-3: Sofascore squads/player/stat endpoints unverified (see DATA_SOURCES.md).

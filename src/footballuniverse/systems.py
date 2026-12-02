@@ -96,6 +96,7 @@ def sys_development(world: World) -> None:
     """Monthly: ability moves toward potential while young, declines after ~30."""
     if world.calendar.date.day != 1:
         return
+    world.version += 1
     t = world.tables["persons"]
     act = np.nonzero((t.col("status") == ACTIVE) & (t.col("role") == ROLE_PLAYER))[0]
     if not len(act):
@@ -163,6 +164,7 @@ def sys_season_rollover(world: World) -> None:
     """Jul 1: aging retirements and youth intake. Retired persons keep their ids and rows forever."""
     if not _is_season_rollover(world.calendar.today):
         return
+    world.version += 1
     pt, ct = world.tables["persons"], world.tables["clubs"]
     rng = world.rng.get("retirement")
     # players retire from playing by the player ageing curve and become FORMER players (identity and history kept)
@@ -204,4 +206,6 @@ def sys_season_rollover(world: World) -> None:
         world.log_event("YouthIntake", {"club_id": int(ct.id[r]), "person_ids": ids})
 
 
-SYSTEMS = (sys_development, sys_finance, sys_season_rollover)
+from .competitions import sys_competitions  # noqa: E402
+
+SYSTEMS = (sys_competitions, sys_development, sys_finance, sys_season_rollover)

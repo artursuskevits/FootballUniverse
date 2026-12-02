@@ -52,4 +52,6 @@ class CommandBus:
                 self.rejected.append((cmd, str(e)))
                 world.log_event("CommandRejected", {"type": cmd.type, "issuer": cmd.issuer, "reason": str(e)})
                 results.append(None)
+        if queue:
+            world.version += 1
         return results

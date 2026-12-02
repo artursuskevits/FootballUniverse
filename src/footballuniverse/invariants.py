@@ -19,12 +19,12 @@ def check_invariants(w: World) -> list:
             v.append(f"{t.name}: id of wrong kind")
         if len(ids):
             nxt = w.ids.next_seq(t.kind)
-            if int(max(seq_of(i) for i in ids.tolist())) >= nxt:
+            if int((ids & ((1 << 48) - 1)).max()) >= nxt:
                 v.append(f"{t.name}: id at/above allocator counter (reuse risk)")
         for k, lst in t.str_cols.items():
             if len(lst) != t.n:
                 v.append(f"{t.name}.{k}: string column length {len(lst)} != {t.n}")
-        if len(t._row) != t.n:
+        if t.indexed and len(t._row) != t.n:
             v.append(f"{t.name}: row index size mismatch")
     if pt.n:
         st, club = pt.col("status"), pt.col("club_id")
@@ -62,6 +62,8 @@ def check_invariants(w: World) -> list:
         mc = club[mg]
         if len(np.unique(mc)) != len(mc):
             v.append("clubs: more than one active manager")
+    from .competition_checks import check_competition_consistency
+    v.extend(check_competition_consistency(w))
     if w.events.last_seq < 0:
         v.append("events: negative sequence")
     return v

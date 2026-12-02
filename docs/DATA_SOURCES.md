@@ -35,3 +35,9 @@ weighted by minutes. Hidden potential is never derived here. Real calibration ne
 ## Provenance
 Catalog table `provenance(entity_id, field, source, retrieved_at, license, confidence, raw_ref)`; synthetic records are
 `synthetic:v1`, legacy imports `legacy:transfermarkt-derived` with license `unverified` (birth date flagged as estimated from age).
+
+## Terms of service finding (2026-12-02, supplied by the project owner)
+Both Transfermarkt (`/intern/anb`) and Sofascore (terms and conditions) restrict automated collection. Consequences:
+- No scraping or unofficial-API calls are made; `NetworkTransport` stays disabled; adapters work only on files supplied offline.
+- Real data requires a permitted route: a licensed data feed/API agreement, or openly licensed datasets (to be researched; check licence per dataset).
+- World creation never depends on imports: the synthetic generator (`meta data_origin = synthetic`) is the default and is labelled as such in the UI.

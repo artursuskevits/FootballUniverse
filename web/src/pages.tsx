@@ -1,0 +1,383 @@
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { api, J, useApi } from "./api";
+import {
+  AssocLink, Card, ClubLink, Col, CompLink, fmt, Loading, MONTHS, NotImplemented, PlayerLink, Rating, ServerTable,
+  Tabs, useTable, useWorld,
+} from "./ui";
+
+// ------------------------------------------------------------------------------------------------ world setup
+export function Setup() {
+  const { status, refresh } = useWorld();
+  const [scale, setScale] = useState("small");
+  const [seed, setSeed] = useState(1);
+  const [busy, setBusy] = useState("");
+  const [err, setErr] = useState("");
+  const nav = useNavigate();
+  const scales: J = status?.scales ?? {};
+  const create = async () => {
+    setBusy("Generating world…"); setErr("");
+    try { await api("/api/world/new", { body: { scale, seed } }); refresh(); nav("/"); }
+    catch (e: J) { setErr(e.message); } finally { setBusy(""); }
+  };
+  const load = async (name: string) => {
+    setBusy(`Loading ${name}…`); setErr("");
+    try { await api("/api/world/load", { body: { name } }); refresh(); nav("/"); }
+    catch (e: J) { setErr(e.message); } finally { setBusy(""); }
+  };
+  return (
+    <div className="grid2">
+      <Card title="New world">
+        <p className="muted">All players, clubs and competitions are <b>synthetic</b>: generated for development, not real people.</p>
+        <label>Database size
+          <select value={scale} onChange={(e) => setScale(e.target.value)}>
+            {Object.entries(scales).map(([k, v]: [string, J]) => (
+              <option key={k} value={k}>{k} — {fmt(v.clubs)} clubs, ≈{fmt(v.approx_persons)} people</option>
+            ))}
+          </select>
+        </label>
+        <label>Seed
+          <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value))} />
+        </label>
+        <button className="primary" disabled={!!busy} onClick={create}>Create world</button>
+        {busy && <div className="muted pad">{busy}</div>}
+        {err && <div className="notice error">{err}</div>}
+      </Card>
+      <Card title="Saved worlds">
+        {(status?.saves ?? []).length === 0 && <div className="muted">No saves yet.</div>}
+        <table className="data">
+          <tbody>
+            {(status?.saves ?? []).map((s: J) => (
+              <tr key={s.name}><td>{s.name}</td><td className="muted">{s.modified}</td>
+                <td style={{ textAlign: "right" }}><button disabled={!!busy} onClick={() => load(s.name)}>Load</button></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ dashboard
+export function Home() {
+  const { tick } = useWorld();
+  const ov = useApi("/api/overview", undefined, [tick]);
+  const confs = useApi("/api/confederations", undefined, []);
+  const o = ov.data;
+  return (
+    <div>
+      <h1>Football world</h1>
+      <Loading error={ov.error} />
+      {o && (
+        <>
+          {o.data_origin === "synthetic" && (
+            <div className="notice warn">Synthetic world: names, ratings and clubs are generated, not real data.</div>
+          )}
+          <div className="stats">
+            {[["Date", o.date], ["Associations", o.counts.associations], ["Competitions", o.counts.competitions], ["Clubs", fmt(o.counts.clubs)],
+              ["Active players", fmt(o.counts.players_active)], ["Matches played", fmt(o.counts.matches_played)],
+              ["Matches scheduled", fmt(o.counts.matches_scheduled)], ["Matches today", fmt(o.matches_today)],
+              ["Associations in season", `${o.associations_in_season} / ${o.counts.associations}`]].map(([k, v]) => (
+              <div className="stat" key={k as string}><div className="v">{v as string}</div><div className="k">{k}</div></div>
+            ))}
+          </div>
+          <div className="grid2">
+            <Card title="Confederations">
+              <table className="data"><thead><tr><th>Confederation</th><th style={{ textAlign: "right" }}>Associations</th><th style={{ textAlign: "right" }}>Clubs</th></tr></thead>
+                <tbody>
+                  {(confs.data ?? []).map((c: J) => (
+                    <tr key={c.id}><td><Link to={`/confederation/${c.id}`}><b>{c.code}</b></Link> <span className="muted">{c.name}</span></td>
+                      <td style={{ textAlign: "right" }}>{c.associations}</td><td style={{ textAlign: "right" }}>{fmt(c.clubs)}</td></tr>
+                  ))}
+                </tbody></table>
+            </Card>
+            <Card title="Latest champions">
+              {o.recent_champions.length === 0
+                ? <div className="muted">No season has finished yet. Advance time to play the first seasons.</div>
+                : <table className="data"><tbody>
+                    {o.recent_champions.map((c: J, i: number) => (
+                      <tr key={i}><td><CompLink id={c.competition_id} name={c.competition} /></td><td className="muted">{c.label}</td>
+                        <td><ClubLink id={c.champion_id} name={c.champion} /></td><td style={{ textAlign: "right" }}>{c.points} pts</td></tr>
+                    ))}
+                  </tbody></table>}
+            </Card>
+          </div>
+          <Card title="Status of the simulation">
+            <ul className="plain">{o.notes.map((n: string) => <li key={n}>{n}</li>)}</ul>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ associations
+export function Associations() {
+  const { id } = useParams();
+  const confed = Number(id ?? 0);
+  const [q, setQ] = useState("");
+  const t = useTable("name");
+  const confs = useApi("/api/confederations", undefined, []);
+  const title = confed ? (confs.data ?? []).find((c: J) => c.id === confed) : null;
+  const cols: Col[] = [
+    { key: "name", label: "Association", sort: "name", render: (r) => <AssocLink id={r.id} name={r.name} /> },
+    { key: "code", label: "Code", sort: "code", width: 70 },
+    { key: "confed", label: "Confederation", render: (r) => <Link to={`/confederation/${r.confed_id}`}>{r.confed}</Link> },
+    { key: "clubs", label: "Clubs", sort: "clubs", align: "right" },
+    { key: "state", label: "Season" },
+    { key: "next_start", label: "Next season starts" },
+  ];
+  return (
+    <div>
+      <h1>{title ? `${title.code} — ${title.name}` : "All national associations"}</h1>
+      <div className="toolbar"><input placeholder="Filter associations…" value={q} onChange={(e) => { setQ(e.target.value); t.reset(); }} /></div>
+      <ServerTable url="/api/associations" params={{ confed, q }} columns={cols} sort={t.sort} order={t.order} onSort={t.onSort}
+                   page={t.page} onPage={t.setPage} size={30} />
+    </div>
+  );
+}
+
+export function AssociationPage() {
+  const { id } = useParams();
+  const { tick } = useWorld();
+  const { data: a, error } = useApi(`/api/associations/${id}`, undefined, [tick]);
+  const [tab, setTab] = useState("Competitions");
+  const t = useTable("name");
+  if (!a) return <Loading error={error} loading />;
+  const cal = a.calendar;
+  return (
+    <div>
+      <div className="crumbs"><Link to="/associations">Associations</Link> / <Link to={`/confederation/${a.confed_id}`}>{a.confed}</Link></div>
+      <h1>{a.name} <span className="muted">{a.code}</span></h1>
+      <div className="stats">
+        <div className="stat"><div className="v">{cal.state}</div><div className="k">Season status</div></div>
+        <div className="stat"><div className="v">{MONTHS[cal.season_start_month]}</div><div className="k">Season starts (typical)</div></div>
+        <div className="stat"><div className="v">{cal.current_or_last_season ?? "—"}</div><div className="k">Current / last season</div></div>
+        <div className="stat"><div className="v">{cal.next_season_starts}</div><div className="k">Next season starts</div></div>
+        <div className="stat"><div className="v">{fmt(a.clubs)}</div><div className="k">Clubs</div></div>
+        <div className="stat"><div className="v">{fmt(a.players_of_nationality)}</div><div className="k">Active players (nationality)</div></div>
+      </div>
+      <Tabs tabs={["Competitions", "Clubs", "Players", "National team"]} active={tab} onChange={setTab} />
+      {tab === "Competitions" && (
+        <table className="data"><thead><tr><th>Competition</th><th>Type</th><th>Tier</th><th style={{ textAlign: "right" }}>Clubs</th><th>Simulation</th></tr></thead>
+          <tbody>{a.competitions.map((c: J) => (
+            <tr key={c.id}><td><CompLink id={c.id} name={c.name} /></td><td>{c.kind}</td><td>{c.tier}</td>
+              <td style={{ textAlign: "right" }}>{c.kind === "league" ? c.clubs : "—"}</td>
+              <td>{c.simulated ? <span className="pill ok">simulated</span> : <span className="pill todo">not implemented</span>}</td></tr>
+          ))}</tbody></table>
+      )}
+      {tab === "Clubs" && <ServerTable url="/api/clubs" params={{ assoc: a.id }} sort={t.sort} order={t.order} onSort={t.onSort}
+        page={t.page} onPage={t.setPage} columns={[
+          { key: "name", label: "Club", sort: "name", render: (r) => <ClubLink id={r.id} name={r.name} /> },
+          { key: "competition", label: "Competition", render: (r) => <CompLink id={r.comp_id} name={r.competition} /> },
+          { key: "reputation", label: "Reputation", sort: "reputation", align: "right" }]} />}
+      {tab === "Players" && <PlayerTable fixed={{ nation: a.id }} />}
+      {tab === "National team" && <NotImplemented>National teams, their squads and fixtures are planned for a later phase.</NotImplemented>}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ competition
+export function CompetitionPage() {
+  const { id } = useParams();
+  const { tick } = useWorld();
+  const { data: c, error } = useApi(`/api/competitions/${id}`, undefined, [tick]);
+  const [tab, setTab] = useState("Table");
+  const [season, setSeason] = useState<number | undefined>(undefined);
+  const [round, setRound] = useState(0);
+  const mt = useTable("name");
+  const standings = useApi(c?.simulated ? `/api/competitions/${id}/standings` : null, { season }, [tick]);
+  const scorers = useApi(c?.simulated && tab === "Top scorers" ? `/api/competitions/${id}/scorers` : null, { season }, [tick, tab]);
+  if (!c) return <Loading error={error} loading />;
+  const s = standings.data;
+  return (
+    <div>
+      <div className="crumbs"><AssocLink id={c.assoc_id} name={c.assoc} /></div>
+      <h1>{c.name} <span className="muted">tier {c.tier}</span></h1>
+      {!c.simulated ? <NotImplemented>{c.note}</NotImplemented> : (
+        <>
+          <div className="toolbar">
+            <label className="inline">Season
+              <select value={season ?? ""} onChange={(e) => { setSeason(e.target.value ? Number(e.target.value) : undefined); setRound(0); mt.reset(); }}>
+                <option value="">latest</option>
+                {c.seasons.map((x: J) => <option key={x.season} value={x.season}>{x.label}</option>)}
+              </select>
+            </label>
+            {s?.label && <span className="muted">Showing {s.label}</span>}
+          </div>
+          <Tabs tabs={["Table", "Matches", "Top scorers", "History"]} active={tab} onChange={setTab} />
+          {tab === "Table" && (s?.rows?.length ? (
+            <table className="data table-league"><thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead>
+              <tbody>{s.rows.map((r: J, i: number) => (
+                <tr key={r.club_id} className={i === 0 ? "first" : ""}><td>{r.pos}</td><td><ClubLink id={r.club_id} name={r.club} /></td>
+                  <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td><td><b>{r.pts}</b></td></tr>
+              ))}</tbody></table>
+          ) : <div className="muted pad">{s?.note ?? "Loading…"}</div>)}
+          {s?.rule && tab === "Table" && <div className="muted small">{s.rule}</div>}
+          {tab === "Matches" && (
+            <>
+              <div className="toolbar"><label className="inline">Round
+                <input type="number" min={0} max={s?.rounds ?? 0} value={round} onChange={(e) => { setRound(Number(e.target.value)); mt.reset(); }} /> <span className="muted">0 = all</span></label></div>
+              <ServerTable url={`/api/competitions/${id}/matches`} params={{ season: s?.season, round }} sort="" page={mt.page} onPage={mt.setPage} size={30}
+                columns={[{ key: "date", label: "Date", width: 110 }, { key: "round", label: "Rd", width: 50 },
+                  { key: "home", label: "Home", render: (r) => <ClubLink id={r.home_id} name={r.home} />, align: "right" },
+                  { key: "score", label: "Score", align: "center", width: 80, render: (r) => r.played ? <b>{r.hg} – {r.ag}</b> : <span className="muted">vs</span> },
+                  { key: "away", label: "Away", render: (r) => <ClubLink id={r.away_id} name={r.away} /> }]} />
+            </>
+          )}
+          {tab === "Top scorers" && (
+            <table className="data"><thead><tr><th>Player</th><th>Club</th><th>Apps</th><th>Goals</th><th>Assists</th></tr></thead>
+              <tbody>{(scorers.data?.rows ?? []).map((r: J) => (
+                <tr key={r.person_id}><td><PlayerLink id={r.person_id} name={r.name} /></td><td><ClubLink id={r.club_id} name={r.club} /></td>
+                  <td>{r.apps}</td><td><b>{r.goals}</b></td><td>{r.assists}</td></tr>))}
+                {scorers.data && scorers.data.rows.length === 0 && <tr><td colSpan={5} className="muted pad">No goals scored yet in this season.</td></tr>}
+              </tbody></table>
+          )}
+          {tab === "History" && (
+            c.champions.length === 0 ? <div className="muted pad">No completed seasons yet.</div> :
+              <table className="data"><thead><tr><th>Season</th><th>Champion</th><th style={{ textAlign: "right" }}>Points</th></tr></thead>
+                <tbody>{c.champions.map((h: J) => (
+                  <tr key={h.season}><td>{h.label}</td><td><ClubLink id={h.champion_id} name={h.champion} /></td><td style={{ textAlign: "right" }}>{h.points}</td></tr>))}</tbody></table>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ club
+export function ClubPage() {
+  const { id } = useParams();
+  const { tick } = useWorld();
+  const { data: c, error } = useApi(`/api/clubs/${id}`, undefined, [tick]);
+  const squad = useApi(`/api/clubs/${id}/squad`, undefined, [tick]);
+  const [sortKey, setSortKey] = useState("position");
+  if (!c) return <Loading error={error} loading />;
+  const order: J = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
+  const rows = [...(squad.data?.rows ?? [])].sort((a: J, b: J) =>
+    sortKey === "position" ? order[a.position] - order[b.position] || a.name.localeCompare(b.name)
+      : sortKey === "age" ? a.age - b.age : sortKey === "perceived" ? b.perceived - a.perceived : a.name.localeCompare(b.name));
+  return (
+    <div>
+      <div className="crumbs"><AssocLink id={c.assoc_id} name={c.assoc} /> / <CompLink id={c.comp_id} name={c.competition} /></div>
+      <h1>{c.name}</h1>
+      <div className="stats">
+        <div className="stat"><div className="v">{c.reputation}</div><div className="k">Reputation (1–99)</div></div>
+        {c.table?.row && <div className="stat"><div className="v">#{c.table.row.pos}</div><div className="k">{c.table.label} · {c.table.row.pts} pts</div></div>}
+        <div className="stat"><div className="v">{c.staff.find((s: J) => s.role === "Manager")?.name ?? "—"}</div><div className="k">Manager</div></div>
+        <div className="stat"><div className="v">{squad.data?.rows.length ?? "…"}</div><div className="k">Squad size</div></div>
+      </div>
+      <div className="grid2">
+        <Card title="Squad" right={<span className="muted small">Sort by </span>}>
+          <div className="toolbar">{["position", "name", "age", "perceived"].map((k) => (
+            <button key={k} className={sortKey === k ? "on" : ""} onClick={() => setSortKey(k)}>{k}</button>))}</div>
+          <table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Nation</th><th title="Public perceived rating">Rating</th><th>Apps</th><th>Goals</th><th>Ast</th></tr></thead>
+            <tbody>{rows.map((p: J) => (
+              <tr key={p.id}><td>{p.position}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td><td><AssocLink id={p.nation_id} name={p.nation} /></td>
+                <td><Rating value={p.perceived} /></td><td>{p.season_stats?.apps ?? "–"}</td><td>{p.season_stats?.goals ?? "–"}</td><td>{p.season_stats?.assists ?? "–"}</td></tr>))}</tbody></table>
+        </Card>
+        <div>
+          <Card title="Staff">
+            <table className="data"><tbody>{c.staff.map((s: J) => (
+              <tr key={s.id}><td><PlayerLink id={s.id} name={s.name} /></td><td>{s.role}</td><td>{s.age}</td></tr>))}</tbody></table>
+          </Card>
+          <Card title="Recent results">
+            {c.recent_matches.length === 0 ? <div className="muted">No matches played yet.</div> :
+              <table className="data"><tbody>{c.recent_matches.map((m: J, i: number) => (
+                <tr key={i}><td className="muted">{m.date}</td><td style={{ textAlign: "right" }}><ClubLink id={m.home_id} name={m.home} /></td>
+                  <td style={{ textAlign: "center" }}><b>{m.hg} – {m.ag}</b></td><td><ClubLink id={m.away_id} name={m.away} /></td></tr>))}</tbody></table>}
+          </Card>
+          <Card title="Finances & transfers"><NotImplemented>{c.finance.note} Transfers are planned for Phase 1E.</NotImplemented></Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ players
+export function PlayerTable({ fixed = {} }: { fixed?: Record<string, J> }) {
+  const [f, setF] = useState<Record<string, J>>({ q: "", position: "", age_min: "", age_max: "", perceived_min: "", status: "active" });
+  const t = useTable("name");
+  const set = (k: string, v: J) => { setF({ ...f, [k]: v }); t.reset(); };
+  const cols: Col[] = [
+    { key: "name", label: "Name", sort: "name", render: (r) => <PlayerLink id={r.id} name={r.name} /> },
+    { key: "position", label: "Pos", sort: "position", width: 60 },
+    { key: "age", label: "Age", sort: "age", align: "right", width: 60 },
+    { key: "nation", label: "Nationality", render: (r) => <AssocLink id={r.nation_id} name={r.nation} /> },
+    { key: "club", label: "Club", render: (r) => <ClubLink id={r.club_id} name={r.club} /> },
+    { key: "perceived", label: "Rating", sort: "perceived", align: "right", render: (r) => <Rating value={r.perceived} /> },
+    { key: "apps", label: "Apps", align: "right", render: (r) => r.season_stats?.apps ?? "–" },
+    { key: "goals", label: "Goals", align: "right", render: (r) => r.season_stats?.goals ?? "–" },
+  ];
+  return (
+    <div>
+      <div className="toolbar filters">
+        <input placeholder="Search name…" value={f.q} onChange={(e) => set("q", e.target.value)} />
+        <select value={f.position} onChange={(e) => set("position", e.target.value)}><option value="">All positions</option>
+          {["GK", "DEF", "MID", "FWD"].map((p) => <option key={p}>{p}</option>)}</select>
+        <input className="num" placeholder="Age ≥" value={f.age_min} onChange={(e) => set("age_min", e.target.value.replace(/\D/g, ""))} />
+        <input className="num" placeholder="Age ≤" value={f.age_max} onChange={(e) => set("age_max", e.target.value.replace(/\D/g, ""))} />
+        <input className="num" placeholder="Rating ≥" value={f.perceived_min} onChange={(e) => set("perceived_min", e.target.value.replace(/\D/g, ""))} />
+        <select value={f.status} onChange={(e) => set("status", e.target.value)}>
+          <option value="active">Active</option><option value="former">Former players</option><option value="all">All</option></select>
+      </div>
+      <ServerTable url="/api/players" params={{ ...f, ...fixed }} columns={cols} sort={t.sort} order={t.order} onSort={t.onSort} page={t.page} onPage={t.setPage} />
+    </div>
+  );
+}
+
+export function PlayersPage() {
+  return <div><h1>Players</h1><PlayerTable /></div>;
+}
+
+export function StaffPage() {
+  const [q, setQ] = useState("");
+  const [role, setRole] = useState("");
+  const t = useTable("name");
+  return (
+    <div>
+      <h1>Staff</h1>
+      <div className="toolbar"><input placeholder="Search name…" value={q} onChange={(e) => { setQ(e.target.value); t.reset(); }} />
+        <select value={role} onChange={(e) => { setRole(e.target.value); t.reset(); }}><option value="">All roles</option><option>Manager</option><option>Scout</option><option value="director of football">Director of football</option></select></div>
+      <ServerTable url="/api/staff" params={{ q, role }} sort="" page={t.page} onPage={t.setPage} columns={[
+        { key: "name", label: "Name", render: (r) => <PlayerLink id={r.id} name={r.name} /> }, { key: "role", label: "Role" },
+        { key: "age", label: "Age", align: "right" }, { key: "club", label: "Club", render: (r) => <ClubLink id={r.club_id} name={r.club} /> },
+        { key: "nation", label: "Nationality" }]} />
+    </div>
+  );
+}
+
+export function PersonPage() {
+  const { id } = useParams();
+  const { tick } = useWorld();
+  const { data: p, error } = useApi(`/api/persons/${id}`, undefined, [tick]);
+  if (!p) return <Loading error={error} loading />;
+  const isPlayer = p.kind === "player";
+  return (
+    <div>
+      <div className="crumbs"><ClubLink id={p.club_id} name={p.club} /> / <AssocLink id={p.nation_id} name={p.nation} /></div>
+      <h1>{p.name} <span className="pill">{isPlayer ? "Player" : p.role}</span> <span className="pill">{p.status}</span></h1>
+      <div className="stats">
+        <div className="stat"><div className="v">{p.age}</div><div className="k">Age (born {p.born})</div></div>
+        <div className="stat"><div className="v">{isPlayer ? p.position : p.role}</div><div className="k">{isPlayer ? "Position" : "Role"}</div></div>
+        <div className="stat"><div className="v">{p.nation}</div><div className="k">Nationality</div></div>
+        {isPlayer && <div className="stat"><div className="v"><Rating value={p.perceived} /></div><div className="k">Perceived rating</div></div>}
+        {p.retired_on && <div className="stat"><div className="v">{p.retired_on}</div><div className="k">Retired from playing</div></div>}
+      </div>
+      <div className="grid2">
+        <Card title="Public information">
+          <p className="muted small">{p.perceived_note ?? "Public profile."} Data origin: <b>{p.data_origin}</b>.</p>
+          <p>Club: <ClubLink id={p.club_id} name={p.club} /></p>
+        </Card>
+        <Card title="Scouting report"><NotImplemented>{p.scouting.note}</NotImplemented></Card>
+      </div>
+      <Card title="Season statistics (by club, competition and season)">
+        {p.season_history.length === 0 ? <div className="muted">No recorded appearances yet.</div> :
+          <table className="data"><thead><tr><th>Season</th><th>Club</th><th>Competition</th><th>Apps</th><th>Minutes</th><th>Goals</th><th>Assists</th></tr></thead>
+            <tbody>{p.season_history.map((h: J, i: number) => (
+              <tr key={i}><td>{h.label}</td><td><ClubLink id={h.club_id} name={h.club} /></td><td><CompLink id={h.comp_id} name={h.competition} /></td>
+                <td>{h.apps}</td><td>{fmt(h.minutes)}</td><td>{h.goals}</td><td>{h.assists}</td></tr>))}</tbody></table>}
+      </Card>
+    </div>
+  );
+}

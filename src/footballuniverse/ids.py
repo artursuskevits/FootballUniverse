@@ -21,6 +21,8 @@ class Kind(IntEnum):
     CLUB = 4
     PERSON = 5      # players and staff share one person id space (a person can change roles)
     OWNER = 6
+    MATCH = 8       # a played or scheduled match (history row)
+    RECORD = 9      # standings / statistics / season-result rows
     TEAM = 7        # a squad inside a club (first team, reserves, youth) or a national team
 
 

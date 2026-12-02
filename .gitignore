@@ -13,3 +13,5 @@ experiments/phase05/cs/obj/
 
 /data/
 /worlds/
+/web/node_modules/
+/web/dist/
