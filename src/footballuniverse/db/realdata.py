@@ -13,6 +13,7 @@ Redistribution rights of the underlying Transfermarkt data are unresolved: keep 
 from __future__ import annotations
 
 import glob
+import os
 import json
 import re
 from dataclasses import dataclass, field
@@ -49,6 +50,7 @@ class LegacyPlayer:
     market_value: float
     contract_end: int
     raw: bool = False             # enriched from raw cache
+    profile: bool = False         # enriched from an individual player profile (raw/tmapi_alpha)
 
 
 @dataclass
@@ -122,7 +124,72 @@ def load_legacy(legacy_dir=None) -> LegacyData:
     rep["raw_only_left_out_no_club"] = left_out
     rep["unique_players"] = len(out)
     rep["import_csv"] = "data/import/players_source.csv (wsc_* sample rows) is not real data and is not imported"
+    rep["profiles"] = apply_profiles(out, d)
     return LegacyData(leagues, clubs, out, rep)
+
+
+def apply_profiles(players: list, d: Path) -> dict:
+    """Enrich merged players from individual profile files (raw/tmapi_alpha/player_<id>.json): exact birth date, second
+    nationality, preferred foot, height, contract year. One file per player id; if several versions ever exist the newest
+    file wins (provenance: file mtime). Values already present from the raw club cache are kept and conflicts are counted."""
+    base = d / "raw" / "tmapi_alpha"
+    rep = {"files": 0, "matched": 0, "unmatched_ids": 0, "birth_upgraded": 0, "birth_conflicts": 0, "second_nationality_added": 0,
+           "foot_filled": 0, "height_filled": 0, "contract_filled": 0, "unreadable": 0}
+    if not base.is_dir():
+        return rep
+    try:
+        idmap = json.loads((base / "nationality_id_map.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        idmap = {}
+    newest: dict = {}
+    for f in glob.glob(str(base / "player_*.json")):
+        rep["files"] += 1
+        try:
+            x = json.loads(Path(f).read_text(encoding="utf-8"))["data"]
+            pid = str(x["id"])
+        except (OSError, ValueError, KeyError, TypeError):
+            rep["unreadable"] += 1
+            continue
+        mt = os.path.getmtime(f)
+        if pid not in newest or mt > newest[pid][0]:
+            newest[pid] = (mt, x)
+    by_id = {p.tm_id: p for p in players}
+    for pid, (_, x) in newest.items():
+        p = by_id.get(pid)
+        if p is None:
+            rep["unmatched_ids"] += 1
+            continue
+        rep["matched"] += 1
+        p.profile = True
+        life = x.get("lifeDates") or {}
+        dob = life.get("dateOfBirth")
+        if dob and not life.get("isDateOfBirthUnknown") and re.match(r"^\d{4}-\d{2}-\d{2}$", str(dob)):
+            ymd = tuple(int(v) for v in str(dob).split("-"))
+            if p.birth is None:
+                p.birth = ymd
+                rep["birth_upgraded"] += 1
+            elif p.birth != ymd:
+                rep["birth_conflicts"] += 1
+        nd = ((x.get("nationalityDetails") or {}).get("nationalities") or {})
+        for key in ("nationalityId", "secondNationalityId"):
+            nm = idmap.get(str(nd.get(key) or 0))
+            if nm and nm not in p.nationalities:
+                p.nationalities.append(nm)
+                if key == "secondNationalityId":
+                    rep["second_nationality_added"] += 1
+        attrs = x.get("attributes") or {}
+        foot = ((attrs.get("preferredFoot") or {}).get("name") or "")
+        if foot and not p.foot:
+            p.foot = foot
+            rep["foot_filled"] += 1
+        if attrs.get("height") and not p.height:
+            p.height = int(round(float(attrs["height"]) * 100))
+            rep["height_filled"] += 1
+        cu = str(attrs.get("contractUntil") or "")[:4]
+        if cu.isdigit() and not p.contract_end:
+            p.contract_end = int(cu)
+            rep["contract_filled"] += 1
+    return rep
 
 
 def _merge(tid: str, g: dict | None, r: dict | None, club_slug: str) -> LegacyPlayer:

@@ -179,7 +179,7 @@ def init(w) -> None:
     tids = w.ids.allocate_many(Kind.TEAM, len(aids))
     nt.append(tids, assoc_id=aids, elo=1500.0, elo_peak=1500.0, active=0)
     # citizenships: real data brings its own (loader); synthetic players get second citizenships (~6%)
-    if not cz.n:
+    if True:
         syn = np.nonzero((pt.col("role") == ROLE_PLAYER) & (pt.col("origin") == 0) & (pt.col("status") == ACTIVE))[0]
         pick = syn[rng.random(len(syn)) < 0.06]
         conf = at.col("confed_id")

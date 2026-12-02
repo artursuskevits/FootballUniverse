@@ -782,7 +782,7 @@ def person_profile(w: World, pid: int) -> dict:
         hist.sort(key=lambda h: (h["season"], h["comp_id"]), reverse=True)
     base["season_history"] = hist
     cz = w.tables["citizen"]
-    cit = [{"assoc_id": int(a), "nation": _assoc_name(w, int(a)), "basis": {0: "birth", 1: "parent", 2: "grandparent", 3: "residence"}.get(int(b), "other")}
+    cit = [{"assoc_id": int(a), "nation": _assoc_name(w, int(a)), "basis": {0: "birth", 1: "parent", 2: "grandparent", 3: "residence", 4: "provider-reported"}.get(int(b), "other")}
            for p, a, b in zip(cz.col("person_id"), cz.col("assoc_id"), cz.col("basis")) if int(p) == pid] if cz.n else []
     base["citizenships"] = [{"assoc_id": base["nation_id"], "nation": base["nation"], "basis": "primary"}] + cit
     nt = w.tables["nteams"]

@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from footballuniverse.competition_checks import check_competition_consistency
+from footballuniverse import regulations
 from footballuniverse.db import realdata
 from footballuniverse.db.modes import create_world
 from footballuniverse.invariants import check_invariants
@@ -61,7 +62,8 @@ def test_real_clubs_are_in_the_simulation_with_valid_squads(real_world):
 def test_hybrid_has_all_associations_and_no_synthetic_clone_of_a_real_club():
     w, cat, rep = create_world("hybrid", "small", seed=9)
     cl = w.tables["clubs"]
-    assert len(set(cl.col("assoc_id").tolist())) == 211
+    # every association has clubs except those the regulations say have no national league (Liechtenstein): no fictional league
+    assert len(set(cl.col("assoc_id").tolist())) == 211 - len(regulations.codes_without_national_league())
     real = {(a, n) for a, n, o in zip(cl.col("assoc_id").tolist(), cl.str_cols["name"], cl.col("origin").tolist()) if o == 1}
     syn = {(a, n) for a, n, o in zip(cl.col("assoc_id").tolist(), cl.str_cols["name"], cl.col("origin").tolist()) if o == 0}
     assert not (real & syn)
@@ -78,3 +80,16 @@ def test_real_world_save_reload_equals_continuous(tmp_path):
     b2, _ = load_world(tmp_path / "w")
     Simulation(b2).run_days(180)
     assert b2.state_hash() == a.state_hash()
+
+
+def test_individual_profiles_upgrade_birth_dates_and_add_second_citizenships():
+    from footballuniverse.db.realdata import load_legacy
+    leg = load_legacy()
+    pr = leg.report["profiles"]
+    if not pr["files"]:
+        pytest.skip("no tmapi_alpha profiles")
+    assert pr["matched"] == pr["files"] and pr["unmatched_ids"] == 0
+    assert pr["birth_upgraded"] > 10000 and pr["second_nationality_added"] > 2000
+    w, cat, rep = create_world("real", "small", seed=2)
+    assert w.tables["citizen"].n >= pr["second_nationality_added"] * 0.8      # unresolved/duplicate ones may drop
+    assert (w.tables["persons"].col("origin") == 2).sum() < 1000                # estimated birth dates are now the exception

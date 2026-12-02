@@ -54,6 +54,11 @@ def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026):
             position=np.array([_POS.get(r[5], 4) for r in persons], dtype=np.int8),
             staff_role=np.array([1 if r[4] == "staff" else 0 for r in persons], dtype=np.int8), name=[r[1] for r in persons],
             origin=np.array([0 if str(r[7]).startswith("synthetic") else (2 if r[0] in birth_est else 1) for r in persons], dtype=np.int8))
+    cz = cat.conn.execute("SELECT person_id, assoc_id FROM citizenships WHERE rank > 0").fetchall()
+    if cz:                                   # additional citizenships reported by the provider (basis 4)
+        from ..ids import Kind
+        w.tables["citizen"].append(w.ids.allocate_many(Kind.RECORD, len(cz)), person_id=np.array([r[0] for r in cz], dtype=np.int64),
+                                   assoc_id=np.array([r[1] for r in cz], dtype=np.int64), basis=4, since=today)
     populate_structure(w, cat)
     w.log_event("WorldLoadedFromCatalog", {"clubs": len(clubs), "persons": len(persons)})
     srcs = sorted({r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons")})
