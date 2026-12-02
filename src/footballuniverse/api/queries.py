@@ -14,7 +14,7 @@ from ..competitions import FORM_NAMES, season_label_for
 from ..state import (ACTIVE, POSITIONS, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, ROLE_STAFF, STAFF_DIRECTOR,
                      STAFF_MANAGER, STAFF_SCOUT, World)
 
-STAFF_ROLE_NAMES = {STAFF_MANAGER: "Manager", STAFF_SCOUT: "Scout", STAFF_DIRECTOR: "Director of football"}
+STAFF_ROLE_NAMES = {STAFF_MANAGER: "Manager", STAFF_SCOUT: "Scout", STAFF_DIRECTOR: "Director of football", 4: "National team head coach"}
 KIND_NAMES = ("league", "cup", "continental", "international")
 SORTS = {"name", "age", "perceived", "position"}          # whitelist: nothing hidden can be sorted on
 HIDDEN = ("ability", "potential")
@@ -70,7 +70,18 @@ def _assoc_name(w: World, aid: int) -> str:
 
 def _club_name(w: World, cid: int) -> str:
     c = w.tables["clubs"]
-    return c.str_cols["name"][c.row(cid)] if cid and c.has(cid) else ""
+    if cid and c.has(cid):
+        return c.str_cols["name"][c.row(cid)]
+    nt = w.tables["nteams"]
+    if cid and nt.n and nt.has(cid):                       # a national team is shown under its association's name
+        return _assoc_name(w, int(nt.cols["assoc_id"][nt.row(cid)]))
+    return ""
+
+
+def _team_of_assoc(w: World, aid: int) -> int:
+    nt = w.tables["nteams"]
+    s = np.nonzero(nt.col("assoc_id") == aid)[0] if nt.n else []
+    return int(nt.id[s[0]]) if len(s) else 0
 
 
 def page_args(page: int, size: int) -> tuple:
@@ -188,7 +199,7 @@ def association_profile(w: World, aid: int) -> dict:
                          "season_ends": format_day(int(at.cols["season_end"][r])) if at.cols["season_end"][r] else None},
             "competitions": comps, "clubs": int((cl.col("assoc_id") == aid).sum()),
             "players_of_nationality": int((nat & (pt.col("role") == ROLE_PLAYER) & (pt.col("status") == ACTIVE)).sum()),
-            "national_team": {"implemented": False, "note": "National teams are not implemented yet."}}
+            "national_team": _team_summary(w, aid)}
 
 
 # ------------------------------------------------------------------------------------------------------ competitions
@@ -200,7 +211,8 @@ def competition_profile(w: World, cid: int) -> dict:
     kind = int(ct.cols["kind"][r])
     aid = int(ct.cols["assoc_id"][r])
     out = {"id": cid, "name": ct.str_cols["name"][r], "kind": KIND_NAMES[kind], "tier": int(ct.cols["tier"][r]),
-           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1, 2),
+           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1, 2) or (kind == 3 and _has_matches(w, cid)),
+           "layout": {0: "league", 1: "cup", 2: "groups_cup"}.get(kind, "matches"),
            "origin": ORIGIN_LABELS[int(ct.cols["origin"][r])]}
     if kind in (1, 2):
         cu = w.tables["cups"]
@@ -219,6 +231,8 @@ def competition_profile(w: World, cid: int) -> dict:
                               else "Knockout format: synthetic default (not a real regulation)")
         out["has_groups"] = kind == 2
         return out
+    if kind == 3:
+        return _international_profile(w, cid, out)
     if kind != 0:
         out["note"] = "This competition type is not simulated yet. No fixtures, tables or statistics exist for it."
         return out
@@ -237,7 +251,154 @@ def competition_profile(w: World, cid: int) -> dict:
     return out
 
 
-def bracket(w: World, cid: int, season: int | None = None) -> dict:
+def _has_matches(w: World, cid: int) -> bool:
+    mt = w.tables["matches"]
+    return bool(mt.n and (mt.col("comp_id") == cid).any())
+
+
+def _international_profile(w: World, cid: int, out: dict) -> dict:
+    """World Championship / continental championships (groups + knockout), their qualifiers, and friendlies."""
+    ct, cu, mt = w.tables["comps"], w.tables["cups"], w.tables["matches"]
+    tier = int(ct.cols["tier"][ct.row(cid)])
+    if not _has_matches(w, cid):
+        out["note"] = ("Not played yet. Editions are planned from the calendar; the competition appears here once its qualifiers or "
+                       "finals have been scheduled.") if tier != 3 else "No international friendlies played yet."
+        return out
+    seasons = sorted({int(s) for s in mt.col("season")[mt.col("comp_id") == cid].tolist()})
+    out["seasons"] = [{"season": s, "label": str(s)} for s in seasons]
+    out["layout"] = {1: "groups_cup", 2: "groups", 3: "matches"}.get(tier, "matches")
+    out["has_groups"] = tier in (1, 2)
+    out["format_note"] = ("Synthetic approximation, not a verified regulation. " +
+                          {1: "Groups of 4, best third-placed teams fill the knockout, single-leg ties at a neutral host.",
+                           2: "Qualifying groups of 4-5 (home and away) played in international windows; slots by confederation.",
+                           3: "Friendlies pair teams of similar rating in international windows."}.get(tier, ""))
+    hist = []
+    if cu.n:
+        for i in np.nonzero((cu.col("comp_id") == cid) & (cu.col("state") == 1) & (cu.col("ctype") == 3))[0].tolist():
+            wn, ru = int(cu.cols["winner"][i]), int(cu.cols["runner"][i])
+            hist.append({"season": int(cu.cols["season"][i]), "label": str(int(cu.cols["season"][i])), "champion_id": wn,
+                         "champion": _club_name(w, wn), "runner_up": _club_name(w, ru), "points": None})
+    out["champions"] = sorted(hist, key=lambda h: h["season"], reverse=True)
+    return out
+
+
+def _team_summary(w: World, aid: int) -> dict:
+    t = _team_of_assoc(w, aid)
+    if not t:
+        return {"implemented": True, "team_id": None, "note": "The national team is created when the world starts running."}
+    nt = w.tables["nteams"]
+    r = nt.row(t)
+    return {"implemented": True, "team_id": t, "elo": int(round(float(nt.cols["elo"][r]))), "active": bool(nt.cols["active"][r]),
+            "games": int(nt.cols["games"][r])}
+
+
+def national_teams(w: World, confed_id: int = 0, q: str = "", page: int = 1, size: int = 50) -> dict:
+    """Rankings of national teams by the dynamic Elo rating."""
+    nt, at = w.tables["nteams"], w.tables["assocs"]
+    if not nt.n:
+        return {"total": 0, "rows": [], "page": 1, "size": size, "note": "National teams are created when the world starts running."}
+    elo = nt.col("elo").astype(np.float64)
+    order = np.lexsort((nt.ids(), -elo))
+    rank = np.empty(nt.n, dtype=np.int64)
+    rank[order] = np.arange(1, nt.n + 1)
+    cn = dict(zip(w.tables["confeds"].ids().tolist(), w.tables["confeds"].str_cols["code"]))
+    rows = []
+    for i in order.tolist():
+        ar = at.row(int(nt.cols["assoc_id"][i]))
+        if confed_id and int(at.cols["confed_id"][ar]) != confed_id:
+            continue
+        name = at.str_cols["name"][ar]
+        if q and q.lower() not in name.lower():
+            continue
+        rows.append({"rank": int(rank[i]), "team_id": int(nt.id[i]), "assoc_id": int(at.id[ar]), "name": name, "confed": cn[int(at.cols["confed_id"][ar])],
+                     "elo": int(round(float(nt.cols["elo"][i]))), "peak": int(round(float(nt.cols["elo_peak"][i]))),
+                     "games": int(nt.cols["games"][i]), "won": int(nt.cols["won"][i]), "drawn": int(nt.cols["drawn"][i]),
+                     "lost": int(nt.cols["lost"][i]), "gf": int(nt.cols["gf"][i]), "ga": int(nt.cols["ga"][i]),
+                     "active": bool(nt.cols["active"][i])})
+    page, size, off = page_args(page, size)
+    return {"total": len(rows), "rows": rows[off:off + size], "page": page, "size": size,
+            "rating": "Elo-style rating, initialised from the quality of eligible players and updated by results (synthetic approximation of an official ranking)."}
+
+
+def national_team_profile(w: World, tid: int) -> dict:
+    nt, at, pt, mt, ct = w.tables["nteams"], w.tables["assocs"], w.tables["persons"], w.tables["matches"], w.tables["comps"]
+    if not nt.n or not nt.has(tid):
+        raise KeyError("team")
+    r = nt.row(tid)
+    aid = int(nt.cols["assoc_id"][r])
+    ar = at.row(aid)
+    cf = w.tables["confeds"]
+    out = {"team_id": tid, "assoc_id": aid, "name": at.str_cols["name"][ar], "code": at.str_cols["code"][ar],
+           "confed": cf.str_cols["code"][cf.row(int(at.cols["confed_id"][ar]))], "confed_id": int(at.cols["confed_id"][ar]),
+           "elo": int(round(float(nt.cols["elo"][r]))), "peak": int(round(float(nt.cols["elo_peak"][r]))),
+           "rank": int((nt.col("elo") > nt.cols["elo"][r]).sum()) + 1, "active": bool(nt.cols["active"][r]),
+           "record": {"games": int(nt.cols["games"][r]), "won": int(nt.cols["won"][r]), "drawn": int(nt.cols["drawn"][r]),
+                      "lost": int(nt.cols["lost"][r]), "gf": int(nt.cols["gf"][r]), "ga": int(nt.cols["ga"][r])}}
+    if not out["active"]:
+        out["inactive_note"] = "Not enough eligible players in this world to field a squad, so the team does not enter competitions."
+    cr = pt.row(int(nt.cols["coach"][r]))
+    out["coach"] = {"id": int(nt.cols["coach"][r]), "name": pt.str_cols["name"][cr], "age": int(age_years(pt.col("birth_day")[cr:cr + 1], w.calendar.today)[0]),
+                    "origin": ORIGIN_LABELS[int(pt.cols["origin"][cr])]}
+    nc = w.tables["nt_coach"]
+    out["coach_history"] = [{"person_id": int(nc.cols["person_id"][i]), "name": pt.str_cols["name"][pt.row(int(nc.cols["person_id"][i]))],
+                             "from": format_day(int(nc.cols["from_day"][i])), "to": format_day(int(nc.cols["to_day"][i])) if nc.cols["to_day"][i] else None}
+                            for i in np.nonzero(nc.col("team_id") == tid)[0].tolist()]
+    sq = w.tables["nt_squad"]
+    squad = []
+    if sq.n:
+        for i in np.nonzero(sq.col("team_id") == tid)[0].tolist():
+            pr = pt.row(int(sq.cols["person_id"][i]))
+            club = int(pt.cols["club_id"][pr])
+            squad.append({"id": int(pt.id[pr]), "name": pt.str_cols["name"][pr], "position": POSITIONS[int(pt.cols["position"][pr])],
+                          "age": int(age_years(pt.col("birth_day")[pr:pr + 1], w.calendar.today)[0]), "club_id": club or None,
+                          "club": _club_name(w, club) or None,
+                          "perceived": int(perceived_rating(pt.ids()[pr:pr + 1], pt.col("ability")[pr:pr + 1])[0])})
+        squad.sort(key=lambda p: (-p["perceived"], p["name"]))
+    out["squad"] = squad
+    out["squad_note"] = "Current call-up (international windows only); players stay registered with their clubs." if squad else "No squad is called up right now (outside an international window)."
+    ps = w.tables["pstats"]
+    sc = []
+    if ps.n:
+        idx = np.nonzero(ps.col("club_id") == tid)[0]
+        agg: dict = {}
+        for i in idx.tolist():
+            a = agg.setdefault(int(ps.cols["person_id"][i]), [0, 0, 0])
+            a[0] += int(ps.cols["apps"][i]); a[1] += int(ps.cols["goals"][i]); a[2] += int(ps.cols["minutes"][i])
+        for p, (ap, g, mi) in sorted(agg.items(), key=lambda kv: (-kv[1][0], -kv[1][1]))[:25]:
+            sc.append({"id": p, "name": pt.str_cols["name"][pt.row(p)], "caps": ap, "goals": g, "minutes": mi})
+    out["most_capped"] = sc
+    rows = np.nonzero(((mt.col("home") == tid) | (mt.col("away") == tid)) & (mt.col("status") == 1))[0] if mt.n else np.zeros(0, dtype=int)
+    rows = rows[np.argsort(mt.col("day")[rows], kind="stable")][::-1][:20]
+    out["recent_matches"] = [{"date": format_day(int(mt.cols["day"][i])), "comp_id": int(mt.cols["comp_id"][i]),
+                              "competition": ct.str_cols["name"][ct.row(int(mt.cols["comp_id"][i]))],
+                              "home_id": int(mt.cols["home"][i]), "home": _club_name(w, int(mt.cols["home"][i])),
+                              "away_id": int(mt.cols["away"][i]), "away": _club_name(w, int(mt.cols["away"][i])),
+                              "hg": int(mt.cols["hg"][i]), "ag": int(mt.cols["ag"][i]), "extra_time": bool(mt.cols["et"][i]),
+                              "pens": [int(mt.cols["hpen"][i]), int(mt.cols["apen"][i])] if (mt.cols["hpen"][i] or mt.cols["apen"][i]) else None}
+                             for i in rows.tolist()]
+    cu, sd = w.tables["cups"], w.tables["standings"]
+    hist = []
+    if cu.n:
+        for i in np.nonzero((cu.col("ctype") == 3))[0].tolist():
+            comp, season = int(cu.cols["comp_id"][i]), int(cu.cols["season"][i])
+            if not ((sd.col("comp_id") == comp) & (sd.col("season") == season) & (sd.col("club_id") == tid)).any():
+                continue
+            ko = np.nonzero((mt.col("comp_id") == comp) & (mt.col("season") == season) & (mt.col("tie") != 0) &
+                            ((mt.col("home") == tid) | (mt.col("away") == tid)))[0]
+            if cu.cols["winner"][i] == tid:
+                res = "Winner"
+            elif cu.cols["runner"][i] == tid:
+                res = "Runner-up"
+            elif len(ko):
+                from ..cups import round_name
+                res = round_name(int(mt.col("round")[ko].max()) - 1, int(cu.cols["rounds"][i])) + " (knockout)"
+            else:
+                res = "Group stage"
+            hist.append({"comp_id": comp, "competition": ct.str_cols["name"][ct.row(comp)], "season": season, "result": res,
+                         "state": "finished" if cu.cols["state"][i] == 1 else "in progress"})
+    out["tournaments"] = sorted(hist, key=lambda h: h["season"], reverse=True)
+    return out
+
     """Knockout rounds of one cup season: ties with legs, aggregate, extra time and penalties (all from match rows)."""
     from ..cups import round_name
     ct, cu, mt = w.tables["comps"], w.tables["cups"], w.tables["matches"]
@@ -620,6 +781,25 @@ def person_profile(w: World, pid: int) -> dict:
                          "goals": int(ps.cols["goals"][i]), "assists": int(ps.cols["assists"][i])})
         hist.sort(key=lambda h: (h["season"], h["comp_id"]), reverse=True)
     base["season_history"] = hist
+    cz = w.tables["citizen"]
+    cit = [{"assoc_id": int(a), "nation": _assoc_name(w, int(a)), "basis": {0: "birth", 1: "parent", 2: "grandparent", 3: "residence"}.get(int(b), "other")}
+           for p, a, b in zip(cz.col("person_id"), cz.col("assoc_id"), cz.col("basis")) if int(p) == pid] if cz.n else []
+    base["citizenships"] = [{"assoc_id": base["nation_id"], "nation": base["nation"], "basis": "primary"}] + cit
+    nt = w.tables["nteams"]
+    intl = []
+    if ps.n and nt.n:
+        for i in np.nonzero((ps.col("person_id") == pid) & np.isin(ps.col("club_id"), nt.ids()))[0].tolist():
+            intl.append((int(ps.cols["club_id"][i]), int(ps.cols["comp_id"][i]), int(ps.cols["apps"][i]), int(ps.cols["goals"][i]), int(ps.cols["minutes"][i])))
+    teams: dict = {}
+    for t, c, ap, g, mi in intl:
+        a = teams.setdefault(t, {"team_id": t, "nation": _club_name(w, t), "caps": 0, "goals": 0, "minutes": 0})
+        a["caps"] += ap; a["goals"] += g; a["minutes"] += mi
+    base["international"] = {"teams": list(teams.values()), "caps": sum(a["caps"] for a in teams.values()),
+                             "goals": sum(a["goals"] for a in teams.values()),
+                             "rule": "Friendlies never bind a player to a team; the first competitive appearance does (simplified, not FIFA's full rules)."}
+    if role == ROLE_STAFF and int(pt.cols["staff_role"][r]) == 4 and nt.n:
+        s = np.nonzero(nt.col("coach") == pid)[0]
+        base["coach_of"] = {"team_id": int(nt.id[s[0]]), "nation": _club_name(w, int(nt.id[s[0]]))} if len(s) else None
     base["scouting"] = {"implemented": False, "note": "Scouting reports are not implemented yet; only public information is shown."}
     if role == ROLE_STAFF:
         base["role"] = STAFF_ROLE_NAMES.get(int(pt.cols["staff_role"][r]), "Staff")

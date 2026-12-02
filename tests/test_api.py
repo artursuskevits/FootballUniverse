@@ -225,3 +225,27 @@ def test_continental_groups_and_bracket_api(client):
     b = client.get(f"/api/competitions/{cid}/bracket").json()
     text = json.dumps([g, b]).lower()
     assert "ability" not in text and "potential" not in text
+
+
+def test_national_team_api_rankings_profile_and_no_hidden_fields(client):
+    new_world(client)
+    advance(client, 300)
+    r = client.get("/api/national-teams", params={"size": 300}).json()
+    assert r["total"] == 211 and r["rows"][0]["rank"] == 1 and r["rows"][0]["elo"] >= r["rows"][-1]["elo"]
+    top = r["rows"][0]
+    p = client.get(f"/api/national-teams/{top['team_id']}").json()
+    assert p["coach"]["name"] and p["name"] == top["name"] and p["record"]["games"] >= 1
+    assert p["recent_matches"] and p["squad"] is not None
+    if p["squad"]:
+        pid = p["squad"][0]["id"]
+        pp = client.get(f"/api/persons/{pid}").json()
+        assert pp["citizenships"] and pp["international"]["caps"] >= 0
+    text = str(p).lower()
+    assert "'ability'" not in text and "'potential'" not in text
+    assert client.get("/api/national-teams/12345").status_code == 404
+    a = client.get(f"/api/associations/{top['assoc_id']}").json()
+    assert a["national_team"]["team_id"] == top["team_id"]
+    fr = client.get("/api/search", params={"q": "Friendlies"}).json()
+    cid = fr["groups"][0]["items"][0]["id"]
+    cp = client.get(f"/api/competitions/{cid}").json()
+    assert cp["simulated"] and cp["layout"] == "matches"

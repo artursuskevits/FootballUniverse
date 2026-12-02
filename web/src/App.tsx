@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api, J } from "./api";
 import {
-  AssociationPage, Associations, ClubPage, CompetitionPage, Home, PersonPage, PlayersPage, Setup, StaffPage,
+  AssociationPage, Associations, ClubPage, CompetitionPage, Home, NationalTeamPage, NationalTeamsPage, PersonPage, PlayersPage, Setup, StaffPage,
 } from "./pages";
 import { Crumb, fmt, MetaCtx, PrefsCtx, Saved, World } from "./ui";
 
@@ -25,7 +25,7 @@ function Palette({ onClose, status, advance, prefs }: { onClose: () => void; sta
     { label: "Advance 1 month", run: () => advance(30) },
     { label: "Toggle compact tables", run: () => prefs.setDensity(prefs.density === "compact" ? "normal" : "compact") },
     { label: "Toggle light/dark theme", run: () => prefs.setTheme(prefs.theme === "light" ? "dark" : "light") },
-    { label: "Go to Players", run: () => nav("/players") }, { label: "Go to Associations", run: () => nav("/associations") },
+    { label: "Go to National teams", run: () => nav("/national-teams") }, { label: "Go to Players", run: () => nav("/players") }, { label: "Go to Associations", run: () => nav("/associations") },
     { label: "Go to World", run: () => nav("/") }, { label: "Go to Worlds & saves", run: () => nav("/setup") },
   ], [advance, prefs, nav]);
   useEffect(() => {
@@ -186,6 +186,7 @@ function Shell() {
               <nav>
                 <NavLink to="/" end><span className="t">World</span></NavLink>
                 <NavLink to="/associations"><span className="t">Associations</span></NavLink>
+                <NavLink to="/national-teams"><span className="t">National teams</span></NavLink>
                 <NavLink to="/players"><span className="t">Players</span></NavLink>
                 <NavLink to="/staff"><span className="t">Staff</span></NavLink>
                 <NavLink to="/setup"><span className="t">Worlds &amp; saves</span></NavLink>
@@ -226,6 +227,8 @@ function Shell() {
                     <Route path="/association/:id" element={<AssociationPage />} />
                     <Route path="/competition/:id" element={<CompetitionPage />} />
                     <Route path="/club/:id" element={<ClubPage />} />
+                    <Route path="/national-teams" element={<NationalTeamsPage />} />
+                    <Route path="/national-team/:id" element={<NationalTeamPage />} />
                     <Route path="/players" element={<PlayersPage />} />
                     <Route path="/staff" element={<StaffPage />} />
                     <Route path="/person/:id" element={<PersonPage />} />
