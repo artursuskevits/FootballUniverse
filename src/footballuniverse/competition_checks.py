@@ -13,7 +13,7 @@ def check_competition_consistency(w: World) -> list:
     if not mt.n:
         return v
     allp = np.nonzero(mt.col("status") == 1)[0]
-    idx = allp[mt.col("tie")[allp] == 0]                      # league matches feed standings
+    idx = allp[(mt.col("tie")[allp] == 0) & (mt.col("hrow")[allp] >= 0)]                      # league matches feed standings
     hr, ar = mt.col("hrow")[idx], mt.col("arow")[idx]
     hg, ag = mt.col("hg")[idx].astype(np.int64), mt.col("ag")[idx].astype(np.int64)
     ahg, aag = mt.col("hg")[allp].astype(np.int64), mt.col("ag")[allp].astype(np.int64)
@@ -68,7 +68,7 @@ def check_competition_consistency(w: World) -> list:
             v.append(f"calendar conflict: {int((cnt > 1).sum())} club-days with two matches")
     cu = w.tables["cups"]
     if cu.n:
-        done = np.nonzero(cu.col("state") == 1)[0]
+        done = np.nonzero((cu.col("state") == 1) & (cu.col("ctype") != 4))[0]          # qualifying groups have no single winner
         if np.any(cu.col("winner")[done] == 0):
             v.append("finished cup without a winner")
     if np.any(mt.col("home") == mt.col("away")):

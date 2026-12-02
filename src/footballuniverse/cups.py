@@ -34,6 +34,8 @@ class KnockoutFormat:
     two_leg_all: bool = False       # every round two-legged except the final
     round_gap: int = ROUND_GAP
     leg_gap: int = 7
+    all_neutral: bool = False       # tournament held at one host: every match neutral
+    min_wait: int = 6               # minimum days between a round's end and the next round's draw date
 
     def legs_for(self, round_idx: int, rounds: int, entrants: int) -> int:
         if self.two_leg_all:
@@ -43,22 +45,27 @@ class KnockoutFormat:
         return 1
 
     def neutral_for(self, round_idx: int, rounds: int) -> bool:
-        return self.final_neutral and round_idx == rounds - 1
+        return self.all_neutral or (self.final_neutral and round_idx == rounds - 1)
 
 
 NATIONAL_CUP = KnockoutFormat("National cup")
 SUPER_CUP = KnockoutFormat("Super cup", two_leg_semis=False)
 CUP_CONT = 2
+CUP_NT_FINAL, CUP_NT_QUAL = 3, 4          # national-team finals tournament / qualifying groups
 CONTINENTAL_KO = KnockoutFormat("Continental knockout", two_leg_all=True, round_gap=28, leg_gap=14,
                                 origin="synthetic default (approximation, not a verified regulation)")
 # Defaults for NEW competitions only. A started competition keeps the snapshot stored in its ``cups`` row.
-FORMATS = {CUP_NATIONAL: NATIONAL_CUP, CUP_SUPER: SUPER_CUP, CUP_CONT: CONTINENTAL_KO}
+NT_FINALS = KnockoutFormat("National-team finals knockout", two_leg_semis=False, round_gap=4, leg_gap=3, all_neutral=True, min_wait=2,
+                            origin="synthetic default (approximation, not a verified regulation)")
+NT_QUAL = KnockoutFormat("National-team qualifying groups", two_leg_semis=False,
+                         origin="synthetic default (approximation, not a verified regulation)")
+FORMATS = {CUP_NATIONAL: NATIONAL_CUP, CUP_SUPER: SUPER_CUP, CUP_CONT: CONTINENTAL_KO, CUP_NT_FINAL: NT_FINALS, CUP_NT_QUAL: NT_QUAL}
 
 
 def cfg_columns(fmt: KnockoutFormat) -> dict:
     return dict(cfg=1, f_semis=int(fmt.two_leg_semis), f_all2=int(fmt.two_leg_all), f_min2=fmt.min_clubs_for_two_leg,
                 f_neutral=int(fmt.final_neutral), f_et=int(fmt.extra_time), f_pens=int(fmt.penalties),
-                f_rgap=fmt.round_gap, f_lgap=fmt.leg_gap)
+                f_rgap=fmt.round_gap, f_lgap=fmt.leg_gap, f_allneu=int(fmt.all_neutral), f_wait=fmt.min_wait)
 
 
 def fmt_of(w, ci: int) -> KnockoutFormat:
@@ -68,7 +75,8 @@ def fmt_of(w, ci: int) -> KnockoutFormat:
         return FORMATS[int(c["ctype"][ci])]            # rows written before format snapshots existed
     return KnockoutFormat("snapshot", two_leg_semis=bool(c["f_semis"][ci]), min_clubs_for_two_leg=int(c["f_min2"][ci]),
                           final_neutral=bool(c["f_neutral"][ci]), extra_time=bool(c["f_et"][ci]), penalties=bool(c["f_pens"][ci]),
-                          two_leg_all=bool(c["f_all2"][ci]), round_gap=int(c["f_rgap"][ci]), leg_gap=int(c["f_lgap"][ci]))
+                          two_leg_all=bool(c["f_all2"][ci]), round_gap=int(c["f_rgap"][ci]), leg_gap=int(c["f_lgap"][ci]),
+                          all_neutral=bool(c["f_allneu"][ci]), min_wait=int(c["f_wait"][ci]) or 6)
 
 
 def cup_row(w, comp: int, season: int) -> int:
@@ -273,8 +281,12 @@ def advance_cups(w, rt) -> None:
     today = w.calendar.today
     for ci in np.nonzero((cups.col("state") == 0) & (cups.col("round_last") <= today))[0].tolist():
         if int(cups.cols["cur_round"][ci]) == 0:
-            from . import continental
-            continental.finish_group_phase(w, rt, ci)
+            if int(cups.cols["ctype"][ci]) == CUP_NT_QUAL:
+                from . import nations
+                nations.finish_qualifiers(w, rt, ci)
+            else:
+                from . import continental
+                continental.finish_group_phase(w, rt, ci)
             continue
         comp, season, rnd = int(cups.cols["comp_id"][ci]), int(cups.cols["season"][ci]), int(cups.cols["cur_round"][ci])
         ties = rt.round_ties.get((comp, season, rnd), [])
@@ -305,7 +317,7 @@ def advance_cups(w, rt) -> None:
         pairs, _ = draw_round(rng, field, np.zeros(len(field), dtype=np.int64), False, len(field))
         nxt = rnd + 1
         legs = fmt.legs_for(nxt - 1, rounds, int(cups.cols["entrants"][ci]))
-        base = max(int(cups.cols["base_day"][ci]) + fmt.round_gap * (nxt - 1), today + 6)
+        base = max(int(cups.cols["base_day"][ci]) + fmt.round_gap * (nxt - 1), today + fmt.min_wait)
         last = _append_matches(w, rt, comp, season, nxt, [base + fmt.leg_gap * k for k in range(legs)], pairs, legs, fmt.neutral_for(nxt - 1, rounds))
         cups.cols["cur_round"][ci], cups.cols["round_last"][ci] = nxt, last
         w.log_event("CupRoundDrawn", {"comp_id": comp, "season": season, "round": nxt, "name": round_name(nxt - 1, rounds), "ties": int(len(pairs)), "legs": legs})

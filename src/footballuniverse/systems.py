@@ -207,5 +207,6 @@ def sys_season_rollover(world: World) -> None:
 
 
 from .competitions import sys_competitions  # noqa: E402
+from .nations import sys_nations  # noqa: E402
 
-SYSTEMS = (sys_competitions, sys_development, sys_finance, sys_season_rollover)
+SYSTEMS = (sys_nations, sys_competitions, sys_development, sys_finance, sys_season_rollover)

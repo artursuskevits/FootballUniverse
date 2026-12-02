@@ -86,8 +86,19 @@ def _ranked_clubs(w, assoc_id: int) -> np.ndarray:
     """Clubs of the association's top league, best first: last completed season's table, else reputation (synthetic fallback)."""
     ct, cl, sr = w.tables["comps"], w.tables["clubs"], w.tables["season_results"]
     lg = np.nonzero((ct.col("assoc_id") == assoc_id) & (ct.col("kind") == 0) & (ct.col("tier") == 1))[0]
-    if not len(lg):
-        return np.zeros(0, dtype=np.int64)
+    at = w.tables["assocs"]
+    from . import regulations
+    if not len(lg) or regulations.qualifies_via_cup(w, at.str_cols["code"][at.row(assoc_id)]):
+        # association without a national league (or whose rules say so): the national cup winner qualifies
+        cu = w.tables["cups"]
+        cp = np.nonzero((ct.col("assoc_id") == assoc_id) & (ct.col("kind") == 1) & (ct.col("tier") == 1))[0]
+        if not len(cp) or not cu.n:
+            return np.zeros(0, dtype=np.int64)
+        s = np.nonzero((cu.col("comp_id") == int(ct.id[cp[0]])) & (cu.col("state") == 1))[0]
+        if not len(s):
+            return np.zeros(0, dtype=np.int64)
+        last = s[np.argmax(cu.col("season")[s])]
+        return np.array([int(cu.cols["winner"][last])], dtype=np.int64)
     comp = int(ct.id[lg[0]])
     order = np.zeros(0, dtype=np.int64)
     if sr.n:
@@ -208,6 +219,8 @@ def start_continental_season(w, rt, year: int) -> int:
 
 
 def finish_group_phase(w, rt, ci: int) -> None:
+    """Shared by continental club tournaments and national-team finals: rank every group, advance winners, runners-up and (when
+    the group count is not a power of two half) the best third-placed teams, then draw the first knockout round."""
     cups, mt, sd = w.tables["cups"], w.tables["matches"], w.tables["standings"]
     comp, season = int(cups.cols["comp_id"][ci]), int(cups.cols["season"][ci])
     gm = np.nonzero((mt.col("comp_id") == comp) & (mt.col("season") == season) & (mt.col("tie") == 0))[0]
@@ -215,35 +228,42 @@ def finish_group_phase(w, rt, ci: int) -> None:
         return
     rows = np.nonzero((sd.col("comp_id") == comp) & (sd.col("season") == season))[0]
     groups = int(cups.cols["ngroups"][ci])
-    win, run = [], []
-    awards = []
-    tier = 1 if comp == _comp_for(w, int(w.tables["comps"].cols["confed_id"][w.tables["comps"].row(comp)]), 1) else 2
+    ctype = int(cups.cols["ctype"][ci])
+    cand, awards = [], []
+    tier = 1
+    if ctype == C.CUP_CONT:
+        ct = w.tables["comps"]
+        tier = 1 if comp == _comp_for(w, int(ct.cols["confed_id"][ct.row(comp)]), 1) else 2
     for gno in range(1, groups + 1):
         r = rows[sd.cols["grp"][rows] == gno]
         gd = sd.cols["gf"][r].astype(np.int64) - sd.cols["ga"][r]
-        o = np.lexsort((-sd.cols["club_id"][r], sd.cols["gf"][r], gd, sd.cols["pts"][r]))[::-1]   # pts, GD, GF, then id
-        ranked = sd.cols["club_id"][r][o]
-        win.append(int(ranked[0])); run.append(int(ranked[1]))
-        awards += [[int(c), PRIZES[tier]["group_stage"]] for c in ranked]
+        o = np.lexsort((sd.cols["club_id"][r], -sd.cols["gf"][r], -gd, -sd.cols["pts"][r]))      # pts, GD, GF, then id
+        for pos, i in enumerate(r[o].tolist()):
+            cand.append((pos, -int(sd.cols["pts"][i]), -int(gd[o][pos]), -int(sd.cols["gf"][i]), int(sd.cols["club_id"][i]), gno))
+            if ctype == C.CUP_CONT:
+                awards.append([int(sd.cols["club_id"][i]), PRIZES[tier]["group_stage"]])
+    cand.sort()
+    nadv = 1 << int(np.ceil(np.log2(2 * groups)))
+    adv = cand[:nadv]
+    seeds, others = adv[:nadv // 2], adv[nadv // 2:]
     rng = w.rng.get("schedule")
-    win_a, run_a = np.array(win, dtype=np.int64), np.array(run, dtype=np.int64)
-    gof = {int(c): g for g, c in enumerate(win)}
-    gof.update({int(c): g for g, c in enumerate(run)})
-    perm = rng.permutation(groups)
+    gof = {c[4]: c[5] for c in adv}
+    perm = rng.permutation(len(others))
     for _ in range(200):
-        if all(gof[int(run_a[perm[i]])] != gof[int(win_a[i])] for i in range(groups)):
+        if all(gof[others[perm[i]][4]] != gof[seeds[i][4]] for i in range(len(seeds))):
             break
-        perm = rng.permutation(groups)
-    pairs = np.stack([run_a[perm], win_a], axis=1)        # runner-up hosts the first leg
+        perm = rng.permutation(len(others))
+    pairs = np.array([[others[perm[i]][4], seeds[i][4]] for i in range(len(seeds))], dtype=np.int64)   # lower seed hosts leg 1
     fmt = C.fmt_of(w, ci)
     rounds = int(cups.cols["rounds"][ci])
-    base = max(int(cups.cols["base_day"][ci]), w.calendar.today + 6)
+    base = max(int(cups.cols["base_day"][ci]), w.calendar.today + fmt.min_wait)
     legs = fmt.legs_for(0, rounds, int(cups.cols["entrants"][ci]))
     last = C._append_matches(w, rt, comp, season, 1, [base + fmt.leg_gap * k for k in range(legs)], pairs, legs, fmt.neutral_for(0, rounds))
     cups.cols["base_day"][ci], cups.cols["cur_round"][ci], cups.cols["round_last"][ci] = base, 1, last
-    w.log_event("ContinentalGroupsFinished", {"comp_id": comp, "season": season, "qualified": int(2 * groups)})
-    w.log_event("PrizesAwarded", {"comp_id": comp, "season": season, "stage": "group_stage", "awards": awards,
-                                  "note": "recorded only; no balance is changed until the economy exists"})
+    w.log_event("GroupsFinished", {"comp_id": comp, "season": season, "qualified": int(nadv), "best_third_placed": int(max(0, nadv - 2 * groups))})
+    if ctype == C.CUP_CONT:
+        w.log_event("PrizesAwarded", {"comp_id": comp, "season": season, "stage": "group_stage", "awards": awards,
+                                      "note": "recorded only; no balance is changed until the economy exists"})
 
 
 def award_final(w, comp: int, season: int, winner: int, runner: int) -> None:

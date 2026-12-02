@@ -51,7 +51,12 @@ def _v2_to_v3(meta: dict) -> dict:
     return {**meta, "schema_version": 3}
 
 
-MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3}
+def _v3_to_v4(meta: dict) -> dict:
+    # v4 adds national-team tables and cups.f_allneu/f_wait; older worlds start national teams lazily
+    return {**meta, "schema_version": 4}
+
+
+MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4}
 
 
 def new_world(seed: int, start_day: int) -> World:

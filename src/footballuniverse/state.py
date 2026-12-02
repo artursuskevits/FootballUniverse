@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 class EntityTable:
@@ -120,7 +120,7 @@ class EntityTable:
 ACTIVE, RETIRED = 0, 1
 ORIGIN_SYNTHETIC, ORIGIN_REAL, ORIGIN_REAL_BIRTH_ESTIMATED = 0, 1, 2   # data origin at world creation
 ROLE_PLAYER, ROLE_STAFF, ROLE_FORMER_PLAYER = 0, 1, 2   # former player: retired from playing, identity kept
-STAFF_NONE, STAFF_MANAGER, STAFF_SCOUT, STAFF_DIRECTOR = 0, 1, 2, 3
+STAFF_NONE, STAFF_MANAGER, STAFF_SCOUT, STAFF_DIRECTOR, STAFF_NT_COACH = 0, 1, 2, 3, 4
 POSITIONS = ("GK", "DEF", "MID", "FWD", "")   # index 4 = not applicable (staff)
 
 
@@ -144,8 +144,20 @@ def make_tables() -> dict:
                              "round_last": "i4", "state": "i1", "winner": "i8", "runner": "i8", "entrants": "i2", "ctype": "i1",
                              # format snapshot taken when the competition starts: later config changes never alter it
                              "cfg": "i1", "f_semis": "i1", "f_all2": "i1", "f_min2": "i2", "f_neutral": "i1", "f_et": "i1",
-                             "f_pens": "i1", "f_rgap": "i2", "f_lgap": "i1", "ngroups": "i1"},
+                             "f_pens": "i1", "f_rgap": "i2", "f_lgap": "i1", "ngroups": "i1", "f_allneu": "i1", "f_wait": "i1"},
                             indexed=False),
+        # --- national teams (Phase 1D): a team is a Kind.TEAM entity; its players are ordinary club players called up
+        "nteams": EntityTable("nteams", Kind.TEAM,
+                              {"assoc_id": "i8", "coach": "i8", "elo": "f4", "games": "i2", "won": "i2", "drawn": "i2", "lost": "i2",
+                               "gf": "i2", "ga": "i2", "active": "i1", "elo_peak": "f4"}),
+        "nt_squad": EntityTable("nt_squad", Kind.RECORD, {"team_id": "i8", "person_id": "i8", "until": "i4"}, indexed=False),
+        "nt_coach": EntityTable("nt_coach", Kind.RECORD, {"team_id": "i8", "person_id": "i8", "from_day": "i4", "to_day": "i4"}, indexed=False),
+        "citizen": EntityTable("citizen", Kind.RECORD, {"person_id": "i8", "assoc_id": "i8", "basis": "i1", "since": "i4"}, indexed=False),
+        "nt_edition": EntityTable("nt_edition", Kind.RECORD,
+                                  {"comp_id": "i8", "season": "i2", "etype": "i1", "confed_id": "i8", "parent": "i8", "field": "i2",
+                                   "groups": "i1", "slots": "i2", "host": "i8", "start_day": "i4", "qual_start": "i4", "phase": "i1"},
+                                  indexed=False),
+        "nt_qual": EntityTable("nt_qual", Kind.RECORD, {"comp_id": "i8", "season": "i2", "team_id": "i8", "via": "i1"}, indexed=False),
         "cup_byes": EntityTable("cup_byes", Kind.RECORD, {"comp_id": "i8", "season": "i2", "club_id": "i8"}, indexed=False),
         "standings": EntityTable("standings", Kind.RECORD,
                                  {"comp_id": "i8", "season": "i2", "club_id": "i8", "played": "i2", "won": "i2",

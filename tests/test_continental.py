@@ -90,11 +90,9 @@ def test_format_snapshot_survives_global_config_change(monkeypatch):
     assert C.fmt_of(w, r).two_leg_all is True and C.fmt_of(w, r).round_gap == 28
 
 
-def test_prize_events_recorded_as_data():
-    w, _ = generate_world("small", seed=5)
-    Simulation(w).run_days(3 * 365 + 200)
-    ev = [e for e in w.events.all() if e.get("type") == "PrizesAwarded"] if hasattr(w.events, "all") else None
-    assert ev is None or len(ev) > 0
+def test_prize_events_recorded_as_data(world):
+    ev = [e.payload for e in world.events.pending() if e.type == "PrizesAwarded"]
+    assert ev and all(e["awards"] and "no balance" in e["note"] for e in ev)
 
 
 def test_reload_mid_tournament_equals_continuous(tmp_path):

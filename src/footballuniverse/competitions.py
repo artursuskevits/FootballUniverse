@@ -13,6 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import cups
+from . import nations
 from .calendar import day_to_date
 from .calendars import has_winter_break, next_start_on_or_after, season_start_day
 from .ids import Kind
@@ -130,12 +131,14 @@ class Runtime:
             if t not in lst:
                 lst.append(t)
 
-    def free_day(self, clubs, preferred: int, max_shift: int = 28) -> int:
+    def free_day(self, clubs, preferred: int, max_shift: int = 70) -> int:
         """First day >= preferred on which none of ``clubs`` has a match the day before, that day or the day after
         (minimum rest). Scheduling conflicts are resolved by postponing, never by double-booking."""
         cl = set(int(c) for c in clubs)
         for shift in range(max_shift + 1):
             d = preferred + shift
+            if nations.is_blackout(d):
+                continue                                   # international windows / tournaments: no club matches
             if not any(cl & self.busy.get(x, set()) for x in (d - 1, d, d + 1)):
                 return d
         raise RuntimeError(f"no free day within {max_shift} days of {preferred} for {len(cl)} clubs")
@@ -173,6 +176,7 @@ class Runtime:
         mg = np.nonzero((role == ROLE_STAFF) & (st == ACTIVE) & (pt.col("staff_role") == STAFF_MANAGER) & (club != 0))[0]
         self.mgr = {int(c): int(i) for c, i in zip(club[mg], pt.ids()[mg])}
         self.lu = {}
+        nations.overlay_squads(self)
         self.version = self.w.version
 
     def pstat_rows(self, keys: list) -> list:
@@ -317,8 +321,13 @@ def start_season(w: World, assoc_row: int) -> None:
         sd.append(w.ids.allocate_many(Kind.RECORD, n), comp_id=cid, season=season, club_id=members)
         tier = int(ct.cols["tier"][ct.row(cid)])
         homes, aways, days, rnds = [], [], [], []
+        prev_day = -10 ** 9
         for r, pairs in enumerate(rounds):
-            day = start + 7 * r + (brk if r >= nr // 2 else 0) + (tier % 2)
+            day = max(start + 7 * r + (brk if r >= nr // 2 else 0) + (tier % 2), prev_day + 7)
+            msets = set(int(x) for x in members.tolist())
+            while nations.is_blackout(day) or any(msets & rt.busy.get(x, set()) for x in (day - 1, day, day + 1)):
+                day += 7                                    # skip international windows and already-booked days (same weekday)
+            prev_day = day
             homes.append(pairs[:, 0]); aways.append(pairs[:, 1])
             days.append(np.full(len(pairs), day)); rnds.append(np.full(len(pairs), r + 1))
         h, a = np.concatenate(homes), np.concatenate(aways)
@@ -363,8 +372,12 @@ def close_season(w: World, assoc_row: int) -> None:
         tiers.append((cid, base, k, sd.col("club_id")[order]))
         champs[cid] = int(sd.col("club_id")[order[0]])
     moves = []
+    from . import regulations
+    acode = at.str_cols["code"][assoc_row]
     for (c1, b1, k1, cl1), (c2, b2, k2, cl2) in zip(tiers, tiers[1:]):
         k = min(2, k1 // 4, k2 // 4) or (1 if min(k1, k2) >= 2 else 0)
+        if regulations.is_closed(w, acode, int(w.tables["comps"].cols["tier"][w.tables["comps"].row(c1)])):
+            k = 0                                           # closed league: no automatic promotion/relegation
         for i in range(k):
             down, up = int(cl1[-1 - i]), int(cl2[i])
             clubs.cols["comp_id"][clubs.row(down)] = c2
@@ -420,7 +433,7 @@ def play_day(w: World) -> None:
         mt.cols["et"][kr], mt.cols["hpen"][kr], mt.cols["apen"][kr] = ket, khp, kap
     et_flag = mt.cols["et"][rows] == 1
     # standings (league matches only)
-    lg = ~ko
+    lg = (~ko) & (mt.cols["hrow"][rows] >= 0)           # friendlies have no standings rows
     hr, ar = mt.cols["hrow"][rows][lg], mt.cols["arow"][rows][lg]
     hgl, agl = hg[lg], ag[lg]
     for rr, f, a in ((hr, hgl, agl), (ar, agl, hgl)):
@@ -453,6 +466,7 @@ def play_day(w: World) -> None:
             ai = np.minimum((ca < (rng.random(len(idx)) * ca[:, -1])[:, None]).sum(axis=1), 10)
             sel = has_assist & (ca[:, -1] > 0)
             np.add.at(ps.cols["assists"], prow[idx[sel], ai[sel]], 1)
+    nations.after_matches(w, rows, hg, ag)
     w.log_event("MatchdayPlayed", {"matches": int(n), "goals": int(hg.sum() + ag.sum())})
 
 
