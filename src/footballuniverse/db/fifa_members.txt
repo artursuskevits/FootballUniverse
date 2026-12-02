@@ -1,0 +1,214 @@
+# Official FIFA member associations. Source: FIFA public ranking data (inside.fifa.com/api/live-world-ranking/get-rankings,
+# men's ranking, per confederation), read in a browser on 2026-12-02; cross-checked with inside.fifa.com/en/about-fifa/associations/NCL
+# (New Caledonia: FIFA member, OFC). Format: CONFED|FIFA code|FIFA name. 211 entries. Names are FIFA's spelling.
+AFC|JPN|Japan
+AFC|IRN|IR Iran
+AFC|AUS|Australia
+AFC|KOR|Korea Republic
+AFC|KSA|Saudi Arabia
+AFC|UZB|Uzbekistan
+AFC|QAT|Qatar
+AFC|IRQ|Iraq
+AFC|UAE|United Arab Emirates
+AFC|JOR|Jordan
+AFC|OMA|Oman
+AFC|SYR|Syria
+AFC|THA|Thailand
+AFC|PLE|Palestine
+AFC|CHN|China PR
+AFC|BHR|Bahrain
+AFC|VIE|Vietnam
+AFC|TJK|Tajikistan
+AFC|KGZ|Kyrgyz Republic
+AFC|LBN|Lebanon
+AFC|IDN|Indonesia
+AFC|PRK|DPR Korea
+AFC|MAS|Malaysia
+AFC|KUW|Kuwait
+AFC|PHI|Philippines
+AFC|IND|India
+AFC|TKM|Turkmenistan
+AFC|YEM|Yemen
+AFC|SGP|Singapore
+AFC|HKG|Hong Kong
+AFC|MYA|Myanmar
+AFC|AFG|Afghanistan
+AFC|MDV|Maldives
+AFC|CAM|Cambodia
+AFC|TPE|Chinese Taipei
+AFC|NEP|Nepal
+AFC|BAN|Bangladesh
+AFC|SRI|Sri Lanka
+AFC|LAO|Laos
+AFC|MNG|Mongolia
+AFC|BHU|Bhutan
+AFC|MAC|Macau, China
+AFC|BRU|Brunei
+AFC|PAK|Pakistan
+AFC|TLS|Timor-Leste
+AFC|GUM|Guam
+CAF|MAR|Morocco
+CAF|SEN|Senegal
+CAF|EGY|Egypt
+CAF|CIV|Côte d'Ivoire
+CAF|NGA|Nigeria
+CAF|ALG|Algeria
+CAF|COD|Congo DR
+CAF|CMR|Cameroon
+CAF|MLI|Mali
+CAF|RSA|South Africa
+CAF|BFA|Burkina Faso
+CAF|TUN|Tunisia
+CAF|GHA|Ghana
+CAF|CPV|Cabo Verde
+CAF|GUI|Guinea
+CAF|ANG|Angola
+CAF|BEN|Benin
+CAF|GAB|Gabon
+CAF|UGA|Uganda
+CAF|ZAM|Zambia
+CAF|MOZ|Mozambique
+CAF|COM|Comoros
+CAF|LBY|Libya
+CAF|GAM|The Gambia
+CAF|EQG|Equatorial Guinea
+CAF|MAD|Madagascar
+CAF|TAN|Tanzania
+CAF|TOG|Togo
+CAF|NIG|Niger
+CAF|KEN|Kenya
+CAF|MTN|Mauritania
+CAF|GNB|Guinea-Bissau
+CAF|SDN|Sudan
+CAF|RWA|Rwanda
+CAF|ZIM|Zimbabwe
+CAF|NAM|Namibia
+CAF|MWI|Malawi
+CAF|SLE|Sierra Leone
+CAF|CGO|Congo
+CAF|BDI|Burundi
+CAF|BOT|Botswana
+CAF|LBR|Liberia
+CAF|ETH|Ethiopia
+CAF|LES|Lesotho
+CAF|CTA|Central African Republic
+CAF|SWZ|Eswatini
+CAF|SSD|South Sudan
+CAF|MRI|Mauritius
+CAF|CHA|Chad
+CAF|ERI|Eritrea
+CAF|STP|São Tomé and Príncipe
+CAF|DJI|Djibouti
+CAF|SOM|Somalia
+CAF|SEY|Seychelles
+CONCACAF|MEX|Mexico
+CONCACAF|USA|USA
+CONCACAF|CAN|Canada
+CONCACAF|PAN|Panama
+CONCACAF|CRC|Costa Rica
+CONCACAF|JAM|Jamaica
+CONCACAF|HON|Honduras
+CONCACAF|CUW|Curaçao
+CONCACAF|HAI|Haiti
+CONCACAF|GUA|Guatemala
+CONCACAF|SLV|El Salvador
+CONCACAF|TRI|Trinidad and Tobago
+CONCACAF|SUR|Suriname
+CONCACAF|NCA|Nicaragua
+CONCACAF|DOM|Dominican Republic
+CONCACAF|GUY|Guyana
+CONCACAF|SKN|St. Kitts and Nevis
+CONCACAF|PUR|Puerto Rico
+CONCACAF|CUB|Cuba
+CONCACAF|LCA|St. Lucia
+CONCACAF|ATG|Antigua and Barbuda
+CONCACAF|VIN|St. Vincent / Grenadines
+CONCACAF|GRN|Grenada
+CONCACAF|BER|Bermuda
+CONCACAF|BRB|Barbados
+CONCACAF|MSR|Montserrat
+CONCACAF|BLZ|Belize
+CONCACAF|ARU|Aruba
+CONCACAF|DMA|Dominica
+CONCACAF|CAY|Cayman Islands
+CONCACAF|TCA|Turks and Caicos Islands
+CONCACAF|VIR|US Virgin Islands
+CONCACAF|BAH|Bahamas
+CONCACAF|VGB|British Virgin Islands
+CONCACAF|AIA|Anguilla
+CONMEBOL|ARG|Argentina
+CONMEBOL|BRA|Brazil
+CONMEBOL|COL|Colombia
+CONMEBOL|URU|Uruguay
+CONMEBOL|ECU|Ecuador
+CONMEBOL|PAR|Paraguay
+CONMEBOL|VEN|Venezuela
+CONMEBOL|CHI|Chile
+CONMEBOL|PER|Peru
+CONMEBOL|BOL|Bolivia
+OFC|NZL|New Zealand
+OFC|SOL|Solomon Islands
+OFC|FIJ|Fiji
+OFC|NCL|New Caledonia
+OFC|TAH|Tahiti
+OFC|VAN|Vanuatu
+OFC|PNG|Papua New Guinea
+OFC|COK|Cook Islands
+OFC|SAM|Samoa
+OFC|ASA|American Samoa
+OFC|TGA|Tonga
+UEFA|ESP|Spain
+UEFA|FRA|France
+UEFA|ENG|England
+UEFA|POR|Portugal
+UEFA|BEL|Belgium
+UEFA|NED|Netherlands
+UEFA|GER|Germany
+UEFA|SUI|Switzerland
+UEFA|ITA|Italy
+UEFA|CRO|Croatia
+UEFA|NOR|Norway
+UEFA|DEN|Denmark
+UEFA|AUT|Austria
+UEFA|TUR|Türkiye
+UEFA|SWE|Sweden
+UEFA|RUS|Russia
+UEFA|UKR|Ukraine
+UEFA|HUN|Hungary
+UEFA|POL|Poland
+UEFA|GRE|Greece
+UEFA|WAL|Wales
+UEFA|SCO|Scotland
+UEFA|SRB|Serbia
+UEFA|SVK|Slovakia
+UEFA|SVN|Slovenia
+UEFA|CZE|Czechia
+UEFA|IRL|Republic of Ireland
+UEFA|BIH|Bosnia and Herzegovina
+UEFA|ROU|Romania
+UEFA|NIR|Northern Ireland
+UEFA|ALB|Albania
+UEFA|ISL|Iceland
+UEFA|MKD|North Macedonia
+UEFA|GEO|Georgia
+UEFA|FIN|Finland
+UEFA|ISR|Israel
+UEFA|MNE|Montenegro
+UEFA|KOS|Kosovo
+UEFA|BUL|Bulgaria
+UEFA|BLR|Belarus
+UEFA|LUX|Luxembourg
+UEFA|ARM|Armenia
+UEFA|EST|Estonia
+UEFA|KAZ|Kazakhstan
+UEFA|FRO|Faroe Islands
+UEFA|AZE|Azerbaijan
+UEFA|CYP|Cyprus
+UEFA|LVA|Latvia
+UEFA|LTU|Lithuania
+UEFA|MDA|Moldova
+UEFA|MLT|Malta
+UEFA|AND|Andorra
+UEFA|GIB|Gibraltar
+UEFA|LIE|Liechtenstein
+UEFA|SMR|San Marino

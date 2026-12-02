@@ -1,0 +1,72 @@
+{
+ "players_per_season": 300000,
+ "seasons": 100,
+ "archive_bytes": 923350841,
+ "rows": 30000139,
+ "t_load_all_s": 2.49,
+ "mem_table_mb": 1147.0,
+ "match_rows": 21167800,
+ "bytes_per_row_disk": 30.8,
+ "queries": {
+  "numpy_scan": {
+   "career_of_player": {
+    "p50_ms": 46.751,
+    "p95_ms": 67.17,
+    "runs": 10
+   },
+   "club_history": {
+    "p50_ms": 34.072,
+    "p95_ms": 55.592,
+    "runs": 10
+   },
+   "alltime_top_scorers": {
+    "p50_ms": 239.127,
+    "p95_ms": 250.211,
+    "runs": 3
+   },
+   "season_top_scorers": {
+    "p50_ms": 25.239,
+    "p95_ms": 36.352,
+    "runs": 20
+   }
+  },
+  "numpy_indexed": {
+   "_index_build_s": 0.91,
+   "career_of_player": {
+    "p50_ms": 0.011,
+    "p95_ms": 0.026,
+    "runs": 50
+   }
+  },
+  "sqlite": {
+   "_build": {
+    "insert_s": 38.4,
+    "index_s": 79.3,
+    "db_mb": 1938.0,
+    "bytes_per_row": 67.7
+   },
+   "career_of_player": {
+    "p50_ms": 1.916,
+    "p95_ms": 4.576,
+    "runs": 50
+   },
+   "club_history": {
+    "p50_ms": 0.645,
+    "p95_ms": 0.906,
+    "runs": 20
+   },
+   "season_top_scorers": {
+    "p50_ms": 0.313,
+    "p95_ms": 2.573,
+    "runs": 20
+   },
+   "alltime_top_scorers": {
+    "p50_ms": 27931.176,
+    "p95_ms": 30105.929,
+    "runs": 2
+   }
+  }
+ },
+ "rss_mb": 1319.05078125,
+ "peak_mb": 2374.3515625
+}

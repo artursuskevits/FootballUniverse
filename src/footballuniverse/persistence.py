@@ -1,0 +1,323 @@
+"""Reliable world persistence.
+
+Layout of a world directory::
+
+    <root>/events.db                       SQLite append-only event log
+    <root>/CURRENT                         name of the newest complete snapshot (atomically replaced)
+    <root>/snapshots/<name>/arrays.npz     entity tables
+    <root>/snapshots/<name>/meta.json      calendar, rng states, id counters, string columns, event chain head, state hash
+    <root>/snapshots/<name>/MANIFEST.json  SHA-256 + size of every file in the snapshot
+
+Save protocol: append pending events (committed) -> write snapshot into ``.tmp_<name>`` and fsync -> write manifest ->
+rename dir -> atomically replace CURRENT. A crash at any point leaves the previous snapshot intact; ``load_world``
+ignores temp dirs, verifies manifest/hashes/event chain and falls back to the previous snapshot on any corruption.
+Events newer than the loaded snapshot are truncated (they describe a future the loaded state never reached).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+
+import numpy as np
+
+from .events import EventStore, GENESIS_HASH
+from .ids import IdAllocator
+from .rng import RngStreams
+from .state import SCHEMA_VERSION, World
+from .systems import register_commands
+from .calendar import GameCalendar
+
+
+class SaveError(RuntimeError):
+    pass
+
+
+class SaveInjectedFailure(RuntimeError):
+    """Raised by fault injection in tests to simulate a crash at a given save stage."""
+
+
+# schema migrations: version N -> N+1, operating on the raw meta dict (arrays migrate in later phases)
+MIGRATIONS: dict = {}
+
+
+def new_world(seed: int, start_day: int) -> World:
+    w = World(seed, start_day)
+    register_commands(w)
+    return w
+
+
+def _sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _fsync_file(p: Path) -> None:
+    fd = os.open(str(p), os.O_RDWR | getattr(os, "O_BINARY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _fsync_dir(p: Path) -> None:
+    try:
+        fd = os.open(str(p), os.O_RDONLY)
+    except OSError:      # Windows cannot open directories; rename durability is best effort there
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
+# ------------------------------------------------------------------------------------------------ single-writer lock
+class WorldLocked(SaveError):
+    """Another live process holds the write lock of this world directory."""
+
+
+_HELD: dict = {}      # resolved root -> acquisition depth inside this process
+
+
+def _pid_alive(pid: int) -> bool:
+    if pid == os.getpid():
+        return True
+    if os.name == "nt":
+        import ctypes
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)      # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+        ctypes.windll.kernel32.CloseHandle(h)
+        return bool(ok) and code.value == 259                           # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+class WorldLock:
+    """Exclusive writer lock (``<root>/LOCK`` created with O_EXCL, holds the pid). Re-entrant inside one process;
+    a lock left behind by a dead process is taken over. Use as a context manager or via acquire()/release()."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.path = self.root / "LOCK"
+        self._key = str(self.root.resolve())
+        self._owner = False
+
+    def acquire(self) -> "WorldLock":
+        if _HELD.get(self._key):
+            _HELD[self._key] += 1
+            return self
+        self.root.mkdir(parents=True, exist_ok=True)
+        for _ in range(3):
+            try:
+                fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            except FileExistsError:
+                try:
+                    pid = int(self.path.read_text(encoding="utf-8").strip() or 0)
+                except (ValueError, OSError):
+                    pid = 0
+                if pid and _pid_alive(pid):
+                    raise WorldLocked(f"world is being written by process {pid}")
+                try:
+                    self.path.unlink()          # stale lock of a dead process
+                except OSError:
+                    pass
+                continue
+            with os.fdopen(fd, "w") as f:
+                f.write(str(os.getpid()))
+            _HELD[self._key] = 1
+            self._owner = True
+            return self
+        raise WorldLocked("could not acquire world lock")
+
+    def release(self) -> None:
+        n = _HELD.get(self._key, 0)
+        if n > 1:
+            _HELD[self._key] = n - 1
+        elif n == 1:
+            _HELD.pop(self._key, None)
+            try:
+                self.path.unlink()
+            except OSError:
+                pass
+
+    def __enter__(self):
+        return self.acquire()
+
+    def __exit__(self, *exc):
+        self.release()
+
+
+def snapshot_name(w: World) -> str:
+    return f"snap_{w.day_counter:09d}_{w.events.last_seq:012d}"
+
+
+def list_snapshots(root: Path) -> list:
+    d = Path(root) / "snapshots"
+    if not d.is_dir():
+        return []
+    return sorted((p.name for p in d.iterdir() if p.is_dir() and p.name.startswith("snap_")), reverse=True)
+
+
+def save_world(w: World, root, keep_last: int = 3, fail_at: str | None = None) -> str:
+    """Write a complete snapshot under the single-writer lock. ``fail_at`` (tests only): arrays | manifest | rename | pointer."""
+    with WorldLock(root):
+        return _save_world_locked(w, root, keep_last, fail_at)
+
+
+def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> str:
+    root = Path(root)
+    if w.poisoned:
+        raise SaveError("refusing to save a poisoned world (a day failed midway)")
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "snapshots").mkdir(exist_ok=True)
+    name = snapshot_name(w)
+    final, tmp = root / "snapshots" / name, root / "snapshots" / f".tmp_{name}"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+
+    store = EventStore(root / "events.db")
+    try:
+        store.append(w.events.pending())
+    finally:
+        store.close()
+
+    tmp.mkdir()
+    arrays = {}
+    strs = {}
+    for tname in sorted(w.tables):
+        t = w.tables[tname]
+        arrays.update(t.arrays())
+        for k, v in t.str_cols.items():
+            strs[f"{tname}.{k}"] = v
+    with open(tmp / "arrays.npz", "wb") as f:
+        np.savez(f, **arrays)
+    meta = {
+        "schema_version": w.schema_version, "seed": w.seed, "day_counter": w.day_counter,
+        "calendar": w.calendar.to_dict(), "ids": w.ids.to_dict(), "rng": w.rng.export_state(),
+        "meta": w.meta, "strings": strs,
+        "events": {"last_seq": w.events.last_seq, "last_hash": w.events.last_hash, "counts": w.events.counts},
+        "state_hash": w.state_hash(),
+    }
+    with open(tmp / "meta.json", "w", encoding="utf-8") as f:
+        json.dump(meta, f, sort_keys=True, ensure_ascii=False)
+    for fn in ("arrays.npz", "meta.json"):
+        _fsync_file(tmp / fn)
+    if fail_at == "arrays":
+        raise SaveInjectedFailure("arrays")
+
+    manifest = {fn: {"sha256": _sha256_file(tmp / fn), "size": (tmp / fn).stat().st_size}
+                for fn in ("arrays.npz", "meta.json")}
+    with open(tmp / "MANIFEST.json", "w", encoding="utf-8") as f:
+        json.dump(manifest, f, sort_keys=True)
+    _fsync_file(tmp / "MANIFEST.json")
+    if fail_at == "manifest":
+        raise SaveInjectedFailure("manifest")
+
+    if final.exists():
+        shutil.rmtree(final)
+    os.replace(tmp, final)
+    _fsync_dir(root / "snapshots")
+    if fail_at == "rename":
+        raise SaveInjectedFailure("rename")
+
+    cur_tmp = root / "CURRENT.tmp"
+    with open(cur_tmp, "w", encoding="utf-8") as f:
+        f.write(name)
+        f.flush()
+        os.fsync(f.fileno())
+    if fail_at == "pointer":
+        raise SaveInjectedFailure("pointer")
+    os.replace(cur_tmp, root / "CURRENT")
+    _fsync_dir(root)
+
+    w.events.mark_persisted()
+    for old in list_snapshots(root)[keep_last:]:
+        shutil.rmtree(root / "snapshots" / old, ignore_errors=True)
+    for stale in (root / "snapshots").glob(".tmp_*"):
+        shutil.rmtree(stale, ignore_errors=True)
+    return name
+
+
+def _verify_snapshot(snap: Path) -> dict:
+    mf = snap / "MANIFEST.json"
+    if not mf.is_file():
+        raise SaveError("missing manifest")
+    manifest = json.loads(mf.read_text(encoding="utf-8"))
+    for fn, info in manifest.items():
+        p = snap / fn
+        if not p.is_file() or p.stat().st_size != info["size"] or _sha256_file(p) != info["sha256"]:
+            raise SaveError(f"checksum mismatch: {fn}")
+    return json.loads((snap / "meta.json").read_text(encoding="utf-8"))
+
+
+def _restore(snap: Path, meta: dict, root: Path) -> World:
+    sv = meta["schema_version"]
+    if sv > SCHEMA_VERSION:
+        raise SaveError(f"save schema {sv} is newer than this program ({SCHEMA_VERSION})")
+    while sv < SCHEMA_VERSION:
+        meta = MIGRATIONS[sv](meta)
+        sv = meta["schema_version"]
+    w = new_world(meta["seed"], meta["calendar"]["start_day"])
+    w.calendar = GameCalendar.from_dict(meta["calendar"])
+    w.ids = IdAllocator.from_dict(meta["ids"])
+    w.rng = RngStreams(meta["seed"])
+    w.rng.import_state(meta["rng"])
+    w.meta = meta["meta"]
+    w.day_counter = meta["day_counter"]
+    with np.load(snap / "arrays.npz", allow_pickle=False) as arrs:
+        for t in w.tables.values():
+            t.load_arrays(arrs, meta["strings"])
+    ev = meta["events"]
+    w.events.last_seq, w.events.last_hash = ev["last_seq"], ev["last_hash"]
+    w.events.persisted_seq = ev["last_seq"]
+    w.events.counts = dict(ev["counts"])
+    if w.state_hash() != meta["state_hash"]:
+        raise SaveError("state hash mismatch after restore")
+    return w
+
+
+def load_world(root) -> tuple[World, str]:
+    """Load the newest valid snapshot. Returns (world, snapshot name). Raises SaveError if none is usable."""
+    root = Path(root)
+    names = list_snapshots(root)
+    cur = root / "CURRENT"
+    if cur.is_file():
+        want = cur.read_text(encoding="utf-8").strip()
+        if want in names:
+            names = [want] + [n for n in names if n != want]
+    errors = []
+    for name in names:
+        snap = root / "snapshots" / name
+        try:
+            meta = _verify_snapshot(snap)
+            store = EventStore(root / "events.db")
+            try:
+                last = meta["events"]["last_seq"]
+                ok, info = store.verify_chain(last)
+                if not ok:
+                    raise SaveError(f"event log: {info}")
+                if last and info != meta["events"]["last_hash"]:
+                    raise SaveError("event chain head mismatch")
+                world = _restore(snap, meta, root)
+                store.truncate_after(last)
+            finally:
+                store.close()
+            return world, name
+        except (SaveError, OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+            errors.append(f"{name}: {e}")
+    raise SaveError("no usable snapshot: " + "; ".join(errors) if errors else "no snapshots found")

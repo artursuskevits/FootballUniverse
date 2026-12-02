@@ -1,0 +1,150 @@
+{
+ "players": 300000,
+ "env": "i5-1334U 16GB win11 py3.14 numpy2.3 sqlite3.50",
+ "t_prep_season_s": 5.802681199998915,
+ "t_perceived_refresh_s": 0.0795776000013575,
+ "leakage": {
+  "hidden_pa_blocked": true,
+  "top200_overlap_true_vs_perceived": 0.47
+ },
+ "queries": {
+  "numpy_scan": {
+   "Q1_estonian_style": {
+    "p50_ms": 0.796,
+    "p95_ms": 1.417,
+    "runs": 20
+   },
+   "Q2_young_expiring_ranked_by_perceived_pa": {
+    "p50_ms": 0.684,
+    "p95_ms": 1.562,
+    "runs": 20
+   },
+   "Q3_value_for_money_global": {
+    "p50_ms": 0.62,
+    "p95_ms": 1.149,
+    "runs": 20
+   },
+   "Q4_top_scorers_league": {
+    "p50_ms": 2.679,
+    "p95_ms": 4.17,
+    "runs": 20
+   },
+   "Q5_migration_flows": {
+    "p50_ms": 4.334,
+    "p95_ms": 5.455,
+    "runs": 20
+   }
+  },
+  "numpy_indexed": {
+   "_index_build_s": 0.088,
+   "Q1_estonian_style": {
+    "p50_ms": 0.056,
+    "p95_ms": 0.114,
+    "runs": 20
+   },
+   "Q2_young_expiring_ranked_by_perceived_pa": {
+    "p50_ms": 0.105,
+    "p95_ms": 0.19,
+    "runs": 20
+   },
+   "Q3_value_for_money_global": {
+    "p50_ms": 0.735,
+    "p95_ms": 1.479,
+    "runs": 20
+   },
+   "Q4_top_scorers_league": {
+    "p50_ms": 0.025,
+    "p95_ms": 0.036,
+    "runs": 20
+   },
+   "Q7_profile_lookup": {
+    "p50_ms": 0.003,
+    "p95_ms": 0.004,
+    "runs": 200
+   },
+   "Q8_club_squad": {
+    "p50_ms": 0.002,
+    "p95_ms": 0.002,
+    "runs": 200
+   },
+   "_perceived_attr_build_s": 0.283,
+   "Q9_similar_players_43dim": {
+    "p50_ms": 24.694,
+    "p95_ms": 28.834,
+    "runs": 10
+   }
+  },
+  "sqlite": {
+   "_build": {
+    "insert_s": 0.41,
+    "index_s": 0.91,
+    "db_mb": 32.2
+   },
+   "Q1_estonian_style": {
+    "p50_ms": 0.354,
+    "p95_ms": 1.009,
+    "runs": 20
+   },
+   "Q2_young_expiring_ranked_by_perceived_pa": {
+    "p50_ms": 30.367,
+    "p95_ms": 33.726,
+    "runs": 20
+   },
+   "Q3_value_for_money_global": {
+    "p50_ms": 10.385,
+    "p95_ms": 17.668,
+    "runs": 20
+   },
+   "Q4_top_scorers_league": {
+    "p50_ms": 0.181,
+    "p95_ms": 0.231,
+    "runs": 20
+   },
+   "Q5_migration_flows": {
+    "p50_ms": 41.492,
+    "p95_ms": 46.956,
+    "runs": 5
+   },
+   "Q7_profile_lookup": {
+    "p50_ms": 0.1,
+    "p95_ms": 0.123,
+    "runs": 200
+   },
+   "Q8_club_squad": {
+    "p50_ms": 0.151,
+    "p95_ms": 0.226,
+    "runs": 200
+   }
+  },
+  "python_objects": {
+   "_build_s": 0.2,
+   "Q1_estonian_style": {
+    "p50_ms": 6.282,
+    "p95_ms": 6.702,
+    "runs": 10
+   },
+   "Q2_young_expiring_ranked_by_perceived_pa": {
+    "p50_ms": 14.359,
+    "p95_ms": 17.509,
+    "runs": 10
+   },
+   "Q3_value_for_money_global": {
+    "p50_ms": 15.19,
+    "p95_ms": 18.583,
+    "runs": 10
+   },
+   "Q4_top_scorers_league": {
+    "p50_ms": 16.389,
+    "p95_ms": 19.257,
+    "runs": 10
+   },
+   "Q5_migration_flows": {
+    "p50_ms": 31.645,
+    "p95_ms": 33.25,
+    "runs": 5
+   }
+  }
+ },
+ "rss_mb": 383.3515625,
+ "peak_mb": 422.89453125
+}

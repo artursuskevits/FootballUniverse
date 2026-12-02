@@ -1,0 +1,157 @@
+"""World state: columnar entity tables (NumPy) + calendar + RNG + id allocator + event log + command bus."""
+from __future__ import annotations
+
+import hashlib
+import json
+
+import numpy as np
+
+from .calendar import GameCalendar
+from .commands import CommandBus
+from .events import EventLog
+from .ids import IdAllocator, Kind
+from .rng import RngStreams
+
+SCHEMA_VERSION = 1
+
+
+class EntityTable:
+    """Struct-of-arrays table. Rows are append-only: entities are never removed, only flagged (stable ids, history)."""
+
+    def __init__(self, name: str, kind: Kind, columns: dict, str_columns: tuple = (), hidden: tuple = ()):
+        self.name, self.kind = name, kind
+        self.dtypes = {k: np.dtype(v) for k, v in columns.items()}
+        self.hidden = frozenset(hidden)
+        self.n = 0
+        self._cap = 1024
+        self.id = np.zeros(self._cap, dtype=np.int64)
+        self.cols = {k: np.zeros(self._cap, dtype=d) for k, d in self.dtypes.items()}
+        self.str_cols = {k: [] for k in str_columns}
+        self._row = {}
+
+    def _grow(self, need: int) -> None:
+        if need <= self._cap:
+            return
+        cap = max(need, self._cap * 2)
+        nid = np.zeros(cap, dtype=np.int64)
+        nid[:self._cap] = self.id[:self._cap]
+        self.id = nid
+        for k, a in self.cols.items():
+            b = np.zeros(cap, dtype=a.dtype)
+            b[:self._cap] = a[:self._cap]
+            self.cols[k] = b
+        self._cap = cap
+
+    def append(self, ids: np.ndarray, **values) -> slice:
+        m = len(ids)
+        self._grow(self.n + m)
+        s = slice(self.n, self.n + m)
+        for i, e in enumerate(ids.tolist()):
+            if e in self._row:
+                raise ValueError(f"duplicate id {e} in {self.name}")
+        self.id[s] = ids
+        for k in self.dtypes:
+            if k in values:
+                self.cols[k][s] = values[k]
+        for k in self.str_cols:
+            v = values.get(k, [""] * m)
+            if len(v) != m:
+                raise ValueError("string column length mismatch")
+            self.str_cols[k].extend(str(x) for x in v)
+        for i, e in enumerate(ids.tolist()):
+            self._row[e] = self.n + i
+        self.n += m
+        return s
+
+    def row(self, entity_id: int) -> int:
+        try:
+            return self._row[int(entity_id)]
+        except KeyError:
+            raise KeyError(f"{self.name}: unknown id {entity_id}") from None
+
+    def has(self, entity_id: int) -> bool:
+        return int(entity_id) in self._row
+
+    def ids(self) -> np.ndarray:
+        return self.id[:self.n]
+
+    def col(self, name: str) -> np.ndarray:
+        return self.cols[name][:self.n]
+
+    def arrays(self) -> dict:
+        out = {f"{self.name}.id": self.id[:self.n]}
+        for k in sorted(self.cols):
+            out[f"{self.name}.{k}"] = self.cols[k][:self.n]
+        return out
+
+    def load_arrays(self, arrs, strs: dict) -> None:
+        ids = np.asarray(arrs[f"{self.name}.id"])
+        self.n = 0
+        self._cap = 1024
+        self.id = np.zeros(self._cap, dtype=np.int64)
+        self.cols = {k: np.zeros(self._cap, dtype=d) for k, d in self.dtypes.items()}
+        self._grow(len(ids))
+        self.id[:len(ids)] = ids
+        for k in self.cols:
+            self.cols[k][:len(ids)] = arrs[f"{self.name}.{k}"]
+        self.str_cols = {k: list(strs.get(f"{self.name}.{k}", [])) for k in self.str_cols}
+        self._row = {int(e): i for i, e in enumerate(ids.tolist())}
+        self.n = len(ids)
+
+    def feed_hash(self, h) -> None:
+        h.update(self.name.encode())
+        h.update(self.id[:self.n].tobytes())
+        for k in sorted(self.cols):
+            h.update(k.encode())
+            h.update(self.cols[k][:self.n].tobytes())
+        for k in sorted(self.str_cols):
+            h.update(k.encode())
+            h.update(json.dumps(self.str_cols[k], ensure_ascii=False).encode())
+
+
+ACTIVE, RETIRED = 0, 1
+ROLE_PLAYER, ROLE_STAFF, ROLE_FORMER_PLAYER = 0, 1, 2   # former player: retired from playing, identity kept
+STAFF_NONE, STAFF_MANAGER, STAFF_SCOUT, STAFF_DIRECTOR = 0, 1, 2, 3
+POSITIONS = ("GK", "DEF", "MID", "FWD", "")   # index 4 = not applicable (staff)
+
+
+def make_tables() -> dict:
+    return {
+        "clubs": EntityTable("clubs", Kind.CLUB,
+                             {"assoc_id": "i8", "balance": "i8", "reputation": "i2", "founded_day": "i4",
+                              "alive": "i1"}, str_columns=("name",)),
+        "persons": EntityTable("persons", Kind.PERSON,
+                               {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
+                                "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1"},
+                               str_columns=("name",), hidden=("ability", "potential")),
+    }
+
+
+class World:
+    def __init__(self, seed: int, start_day: int):
+        self.seed = int(seed)
+        self.schema_version = SCHEMA_VERSION
+        self.calendar = GameCalendar(start_day)
+        self.rng = RngStreams(seed)
+        self.ids = IdAllocator()
+        self.events = EventLog()
+        self.bus = CommandBus()
+        self.tables = make_tables()
+        self.meta = {}
+        self.poisoned = False
+        self.day_counter = 0
+
+    def log_event(self, etype: str, payload: dict | None = None):
+        return self.events.append(self.calendar.today, etype, payload)
+
+    def state_hash(self) -> str:
+        h = hashlib.sha256()
+        h.update(f"{self.schema_version}|{self.seed}|{self.day_counter}".encode())
+        h.update(json.dumps(self.calendar.to_dict(), sort_keys=True).encode())
+        h.update(json.dumps(self.ids.to_dict(), sort_keys=True).encode())
+        h.update(json.dumps(self.rng.export_state(), sort_keys=True).encode())
+        h.update(json.dumps(self.meta, sort_keys=True, default=str).encode())
+        for name in sorted(self.tables):
+            self.tables[name].feed_hash(h)
+        h.update(f"{self.events.last_seq}|{self.events.last_hash}".encode())
+        return h.hexdigest()

@@ -1,0 +1,82 @@
+{
+ "exact": [
+  {
+   "n": 30000,
+   "state_equal_after_load": true,
+   "continuation_equal": true,
+   "hash_before": "6e5626ffa7a85939",
+   "hash_after_load": "6e5626ffa7a85939",
+   "hash_cont": "66100e2a58906caf",
+   "hash_resumed": "66100e2a58906caf",
+   "t_save_s": 0.024,
+   "t_load_s": 0.035,
+   "save_mb": 2.7
+  },
+  {
+   "n": 30000,
+   "state_equal_after_load": true,
+   "continuation_equal": true,
+   "hash_before": "d40e27d0a4fc3ab9",
+   "hash_after_load": "d40e27d0a4fc3ab9",
+   "hash_cont": "e375568667f53576",
+   "hash_resumed": "e375568667f53576",
+   "t_save_s": 0.004,
+   "t_load_s": 0.02,
+   "save_mb": 2.7
+  },
+  {
+   "n": 100000,
+   "state_equal_after_load": true,
+   "continuation_equal": true,
+   "hash_before": "74c75ed21e23d225",
+   "hash_after_load": "74c75ed21e23d225",
+   "hash_cont": "2f3dd0517eb620aa",
+   "hash_resumed": "2f3dd0517eb620aa",
+   "t_save_s": 0.021,
+   "t_load_s": 0.049,
+   "save_mb": 9.4
+  }
+ ],
+ "cost": [
+  {
+   "n": 30000,
+   "save_s": 0.01,
+   "load_s": 0.03,
+   "save_mb": 2.7,
+   "savez_compressed_s": 0.09,
+   "compressed_mb": 1.1
+  },
+  {
+   "n": 100000,
+   "save_s": 0.02,
+   "load_s": 0.05,
+   "save_mb": 9.1,
+   "savez_compressed_s": 0.42,
+   "compressed_mb": 3.7
+  },
+  {
+   "n": 300000,
+   "save_s": 0.02,
+   "load_s": 0.11,
+   "save_mb": 27.2,
+   "savez_compressed_s": 1.19,
+   "compressed_mb": 10.9
+  },
+  {
+   "n": 500000,
+   "save_s": 0.05,
+   "load_s": 0.14,
+   "save_mb": 45.3,
+   "savez_compressed_s": 1.58,
+   "compressed_mb": 18.1
+  },
+  {
+   "n": 1000000,
+   "save_s": 0.06,
+   "load_s": 0.21,
+   "save_mb": 90.7,
+   "savez_compressed_s": 2.99,
+   "compressed_mb": 35.9
+  }
+ ]
+}

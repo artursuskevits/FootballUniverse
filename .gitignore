@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+/worlds/
+/saves/
+*.db
+*.db-journal
+experiments/phase05/results/*.txt
+experiments/phase05/cs/bin/
+experiments/phase05/cs/obj/
+
+/data/
+/worlds/
