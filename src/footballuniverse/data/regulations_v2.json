@@ -1,0 +1,226 @@
+{
+ "version": 2,
+ "kind": "competition-regulations",
+ "policy": "A missing entry or a null field means UNKNOWN, never 'does not exist'. Every entry is labelled with its status. Entries marked unverified come from general knowledge and must be checked against a primary source (national association, UEFA/CAF/AFC/CONMEBOL/CONCACAF/OFC regulations, FIFA) before being presented as fact. Nothing here may be silently filled in. Version 2 separates three things that v1 conflated: registration of a club with an association, participation of the club in a football pyramid (possibly another association's), and the right of international qualification. 'has_national_league: false' NEVER means 'has no clubs'.",
+ "engine_fields": [
+  "has_national_league",
+  "closed_league_tiers",
+  "intl_qualification_via",
+  "pyramid_owner",
+  "registered_clubs"
+ ],
+ "entries": [
+  {
+   "code": "LIE",
+   "has_national_league": false,
+   "national_cup": true,
+   "pyramid_owner": "SUI",
+   "intl_qualification_via": "cup",
+   "status": "partly verified: club list and Swiss-pyramid/cup participation from the UEFA national association page (page footer dated 2023-07-26); qualification path unverified",
+   "verified_on": "2026-12-02",
+   "sources": [
+    {
+     "url": "https://www.uefa.com/nationalassociations/LIE/",
+     "note": "names seven senior clubs (short names), says clubs compete in the Swiss league system and in the Liechtenstein Cup; does not state the European qualification route",
+     "retrieved": "2026-12-02"
+    }
+   ],
+   "notes": "No national league. Seven senior clubs are registered with the Liechtenstein association (LFV), compete in the Swiss pyramid and in the Liechtenstein Cup. Qualification path of the cup winner (the engine's assumption) is NOT confirmed by the source. A club's registration (clubs.assoc_id), its pyramid (clubs.comp_id) and its qualification right are separate.",
+   "registered_clubs": [
+    {
+     "name": "FC Vaduz",
+     "pyramid_owner": "SUI",
+     "pyramid_tier": null,
+     "division_hint": "Challenge League (per the source: promoted to it in 2001; current division not verified)"
+    },
+    {
+     "name": "FC Balzers",
+     "pyramid_owner": "SUI",
+     "pyramid_tier": null,
+     "division_hint": null
+    },
+    {
+     "name": "FC Triesen",
+     "pyramid_owner": "SUI",
+     "pyramid_tier": null,
+     "division_hint": null
+    },
+    {
+     "name": "FC Schaan",
+     "pyramid_owner": "SUI",
+     "pyramid_tier": null,
+     "division_hint": null
+    },
+    {
+     "name": "FC Ruggell",
+     "pyramid_owner": "SUI",
+     "pyramid_tier": null,
+     "division_hint": null
+    },
+    {
+     "name": "FC Triesenberg",
+     "pyramid_owner": "SUI",
+     "pyramid_tier": null,
+     "division_hint": null
+    },
+    {
+     "name": "USV Eschen/Mauren",
+     "pyramid_owner": "SUI",
+     "pyramid_tier": null,
+     "division_hint": null
+    }
+   ]
+  },
+  {
+   "code": "AND",
+   "has_national_league": true,
+   "national_cup": true,
+   "pyramid_owner": null,
+   "cross_pyramid_clubs": [
+    {
+     "club": "FC Andorra",
+     "plays_in": "ESP"
+    }
+   ],
+   "status": "unverified (general knowledge)",
+   "verified_on": null,
+   "sources": [],
+   "notes": "Has its own league and cup, but FC Andorra plays in the Spanish pyramid. International qualification for such clubs follows the owner pyramid's rules (needs a source)."
+  },
+  {
+   "code": "WAL",
+   "has_national_league": true,
+   "national_cup": true,
+   "cross_pyramid_clubs": [
+    {
+     "club": "Cardiff City",
+     "plays_in": "ENG"
+    },
+    {
+     "club": "Swansea City",
+     "plays_in": "ENG"
+    },
+    {
+     "club": "Newport County",
+     "plays_in": "ENG"
+    },
+    {
+     "club": "Wrexham",
+     "plays_in": "ENG"
+    }
+   ],
+   "status": "unverified (general knowledge)",
+   "verified_on": null,
+   "sources": [],
+   "notes": "Some Welsh clubs play in the English pyramid; their international qualification path is a special rule that needs a source."
+  },
+  {
+   "code": "IRL",
+   "has_national_league": true,
+   "national_cup": true,
+   "cross_pyramid_clubs": [
+    {
+     "club": "Derry City",
+     "geography": "NIR",
+     "plays_in": "IRL"
+    }
+   ],
+   "status": "unverified (general knowledge)",
+   "verified_on": null,
+   "sources": [],
+   "notes": "Derry City is located in Northern Ireland but plays in the League of Ireland; geography and competition owner differ."
+  },
+  {
+   "code": "AUS",
+   "has_national_league": true,
+   "national_cup": true,
+   "closed_league_tiers": [
+    1
+   ],
+   "cross_pyramid_clubs": [
+    {
+     "club": "Wellington Phoenix",
+     "geography": "NZL",
+     "plays_in": "AUS"
+    },
+    {
+     "club": "Auckland FC",
+     "geography": "NZL",
+     "plays_in": "AUS"
+    }
+   ],
+   "status": "unverified (general knowledge)",
+   "verified_on": null,
+   "sources": [],
+   "notes": "Top tier historically without promotion/relegation; New Zealand clubs play in it while NZ is an OFC member and Australia an AFC member."
+  },
+  {
+   "code": "USA",
+   "has_national_league": true,
+   "national_cup": true,
+   "closed_league_tiers": [
+    1
+   ],
+   "status": "unverified (general knowledge)",
+   "verified_on": null,
+   "sources": [],
+   "notes": "MLS has no promotion/relegation."
+  },
+  {
+   "code": "CAN",
+   "has_national_league": true,
+   "national_cup": true,
+   "cross_pyramid_clubs": [
+    {
+     "club": "Toronto FC",
+     "plays_in": "USA"
+    },
+    {
+     "club": "CF Montreal",
+     "plays_in": "USA"
+    },
+    {
+     "club": "Vancouver Whitecaps",
+     "plays_in": "USA"
+    }
+   ],
+   "status": "unverified (general knowledge)",
+   "verified_on": null,
+   "sources": [],
+   "notes": "Canadian clubs in MLS; also an own league."
+  },
+  {
+   "code": "IND",
+   "has_national_league": true,
+   "national_cup": true,
+   "closed_league_tiers": [
+    1
+   ],
+   "status": "unverified (general knowledge); format changing",
+   "verified_on": null,
+   "sources": [],
+   "notes": "Indian Super League was a closed league; promotion/relegation plans were announced and changed. Needs a current source."
+  },
+  {
+   "code": "MEX",
+   "has_national_league": true,
+   "national_cup": true,
+   "season_structure": "apertura_clausura",
+   "status": "unverified (general knowledge); NOT supported by the engine yet",
+   "verified_on": null,
+   "sources": [],
+   "notes": "Two short tournaments per year."
+  },
+  {
+   "code": "RUS",
+   "has_national_league": true,
+   "national_cup": true,
+   "international_restrictions": "excluded from UEFA/FIFA competitions since 2022",
+   "status": "unverified (general knowledge); restriction not modelled yet",
+   "verified_on": null,
+   "sources": [],
+   "notes": "International sporting restriction."
+  }
+ ],
+ "unaudited": "All other associations are unaudited: nothing is asserted about them. See docs/WORLD_FOOTBALL_AUDIT.md for the audit plan and status."
+}

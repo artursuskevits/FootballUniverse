@@ -6,6 +6,8 @@ Metrics are reported as observed; formulas are never tuned to make one seed pass
 from __future__ import annotations
 
 import json
+import platform
+import subprocess
 import sys
 import time
 
@@ -16,6 +18,19 @@ from footballuniverse.competition_checks import check_competition_consistency
 from footballuniverse.db.generator import generate_world
 from footballuniverse.invariants import check_invariants
 from footballuniverse.sim import Simulation
+
+
+def code_version() -> dict:
+    """Which code produced the numbers (results are meaningless without it)."""
+    def git(*a):
+        try:
+            return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
+        except Exception:                                   # noqa: BLE001
+            return None
+    st = git("status", "--porcelain", "--untracked-files=no")
+    from footballuniverse import regulations
+    return {"git_commit": git("rev-parse", "HEAD"), "dirty": bool(st), "dirty_files": st.splitlines()[:20] if st else [],
+            "python": platform.python_version(), "numpy": np.__version__, "regulations_version": regulations.VERSION}
 
 
 def metrics(w) -> dict:
@@ -61,7 +76,7 @@ def main() -> None:
             row.update(metrics(w))
         series.append(row)
         print(json.dumps(row), flush=True)
-    res = {"scale": scale, "years": years, "seed": seed, "total_seconds": round(time.time() - t0, 1),
+    res = {"code": code_version(), "scale": scale, "years": years, "seed": seed, "total_seconds": round(time.time() - t0, 1),
            "invariants": check_invariants(w)[:5], "consistency": check_competition_consistency(w)[:5], "series": series}
     if out:
         with open(out, "w", encoding="utf-8") as f:

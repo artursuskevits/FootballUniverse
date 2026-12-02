@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ..calendar import ymd_to_day
 from ..persistence import new_world
-from . import realdata
+from . import realdata, registry
 from .. import regulations
 from .catalog import Catalog
 from .generator import SCALES, generate_world
@@ -36,13 +36,15 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
         cat = Catalog(":memory:")
         insert_reference(ids_world, cat)
     rep = realdata.import_real(ids_world, cat, legacy)
+    coverage = registry.add_registered_clubs(ids_world, cat)      # registered clubs absent from the dataset (e.g. Liechtenstein)
     w = world_from_catalog(cat, seed=seed, start_year=start_year)
     n_real = int(cat.scalar("SELECT COUNT(*) FROM persons WHERE origin NOT LIKE 'synthetic%'"))
     n_syn = int(cat.scalar("SELECT COUNT(*) FROM persons WHERE origin LIKE 'synthetic%'"))
     w.meta["data_origin"] = mode
+    w.meta["club_registry_coverage"] = coverage
     w.meta["real_data"] = {"source": realdata.SOURCE, "license": realdata.LICENSE, "players": rep.players, "clubs": rep.clubs,
                            "leagues": rep.leagues, "ability": "estimated from market value + competition strength (no match stats)",
                            "managers": "synthetic (no real manager data)", "synthetic_persons": n_syn, "real_persons": n_real,
                            "legacy_report": legacy.report, "import_report": rep.as_dict()}
     w.meta["generator"] = {"name": f"real-{mode}", "seed": seed, "scale": scale if mode == "hybrid" else None}
-    return w, cat, {"mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "persons_real": n_real, "persons_synthetic": n_syn}
+    return w, cat, {"mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "club_registry_coverage": coverage, "persons_real": n_real, "persons_synthetic": n_syn}

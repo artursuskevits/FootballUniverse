@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-VERSION = 1
+VERSION = 2
 _DATA = Path(__file__).with_name("data")
 
 
@@ -41,3 +41,10 @@ def is_closed(w, assoc_code: str, tier: int) -> bool:
 
 def qualifies_via_cup(w, assoc_code: str) -> bool:
     return entry(snapshot(w), assoc_code).get("intl_qualification_via") == "cup"
+
+
+def registered_clubs(reg: dict | None = None) -> list:
+    """Clubs that the regulations say exist for an association, independent of whether the association has a league:
+    ``[(assoc_code, club_entry), ...]``. A missing league never removes a club."""
+    reg = reg or load()
+    return [(e["code"], c) for e in reg["entries"] for c in e.get("registered_clubs", [])]

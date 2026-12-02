@@ -329,6 +329,8 @@ export function ClubPage() {
                   chips={<><AssocLink id={c.assoc_id} name={c.assoc} /><span>·</span><CompLink id={c.comp_id} name={c.competition} />{c.origin && <span className="chip">{c.origin}</span>}</>} />
       <Facts items={[["Reputation (1–99)", c.reputation], ...(c.table?.row ? [[`${c.table.label} · ${c.table.row.pts} pts`, `#${c.table.row.pos}`] as [string, any]] : []),
         ["Manager", c.staff.find((s: J) => s.role === "Manager")?.name ?? "—"], ["Squad size", squad.data?.rows.length ?? "…"]]} />
+      {c.coverage && <Card title="Incomplete data coverage"><p className="small">{c.coverage.note}</p>
+        <p className="muted small">Club source: {c.coverage.source}. Squad: {c.coverage.squad} (labelled synthetic).</p></Card>}
       <div className="grid2">
         <Card title="Squad" right={<span className="muted small">Sort by </span>}>
           <div className="toolbar">{["position", "name", "age", "perceived"].map((k) => (

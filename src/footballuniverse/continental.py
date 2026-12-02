@@ -101,6 +101,8 @@ def _ranked_clubs(w, assoc_id: int) -> np.ndarray:
         return np.array([int(cu.cols["winner"][last])], dtype=np.int64)
     comp = int(ct.id[lg[0]])
     order = np.zeros(0, dtype=np.int64)
+    # league places belong to clubs REGISTERED with the organising association; a club of another association playing in this
+    # pyramid (e.g. Vaduz in the Swiss league) qualifies through its own association's path
     if sr.n:
         m = sr.col("comp_id") == comp
         if m.any():
@@ -110,7 +112,7 @@ def _ranked_clubs(w, assoc_id: int) -> np.ndarray:
     if not len(order):
         mem = np.nonzero((cl.col("comp_id") == comp) & (cl.col("alive") == 1))[0]
         order = cl.ids()[mem[np.lexsort((cl.ids()[mem], -cl.col("reputation")[mem]))]]
-    alive = np.array([cl.cols["alive"][cl.row(int(c))] == 1 for c in order], dtype=bool) if len(order) else np.zeros(0, dtype=bool)
+    alive = np.array([cl.cols["alive"][cl.row(int(c))] == 1 and int(cl.cols["assoc_id"][cl.row(int(c))]) == assoc_id for c in order], dtype=bool) if len(order) else np.zeros(0, dtype=bool)
     return order[alive]
 
 

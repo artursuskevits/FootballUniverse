@@ -150,9 +150,11 @@ def cup_last_day(base: int, rounds: int, entrants: int, fmt: KnockoutFormat) -> 
 def _league_entrants(w, assoc_id: int) -> tuple:
     cl = w.tables["clubs"]
     ct = w.tables["comps"]
-    m = (cl.col("assoc_id") == assoc_id) & (cl.col("alive") == 1) & (cl.col("comp_id") != 0)
+    m = (cl.col("assoc_id") == assoc_id) & (cl.col("alive") == 1)
     ids = cl.ids()[m]
-    tier = np.array([int(ct.cols["tier"][ct.row(int(c))]) for c in cl.col("comp_id")[m]], dtype=np.int64) if len(ids) else np.zeros(0, dtype=np.int64)
+    # cup membership is registration with the association, NOT league membership; a club whose division is missing from the
+    # data (comp_id 0) still enters its national cup, seeded below every placed club
+    tier = np.array([int(ct.cols["tier"][ct.row(int(c))]) if int(c) else 99 for c in cl.col("comp_id")[m]], dtype=np.int64) if len(ids) else np.zeros(0, dtype=np.int64)
     rep = cl.col("reputation")[m].astype(np.int64)
     return ids, -tier * 10000 + rep          # lower tier number = stronger seed, then reputation
 
@@ -188,7 +190,7 @@ def start_national_cup(w, rt, assoc_row: int, season: int, start: int, fmt: Knoc
     ct = w.tables["clubs"]
     cc = ct.col("comp_id")
     comp_tier = {int(c): int(w.tables["comps"].cols["tier"][w.tables["comps"].row(int(c))]) for c in np.unique(cc[cc != 0])}
-    tier_of = lambda club: comp_tier.get(int(cc[ct.row(int(club))]), 0)   # noqa: E731
+    tier_of = lambda club: comp_tier.get(int(cc[ct.row(int(club))]), 99)   # noqa: E731
     flip = np.array([tier_of(p[1]) > tier_of(p[0]) for p in pairs], dtype=bool) if len(pairs) else np.zeros(0, dtype=bool)
     pairs = np.where(flip[:, None], pairs[:, ::-1], pairs) if len(pairs) else pairs
     legs = fmt.legs_for(0, rounds, len(ent))

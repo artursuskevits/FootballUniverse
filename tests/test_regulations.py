@@ -48,7 +48,7 @@ def lie_world():
 
 def test_regulations_are_versioned_data_with_status_labels():
     reg = regulations.load()
-    assert reg["version"] == 1 and "UNKNOWN" in reg["policy"]
+    assert reg["version"] == 2 and "UNKNOWN" in reg["policy"]
     for e in reg["entries"]:
         assert "unverified" in e["status"] or e["verified_on"], f"{e['code']} has no verification status"
     assert regulations.codes_without_national_league(reg) == {"LIE"}
@@ -103,11 +103,68 @@ def test_closed_league_has_no_promotion_or_relegation_and_snapshot_is_per_world(
     assert moves(a) == [] and moves(b) != []                       # editing one world's snapshot never leaks into another
 
 
+LIE_CLUBS = {"FC Vaduz", "FC Balzers", "FC Triesen", "FC Schaan", "FC Ruggell", "FC Triesenberg", "USV Eschen/Mauren"}
+
+
+def test_registry_lists_the_seven_liechtenstein_clubs_with_a_source():
+    reg = regulations.load()
+    names = {c["name"] for code, c in regulations.registered_clubs(reg) if code == "LIE"}
+    assert names == LIE_CLUBS
+    lie = regulations.entry(reg, "LIE")
+    assert lie["has_national_league"] is False and lie["sources"] and lie["verified_on"]
+
+
+@pytest.mark.parametrize("mode", ["hybrid", "real"])
+def test_liechtenstein_has_clubs_but_no_league_and_gaps_are_reported(mode):
+    if not realdata.available():
+        pytest.skip("legacy dataset not available")
+    w, _, rep = create_world(mode, "small", 2)
+    lie = _assoc(w, "LIE")
+    assert _league_comps(w, lie) == []                                   # no fictional league
+    cl = w.tables["clubs"]
+    rows = np.nonzero(cl.col("assoc_id") == lie)[0]
+    assert {cl.str_cols["name"][r] for r in rows} == LIE_CLUBS            # clubs exist, registered with LIE
+    cov = [c for c in w.meta["club_registry_coverage"] if c["assoc"] == "LIE"]
+    assert len(cov) == 7 and all(c["status"] == "incomplete_coverage" and c["note"] for c in cov)   # explicit, not silent
+    assert (cl.col("comp_id")[rows] == 0).all()                           # Swiss division missing from the data: not placed in a wrong tier
+    pt = w.tables["persons"]
+    squad = np.isin(pt.col("club_id"), cl.ids()[rows]) & (pt.col("role") == 0)
+    assert squad.sum() >= 7 * 20 and (pt.col("origin")[squad] == 0).all()   # synthetic squads are labelled synthetic
+    assert (cl.col("origin")[rows] == 1).all() and check_invariants(w) == []
+
+
+def test_unplaced_liechtenstein_clubs_play_their_cup_and_never_take_swiss_places():
+    if not realdata.available():
+        pytest.skip("legacy dataset not available")
+    w, _, _ = create_world("hybrid", "small", 3)
+    lie, sui = _assoc(w, "LIE"), _assoc(w, "SUI")
+    Simulation(w).run_days(2 * 365)
+    ct, cu, cl = w.tables["comps"], w.tables["cups"], w.tables["clubs"]
+    cup = [int(ct.id[i]) for i in range(ct.n) if int(ct.cols["assoc_id"][i]) == lie and ct.cols["kind"][i] == 1 and ct.cols["tier"][i] == 1]
+    assert cup
+    fin = [i for i in range(cu.n) if int(cu.cols["comp_id"][i]) == cup[0] and cu.cols["state"][i] == 1]
+    assert fin and int(cl.cols["assoc_id"][cl.row(int(cu.cols["winner"][fin[0]]))]) == lie
+    assert check_competition_consistency(w) == [] and check_invariants(w) == []
+    q = continental._ranked_clubs(w, lie)
+    assert len(q) == 1 and int(cl.cols["assoc_id"][cl.row(int(q[0]))]) == lie
+
+
+def test_foreign_registered_club_in_a_top_league_does_not_take_a_host_european_place(lie_world):
+    w, lie, sui, low, _ = lie_world
+    ct, cl = w.tables["comps"], w.tables["clubs"]
+    top = [c for c in _league_comps(w, sui) if ct.cols["tier"][ct.row(c)] == 1][0]
+    guest = low[0]
+    cl.cols["comp_id"][cl.row(guest)] = top                           # a LIE club promoted into the host's top league
+    ranked = continental._ranked_clubs(w, sui)
+    assert guest not in ranked.tolist()
+    assert all(int(cl.cols["assoc_id"][cl.row(int(c))]) == sui for c in ranked)
+
+
 def test_hybrid_and_real_modes_do_not_invent_a_liechtenstein_league():
     if not realdata.available():
         pytest.skip("legacy dataset not available")
-    for mode in ("hybrid", "real"):
+    for mode in ("hybrid",):
         w, _, _ = create_world(mode, "small", 2)
         assert _league_comps(w, _assoc(w, "LIE")) == []
         cl = w.tables["clubs"]
-        assert not (cl.col("assoc_id") == _assoc(w, "LIE")).any()      # no synthetic clubs either
+        assert not (cl.col("origin")[cl.col("assoc_id") == _assoc(w, "LIE")] == 0).any()   # no synthetic-clone clubs: only registry clubs

@@ -399,6 +399,8 @@ def national_team_profile(w: World, tid: int) -> dict:
     out["tournaments"] = sorted(hist, key=lambda h: h["season"], reverse=True)
     return out
 
+
+def bracket(w: World, cid: int, season: int | None = None) -> dict:
     """Knockout rounds of one cup season: ties with legs, aggregate, extra time and penalties (all from match rows)."""
     from ..cups import round_name
     ct, cu, mt = w.tables["comps"], w.tables["cups"], w.tables["matches"]
@@ -610,6 +612,9 @@ def club_profile(w: World, cid: int, views: Views) -> dict:
            "reputation": int(cl.cols["reputation"][r]), "staff": staff, "origin": ORIGIN_LABELS[int(cl.cols["origin"][r])],
            "finance": {"implemented": False, "note": "Club finances are a placeholder and are not shown."},
            "transfers": {"implemented": False}}
+    cov = next((c for c in w.meta.get("club_registry_coverage", []) if c.get("club_id") == cid), None)
+    if cov:       # registered club whose pyramid division is not in the data: shown explicitly, never hidden
+        out["coverage"] = {"status": cov["status"], "note": cov.get("note"), "source": cov.get("source"), "squad": cov.get("squad")}
     # latest season position
     if comp and w.tables["standings"].n:
         st = standings(w, comp)

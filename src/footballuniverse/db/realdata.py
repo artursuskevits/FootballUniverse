@@ -85,18 +85,23 @@ def load_legacy(legacy_dir=None) -> LegacyData:
     players = json.loads((gen / "players.generated.json").read_text(encoding="utf-8"))
     rep = {"generated_rows": len(players), "fillers_skipped": 0, "duplicate_ids_skipped": 0}
     # raw cache: unique by tm id, remembering the club it was listed under
-    raw, raw_club = {}, {}
+    raw, raw_club, raw_ts, raw_conflicts = {}, {}, {}, 0
     raw_files = glob.glob(str(d / "raw" / "transfermarkt" / "clubs__*__players*.json"))
     raw_rows = 0
     for f in sorted(raw_files):
         cid = Path(f).name.split("__")[1]
-        for p in json.loads(Path(f).read_text(encoding="utf-8")).get("players", []):
+        doc = json.loads(Path(f).read_text(encoding="utf-8"))
+        ts = str(doc.get("updatedAt") or "")
+        for p in doc.get("players", []):
             raw_rows += 1
             pid = str(p["id"])
-            if pid not in raw:
+            if pid in raw:
+                raw_conflicts += 1
+            if pid not in raw or ts > raw_ts[pid]:         # several files may list a player: the NEWEST acquisition wins (updatedAt), not the first read
                 raw[pid] = p
                 raw_club[pid] = cid
-    rep.update({"raw_files": len(raw_files), "raw_rows": raw_rows, "raw_unique_players": len(raw)})
+                raw_ts[pid] = ts
+    rep.update({"raw_files": len(raw_files), "raw_rows": raw_rows, "raw_unique_players": len(raw), "raw_players_listed_in_several_files": raw_conflicts})
     tm_to_slug = {_club_tm_id(c): c["id"] for c in clubs if _club_tm_id(c)}
     out, seen = [], set()
     for p in players:
@@ -110,18 +115,20 @@ def load_legacy(legacy_dir=None) -> LegacyData:
             continue
         seen.add(tid)
         out.append(_merge(tid, p, raw.get(tid), p["club_id"]))
-    left_out = 0
+    left_out, left_by_club = 0, {}
     for tid, p in raw.items():                      # raw-only players whose club exists in the merged dataset
         if tid in seen:
             continue
         slug = tm_to_slug.get(raw_club[tid])
         if slug is None:
             left_out += 1
+            left_by_club[raw_club[tid]] = left_by_club.get(raw_club[tid], 0) + 1
             continue
         seen.add(tid)
         out.append(_merge(tid, None, p, slug))
     rep["raw_only_added"] = sum(1 for x in out if x.raw and x.age == 0) if False else len(out) - (len(players) - rep["fillers_skipped"] - rep["duplicate_ids_skipped"])
     rep["raw_only_left_out_no_club"] = left_out
+    rep["raw_only_left_out_by_tm_club"] = dict(sorted(left_by_club.items(), key=lambda kv: -kv[1]))   # reason: the club is not in the merged club list
     rep["unique_players"] = len(out)
     rep["import_csv"] = "data/import/players_source.csv (wsc_* sample rows) is not real data and is not imported"
     rep["profiles"] = apply_profiles(out, d)
@@ -246,12 +253,16 @@ class RealImportReport:
     unresolved_names: set = field(default_factory=set)
     duplicate_key_candidates: list = field(default_factory=list)
     skipped: dict = field(default_factory=dict)
+    topped_up_clubs: list = field(default_factory=list)    # (club name, real players, synthetic added)
+    skipped_clubs: list = field(default_factory=list)      # (name, league_id, reason, squad size): never silently dropped
 
     def as_dict(self) -> dict:
         return {"leagues": self.leagues, "clubs": self.clubs, "players": self.players,
                 "managers_synthetic": self.managers_synthetic, "countries": len(self.countries),
                 "unmatched_countries": sorted(self.unmatched_countries), "players_without_resolved_nationality": self.unmatched_nationalities, "unresolved_nationality_names": sorted(self.unresolved_names),
-                "duplicate_key_candidates": len(self.duplicate_key_candidates), "skipped": self.skipped}
+                "duplicate_key_candidates": len(self.duplicate_key_candidates), "skipped": self.skipped,
+                "topped_up_clubs": [dict(zip(("club", "real_players", "synthetic_added"), x)) for x in self.topped_up_clubs],
+                "skipped_clubs": [dict(zip(("club", "league", "reason", "squad_size"), x)) for x in self.skipped_clubs]}
 
 
 def real_assoc_codes(legacy: LegacyData, cat) -> set:
@@ -298,9 +309,11 @@ def import_real(world, cat, legacy: LegacyData, min_squad: int = 11, managers: b
     for c in legacy.clubs:
         if c["league_id"] not in by_league:
             rep.skipped["club_unknown_league"] = rep.skipped.get("club_unknown_league", 0) + 1
+            rep.skipped_clubs.append((c["name"], c["league_id"], "league not resolved to an association", len(squads.get(c["id"], []))))
             continue
-        if len(squads.get(c["id"], [])) < min_squad:
-            rep.skipped["club_squad_too_small"] = rep.skipped.get("club_squad_too_small", 0) + 1
+        if not squads.get(c["id"]):
+            rep.skipped["club_without_any_player"] = rep.skipped.get("club_without_any_player", 0) + 1
+            rep.skipped_clubs.append((c["name"], c["league_id"], "no player records at all", 0))
             continue
         lg, aid = by_league[c["league_id"]]
         if c["league_id"] not in comp_of:
@@ -321,7 +334,10 @@ def import_real(world, cat, legacy: LegacyData, min_squad: int = 11, managers: b
     rep.leagues, rep.clubs = len(comp_rows), len(club_rows)
     persons, extra, cit, seen_key = [], [], [], {}
     mid_rows = []
+    clubs_by_id = {c["id"]: c["name"] for c in legacy.clubs}
+    from .generator import _names
     for slug, (k, aid, _comp, strength) in club_of.items():
+        p0 = len(persons)
         for p in squads[slug]:
             nat_ids = []
             for nm in p.nationalities:
@@ -359,10 +375,20 @@ def import_real(world, cat, legacy: LegacyData, min_squad: int = 11, managers: b
             prov.append((pid, "name", SOURCE, stamp, LICENSE, 0.95, ""))
             prov.append((pid, "birth_day", SOURCE, stamp, LICENSE, 0.4 if est else 0.95, "estimated from age" if est else "dateOfBirth"))
             prov.append((pid, "ability", "estimate:market-value", stamp, "derived", 0.35, "not a statistic-based rating"))
+        n_real = len(persons) - p0
+        if n_real < min_squad:
+            # a real club whose scraped squad is incomplete stays in its league; the gap is filled with labelled synthetic players
+            need = min_squad + 5 - n_real
+            rep.topped_up_clubs.append((clubs_by_id[slug], n_real, need))
+            tn = _names(world.rng.get("worldgen"), need, ())
+            for j in range(need):
+                pid = int(world.ids.allocate(Kind.PERSON))
+                age = int(np.clip(world.rng.get("worldgen").normal(25, 4), 17, 36))
+                persons.append((pid, tn[j], ymd_to_day(today_year - age, 7, 1), aid, "player", ("GK", "DEF", "MID", "FWD")[j % 4], k, "synthetic:squad-topup"))
+                prov.append((pid, "*", "synthetic:squad-topup", stamp, "generated-internal", 1.0, "fills an incomplete scraped squad"))
         if managers:       # real manager data is not available: synthetic, clearly labelled
             mid = int(world.ids.allocate(Kind.PERSON))
             mid_rows.append((mid, k, aid))
-    from .generator import _names
     rng = world.rng.get("worldgen")
     mnames = _names(rng, len(mid_rows), ()) if mid_rows else []
     for (mid, k, aid), mname in zip(mid_rows, mnames):

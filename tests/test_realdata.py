@@ -41,7 +41,8 @@ def test_real_catalog_is_consistent_and_labelled(real_world):
     assert cat.integrity_check() == []
     assert rep["persons_real"] > 20000 and rep["import"]["leagues"] >= 50
     origins = {r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons")}
-    assert origins == {realdata.SOURCE, "synthetic:manager"}
+    # real players + labelled synthetic parts only: managers, squad top-ups for incomplete scraped squads, registry-club squads
+    assert origins == {realdata.SOURCE, "synthetic:manager", "synthetic:squad-topup", "synthetic:registry-squad"}
     assert cat.scalar("SELECT COUNT(*) FROM external_refs WHERE provider='transfermarkt' AND entity_type='person'") == rep["persons_real"]
     assert cat.scalar("SELECT COUNT(*) FROM citizenships") > rep["persons_real"] * 0.9
     ab = w.tables["persons"].col("ability")
@@ -62,8 +63,8 @@ def test_real_clubs_are_in_the_simulation_with_valid_squads(real_world):
 def test_hybrid_has_all_associations_and_no_synthetic_clone_of_a_real_club():
     w, cat, rep = create_world("hybrid", "small", seed=9)
     cl = w.tables["clubs"]
-    # every association has clubs except those the regulations say have no national league (Liechtenstein): no fictional league
-    assert len(set(cl.col("assoc_id").tolist())) == 211 - len(regulations.codes_without_national_league())
+    # every association has clubs; Liechtenstein's come from the club registry (it has no league, not no clubs)
+    assert len(set(cl.col("assoc_id").tolist())) == 211
     real = {(a, n) for a, n, o in zip(cl.col("assoc_id").tolist(), cl.str_cols["name"], cl.col("origin").tolist()) if o == 1}
     syn = {(a, n) for a, n, o in zip(cl.col("assoc_id").tolist(), cl.str_cols["name"], cl.col("origin").tolist()) if o == 0}
     assert not (real & syn)
