@@ -10,6 +10,7 @@ import {
 export function Setup() {
   const { status, refresh } = useWorld();
   const [scale, setScale] = useState("small");
+  const [mode, setMode] = useState("synthetic");
   const [seed, setSeed] = useState(1);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
@@ -17,7 +18,7 @@ export function Setup() {
   const scales: J = status?.scales ?? {};
   const create = async () => {
     setBusy("Generating world…"); setErr("");
-    try { await api("/api/world/new", { body: { scale, seed } }); refresh(); nav("/"); }
+    try { await api("/api/world/new", { body: { mode, scale, seed } }); refresh(); nav("/"); }
     catch (e: J) { setErr(e.message); } finally { setBusy(""); }
   };
   const load = async (name: string) => {
@@ -28,9 +29,18 @@ export function Setup() {
   return (
     <div className="grid2">
       <Card title="New world">
-        <p className="muted">All players, clubs and competitions are <b>synthetic</b>: generated for development, not real people.</p>
-        <label>Database size
-          <select value={scale} onChange={(e) => setScale(e.target.value)}>
+        <label>Database
+          <select value={mode} onChange={(e) => setMode(e.target.value)}>
+            <option value="synthetic">Synthetic World</option>
+            {(status?.modes ?? []).includes("hybrid") && <option value="hybrid">Hybrid World — real clubs and players where available, synthetic elsewhere</option>}
+            {(status?.modes ?? []).includes("real") && <option value="real">Real Database — only countries with real data</option>}
+          </select>
+        </label>
+        {mode === "synthetic" && <p className="muted">All players, clubs and competitions are <b>synthetic</b>: generated for development, not real people.</p>}
+        {mode !== "synthetic" && <p className="muted">Real clubs and players come from a locally imported Transfermarkt-derived dataset (licence unverified, local use only).
+          Abilities are <b>estimates</b> from market value; managers are synthetic; {mode === "real" ? "only the covered countries have football." : "uncovered countries are filled with synthetic clubs."}</p>}
+        <label>Database size {mode === "real" && <span className="muted">(ignored in Real mode)</span>}
+          <select value={scale} disabled={mode === "real"} onChange={(e) => setScale(e.target.value)}>
             {Object.entries(scales).map(([k, v]: [string, J]) => (
               <option key={k} value={k}>{k} — {fmt(v.clubs)} clubs, ≈{fmt(v.approx_persons)} people</option>
             ))}
@@ -72,6 +82,10 @@ export function Home() {
         <>
           {o.data_origin === "synthetic" && (
             <div className="notice warn">Synthetic world: names, ratings and clubs are generated, not real data.</div>
+          )}
+          {o.real_data && (
+            <div className="notice warn"><b>{o.data_origin === "hybrid" ? "Hybrid" : "Real"} world.</b> {fmt(o.real_data.real_persons)} real players in {fmt(o.real_data.clubs)} real clubs / {o.real_data.leagues} leagues
+              (Transfermarkt-derived, licence unverified). Abilities are estimates from market value; {fmt(o.real_data.synthetic_persons)} synthetic people (managers{o.data_origin === "hybrid" ? " and uncovered countries" : ""}).</div>
           )}
           <div className="stats">
             {[["Date", o.date], ["Associations", o.counts.associations], ["Competitions", o.counts.competitions], ["Clubs", fmt(o.counts.clubs)],
@@ -399,7 +413,7 @@ export function PersonPage() {
       </div>
       <div className="grid2">
         <Card title="Public information">
-          <p className="muted small">{p.perceived_note ?? "Public profile."} Data origin: <b>{p.data_origin}</b>.</p>
+          <p className="muted small">{p.perceived_note ?? "Public profile."} Data origin: <b>{p.origin}</b> — {p.origin_note}</p>
           <p>Club: <ClubLink id={p.club_id} name={p.club} /></p>
         </Card>
         <Card title="Scouting report"><NotImplemented>{p.scouting.note}</NotImplemented></Card>

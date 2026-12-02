@@ -1,0 +1,328 @@
+"""Real-data starting database from locally available legacy datasets (offline, read-only).
+
+Sources (all produced earlier by the legacy project from a local Transfermarkt API):
+  * ``generated/{leagues,clubs,players}.generated.json``  merged legacy dataset (clubs, players, market values)
+  * ``raw/transfermarkt/clubs__<tm club id>__players*.json``  raw squads with birth dates, height, foot, citizenships
+Everything is deduplicated by Transfermarkt player id (and checked again by a name+birth+nationality key); synthetic
+fillers and the legacy game's invented attributes are NOT imported. Ability numbers are an *estimate* from market value,
+age and competition strength (no match statistics are imported yet) and are labelled as such in the catalog.
+
+Nothing here touches the network and nothing is copied into the repository (``data/`` stays outside Git).
+Redistribution rights of the underlying Transfermarkt data are unresolved: keep local.
+"""
+from __future__ import annotations
+
+import glob
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+from ..calendar import ymd_to_day
+from ..ids import Kind
+from . import refdata
+from .importers import _ALIASES, _assoc_lookup, _resolve_country
+
+SOURCE = "legacy:transfermarkt-derived"
+LICENSE = "unverified (local use only)"
+_POS_GROUP = {"goalkeeper": "GK", "centre-back": "DEF", "right-back": "DEF", "left-back": "DEF", "defender": "DEF",
+              "defensive midfield": "MID", "central midfield": "MID", "attacking midfield": "MID", "right midfield": "MID",
+              "left midfield": "MID", "midfielder": "MID", "left winger": "FWD", "right winger": "FWD",
+              "centre-forward": "FWD", "second striker": "FWD", "striker": "FWD", "attack": "FWD"}
+_TIER_NAMES = {"championship": 2, "laliga_2": 2, "serie_b": 2, "bundesliga_2": 2, "ligue_2": 2}
+
+
+@dataclass
+class LegacyPlayer:
+    tm_id: str
+    name: str
+    position: str
+    position_detail: str
+    club_slug: str
+    nationalities: list
+    birth: tuple | None           # (y, m, d) exact, from raw cache
+    age: int
+    height: int
+    foot: str
+    market_value: float
+    contract_end: int
+    raw: bool = False             # enriched from raw cache
+
+
+@dataclass
+class LegacyData:
+    leagues: list
+    clubs: list
+    players: list
+    report: dict = field(default_factory=dict)
+
+
+def default_legacy_dir() -> Path:
+    import os
+    env = os.environ.get("FU_LEGACY_DATA")
+    return Path(env) if env else Path(__file__).resolve().parents[4] / "FootballGame" / "data"
+
+
+def available(legacy_dir=None) -> bool:
+    d = Path(legacy_dir) if legacy_dir else default_legacy_dir()
+    return (d / "generated" / "players.generated.json").is_file()
+
+
+def _club_tm_id(club: dict) -> str:
+    m = re.search(r"/wappen/\w+/(\d+)\.", club.get("logo_url") or "")
+    return m.group(1) if m else ""
+
+
+def load_legacy(legacy_dir=None) -> LegacyData:
+    d = Path(legacy_dir) if legacy_dir else default_legacy_dir()
+    gen = d / "generated"
+    leagues = json.loads((gen / "leagues.generated.json").read_text(encoding="utf-8"))
+    clubs = json.loads((gen / "clubs.generated.json").read_text(encoding="utf-8"))
+    players = json.loads((gen / "players.generated.json").read_text(encoding="utf-8"))
+    rep = {"generated_rows": len(players), "fillers_skipped": 0, "duplicate_ids_skipped": 0}
+    # raw cache: unique by tm id, remembering the club it was listed under
+    raw, raw_club = {}, {}
+    raw_files = glob.glob(str(d / "raw" / "transfermarkt" / "clubs__*__players*.json"))
+    raw_rows = 0
+    for f in sorted(raw_files):
+        cid = Path(f).name.split("__")[1]
+        for p in json.loads(Path(f).read_text(encoding="utf-8")).get("players", []):
+            raw_rows += 1
+            pid = str(p["id"])
+            if pid not in raw:
+                raw[pid] = p
+                raw_club[pid] = cid
+    rep.update({"raw_files": len(raw_files), "raw_rows": raw_rows, "raw_unique_players": len(raw)})
+    tm_to_slug = {_club_tm_id(c): c["id"] for c in clubs if _club_tm_id(c)}
+    out, seen = [], set()
+    for p in players:
+        pid = str(p["id"])
+        if not pid.startswith("tm_"):
+            rep["fillers_skipped"] += 1
+            continue
+        tid = pid[3:]
+        if tid in seen:
+            rep["duplicate_ids_skipped"] += 1
+            continue
+        seen.add(tid)
+        out.append(_merge(tid, p, raw.get(tid), p["club_id"]))
+    left_out = 0
+    for tid, p in raw.items():                      # raw-only players whose club exists in the merged dataset
+        if tid in seen:
+            continue
+        slug = tm_to_slug.get(raw_club[tid])
+        if slug is None:
+            left_out += 1
+            continue
+        seen.add(tid)
+        out.append(_merge(tid, None, p, slug))
+    rep["raw_only_added"] = sum(1 for x in out if x.raw and x.age == 0) if False else len(out) - (len(players) - rep["fillers_skipped"] - rep["duplicate_ids_skipped"])
+    rep["raw_only_left_out_no_club"] = left_out
+    rep["unique_players"] = len(out)
+    rep["import_csv"] = "data/import/players_source.csv (wsc_* sample rows) is not real data and is not imported"
+    return LegacyData(leagues, clubs, out, rep)
+
+
+def _merge(tid: str, g: dict | None, r: dict | None, club_slug: str) -> LegacyPlayer:
+    name = (g or r)["name"]
+    pos_detail = (r or {}).get("position", "") or ""
+    pos = (g or {}).get("position") or _POS_GROUP.get(pos_detail.lower(), "MID")
+    nat = (r or {}).get("nationality")
+    nats = [x for x in nat] if isinstance(nat, list) else ([nat] if nat else [])
+    if not nats and g and g.get("nationality"):
+        nats = [g["nationality"]]
+    birth = None
+    dob = (r or {}).get("dateOfBirth")
+    if dob and re.match(r"^\d{4}-\d{2}-\d{2}$", dob):
+        y, m, dd = (int(x) for x in dob.split("-"))
+        birth = (y, m, dd)
+    mv = float((g or {}).get("market_value") or (r or {}).get("marketValue") or 0)
+    ce = 0
+    if g and g.get("contract", {}).get("end_year"):
+        ce = int(g["contract"]["end_year"])
+    elif r and r.get("contract"):
+        ce = int(str(r["contract"])[:4]) if str(r["contract"])[:4].isdigit() else 0
+    return LegacyPlayer(tid, name, pos, pos_detail, club_slug, nats, birth, int((g or r).get("age") or 0),
+                        int((r or {}).get("height") or 0), (r or {}).get("foot") or "", mv, ce, raw=r is not None)
+
+
+# ---------------------------------------------------------------------------------------------------- estimates
+def estimate_ability(market_value: float, age: int, league_strength: float) -> int:
+    """Estimated current ability on the 10..195 internal scale. Documented placeholder: market value on a log scale,
+    blended with competition strength when the value is unknown. Replaced by statistics-based derivation later."""
+    prior = 30 + 1.3 * league_strength
+    if market_value and market_value > 0:
+        mv = 40 + 35 * np.log10(max(market_value, 1e4) / 1e4)
+        ab = 0.85 * mv + 0.15 * prior
+    else:
+        ab = prior - 10
+    return int(np.clip(round(ab), 15, 190))
+
+
+def estimate_potential(ability: int, age: int) -> int:
+    """Hidden potential ESTIMATE (never shown): young players may still grow; not a real known fact."""
+    return int(np.clip(ability + max(0, 26 - age) * 3, ability, 200))
+
+
+# ---------------------------------------------------------------------------------------------------- catalog import
+@dataclass
+class RealImportReport:
+    leagues: int = 0
+    clubs: int = 0
+    players: int = 0
+    managers_synthetic: int = 0
+    countries: set = field(default_factory=set)
+    unmatched_countries: set = field(default_factory=set)
+    unmatched_nationalities: int = 0
+    unresolved_names: set = field(default_factory=set)
+    duplicate_key_candidates: list = field(default_factory=list)
+    skipped: dict = field(default_factory=dict)
+
+    def as_dict(self) -> dict:
+        return {"leagues": self.leagues, "clubs": self.clubs, "players": self.players,
+                "managers_synthetic": self.managers_synthetic, "countries": len(self.countries),
+                "unmatched_countries": sorted(self.unmatched_countries), "players_without_resolved_nationality": self.unmatched_nationalities, "unresolved_nationality_names": sorted(self.unresolved_names),
+                "duplicate_key_candidates": len(self.duplicate_key_candidates), "skipped": self.skipped}
+
+
+def real_assoc_codes(legacy: LegacyData, cat) -> set:
+    lookup = _assoc_lookup(cat)
+    out = set()
+    for lg in legacy.leagues:
+        aid = _resolve_country(lg.get("country", ""), lookup)
+        if aid is not None:
+            out.add(aid)
+    return out
+
+
+def import_real(world, cat, legacy: LegacyData, min_squad: int = 11, managers: bool = True) -> RealImportReport:
+    """Insert real leagues, clubs, players (+extras, citizenships, external refs, provenance) into ``cat``.
+    Ids come from ``world.ids`` so the catalog and the world stay consistent. Clubs with fewer than ``min_squad`` players
+    are skipped (cannot field a team)."""
+    from ..calendar import day_to_date
+    rep = RealImportReport()
+    lookup = _assoc_lookup(cat)
+    today_year = day_to_date(world.calendar.today).year
+    stamp = f"legacy-import:{today_year}"
+    by_league: dict = {}
+    for lg in legacy.leagues:
+        aid = _resolve_country(lg.get("country", ""), lookup)
+        if aid is None:
+            rep.unmatched_countries.add(lg.get("country", ""))
+            continue
+        by_league[lg["id"]] = (lg, aid)
+    # tiers within a country: explicit second-division names, else ordered by league strength
+    per_country: dict = {}
+    for lid, (lg, aid) in by_league.items():
+        per_country.setdefault(aid, []).append(lid)
+    tier = {}
+    for aid, lids in per_country.items():
+        lids.sort(key=lambda x: (-float(by_league[x][0].get("strength", 50)), x))
+        for i, lid in enumerate(lids, start=1):
+            tier[lid] = _TIER_NAMES.get(lid, i) if len(lids) > 1 else 1
+    # players grouped by club
+    squads: dict = {}
+    for p in legacy.players:
+        squads.setdefault(p.club_slug, []).append(p)
+    comp_rows, club_rows, prov, refs = [], [], [], []
+    comp_of, club_of = {}, {}
+    for c in legacy.clubs:
+        if c["league_id"] not in by_league:
+            rep.skipped["club_unknown_league"] = rep.skipped.get("club_unknown_league", 0) + 1
+            continue
+        if len(squads.get(c["id"], [])) < min_squad:
+            rep.skipped["club_squad_too_small"] = rep.skipped.get("club_squad_too_small", 0) + 1
+            continue
+        lg, aid = by_league[c["league_id"]]
+        if c["league_id"] not in comp_of:
+            cid = int(world.ids.allocate(Kind.COMPETITION))
+            comp_of[c["league_id"]] = cid
+            comp_rows.append((cid, aid, None, lg["name"], "league", tier[c["league_id"]], float(lg.get("strength", 50)), SOURCE))
+            prov.append((cid, "*", SOURCE, stamp, LICENSE, 0.8, lg["id"]))
+            rep.countries.add(aid)
+        k = int(world.ids.allocate(Kind.CLUB))
+        club_of[c["id"]] = (k, aid, comp_of[c["league_id"]], float(lg.get("strength", 50)))
+        club_rows.append((k, aid, comp_of[c["league_id"]], c["name"], int(c.get("reputation", 50)), SOURCE))
+        prov.append((k, "*", SOURCE, stamp, LICENSE, 0.8, c["id"]))
+        tm = _club_tm_id(c)
+        if tm:
+            refs.append(("transfermarkt", "club", tm, k, "provider-id", 1.0))
+    cat.insert_competitions(comp_rows)
+    cat.insert_clubs(club_rows)
+    rep.leagues, rep.clubs = len(comp_rows), len(club_rows)
+    persons, extra, cit, seen_key = [], [], [], {}
+    mid_rows = []
+    for slug, (k, aid, _comp, strength) in club_of.items():
+        for p in squads[slug]:
+            nat_ids = []
+            for nm in p.nationalities:
+                a = _resolve_country(nm, lookup)
+                if a is not None and a not in nat_ids:
+                    nat_ids.append(a)
+            if not nat_ids:
+                rep.unmatched_nationalities += 1
+                rep.unresolved_names.update(p.nationalities)
+            if p.birth:
+                birth = ymd_to_day(*p.birth)
+                est = 0
+            else:
+                birth = ymd_to_day(today_year - (p.age or 25), 7, 1)
+                est = 1
+            key = (p.name.lower(), birth, nat_ids[0] if nat_ids else 0)
+            if key in seen_key:
+                # same name + birth date + nationality under a different TM id: treated as a duplicate; the second id is
+                # linked to the first person as a low-confidence candidate and reported for review
+                rep.duplicate_key_candidates.append((p.tm_id, seen_key[key][0]))
+                refs.append(("transfermarkt-candidate", "person", p.tm_id, seen_key[key][1], "candidate-duplicate", 0.6))
+                continue
+            pid = int(world.ids.allocate(Kind.PERSON))
+            seen_key[key] = (p.tm_id, pid)
+            persons.append((pid, p.name, birth, nat_ids[0] if nat_ids else None, "player", p.position or "MID", k, SOURCE))
+            age = max(15, today_year - (p.birth[0] if p.birth else today_year - (p.age or 25)))
+            ab = estimate_ability(p.market_value, age, strength)
+            extra.append((pid, p.market_value or None, p.contract_end or None, p.height or None, p.foot or None,
+                          p.position_detail or None, est, ab, estimate_potential(ab, age),
+                          "market value (log) blended with competition strength; no match statistics"))
+            for r, a in enumerate(nat_ids):
+                cit.append((pid, a, r))
+            refs.append(("transfermarkt", "person", p.tm_id, pid, "provider-id", 1.0))
+            prov.append((pid, "*", SOURCE, stamp, LICENSE, 0.8, "tm_" + p.tm_id))
+            prov.append((pid, "name", SOURCE, stamp, LICENSE, 0.95, ""))
+            prov.append((pid, "birth_day", SOURCE, stamp, LICENSE, 0.4 if est else 0.95, "estimated from age" if est else "dateOfBirth"))
+            prov.append((pid, "ability", "estimate:market-value", stamp, "derived", 0.35, "not a statistic-based rating"))
+        if managers:       # real manager data is not available: synthetic, clearly labelled
+            mid = int(world.ids.allocate(Kind.PERSON))
+            mid_rows.append((mid, k, aid))
+    from .generator import _names
+    rng = world.rng.get("worldgen")
+    mnames = _names(rng, len(mid_rows), ()) if mid_rows else []
+    for (mid, k, aid), mname in zip(mid_rows, mnames):
+        age = int(np.clip(rng.normal(48, 7), 32, 72))
+        persons.append((mid, mname, ymd_to_day(today_year - age, 7, 1), aid, "staff", "manager", k,
+                        "synthetic:manager"))
+        prov.append((mid, "*", "synthetic:manager", stamp, "generated-internal", 1.0, "no real manager data"))
+    rep.managers_synthetic = len(mid_rows)
+    cat.insert_persons(persons)
+    cat.insert_person_extra(extra)
+    cat.insert_citizenships(cit)
+    cat.insert_refs(refs)
+    cat.insert_provenance(prov)
+    rep.players = len(extra)
+    with cat.conn:
+        cat.conn.execute("UPDATE associations SET strength = (SELECT MAX(strength) FROM competitions c WHERE c.assoc_id = associations.id "
+                         "AND c.origin = ?) WHERE id IN (SELECT assoc_id FROM competitions WHERE origin = ?)", (SOURCE, SOURCE))
+    return rep
+
+
+def real_country_codes(legacy: LegacyData) -> set:
+    """FIFA codes of associations covered by real leagues (resolved without a catalog)."""
+    by = {refdata.slug(n): code for _, code, n in refdata.associations_full()}
+    out = set()
+    for lg in legacy.leagues:
+        sl = refdata.slug(lg.get("country", ""))
+        sl = _ALIASES.get(sl, sl)
+        if sl in by:
+            out.add(by[sl])
+    return out

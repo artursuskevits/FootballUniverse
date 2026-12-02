@@ -27,6 +27,11 @@ CREATE INDEX IF NOT EXISTS ix_refs_internal ON external_refs(internal_id);
 CREATE TABLE IF NOT EXISTS provenance(entity_id INTEGER NOT NULL, field TEXT NOT NULL, source TEXT NOT NULL,
     retrieved_at TEXT NOT NULL, license TEXT NOT NULL, confidence REAL NOT NULL, raw_ref TEXT NOT NULL,
     PRIMARY KEY(entity_id, field, source));
+CREATE TABLE IF NOT EXISTS person_extra(person_id INTEGER PRIMARY KEY, market_value REAL, contract_end_year INTEGER,
+    height_cm INTEGER, foot TEXT, position_detail TEXT, birth_estimated INTEGER NOT NULL DEFAULT 0,
+    ability_est INTEGER, potential_est INTEGER, estimate_basis TEXT);
+CREATE TABLE IF NOT EXISTS citizenships(person_id INTEGER NOT NULL, assoc_id INTEGER NOT NULL, rank INTEGER NOT NULL,
+    PRIMARY KEY(person_id, assoc_id));
 CREATE INDEX IF NOT EXISTS ix_clubs_assoc ON clubs(assoc_id);
 CREATE INDEX IF NOT EXISTS ix_persons_club ON persons(club_id);
 CREATE INDEX IF NOT EXISTS ix_persons_nation ON persons(nation_assoc_id);
@@ -73,6 +78,12 @@ class Catalog:
 
     def insert_persons(self, rows) -> None:
         self._many("INSERT INTO persons VALUES (?,?,?,?,?,?,?,?)", rows)
+
+    def insert_person_extra(self, rows) -> None:
+        self._many("INSERT INTO person_extra VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+
+    def insert_citizenships(self, rows) -> None:
+        self._many("INSERT OR IGNORE INTO citizenships VALUES (?,?,?)", rows)
 
     def insert_refs(self, rows) -> None:
         self._many("INSERT INTO external_refs VALUES (?,?,?,?,?,?)", rows)

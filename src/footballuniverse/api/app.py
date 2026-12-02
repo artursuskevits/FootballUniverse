@@ -12,7 +12,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from ..db.generator import SCALES, generate_world
+from ..db.generator import SCALES
+from ..db.modes import available_modes, create_world
 from ..invariants import check_invariants
 from ..persistence import SaveError, WorldLocked, list_snapshots, load_world, save_world
 from ..sim import Simulation
@@ -23,6 +24,7 @@ MAX_ADVANCE_DAYS = 400
 
 
 class NewWorld(BaseModel):
+    mode: str = "synthetic"
     scale: str = "tiny"
     seed: int = 1
     name: str = ""
@@ -79,18 +81,24 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         job = dict(sess.job) if sess.job else None
         if sess.world is None:
             return {"loaded": False, "scales": {k: {"clubs": v[0], "players_per_club": v[1], "approx_persons": v[0] * (v[1] + 1)} for k, v in SCALES.items()},
-                    "saves": _saves(sess), "job": job}
-        return {"loaded": True, "name": sess.name, **guarded(lambda: Q.world_status(sess.world)), "job": job, "saves": _saves(sess)}
+                    "saves": _saves(sess), "job": job, "modes": available_modes()}
+        return {"loaded": True, "name": sess.name, **guarded(lambda: Q.world_status(sess.world)), "job": job, "saves": _saves(sess),
+                "modes": available_modes(), "scales": {k: {"clubs": v[0], "players_per_club": v[1], "approx_persons": v[0] * (v[1] + 1)} for k, v in SCALES.items()}}
 
     @app.post("/api/world/new")
     def new_world(body: NewWorld):
+        if body.mode not in available_modes():
+            raise HTTPException(400, f"mode {body.mode!r} is not available; available: {available_modes()}")
         if body.scale not in SCALES:
             raise HTTPException(400, f"scale must be one of {sorted(SCALES)}")
         if sess.job and sess.job["state"] == "running":
             raise HTTPException(409, "time is being advanced")
         t0 = time.perf_counter()
         with sess.lock:
-            world, _cat = generate_world(body.scale, seed=body.seed)
+            try:
+                world, _cat, _rep = create_world(body.mode, body.scale, body.seed)
+            except (ValueError, FileNotFoundError) as e:
+                raise HTTPException(400, str(e))
             sess.set_world(world, body.name or f"{body.scale}-{body.seed}")
         return {"ok": True, "seconds": round(time.perf_counter() - t0, 2), "name": sess.name}
 

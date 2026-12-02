@@ -118,6 +118,7 @@ class EntityTable:
 
 
 ACTIVE, RETIRED = 0, 1
+ORIGIN_SYNTHETIC, ORIGIN_REAL, ORIGIN_REAL_BIRTH_ESTIMATED = 0, 1, 2   # data origin at world creation
 ROLE_PLAYER, ROLE_STAFF, ROLE_FORMER_PLAYER = 0, 1, 2   # former player: retired from playing, identity kept
 STAFF_NONE, STAFF_MANAGER, STAFF_SCOUT, STAFF_DIRECTOR = 0, 1, 2, 3
 POSITIONS = ("GK", "DEF", "MID", "FWD", "")   # index 4 = not applicable (staff)
@@ -131,7 +132,7 @@ def make_tables() -> dict:
                                "next_start": "i4", "season_year": "i2", "state": "i1", "season_end": "i4"},
                               str_columns=("code", "name")),
         "comps": EntityTable("comps", Kind.COMPETITION,
-                             {"assoc_id": "i8", "confed_id": "i8", "tier": "i1", "kind": "i1", "strength": "f4"},
+                             {"assoc_id": "i8", "confed_id": "i8", "tier": "i1", "kind": "i1", "strength": "f4", "origin": "i1"},
                              str_columns=("name",)),
         "matches": EntityTable("matches", Kind.MATCH,
                                {"comp_id": "i8", "season": "i2", "round": "i2", "day": "i4", "home": "i8", "away": "i8",
@@ -154,10 +155,10 @@ def make_tables() -> dict:
                                        "gf": "i2", "ga": "i2", "move": "i1"}, indexed=False),
         "clubs": EntityTable("clubs", Kind.CLUB,
                              {"assoc_id": "i8", "balance": "i8", "reputation": "i2", "founded_day": "i4",
-                              "alive": "i1", "comp_id": "i8"}, str_columns=("name",)),
+                              "alive": "i1", "comp_id": "i8", "origin": "i1"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
-                                "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1"},
+                                "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1"},
                                str_columns=("name",), hidden=("ability", "potential")),
     }
 

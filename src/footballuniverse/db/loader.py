@@ -18,8 +18,10 @@ def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026):
     w = new_world(seed, ymd_to_day(start_year, 7, 1))
     rng = w.rng.get("worldgen")
     today = w.calendar.today
-    clubs = cat.conn.execute("SELECT id, assoc_id, name, reputation, competition_id FROM clubs ORDER BY id").fetchall()
-    persons = cat.conn.execute("SELECT id, name, birth_day, nation_assoc_id, role, position, club_id FROM persons ORDER BY id").fetchall()
+    clubs = cat.conn.execute("SELECT id, assoc_id, name, reputation, competition_id, origin FROM clubs ORDER BY id").fetchall()
+    birth_est = {r[0] for r in cat.conn.execute("SELECT person_id FROM person_extra WHERE birth_estimated = 1")}
+    est = {r[0]: (r[1], r[2]) for r in cat.conn.execute("SELECT person_id, ability_est, potential_est FROM person_extra WHERE ability_est IS NOT NULL")}
+    persons = cat.conn.execute("SELECT id, name, birth_day, nation_assoc_id, role, position, club_id, origin FROM persons ORDER BY id").fetchall()
     ids = [r[0] for r in clubs] + [r[0] for r in persons]
     counters: dict = {}
     for tbl in ("confederations", "associations", "competitions"):
@@ -33,19 +35,25 @@ def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026):
         rep = np.array([r[3] for r in clubs], dtype=np.int64)
         w.tables["clubs"].append(cid, assoc_id=np.array([r[1] for r in clubs], dtype=np.int64), balance=rep * 150_000,
                                  reputation=rep, founded_day=today - 365 * 60, alive=1,
-                                 comp_id=np.array([r[4] or 0 for r in clubs], dtype=np.int64), name=[r[2] for r in clubs])
+                                 comp_id=np.array([r[4] or 0 for r in clubs], dtype=np.int64), name=[r[2] for r in clubs],
+                                 origin=np.array([0 if str(r[5]).startswith("synthetic") else 1 for r in clubs], dtype=np.int8))
     if persons:
         pid = np.array([r[0] for r in persons], dtype=np.int64)
         club_rep = {r[0]: r[3] for r in clubs}
         base = np.array([club_rep.get(r[6], 40) for r in persons], dtype=np.float64) * 1.3 + 20
         ab = np.clip(base + rng.normal(0, 14, len(persons)), 10, 195).astype(np.int16)
+        pot = ab + 5
+        for i, r in enumerate(persons):
+            if r[0] in est:
+                ab[i], pot[i] = est[r[0]]
         w.tables["persons"].append(
-            pid, birth_day=np.array([r[2] for r in persons], dtype=np.int32), ability=ab, potential=ab + 5,
+            pid, birth_day=np.array([r[2] for r in persons], dtype=np.int32), ability=ab, potential=pot,
             club_id=np.array([r[6] or 0 for r in persons], dtype=np.int64), status=ACTIVE, created_day=today,
             retired_day=0, nation_assoc=np.array([r[3] or 0 for r in persons], dtype=np.int64),
             role=np.array([ROLE_STAFF if r[4] == "staff" else ROLE_PLAYER for r in persons], dtype=np.int8),
             position=np.array([_POS.get(r[5], 4) for r in persons], dtype=np.int8),
-            staff_role=np.array([1 if r[4] == "staff" else 0 for r in persons], dtype=np.int8), name=[r[1] for r in persons])
+            staff_role=np.array([1 if r[4] == "staff" else 0 for r in persons], dtype=np.int8), name=[r[1] for r in persons],
+            origin=np.array([0 if str(r[7]).startswith("synthetic") else (2 if r[0] in birth_est else 1) for r in persons], dtype=np.int8))
     populate_structure(w, cat)
     w.log_event("WorldLoadedFromCatalog", {"clubs": len(clubs), "persons": len(persons)})
     srcs = sorted({r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons")})

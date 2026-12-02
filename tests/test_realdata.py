@@ -1,0 +1,80 @@
+import numpy as np
+import pytest
+
+from footballuniverse.competition_checks import check_competition_consistency
+from footballuniverse.db import realdata
+from footballuniverse.db.modes import create_world
+from footballuniverse.invariants import check_invariants
+from footballuniverse.persistence import load_world, save_world
+from footballuniverse.sim import Simulation
+
+pytestmark = pytest.mark.skipif(not realdata.available(), reason="legacy dataset not present")
+
+
+@pytest.fixture(scope="module")
+def legacy():
+    return realdata.load_legacy()
+
+
+def test_legacy_merge_is_deduplicated_and_without_fillers(legacy):
+    ids = [p.tm_id for p in legacy.players]
+    assert len(ids) == len(set(ids)) > 20000
+    assert legacy.report["fillers_skipped"] > 0                      # synthetic fillers never imported
+    assert legacy.report["raw_rows"] > legacy.report["raw_unique_players"]   # raw cache contains repeats; they are not summed
+    assert legacy.report["unique_players"] == len(ids)
+
+
+def test_estimates_are_monotonic_and_bounded():
+    a = [realdata.estimate_ability(v, 26, 70) for v in (1e5, 1e6, 1e7, 1e8)]
+    assert a == sorted(a) and 15 <= a[0] and a[-1] <= 190
+    assert realdata.estimate_potential(100, 18) > realdata.estimate_potential(100, 32) == 100
+
+
+@pytest.fixture(scope="module")
+def real_world():
+    return create_world("real", seed=9)
+
+
+def test_real_catalog_is_consistent_and_labelled(real_world):
+    w, cat, rep = real_world
+    assert cat.integrity_check() == []
+    assert rep["persons_real"] > 20000 and rep["import"]["leagues"] >= 50
+    origins = {r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons")}
+    assert origins == {realdata.SOURCE, "synthetic:manager"}
+    assert cat.scalar("SELECT COUNT(*) FROM external_refs WHERE provider='transfermarkt' AND entity_type='person'") == rep["persons_real"]
+    assert cat.scalar("SELECT COUNT(*) FROM citizenships") > rep["persons_real"] * 0.9
+    ab = w.tables["persons"].col("ability")
+    assert ab.min() >= 10 and ab.max() <= 200
+
+
+def test_real_clubs_are_in_the_simulation_with_valid_squads(real_world):
+    w, cat, rep = real_world
+    cl, pt = w.tables["clubs"], w.tables["persons"]
+    assert (cl.col("origin") == 1).all() and cl.n == rep["import"]["clubs"]
+    sim = Simulation(w)
+    sim.run_days(380)
+    assert check_invariants(w) == [] and check_competition_consistency(w) == []
+    mt = w.tables["matches"]
+    assert int((mt.col("status") == 1).sum()) > 5000
+
+
+def test_hybrid_has_all_associations_and_no_synthetic_clone_of_a_real_club():
+    w, cat, rep = create_world("hybrid", "small", seed=9)
+    cl = w.tables["clubs"]
+    assert len(set(cl.col("assoc_id").tolist())) == 211
+    real = {(a, n) for a, n, o in zip(cl.col("assoc_id").tolist(), cl.str_cols["name"], cl.col("origin").tolist()) if o == 1}
+    syn = {(a, n) for a, n, o in zip(cl.col("assoc_id").tolist(), cl.str_cols["name"], cl.col("origin").tolist()) if o == 0}
+    assert not (real & syn)
+    assert {a for a, _ in real}.isdisjoint({a for a, _ in syn})          # real countries are not padded with synthetic clubs
+    assert cat.integrity_check() == []
+
+
+def test_real_world_save_reload_equals_continuous(tmp_path):
+    a, _, _ = create_world("real", seed=5)
+    Simulation(a).run_days(300)
+    b, _, _ = create_world("real", seed=5)
+    Simulation(b).run_days(120)
+    save_world(b, tmp_path / "w")
+    b2, _ = load_world(tmp_path / "w")
+    Simulation(b2).run_days(180)
+    assert b2.state_hash() == a.state_hash()

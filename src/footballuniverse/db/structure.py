@@ -22,10 +22,11 @@ def populate_structure(w: World, cat) -> None:
                        strength=np.array([r[4] for r in rows], dtype=np.float32), start_month=np.array(months),
                        start_offset=np.array(offs), next_start=np.array(nxt), season_year=0, state=0, season_end=0,
                        code=[r[2] for r in rows], name=[r[3] for r in rows])
-    comps = cat.conn.execute("SELECT id, assoc_id, confed_id, name, kind, tier, strength FROM competitions ORDER BY id").fetchall()
+    comps = cat.conn.execute("SELECT id, assoc_id, confed_id, name, kind, tier, strength, origin FROM competitions ORDER BY id").fetchall()
     if comps:
         t["comps"].append(np.array([r[0] for r in comps], dtype=np.int64),
                           assoc_id=np.array([r[1] or 0 for r in comps], dtype=np.int64),
                           confed_id=np.array([r[2] or 0 for r in comps], dtype=np.int64),
                           tier=np.array([r[5] for r in comps]), kind=np.array([KIND_CODE[r[4]] for r in comps]),
-                          strength=np.array([r[6] for r in comps], dtype=np.float32), name=[r[3] for r in comps])
+                          strength=np.array([r[6] for r in comps], dtype=np.float32), name=[r[3] for r in comps],
+                          origin=np.array([0 if str(r[7]).startswith("synthetic") else 1 for r in comps], dtype=np.int8))

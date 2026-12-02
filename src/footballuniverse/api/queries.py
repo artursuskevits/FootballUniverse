@@ -18,6 +18,10 @@ STAFF_ROLE_NAMES = {STAFF_MANAGER: "Manager", STAFF_SCOUT: "Scout", STAFF_DIRECT
 KIND_NAMES = ("league", "cup", "continental", "international")
 SORTS = {"name", "age", "perceived", "position"}          # whitelist: nothing hidden can be sorted on
 HIDDEN = ("ability", "potential")
+ORIGIN_LABELS = ("synthetic", "real", "real (birth date estimated)")
+ORIGIN_NOTES = ("Generated person (not real).",
+                "Real person from imported (Transfermarkt-derived, unverified licence) data; ability is an estimate, not a fact.",
+                "Real person from imported data; the birth date is estimated from age and the ability is an estimate.")
 
 
 class BadRequest(ValueError):
@@ -87,6 +91,7 @@ def world_status(w: World) -> dict:
     pt = w.tables["persons"]
     return {"date": format_day(w.calendar.today), "day": w.calendar.today, "seed": w.seed,
             "data_origin": w.meta.get("data_origin", "unknown"), "generator": w.meta.get("generator", {}),
+            "real_data": w.meta.get("real_data"),
             "counts": {"confederations": w.tables["confeds"].n, "associations": w.tables["assocs"].n,
                        "competitions": w.tables["comps"].n, "clubs": w.tables["clubs"].n, "persons": pt.n,
                        "players_active": int(((pt.col("role") == ROLE_PLAYER) & (pt.col("status") == ACTIVE)).sum()),
@@ -195,7 +200,8 @@ def competition_profile(w: World, cid: int) -> dict:
     kind = int(ct.cols["kind"][r])
     aid = int(ct.cols["assoc_id"][r])
     out = {"id": cid, "name": ct.str_cols["name"][r], "kind": KIND_NAMES[kind], "tier": int(ct.cols["tier"][r]),
-           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1)}
+           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1),
+           "origin": ORIGIN_LABELS[int(ct.cols["origin"][r])]}
     if kind == 1:
         cu = w.tables["cups"]
         sel = np.nonzero(cu.col("comp_id") == cid)[0] if cu.n else []
@@ -407,7 +413,7 @@ def club_profile(w: World, cid: int, views: Views) -> dict:
     out = {"id": cid, "name": cl.str_cols["name"][r], "assoc_id": int(cl.cols["assoc_id"][r]),
            "assoc": _assoc_name(w, int(cl.cols["assoc_id"][r])), "comp_id": comp or None,
            "competition": ct.str_cols["name"][ct.row(comp)] if comp and ct.has(comp) else None,
-           "reputation": int(cl.cols["reputation"][r]), "staff": staff,
+           "reputation": int(cl.cols["reputation"][r]), "staff": staff, "origin": ORIGIN_LABELS[int(cl.cols["origin"][r])],
            "finance": {"implemented": False, "note": "Club finances are a placeholder and are not shown."},
            "transfers": {"implemented": False}}
     # latest season position
@@ -566,7 +572,9 @@ def person_profile(w: World, pid: int) -> dict:
     base = {"id": pid, "name": pt.str_cols["name"][r], "age": age, "born": format_day(int(pt.cols["birth_day"][r])),
             "nation_id": int(pt.cols["nation_assoc"][r]), "nation": _assoc_name(w, int(pt.cols["nation_assoc"][r])),
             "club_id": club or None, "club": _club_name(w, club) or None, "status": status_label(role, status),
-            "kind": "staff" if role == ROLE_STAFF else "player", "data_origin": w.meta.get("data_origin", "unknown")}
+            "kind": "staff" if role == ROLE_STAFF else "player", "data_origin": w.meta.get("data_origin", "unknown"),
+            "origin": ORIGIN_LABELS[int(pt.cols["origin"][r])],
+            "origin_note": ORIGIN_NOTES[int(pt.cols["origin"][r])]}
     ps = w.tables["pstats"]
     hist = []
     if ps.n:

@@ -183,3 +183,25 @@ def test_cup_bracket_api_matches_match_history(client):
         if found >= 10:
             break
     assert found >= 5
+
+
+def test_hybrid_and_real_modes_if_real_data_present(client):
+    from footballuniverse.db import realdata
+    if not realdata.available():
+        pytest.skip("legacy dataset not present")
+    s = client.get("/api/status").json()
+    assert {"synthetic", "hybrid", "real"} <= set(s["modes"])
+    assert client.post("/api/world/new", json={"mode": "bogus", "scale": "tiny"}).status_code == 400
+    r = client.post("/api/world/new", json={"mode": "real", "seed": 2})
+    assert r.status_code == 200, r.text
+    ov = client.get("/api/overview").json()
+    assert ov["data_origin"] == "real" and ov["real_data"]["real_persons"] > 20000
+    advance(client, 300)
+    club = client.get("/api/clubs", params={"q": "Manchester City"}).json()["rows"][0]
+    assert client.get(f"/api/clubs/{club['id']}").json()["origin"] == "real"
+    first = client.get(f"/api/clubs/{club['id']}/squad").json()["rows"][0]
+    prof = client.get(f"/api/persons/{first['id']}").json()
+    assert prof["origin"].startswith("real") and "estimate" in prof["origin_note"]
+    text = json.dumps(prof).lower() + json.dumps(first).lower()
+    assert "potential" not in text and '"ability"' not in text
+    assert client.get("/api/health").json()["violations"] == []

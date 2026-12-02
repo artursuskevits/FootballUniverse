@@ -23,7 +23,7 @@ _ALIASES = {"south-korea": "korea-republic", "korea-south": "korea-republic", "n
             "united-states-of-america": "usa", "czech-republic": "czechia", "bosnia-herzegovina": "bosnia-and-herzegovina",
             "ireland": "republic-of-ireland", "sao-tome-and-principe": "sao-tome-and-principe",
             "saint-vincent-and-the-grenadines": "st-vincent-grenadines", "saint-kitts-and-nevis": "st-kitts-and-nevis",
-            "usa": "usa"}
+            "usa": "usa", "macao": "macau-china", "st-kitts-nevis": "st-kitts-and-nevis"}
 _OLD_ALIASES = {"usa": "united-states", "united-states-of-america": "united-states", "czech-republic": "czechia",
             "korea-south": "south-korea", "south-korea": "south-korea", "ivory-coast": "ivory-coast",
             "cote-d-ivoire": "ivory-coast", "bosnia-herzegovina": "bosnia-and-herzegovina", "turkiye": "turkey",

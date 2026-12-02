@@ -43,7 +43,8 @@ def _names(rng, n: int, parts: tuple) -> list:
 
 
 def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", start_year: int = 2026,
-                   total_clubs: int | None = None, squad: int | None = None) -> tuple:
+                   total_clubs: int | None = None, squad: int | None = None,
+                   exclude_assoc_codes: frozenset | set = frozenset()) -> tuple:
     """Return ``(world, catalog)``. Ids in the world and catalog are identical."""
     refdata.assert_reference_complete()
     tc, sq = SCALES[scale] if scale in SCALES else SCALES["tiny"]
@@ -53,8 +54,9 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
         sq = squad
     afull = refdata.associations_full()
     assocs = [(c, n, 'member') for c, _, n in afull]
-    if tc < 2 * len(assocs):
-        raise ValueError(f"need at least {2 * len(assocs)} clubs to give every association a league")
+    incl = np.array([code not in exclude_assoc_codes for _, code, _ in afull], dtype=bool)
+    if tc < 2 * int(incl.sum()):
+        raise ValueError(f"need at least {2 * int(incl.sum())} clubs to give every association a league")
     w = new_world(seed, ymd_to_day(start_year, 7, 1))
     rng = w.rng.get("worldgen")
     cat = Catalog(catalog_path)
@@ -72,10 +74,10 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
                               assocs[i][2], float(a_strength[i])) for i in range(n_a)])
 
     # --- clubs per association: everyone gets 2, the rest by (strength * lognormal) weight
-    wgt = (a_strength / 50.0) ** 2 * rng.lognormal(0, 0.6, n_a)
-    extra = tc - 2 * n_a
+    wgt = (a_strength / 50.0) ** 2 * rng.lognormal(0, 0.6, n_a) * incl
+    extra = tc - 2 * int(incl.sum())
     share = wgt / wgt.sum() * extra
-    n_clubs = 2 + np.floor(share).astype(np.int64)
+    n_clubs = 2 * incl.astype(np.int64) + np.floor(share).astype(np.int64)
     rem = tc - int(n_clubs.sum())
     order = np.argsort(-(share - np.floor(share)), kind="stable")
     n_clubs[order[:rem]] += 1
@@ -84,7 +86,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     # --- competitions
     comp_rows, comp_by_assoc = [], {}
     for i in range(n_a):
-        tiers = int(min(6, max(1, math.ceil(n_clubs[i] / 16))))
+        tiers = int(min(6, max(1, math.ceil(n_clubs[i] / 16)))) if n_clubs[i] else 0
         ids = []
         for t in range(1, tiers + 1):
             cid = int(w.ids.allocate(Kind.COMPETITION))
@@ -115,6 +117,8 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     cnames = _names(rng, tc, ())
     for i in range(n_a):
         k = int(n_clubs[i])
+        if k == 0:
+            continue
         r = np.clip(a_strength[i] + rng.normal(0, 12, k), 1, 99)
         r = np.sort(r)[::-1]
         tiers = comp_by_assoc[i]
