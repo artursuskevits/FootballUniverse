@@ -5,6 +5,7 @@ from __future__ import annotations
 from ..calendar import ymd_to_day
 from ..persistence import new_world
 from . import realdata
+from .. import regulations
 from .catalog import Catalog
 from .generator import SCALES, generate_world
 from .importers import insert_reference
@@ -28,7 +29,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
         raise FileNotFoundError("real dataset not available (set FU_LEGACY_DATA or pass legacy_dir)")
     legacy = realdata.load_legacy(legacy_dir)
     if mode == "hybrid":
-        gw, cat = generate_world(scale, seed=seed, start_year=start_year, exclude_assoc_codes=realdata.real_country_codes(legacy))
+        gw, cat = generate_world(scale, seed=seed, start_year=start_year, exclude_assoc_codes=set(realdata.real_country_codes(legacy)) | regulations.codes_without_national_league())
         ids_world = gw                                   # keeps allocating ids after the synthetic entities
     else:
         ids_world = new_world(seed, ymd_to_day(start_year, 7, 1))

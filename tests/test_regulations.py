@@ -1,0 +1,113 @@
+import numpy as np
+import pytest
+
+from footballuniverse import continental, regulations
+from footballuniverse.competition_checks import check_competition_consistency
+from footballuniverse.db import realdata
+from footballuniverse.db.generator import generate_world
+from footballuniverse.db.modes import create_world
+from footballuniverse.invariants import check_invariants
+from footballuniverse.sim import Simulation
+
+
+def _events(w, etype):
+    return [e.payload for e in w.events.pending() if e.type == etype]
+
+
+def _assoc(w, code):
+    at = w.tables["assocs"]
+    r = [i for i in range(at.n) if at.str_cols["code"][i] == code][0]
+    return int(at.id[r])
+
+
+def _league_comps(w, aid):
+    ct = w.tables["comps"]
+    return [int(ct.id[i]) for i in range(ct.n) if int(ct.cols["assoc_id"][i]) == aid and ct.cols["kind"][i] == 0]
+
+
+@pytest.fixture(scope="module")
+def lie_world():
+    """Liechtenstein without a national league (as in realistic modes); four lower-tier Swiss-pyramid clubs registered with LIE."""
+    w, _ = generate_world("small", seed=11, exclude_assoc_codes=regulations.codes_without_national_league())
+    lie = _assoc(w, "LIE")
+    at = w.tables["assocs"]
+    # host pyramid: the association with the most tiers (the synthetic Swiss pyramid may have a single tier; real tiers need real data)
+    sui = max((int(a) for a in at.ids()), key=lambda a: (len(_league_comps(w, a)), -a))
+    assert len(_league_comps(w, sui)) >= 2
+    assert _league_comps(w, lie) == []
+    cl, ct = w.tables["clubs"], w.tables["comps"]
+    sui_comps = sorted(_league_comps(w, sui), key=lambda c: int(ct.cols["tier"][ct.row(c)]))
+    low = [int(i) for i in cl.ids()[cl.col("comp_id") == sui_comps[-1]]][:4]
+    n_clubs = cl.n
+    for c in low:
+        cl.cols["assoc_id"][cl.row(c)] = lie             # registered with LIE, competes in the Swiss pyramid
+    w.version += 1
+    Simulation(w).run_days(2 * 365 + 120)
+    return w, lie, sui, low, n_clubs
+
+
+def test_regulations_are_versioned_data_with_status_labels():
+    reg = regulations.load()
+    assert reg["version"] == 1 and "UNKNOWN" in reg["policy"]
+    for e in reg["entries"]:
+        assert "unverified" in e["status"] or e["verified_on"], f"{e['code']} has no verification status"
+    assert regulations.codes_without_national_league(reg) == {"LIE"}
+
+
+def test_liechtenstein_gets_no_fictional_league_and_clubs_stay_unique(lie_world):
+    w, lie, sui, low, n_clubs = lie_world
+    assert _league_comps(w, lie) == []
+    cl = w.tables["clubs"]
+    assert cl.n == n_clubs and len(set(cl.ids().tolist())) == cl.n                   # no duplicate clubs created
+    assert all(int(cl.cols["assoc_id"][cl.row(c)]) == lie for c in low)
+
+
+def test_vaduz_style_clubs_can_be_promoted_and_relegated_in_the_swiss_pyramid(lie_world):
+    w, lie, sui, low, _ = lie_world
+    sui_comps = set(_league_comps(w, sui))
+    ends = [e for e in _events(w, "SeasonEnded") if e["assoc_id"] == sui]
+    moved = {m["up"] for e in ends for m in e["moves"]} | {m["down"] for e in ends for m in e["moves"]}
+    cl = w.tables["clubs"]
+    assert all(int(cl.cols["comp_id"][cl.row(c)]) in sui_comps for c in low)         # still in Swiss competitions
+    sr = w.tables["season_results"]
+    assert (np.isin(sr.col("club_id"), low) & np.isin(sr.col("comp_id"), list(sui_comps))).any()
+    assert ends and moved
+
+
+def test_liechtenstein_clubs_play_their_own_cup_and_cup_winner_gets_the_european_place(lie_world):
+    w, lie, sui, low, _ = lie_world
+    ct, cu = w.tables["comps"], w.tables["cups"]
+    cup = [int(ct.id[i]) for i in range(ct.n) if int(ct.cols["assoc_id"][i]) == lie and ct.cols["kind"][i] == 1 and ct.cols["tier"][i] == 1]
+    assert cup
+    fin = [i for i in range(cu.n) if int(cu.cols["comp_id"][i]) == cup[0] and cu.cols["state"][i] == 1]
+    assert fin, "Liechtenstein cup did not finish"
+    assert int(cu.cols["winner"][fin[0]]) in low
+    q = continental._ranked_clubs(w, lie)
+    assert list(q) == [int(cu.cols["winner"][fin[-1]])]                                 # cup winner only, no league path
+    assert check_competition_consistency(w) == [] and check_invariants(w) == []
+
+
+def test_closed_league_has_no_promotion_or_relegation_and_snapshot_is_per_world():
+    a, _ = generate_world("small", seed=4)
+    b, _ = generate_world("small", seed=4)
+    at = a.tables["assocs"]
+    aid = max((int(x) for x in at.ids()), key=lambda x: (len(_league_comps(a, x)), -x))
+    code = at.str_cols["code"][at.row(aid)]
+    regulations.snapshot(a)["entries"].append({"code": code, "closed_league_tiers": [1, 2, 3, 4, 5], "status": "unverified (test)", "verified_on": None})
+    Simulation(a).run_days(700)
+    Simulation(b).run_days(700)
+
+    def moves(w):
+        return [m for e in _events(w, "SeasonEnded") if e["assoc_id"] == aid for m in e["moves"]]
+
+    assert moves(a) == [] and moves(b) != []                       # editing one world's snapshot never leaks into another
+
+
+def test_hybrid_and_real_modes_do_not_invent_a_liechtenstein_league():
+    if not realdata.available():
+        pytest.skip("legacy dataset not available")
+    for mode in ("hybrid", "real"):
+        w, _, _ = create_world(mode, "small", 2)
+        assert _league_comps(w, _assoc(w, "LIE")) == []
+        cl = w.tables["clubs"]
+        assert not (cl.col("assoc_id") == _assoc(w, "LIE")).any()      # no synthetic clubs either
