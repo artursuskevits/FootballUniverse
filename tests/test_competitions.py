@@ -37,6 +37,7 @@ def test_all_associations_participate(played_world):
     mt, ct, at = w.tables["matches"], w.tables["comps"], w.tables["assocs"]
     comp_assoc = dict(zip(ct.ids().tolist(), ct.col("assoc_id").tolist()))
     got = {comp_assoc[c] for c in np.unique(mt.col("comp_id")).tolist()}
+    got.discard(0)                      # continental competitions have no association
     assert got == set(at.ids().tolist()) and len(got) == 211
 
 

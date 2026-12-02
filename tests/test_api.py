@@ -153,7 +153,7 @@ def test_unimplemented_mechanics_are_labelled(client):
     new_world(client, "tiny")
     w = client.app.state.session.world
     ct = w.tables["comps"]
-    cid = int(ct.ids()[ct.col("kind") == 2][0])                 # continental competitions are not simulated yet
+    cid = int(ct.ids()[ct.col("kind") == 3][0])                 # international competitions are not simulated yet
     cp = client.get(f"/api/competitions/{cid}").json()
     assert cp["simulated"] is False and "not simulated" in cp["note"]
     assert client.get(f"/api/competitions/{cid}/standings").json()["rows"] == []
@@ -205,3 +205,23 @@ def test_hybrid_and_real_modes_if_real_data_present(client):
     text = json.dumps(prof).lower() + json.dumps(first).lower()
     assert "potential" not in text and '"ability"' not in text
     assert client.get("/api/health").json()["violations"] == []
+
+
+def test_continental_groups_and_bracket_api(client):
+    new_world(client)
+    advance(client, 300)
+    advance(client, 200)
+    w = client.app.state.session.world
+    ct, cu = w.tables["comps"], w.tables["cups"]
+    cids = [int(c) for c in cu.cols["comp_id"][:cu.n]]
+    cont = [c for c in cids if int(ct.cols["kind"][ct.row(c)]) == 2]
+    assert cont
+    cid = cont[0]
+    prof = client.get(f"/api/competitions/{cid}").json()
+    assert prof["simulated"] is True and prof["has_groups"] is True and "SYNTHETIC" in prof["format_note"]
+    g = client.get(f"/api/competitions/{cid}/groups").json()
+    assert g["groups"] and all(len(x["rows"]) == 4 for x in g["groups"])
+    assert "synthetic" in g["format_origin"]
+    b = client.get(f"/api/competitions/{cid}/bracket").json()
+    text = json.dumps([g, b]).lower()
+    assert "ability" not in text and "potential" not in text

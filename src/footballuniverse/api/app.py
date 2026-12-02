@@ -207,6 +207,10 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def comp_standings(cid: int, season: int | None = None):
         return guarded(lambda: Q.standings(w(), cid, season))
 
+    @app.get("/api/competitions/{cid}/groups")
+    def comp_groups(cid: int, season: int | None = None):
+        return guarded(lambda: Q.group_tables(w(), cid, season))
+
     @app.get("/api/competitions/{cid}/bracket")
     def comp_bracket(cid: int, season: int | None = None):
         return guarded(lambda: Q.bracket(w(), cid, season))

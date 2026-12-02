@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class EntityTable:
@@ -141,12 +141,15 @@ def make_tables() -> dict:
                                indexed=False),
         "cups": EntityTable("cups", Kind.RECORD,
                             {"comp_id": "i8", "season": "i2", "base_day": "i4", "rounds": "i1", "cur_round": "i1",
-                             "round_last": "i4", "state": "i1", "winner": "i8", "runner": "i8", "entrants": "i2", "ctype": "i1"},
+                             "round_last": "i4", "state": "i1", "winner": "i8", "runner": "i8", "entrants": "i2", "ctype": "i1",
+                             # format snapshot taken when the competition starts: later config changes never alter it
+                             "cfg": "i1", "f_semis": "i1", "f_all2": "i1", "f_min2": "i2", "f_neutral": "i1", "f_et": "i1",
+                             "f_pens": "i1", "f_rgap": "i2", "f_lgap": "i1", "ngroups": "i1"},
                             indexed=False),
         "cup_byes": EntityTable("cup_byes", Kind.RECORD, {"comp_id": "i8", "season": "i2", "club_id": "i8"}, indexed=False),
         "standings": EntityTable("standings", Kind.RECORD,
                                  {"comp_id": "i8", "season": "i2", "club_id": "i8", "played": "i2", "won": "i2",
-                                  "drawn": "i2", "lost": "i2", "gf": "i2", "ga": "i2", "pts": "i2"}, indexed=False),
+                                  "drawn": "i2", "lost": "i2", "gf": "i2", "ga": "i2", "pts": "i2", "grp": "i1"}, indexed=False),
         "pstats": EntityTable("pstats", Kind.RECORD,
                               {"person_id": "i8", "club_id": "i8", "comp_id": "i8", "season": "i2", "apps": "i2",
                                "minutes": "i4", "goals": "i2", "assists": "i2"}, indexed=False),

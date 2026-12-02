@@ -470,5 +470,7 @@ def sys_competitions(w: World) -> None:
         close_season(w, r)
     for r in np.nonzero((at.col("state") == 0) & (at.col("next_start") == today))[0].tolist():
         start_season(w, r)
+    from . import continental
+    continental.maybe_start(w, rt)
     play_day(w)
     cups.advance_cups(w, rt)

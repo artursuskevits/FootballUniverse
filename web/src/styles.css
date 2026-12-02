@@ -102,3 +102,5 @@ ul.plain { margin: 0; padding-left: 18px; } .skeleton { height: 14px; border-rad
 
 @media (max-width: 1023px) { .app { grid-template-columns: 56px 1fr; } .brand span:last-child, .side-h, .side-list, aside nav a span.t { display: none; } .trigger { width: 160px; } }
 @media (max-width: 767px) { .content { padding: var(--s-3); } .grid2 { grid-template-columns: 1fr; } .timebar { flex-wrap: wrap; } .topbar { height: auto; flex-wrap: wrap; padding: 6px var(--s-3); } }
+
+.grid-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--s-4); margin: var(--s-3) 0; }

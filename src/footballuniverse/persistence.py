@@ -46,7 +46,12 @@ def _v1_to_v2(meta: dict) -> dict:
     return {**meta, "schema_version": 2}
 
 
-MIGRATIONS: dict = {1: _v1_to_v2}
+def _v2_to_v3(meta: dict) -> dict:
+    # v3 adds a per-competition format snapshot (cups.cfg...) and standings.grp; legacy rows have cfg=0 = default format
+    return {**meta, "schema_version": 3}
+
+
+MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3}
 
 
 def new_world(seed: int, start_day: int) -> World:

@@ -200,9 +200,9 @@ def competition_profile(w: World, cid: int) -> dict:
     kind = int(ct.cols["kind"][r])
     aid = int(ct.cols["assoc_id"][r])
     out = {"id": cid, "name": ct.str_cols["name"][r], "kind": KIND_NAMES[kind], "tier": int(ct.cols["tier"][r]),
-           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1),
+           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1, 2),
            "origin": ORIGIN_LABELS[int(ct.cols["origin"][r])]}
-    if kind == 1:
+    if kind in (1, 2):
         cu = w.tables["cups"]
         sel = np.nonzero(cu.col("comp_id") == cid)[0] if cu.n else []
         out["seasons"] = [{"season": int(cu.cols["season"][i]), "label": str(int(cu.cols["season"][i])) } for i in sel]
@@ -214,7 +214,10 @@ def competition_profile(w: World, cid: int) -> dict:
                 hist.append({"season": int(cu.cols["season"][i]), "label": str(int(cu.cols["season"][i])), "champion_id": wn,
                              "champion": _club_name(w, wn), "runner_up": _club_name(w, ru), "points": None})
         out["champions"] = sorted(hist, key=lambda h: h["season"], reverse=True)
-        out["format_note"] = "Knockout format: " + ("synthetic default (not a real regulation)")
+        out["format_note"] = ("Groups of 4 (home and away), top two to a two-legged knockout; qualification by league finish and a "
+                              "synthetic coefficient ranking. SYNTHETIC approximation, not a real regulation." if kind == 2
+                              else "Knockout format: synthetic default (not a real regulation)")
+        out["has_groups"] = kind == 2
         return out
     if kind != 0:
         out["note"] = "This competition type is not simulated yet. No fixtures, tables or statistics exist for it."
@@ -249,7 +252,7 @@ def bracket(w: World, cid: int, season: int | None = None) -> dict:
     if ci is None:
         raise KeyError("season")
     rounds_total = int(cu.cols["rounds"][ci])
-    idx = np.nonzero((mt.col("comp_id") == cid) & (mt.col("season") == season))[0]
+    idx = np.nonzero((mt.col("comp_id") == cid) & (mt.col("season") == season) & (mt.col("tie") != 0))[0]
     byround: dict = {}
     for i in idx[np.argsort(mt.col("day")[idx], kind="stable")].tolist():
         byround.setdefault(int(mt.cols["round"][i]), {}).setdefault(int(mt.cols["tie"][i]), []).append(i)
@@ -287,6 +290,36 @@ def bracket(w: World, cid: int, season: int | None = None) -> dict:
     return {"competition_id": cid, "season": season, "rounds_total": rounds_total, "rounds": out,
             "state": "finished" if cu.cols["state"][ci] == 1 else "in progress", "entrants": int(cu.cols["entrants"][ci]),
             "format_note": "synthetic default format; clubs with a bye skip round 1"}
+
+
+def group_tables(w: World, cid: int, season: int | None = None) -> dict:
+    """Group stage of a continental tournament: one table per group, qualification marks the top two."""
+    sd, ct, cu = w.tables["standings"], w.tables["comps"], w.tables["cups"]
+    if not ct.has(cid):
+        raise KeyError("competition")
+    seasons = sd.col("season")[(sd.col("comp_id") == cid) & (sd.col("grp") > 0)] if sd.n else np.zeros(0)
+    if not len(seasons):
+        return {"competition_id": cid, "season": None, "groups": [], "note": "No group stage has started yet."}
+    season = int(season if season is not None else seasons.max())
+    idx = np.nonzero((sd.col("comp_id") == cid) & (sd.col("season") == season) & (sd.col("grp") > 0))[0]
+    if not len(idx):
+        raise KeyError("season")
+    groups = []
+    for g in sorted(set(sd.cols["grp"][idx].tolist())):
+        gi = idx[sd.cols["grp"][idx] == g]
+        pts, gf, ga = (sd.col(c)[gi].astype(np.int64) for c in ("pts", "gf", "ga"))
+        o = np.lexsort((sd.col("club_id")[gi], -gf, -(gf - ga), -pts))
+        rows = []
+        for pos, i in enumerate(gi[o].tolist(), start=1):
+            club = int(sd.cols["club_id"][i])
+            rows.append({"pos": pos, "club_id": club, "club": _club_name(w, club), "played": int(sd.cols["played"][i]),
+                         "won": int(sd.cols["won"][i]), "drawn": int(sd.cols["drawn"][i]), "lost": int(sd.cols["lost"][i]),
+                         "gf": int(sd.cols["gf"][i]), "ga": int(sd.cols["ga"][i]), "gd": int(sd.cols["gf"][i] - sd.cols["ga"][i]),
+                         "pts": int(sd.cols["pts"][i]), "advances": pos <= 2})
+        groups.append({"group": int(g), "name": f"Group {chr(64 + int(g)) if g <= 26 else g}", "rows": rows})
+    return {"competition_id": cid, "season": season, "groups": groups,
+            "rule": "3 points for a win, 1 for a draw; ties: goal difference, goals for (provisional). Top two advance.",
+            "format_origin": "synthetic approximation, not a verified regulation"}
 
 
 def standings(w: World, cid: int, season: int | None = None) -> dict:

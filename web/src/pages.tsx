@@ -186,11 +186,30 @@ function scoreText(l: J) {
   return `${l.hg} – ${l.ag}${l.extra_time ? " aet" : ""}${l.pens ? ` (${l.pens[0]}–${l.pens[1]} pens)` : ""}`;
 }
 
-function CupView({ c, id, b, s, mt }: { c: J; id?: string; b: J; s?: number; mt: J }) {
-  const [tab, setTab] = useState("Bracket");
+function GroupsView({ g }: { g: J }) {
+  if (!g || !g.groups?.length) return <div className="muted pad">{g?.note ?? "Loading…"}</div>;
+  return (
+    <div>
+      <div className="muted small">Season {g.season} · {g.format_origin}</div>
+      <div className="grid-groups">
+        {g.groups.map((gr: J) => (
+          <div key={gr.group} className="card"><header><h3>{gr.name}</h3></header>
+            <div className="body"><table className="data table-league"><thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+              <tbody>{gr.rows.map((r: J) => (
+                <tr key={r.club_id} className={r.advances ? "zone-up" : ""}><td>{r.pos}</td><td><ClubLink id={r.club_id} name={r.club} /></td>
+                  <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.gd}</td><td><b>{r.pts}</b></td></tr>))}</tbody></table></div></div>))}
+      </div>
+      <div className="muted small">{g.rule}</div>
+    </div>
+  );
+}
+
+function CupView({ c, id, b, s, mt, g }: { c: J; id?: string; b: J; s?: number; mt: J; g?: J }) {
+  const [tab, setTab] = useState(c.has_groups ? "Groups" : "Bracket");
   return (
     <>
-      <Tabs tabs={["Bracket", "History"]} active={tab} onChange={setTab} />
+      <Tabs tabs={c.has_groups ? ["Groups", "Bracket", "History"] : ["Bracket", "History"]} active={tab} onChange={setTab} />
+      {tab === "Groups" && <GroupsView g={g as J} />}
       {tab === "Bracket" && (!b || !b.rounds?.length ? <div className="muted pad">{b?.note ?? "Loading…"}</div> : (
         <div>
           <div className="muted small">Season {b.season} · {b.state} · {b.entrants} clubs · {b.format_note}</div>
@@ -219,9 +238,10 @@ export function CompetitionPage() {
   const [season, setSeason] = useState<number | undefined>(undefined);
   const [round, setRound] = useState(0);
   const mt = useTable("name");
-  const isCup = c?.kind === "cup";
+  const isCup = c?.kind === "cup" || c?.kind === "continental";
   const standings = useApi(c?.simulated && !isCup ? `/api/competitions/${id}/standings` : null, { season }, [tick]);
   const bracket = useApi(isCup ? `/api/competitions/${id}/bracket` : null, { season }, [tick]);
+  const groups = useApi(c?.has_groups ? `/api/competitions/${id}/groups` : null, { season }, [tick]);
   const scorers = useApi(c?.simulated && !isCup && tab === "Top scorers" ? `/api/competitions/${id}/scorers` : null, { season }, [tick, tab]);
   if (!c) return <Loading error={error} loading />;
   const s = standings.data;
@@ -240,7 +260,7 @@ export function CompetitionPage() {
             </label>
             {s?.label && <span className="muted">Showing {s.label}</span>}
           </div>
-          {isCup && <CupView c={c} id={id} b={bracket.data} s={season} mt={mt} />}
+          {isCup && <CupView c={c} id={id} b={bracket.data} s={season} mt={mt} g={groups.data} />}
           {!isCup && <Tabs tabs={["Table", "Matches", "Top scorers", "History"]} active={tab} onChange={setTab} />}
           {!isCup && tab === "Table" && (s?.rows?.length ? (
             <table className="data table-league"><thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead>

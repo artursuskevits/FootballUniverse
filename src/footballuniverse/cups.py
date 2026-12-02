@@ -31,8 +31,13 @@ class KnockoutFormat:
     extra_time: bool = True
     penalties: bool = True
     origin: str = "synthetic default (not a real regulation)"
+    two_leg_all: bool = False       # every round two-legged except the final
+    round_gap: int = ROUND_GAP
+    leg_gap: int = 7
 
     def legs_for(self, round_idx: int, rounds: int, entrants: int) -> int:
+        if self.two_leg_all:
+            return 1 if round_idx == rounds - 1 else 2
         if self.two_leg_semis and rounds >= 3 and round_idx == rounds - 2 and entrants >= self.min_clubs_for_two_leg:
             return 2
         return 1
@@ -43,7 +48,33 @@ class KnockoutFormat:
 
 NATIONAL_CUP = KnockoutFormat("National cup")
 SUPER_CUP = KnockoutFormat("Super cup", two_leg_semis=False)
-FORMATS = {CUP_NATIONAL: NATIONAL_CUP, CUP_SUPER: SUPER_CUP}      # looked up at run time: formats are configuration
+CUP_CONT = 2
+CONTINENTAL_KO = KnockoutFormat("Continental knockout", two_leg_all=True, round_gap=28, leg_gap=14,
+                                origin="synthetic default (approximation, not a verified regulation)")
+# Defaults for NEW competitions only. A started competition keeps the snapshot stored in its ``cups`` row.
+FORMATS = {CUP_NATIONAL: NATIONAL_CUP, CUP_SUPER: SUPER_CUP, CUP_CONT: CONTINENTAL_KO}
+
+
+def cfg_columns(fmt: KnockoutFormat) -> dict:
+    return dict(cfg=1, f_semis=int(fmt.two_leg_semis), f_all2=int(fmt.two_leg_all), f_min2=fmt.min_clubs_for_two_leg,
+                f_neutral=int(fmt.final_neutral), f_et=int(fmt.extra_time), f_pens=int(fmt.penalties),
+                f_rgap=fmt.round_gap, f_lgap=fmt.leg_gap)
+
+
+def fmt_of(w, ci: int) -> KnockoutFormat:
+    """The format a competition instance was started with (snapshot), not the current global default."""
+    c = w.tables["cups"].cols
+    if not c["cfg"][ci]:
+        return FORMATS[int(c["ctype"][ci])]            # rows written before format snapshots existed
+    return KnockoutFormat("snapshot", two_leg_semis=bool(c["f_semis"][ci]), min_clubs_for_two_leg=int(c["f_min2"][ci]),
+                          final_neutral=bool(c["f_neutral"][ci]), extra_time=bool(c["f_et"][ci]), penalties=bool(c["f_pens"][ci]),
+                          two_leg_all=bool(c["f_all2"][ci]), round_gap=int(c["f_rgap"][ci]), leg_gap=int(c["f_lgap"][ci]))
+
+
+def cup_row(w, comp: int, season: int) -> int:
+    c = w.tables["cups"]
+    s = np.nonzero((c.col("comp_id") == comp) & (c.col("season") == season))[0]
+    return int(s[0]) if len(s) else -1
 
 
 def n_rounds(n: int) -> int:
@@ -155,9 +186,9 @@ def start_national_cup(w, rt, assoc_row: int, season: int, start: int, fmt: Knoc
     legs = fmt.legs_for(0, rounds, len(ent))
     last = base
     if len(pairs):
-        last = _append_matches(w, rt, comp, season, 1, [base + 7 * k for k in range(legs)], pairs, legs, fmt.neutral_for(0, rounds))
+        last = _append_matches(w, rt, comp, season, 1, [base + fmt.leg_gap * k for k in range(legs)], pairs, legs, fmt.neutral_for(0, rounds))
     cups.append(w.ids.allocate_many(Kind.RECORD, 1), comp_id=comp, season=season, base_day=base, rounds=rounds, cur_round=1,
-                round_last=last, state=0, entrants=len(ent), ctype=CUP_NATIONAL)
+                round_last=last, state=0, entrants=len(ent), ctype=CUP_NATIONAL, **cfg_columns(fmt))
     if len(byes):
         w.tables["cup_byes"].append(w.ids.allocate_many(Kind.RECORD, len(byes)), comp_id=comp, season=season, club_id=byes)
     w.log_event("CupStarted", {"comp_id": comp, "season": season, "entrants": int(len(ent)), "rounds": rounds,
@@ -199,11 +230,17 @@ def play_knockout_extras(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray
     hp = np.zeros(n, dtype=np.int8)
     ap = np.zeros(n, dtype=np.int8)
     hg, ag = hg.copy(), ag.copy()
+    fcache: dict = {}
     for i in range(n):
         r = int(rows[i])
         tie = int(mt.cols["tie"][r])
         if tie == 0 or mt.cols["leg"][r] != mt.cols["legs"][r]:
             continue
+        key = (int(mt.cols["comp_id"][r]), int(mt.cols["season"][r]))
+        if key not in fcache:
+            ci = cup_row(w, *key)
+            fcache[key] = fmt_of(w, ci) if ci >= 0 else FORMATS[CUP_NATIONAL]
+        fm = fcache[key]
         h, a = int(mt.cols["home"][r]), int(mt.cols["away"][r])
         prior_h = prior_a = 0
         for pr in rt.tie_rows.get(tie, ()):
@@ -215,9 +252,10 @@ def play_knockout_extras(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray
                 prior_h += int(mt.cols["ag"][pr]); prior_a += int(mt.cols["hg"][pr])
         if hg[i] + prior_h != ag[i] + prior_a:
             continue
-        et[i] = 1
-        eh, ea = int(rng.poisson(h_rate[i] / 3.0)), int(rng.poisson(a_rate[i] / 3.0))
-        hg[i] += eh; ag[i] += ea
+        if fm.extra_time:
+            et[i] = 1
+            eh, ea = int(rng.poisson(h_rate[i] / 3.0)), int(rng.poisson(a_rate[i] / 3.0))
+            hg[i] += eh; ag[i] += ea
         if hg[i] + prior_h == ag[i] + prior_a:
             # shoot-out: 5 kicks each (75% conversion), then sudden death; the final tally is stored on the match
             sh = int(rng.binomial(5, 0.75)); sa = int(rng.binomial(5, 0.75))
@@ -234,6 +272,10 @@ def advance_cups(w, rt) -> None:
         return
     today = w.calendar.today
     for ci in np.nonzero((cups.col("state") == 0) & (cups.col("round_last") <= today))[0].tolist():
+        if int(cups.cols["cur_round"][ci]) == 0:
+            from . import continental
+            continental.finish_group_phase(w, rt, ci)
+            continue
         comp, season, rnd = int(cups.cols["comp_id"][ci]), int(cups.cols["season"][ci]), int(cups.cols["cur_round"][ci])
         ties = rt.round_ties.get((comp, season, rnd), [])
         if not ties:
@@ -244,13 +286,16 @@ def advance_cups(w, rt) -> None:
         results = [tie_result(w, rt, t) for t in ties]
         winners = np.array([r[0] for r in results], dtype=np.int64)
         rounds = int(cups.cols["rounds"][ci])
-        fmt = FORMATS[int(cups.cols["ctype"][ci])]
+        fmt = fmt_of(w, ci)
         if rnd >= rounds:
             win, lose = results[0][0], results[0][1]
             cups.cols["state"][ci], cups.cols["winner"][ci], cups.cols["runner"][ci] = 1, win, lose
             sr.append(w.ids.allocate_many(Kind.RECORD, 2), comp_id=comp, season=season, club_id=np.array([win, lose]),
                       pos=np.array([1, 2]), pts=0, gf=np.array([results[0][2], results[0][3]]), ga=np.array([results[0][3], results[0][2]]), move=0)
             w.log_event("CupWon", {"comp_id": comp, "season": season, "winner": win, "runner_up": lose, "decided_by": results[0][4]})
+            if int(cups.cols["ctype"][ci]) == CUP_CONT:
+                from . import continental
+                continental.award_final(w, comp, season, win, lose)
             continue
         cb = w.tables["cup_byes"]
         byes = (cb.col("club_id")[(cb.col("comp_id") == comp) & (cb.col("season") == season)] if rnd == 1 and cb.n
@@ -260,8 +305,8 @@ def advance_cups(w, rt) -> None:
         pairs, _ = draw_round(rng, field, np.zeros(len(field), dtype=np.int64), False, len(field))
         nxt = rnd + 1
         legs = fmt.legs_for(nxt - 1, rounds, int(cups.cols["entrants"][ci]))
-        base = max(int(cups.cols["base_day"][ci]) + ROUND_GAP * (nxt - 1), today + 6)
-        last = _append_matches(w, rt, comp, season, nxt, [base + 7 * k for k in range(legs)], pairs, legs, fmt.neutral_for(nxt - 1, rounds))
+        base = max(int(cups.cols["base_day"][ci]) + fmt.round_gap * (nxt - 1), today + 6)
+        last = _append_matches(w, rt, comp, season, nxt, [base + fmt.leg_gap * k for k in range(legs)], pairs, legs, fmt.neutral_for(nxt - 1, rounds))
         cups.cols["cur_round"][ci], cups.cols["round_last"][ci] = nxt, last
         w.log_event("CupRoundDrawn", {"comp_id": comp, "season": season, "round": nxt, "name": round_name(nxt - 1, rounds), "ties": int(len(pairs)), "legs": legs})
 
@@ -288,6 +333,6 @@ def start_supercup(w, rt, assoc_id: int, season: int, start: int) -> int:
     pairs = np.array([[champ, other]], dtype=np.int64)
     _append_matches(w, rt, comp, season, 1, [day], pairs, 1, True)
     cups.append(w.ids.allocate_many(Kind.RECORD, 1), comp_id=comp, season=season, base_day=day, rounds=1, cur_round=1,
-                round_last=day, state=0, entrants=2, ctype=CUP_SUPER)
+                round_last=day, state=0, entrants=2, ctype=CUP_SUPER, **cfg_columns(FORMATS[CUP_SUPER]))
     w.log_event("SuperCupScheduled", {"comp_id": comp, "season": season, "champion": champ, "opponent": other})
     return day
