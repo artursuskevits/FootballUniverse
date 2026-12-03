@@ -22,6 +22,7 @@ CLI:  python -m footballuniverse.db.tm_global crosswalk | plan [ISO3 ...] | stat
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -173,6 +174,7 @@ class CacheIndex:
         self.profiles: dict = {}                 # club -> {name, league id/name, tier, country} from service profiles
         self.search_hits: dict = {}              # competition id -> {name, country} from /competitions/search/{country name}
         self.searched: set = set()               # cache file names of the searches already answered
+        self.search_next: set = set()            # (query path, page) of further result pages still to ask
         tm, alpha = d / "raw" / "transfermarkt", d / "raw" / "tmapi_alpha"
         dirs = [x for x in (tm, Path(live) if live else None) if x and x.is_dir()]
         for f in (f for x in dirs for f in x.glob("*.json")):
@@ -181,9 +183,13 @@ class CacheIndex:
                 continue
             if p[0] == "competitions" and p[1] == "search":
                 self.searched.add(f.name)
-                for r in _read(f).get("results") or []:
-                    if r.get("id") and r.get("country"):            # a country's competition (international ones have none)
+                d = _read(f)
+                for r in d.get("results") or []:
+                    if r.get("id") and r.get("country") and not _NOT_A_LEAGUE.search(r.get("name") or ""):
                         self.search_hits[str(r["id"])] = {"name": r.get("name"), "country": r.get("country")}
+                pg, last = d.get("pageNumber") or 1, d.get("lastPageNumber") or 1
+                if d.get("query") and pg < last:
+                    self.search_next.add((search_path(d["query"]), int(pg) + 1))
             elif p[0] == "competitions" and p[2] == "clubs":
                 for c in _read(f).get("clubs", []):
                     self.comp_clubs[p[1]].add(str(c["id"]))
@@ -340,12 +346,22 @@ def load_targets() -> dict:
             "search_names": dict(d.get("search_names", {}))}
 
 
+# Generic league-name words: Transfermarkt's competition search matches competition names, not countries, so these find the
+# national leagues of countries whose league name does not contain the country name. Each answer lists the country.
+GENERIC_LEAGUE_TERMS = ("Premier League", "Super League", "First Division", "Division One", "Division 1", "National League",
+                        "Premier Division", "Championship", "Ligue 1", "Ligue 2", "Championnat", "Elite", "Liga Nacional",
+                        "Primera", "Segunda", "Campeonato", "Pro League", "Professional League", "Major League", "Liga")
+# competitions a search may list that are never a league table (saves a participant-list request; tm_world still decides)
+_NOT_A_LEAGUE = re.compile(r"\b(cup|copa|coupe|pokal|shield|super ?cup|supercopa|play-?offs?|u-?\d\d|youth|women|femin|femen|frauen|qualif)",
+                           re.I)
+
+
 def search_path(name: str) -> str:
     return "/competitions/search/" + urllib.parse.quote(name, safe="")
 
 
 def enqueue(res: dict, queue, season: int | None = 2025, targets: dict | None = None, plan: dict | None = None,
-            searched: set | None = None) -> dict:
+            searched: set | None = None, search_next: set | None = None) -> dict:
     """What discovery could not answer offline, as requests in the persistent ImportQueue (tm_api): club profiles (-> league),
     competition participants, then squads. Resumable; running it live is the owner's decision (see module doc)."""
     params = {"season_id": season} if season else None
@@ -364,6 +380,14 @@ def enqueue(res: dict, queue, season: int | None = 2025, targets: dict | None = 
         from .tm_api import cache_name
         if cache_name(path) not in (searched or set()):
             added["searches"] += queue.add(path, priority=0)
+    if targets.get("search_names"):                    # generic league words, every result page (page 1 here, more below)
+        for term in GENERIC_LEAGUE_TERMS:
+            path = search_path(term)
+            if cache_name(path) not in (searched or set()):
+                added["searches"] += queue.add(path, priority=1)
+    for path, page in sorted(search_next or ()):
+        if cache_name(path, {"page_number": page}) not in (searched or set()):
+            added["searches"] += queue.add(path, {"page_number": page}, priority=1)
     for c in res["pending"].get("tier_profiles", []):
         added["tier_profiles"] += queue.add(f"/clubs/{c}/profile", priority=0)
     for c in res["pending"]["profiles"]:

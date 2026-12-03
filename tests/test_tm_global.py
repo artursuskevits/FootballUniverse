@@ -140,7 +140,7 @@ def test_country_search_seeds_competitions_and_is_asked_once(tmp_path):
     idx = tm_global.CacheIndex(root)
     res = tm_global.discover(tm_global.build_plan(_cw()), idx)
     added = tm_global.enqueue(res, q, targets=targets, searched=idx.searched)
-    assert added["searches"] == 2
+    assert added["searches"] == 2 + len(tm_global.GENERIC_LEAGUE_TERMS)          # 2 countries + generic league words
     from footballuniverse.db.tm_api import cache_name
     path = tm_global.search_path("Kenya")
     (root / "raw" / "transfermarkt" / cache_name(path)).write_text(json.dumps({"results": [
@@ -151,4 +151,21 @@ def test_country_search_seeds_competitions_and_is_asked_once(tmp_path):
     assert "KPL" in res["competitions"] and "AFCN" not in res["competitions"]
     assert "KPL" in res["pending"]["competitions"]                                 # next: its participant list
     again = tm_global.enqueue(res, ImportQueue(tmp_path / "q2.sqlite"), targets=targets, searched=idx.searched)
-    assert again["searches"] == 1                                                  # Kenya answered: only Côte d'Ivoire is left
+    assert again["searches"] == 1 + len(tm_global.GENERIC_LEAGUE_TERMS)  # Kenya answered: only Côte d'Ivoire + generic words left
+
+
+def test_generic_league_searches_follow_result_pages(tmp_path):
+    root = _cache(tmp_path)
+    targets = {"squads": set(), "codes_with_real_players": set(), "search_names": {"KEN": "Kenya"}}
+    from footballuniverse.db.tm_api import cache_name
+    path = tm_global.search_path("Premier League")
+    (root / "raw" / "transfermarkt" / cache_name(path)).write_text(json.dumps({"query": "Premier League", "pageNumber": 1, "lastPageNumber": 3,
+        "results": [{"id": "KPL", "name": "Kenyan Premier League", "country": "Kenya"},
+                    {"id": "KCUP", "name": "Kenyan FA Cup", "country": "Kenya"}]}))             # a cup: never a league seed
+    idx = tm_global.CacheIndex(root)
+    assert "KPL" in idx.search_hits and "KCUP" not in idx.search_hits
+    assert idx.search_next == {(path, 2)}
+    res = tm_global.discover(tm_global.build_plan(_cw()), idx)
+    q = ImportQueue(tmp_path / "q.sqlite")
+    added = tm_global.enqueue(res, q, targets=targets, searched=idx.searched, search_next=idx.search_next)
+    assert added["searches"] == 1 + len(tm_global.GENERIC_LEAGUE_TERMS) - 1 + 1   # Kenya + other terms + page 2

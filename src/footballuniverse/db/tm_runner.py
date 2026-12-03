@@ -123,7 +123,7 @@ class Runner:
         plan = tm_global.build_plan(tm_global.load_crosswalk())
         index = tm_global.CacheIndex(tm_global._legacy_dir(), self.p["live_cache"])
         res = tm_global.discover(plan, index)
-        added = tm_global.enqueue(res, self.q, targets=tm_global.load_targets(), plan=plan, searched=index.searched)
+        added = tm_global.enqueue(res, self.q, targets=tm_global.load_targets(), plan=plan, searched=index.searched, search_next=index.search_next)
         return {"summary": tm_global.discovery_summary(res), "added": added}
 
     def rediscover(self) -> dict:
