@@ -183,7 +183,7 @@ Engine must model: team_parent link; constraint "reserve team cannot be in same 
 | Singapore satellite teams (Albirex, etc.): foreign-club-owned teams, stopped from 2025-26 per WP lead. | PARTIAL [WP-lead] |
 | Seoul Phoenix (KOR) in Malaysian semi-pro league 2025-. | PARTIAL [WP-lead] |
 | Caribbean/Pacific US-pyramid clubs (Bermuda, Puerto Rico, Antigua) | historic or UNKNOWN |
-| Wales, Scotland, England, Northern Ireland as four separate UEFA associations with one FIFA seat. | VERIFIED (UEFA list for separate associations) |
+| England, Scotland, Wales and Northern Ireland are four separate UEFA members AND four separate FIFA member associations (each its own FIFA entry/code ENG, SCO, WAL, NIR). **Correction 2026-12-03:** the earlier text claiming "one FIFA seat" was wrong. | UEFA list: VERIFIED. FIFA: PARTIAL — the project reference list `db/fifa_members.txt` (FIFA ranking data read 2026-12-02, 211 entries) has all four as separate entries; the FIFA associations page (https://inside.fifa.com/about-fifa/associations) states 211 member associations but its list is JavaScript-rendered and could not be read by the fetch tool (retrieved 2026-12-03). |
 | Hibernating clubs: Western United 2025-26 "hibernation" then rejected licence 2026. | PARTIAL [press/official-ish] |
 | South Melbourne in OFC Pro League 2026 and Australian Championship. | PARTIAL [WP-lead/press] |
 
@@ -193,7 +193,7 @@ Rows = assumption, columns = which cases break it.
 
 | Engine assumption | Cases that break it |
 |---|---|
-| One country = one association | UK home nations (4 UEFA associations), Gibraltar/Faroe/territories, Kosovo, non-FIFA Concacaf members (French Guiana etc.), Monaco (no association), Liechtenstein (association without a league) |
+| One country = one association | UK home nations (4 UEFA and 4 FIFA member associations), Gibraltar/Faroe/territories, Kosovo, non-FIFA Concacaf members (French Guiana etc.), Monaco (no association), Liechtenstein (association without a league) |
 | One country = one pyramid | Monaco, Welsh clubs, Derry, FC Andorra, Liechtenstein, San Marino, Channel Islands/IoM, Berwick, MLS Canadian clubs, NZ in A-League, enclaves, regional pyramids with parallel groups |
 | Every association has a league | Liechtenstein (cup only), Monaco, Channel Islands, Gibraltar-size leagues (small), suspended associations (Russia has a league but no UEFA access) |
 | Club's association = its geographic country | Monaco, Welsh, Derry, Andorra, NZ in A-League, TNS, Vancouver/Toronto/Montreal |

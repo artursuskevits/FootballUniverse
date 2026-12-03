@@ -42,7 +42,7 @@ def test_real_catalog_is_consistent_and_labelled(real_world):
     assert rep["persons_real"] > 20000 and rep["import"]["leagues"] >= 50
     origins = {r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons")}
     # real players + labelled synthetic parts only: managers, squad top-ups for incomplete scraped squads, registry-club squads
-    assert origins == {realdata.SOURCE, "synthetic:manager", "synthetic:squad-topup", "synthetic:registry-squad"}
+    assert origins == {realdata.SOURCE, "synthetic:manager", "synthetic:squad-topup", "synthetic:registry-squad", "synthetic:openfootball-club-squad"}
     assert cat.scalar("SELECT COUNT(*) FROM external_refs WHERE provider='transfermarkt' AND entity_type='person'") == rep["persons_real"]
     assert cat.scalar("SELECT COUNT(*) FROM citizenships") > rep["persons_real"] * 0.9
     ab = w.tables["persons"].col("ability")
@@ -53,7 +53,7 @@ def test_real_clubs_are_in_the_simulation_with_valid_squads(real_world):
     w, cat, rep = real_world
     cl, pt = w.tables["clubs"], w.tables["persons"]
     n_reg = sum(1 for c in rep["club_registry_coverage"] if c["status"] != "present_in_data")   # registry clubs absent from the dataset (Liechtenstein)
-    assert (cl.col("origin") == 1).all() and cl.n == rep["import"]["clubs"] + n_reg
+    assert (cl.col("origin") == 1).all() and cl.n == rep["import"]["clubs"] + n_reg + (rep["openfootball"]["clubs"] if rep.get("openfootball") else 0)
     sim = Simulation(w)
     sim.run_days(380)
     assert check_invariants(w) == [] and check_competition_consistency(w) == []

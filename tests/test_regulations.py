@@ -127,8 +127,10 @@ def test_liechtenstein_has_clubs_but_no_league_and_gaps_are_reported(mode):
     rows = np.nonzero(cl.col("assoc_id") == lie)[0]
     assert {cl.str_cols["name"][r] for r in rows} == LIE_CLUBS            # clubs exist, registered with LIE
     cov = [c for c in w.meta["club_registry_coverage"] if c["assoc"] == "LIE"]
-    assert len(cov) == 7 and all(c["status"] == "incomplete_coverage" and c["note"] for c in cov)   # explicit, not silent
-    assert (cl.col("comp_id")[rows] == 0).all()                           # Swiss division missing from the data: not placed in a wrong tier
+    assert len(cov) == 7 and sum(c["status"] == "placed" for c in cov) <= 1                 # at most FC Vaduz (Swiss Challenge League is in the league data)
+    assert all(c["note"] for c in cov if c["status"] == "incomplete_coverage")             # explicit, not silent
+    unplaced = [c for c in cov if c["status"] == "incomplete_coverage"]
+    assert len(unplaced) >= 6 and all(int(cl.cols["comp_id"][cl.row(c["club_id"])]) == 0 for c in unplaced)   # missing division: not placed in a wrong tier
     pt = w.tables["persons"]
     squad = np.isin(pt.col("club_id"), cl.ids()[rows]) & (pt.col("role") == 0)
     assert squad.sum() >= 7 * 20 and (pt.col("origin")[squad] == 0).all()   # synthetic squads are labelled synthetic

@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .openfootball import norm as _n
+
 from .. import regulations
 from ..calendar import ymd_to_day
 from ..ids import Kind
@@ -24,7 +26,24 @@ SQUAD = 20
 REPUTATION = 30          # approximation (no data); labelled in provenance
 
 
-def add_registered_clubs(world, cat, reg: dict | None = None, existing_names: dict | None = None) -> list:
+def make_squad(world, rng, club_id: int, assoc_id: int, host_assoc_id: int, today: int, persons: list, prov: list, origin: str, note: str) -> None:
+    """Append a labelled synthetic squad (SQUAD players + manager) of a REAL club whose real squad is unknown."""
+    from .generator import _names
+    names = _names(rng, SQUAD + 1, ())
+    for i in range(SQUAD):
+        pid = int(world.ids.allocate(Kind.PERSON))
+        age = float(np.clip(rng.normal(25.5, 4.6), 16, 38))
+        birth = int(today - int(age * 365.25) - int(rng.integers(0, 365)))
+        nat = assoc_id if rng.random() < 0.8 else host_assoc_id
+        pos = ("GK", "DEF", "DEF", "DEF", "DEF", "MID", "MID", "MID", "MID", "FWD", "FWD")[i % 11] if i < 11 else ("DEF", "MID", "FWD", "MID", "DEF", "GK", "FWD", "MID", "DEF")[i - 11]
+        persons.append((pid, names[i], birth, nat, "player", pos, club_id, origin))
+        prov.append((pid, "*", origin, f"day:{today}", "generated-internal", 1.0, note))
+    mid = int(world.ids.allocate(Kind.PERSON))
+    persons.append((mid, names[SQUAD], int(today - 48 * 365), assoc_id, "staff", "manager", club_id, "synthetic:manager"))
+    prov.append((mid, "*", "synthetic:manager", f"day:{today}", "generated-internal", 1.0, "no real manager data"))
+
+
+def add_registered_clubs(world, cat, reg: dict | None = None, placements: dict | None = None) -> list:
     """Insert missing registered clubs into the catalog. Returns coverage records (one per club added, plus 'present'
     records for clubs already supplied by real data)."""
     reg = reg or regulations.load()
@@ -33,7 +52,6 @@ def add_registered_clubs(world, cat, reg: dict | None = None, existing_names: di
     have = {(r[0], r[1].lower()) for r in cat.conn.execute("SELECT assoc_id, name FROM clubs")}
     rng = world.rng.get("worldgen")
     today = world.calendar.today
-    from .generator import _names
     club_rows, persons, prov = [], [], []
     for code, c in regulations.registered_clubs(reg):
         aid = code_id.get(code)
@@ -45,9 +63,12 @@ def add_registered_clubs(world, cat, reg: dict | None = None, existing_names: di
         host = code_id.get(c.get("pyramid_owner") or code)
         divs = cat.conn.execute("SELECT id, tier FROM competitions WHERE assoc_id = ? AND kind = 'league' ORDER BY tier", (host,)).fetchall() if host else []
         want = c.get("pyramid_tier")
+        pl = (placements or {}).get(_n(c["name"]))          # (host code, tier) found in imported league data
+        if pl is not None and pl[0] == c.get("pyramid_owner"):
+            want = pl[1]
         comp = next((d[0] for d in divs if want is not None and d[1] == want), None)
         if comp is not None:
-            status, note = "placed", None
+            status, note = "placed", (f"division from imported league data ({pl[0]} tier {pl[1]})" if pl else None)
         else:
             status = "incomplete_coverage"
             note = (f"pyramid division not available in the dataset (host {c.get('pyramid_owner')} has tiers {[d[1] for d in divs]}; "
@@ -56,18 +77,7 @@ def add_registered_clubs(world, cat, reg: dict | None = None, existing_names: di
         k = int(world.ids.allocate(Kind.CLUB))
         club_rows.append((k, aid, comp, c["name"], REPUTATION, ORIGIN_CLUB % reg["version"]))
         prov.append((k, "*", ORIGIN_CLUB % reg["version"], f"day:{today}", "project-data", 0.7, "club list: UEFA national association page; reputation is an approximation"))
-        names = _names(rng, SQUAD + 1, ())
-        for i in range(SQUAD):
-            pid = int(world.ids.allocate(Kind.PERSON))
-            age = float(np.clip(rng.normal(25.5, 4.6), 16, 38))
-            birth = int(today - int(age * 365.25) - int(rng.integers(0, 365)))
-            nat = aid if rng.random() < 0.8 else (host or aid)
-            pos = ("GK", "DEF", "DEF", "DEF", "DEF", "MID", "MID", "MID", "MID", "FWD", "FWD")[i % 11] if i < 11 else ("DEF", "MID", "FWD", "MID", "DEF", "GK", "FWD", "MID", "DEF")[i - 11]
-            persons.append((pid, names[i], birth, nat, "player", pos, k, ORIGIN_SQUAD))
-            prov.append((pid, "*", ORIGIN_SQUAD, f"day:{today}", "generated-internal", 1.0, "squad of a registered club absent from the real dataset"))
-        mid = int(world.ids.allocate(Kind.PERSON))
-        persons.append((mid, names[SQUAD], int(today - 48 * 365), aid, "staff", "manager", k, "synthetic:manager"))
-        prov.append((mid, "*", "synthetic:manager", f"day:{today}", "generated-internal", 1.0, "no real manager data"))
+        make_squad(world, rng, k, aid, host or aid, today, persons, prov, ORIGIN_SQUAD, "squad of a registered club absent from the real dataset")
         out.append({"club": c["name"], "club_id": k, "assoc": code, "pyramid_owner": c.get("pyramid_owner"), "status": status, "note": note,
                     "source": "regulations_v%d (UEFA national association page)" % reg["version"], "squad": "synthetic"})
     if club_rows:
