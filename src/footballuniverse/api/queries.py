@@ -489,7 +489,10 @@ def group_tables(w: World, cid: int, season: int | None = None) -> dict:
             "format_origin": "synthetic approximation, not a verified regulation"}
 
 
-def standings(w: World, cid: int, season: int | None = None) -> dict:
+def standings(w: World, cid: int, season: int | None = None, stage: int | None = None) -> dict:
+    """Table of one stage of a league competition season (default: the latest stage that has a table). Multi-stage formats
+    (formats.py) list their stages; groups are ranked separately (``group``/``pos`` = position inside the group)."""
+    from .. import stages as _stages
     sd, ct = w.tables["standings"], w.tables["comps"]
     if not ct.has(cid):
         raise KeyError("competition")
@@ -499,22 +502,40 @@ def standings(w: World, cid: int, season: int | None = None) -> dict:
     if not len(seasons):
         return {"competition_id": cid, "season": None, "rows": [], "note": "No season has started yet for this competition."}
     season = int(season if season is not None else seasons.max())
-    idx = np.nonzero((sd.col("comp_id") == cid) & (sd.col("season") == season))[0]
-    if not len(idx):
+    sel = (sd.col("comp_id") == cid) & (sd.col("season") == season)
+    if not sel.any():
         raise KeyError("season")
-    pts, gf, ga = (sd.col(c)[idx].astype(np.int64) for c in ("pts", "gf", "ga"))
-    o = np.lexsort((sd.col("club_id")[idx], -gf, -(gf - ga), -pts))
+    spec = _stages.season_spec(w, cid, season)
+    have = sorted(set(sd.col("stage")[sel].tolist()))
+    st_t = w.tables["stages"]
+    srows = np.nonzero((st_t.col("comp_id") == cid) & (st_t.col("season") == season))[0] if st_t.n else np.zeros(0, dtype=np.int64)
+    state = {int(st_t.cols["stage"][r]): int(st_t.cols["state"][r]) for r in srows.tolist()}
+    winner = {int(st_t.cols["stage"][r]): int(st_t.cols["winner"][r]) for r in srows.tolist()}
+    stage_list = [{"index": i, "id": x["id"], "type": x["type"], "phase": x["phase"], "groups": x.get("groups", 1),
+                   "state": ("waiting", "running", "finished")[state[i]] if i in state else "finished",
+                   "has_table": i in have, "winner": winner.get(i) or None,
+                   "winner_name": _club_name(w, winner[i]) if winner.get(i) else None} for i, x in enumerate(spec["stages"])]
+    si = int(stage) if stage is not None else max(have)
+    if si not in have:
+        raise KeyError("stage")
+    sts = spec["stages"][si] if si < len(spec["stages"]) else {"id": "league", "type": "league"}
     rows = []
-    for pos, i in enumerate(idx[o].tolist(), start=1):
+    for pos, (i, g, gp) in enumerate(_stages.ranking(w, cid, season, si), start=1):
         club = int(sd.cols["club_id"][i])
-        rows.append({"pos": pos, "club_id": club, "club": _club_name(w, club), "played": int(sd.cols["played"][i]),
+        rows.append({"pos": gp, "overall": pos, "group": int(g), "club_id": club, "club": _club_name(w, club), "played": int(sd.cols["played"][i]),
                      "won": int(sd.cols["won"][i]), "drawn": int(sd.cols["drawn"][i]), "lost": int(sd.cols["lost"][i]),
                      "gf": int(sd.cols["gf"][i]), "ga": int(sd.cols["ga"][i]), "gd": int(sd.cols["gf"][i] - sd.cols["ga"][i]),
-                     "pts": int(sd.cols["pts"][i])})
-    total_rounds = int(w.tables["matches"].col("round")[(w.tables["matches"].col("comp_id") == cid) &
-                                                       (w.tables["matches"].col("season") == season)].max())
+                     "pts": int(sd.cols["pts"][i]), "carried_pts": int(sd.cols["c_pts"][i]), "carried_played": int(sd.cols["c_played"][i])})
+    if len({r["group"] for r in rows}) > 1:
+        rows.sort(key=lambda r: (r["group"], r["pos"]))
+    mt = w.tables["matches"]
+    msel = (mt.col("comp_id") == cid) & (mt.col("season") == season)
+    total_rounds = int(mt.col("round")[msel].max()) if msel.any() else 0
     return {"competition_id": cid, "season": season, "label": season_label_for(w, cid, season), "rows": rows,
-            "rounds": total_rounds, "rule": "3 points for a win, 1 for a draw; ties: goal difference, goals for, club id (provisional)"}
+            "rounds": total_rounds, "stage": {"index": si, "id": sts["id"], "type": sts["type"],
+                                              "carry": (sts.get("carry") or {}).get("mode", "none")},
+            "stages": stage_list, "format": {"key": spec["key"], "name": spec.get("name", spec["key"]), "origin": spec.get("origin")},
+            "rule": "3 points for a win, 1 for a draw; ties: goal difference, goals for, club id (provisional; head-to-head not implemented)"}
 
 
 def matches(w: World, cid: int, season: int | None = None, rnd: int = 0, club: int = 0, page: int = 1, size: int = 50) -> dict:

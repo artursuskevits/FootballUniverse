@@ -17,6 +17,7 @@ from . import nations
 from .calendar import day_to_date
 from .calendars import has_winter_break, next_start_on_or_after, season_start_day
 from .ids import Kind
+from .formats import league_rounds, round_robin  # noqa: F401  (re-exported for continental/nations)
 from .rng import stable_name_hash
 from .state import ACTIVE, ROLE_PLAYER, ROLE_STAFF, STAFF_MANAGER, World
 
@@ -37,31 +38,10 @@ class Rules:
     """Verifiable league rules. Tiebreak order: points, goal difference, goals for, club id (stable placeholder)."""
     win: int = 3
     draw: int = 1
-    double_round_robin: bool = True
-    break_days: int = 21            # winter break for autumn-start associations, after half the rounds
+    # formats (rounds, groups, stages) are data in formats.py; the winter break and season window live in schedule.POLICY
 
 
 RULES = Rules()
-
-
-def round_robin(n: int) -> list:
-    """Circle method. Returns a list of (k,2) int arrays (home_idx, away_idx), n-1 rounds (n even) or n rounds (odd)."""
-    m = n + (n & 1)
-    arr = np.arange(m)
-    rounds = []
-    for r in range(m - 1):
-        a, b = arr[: m // 2], arr[::-1][: m // 2]
-        pairs = np.stack([a, b], axis=1)
-        if r % 2 == 1:
-            pairs = pairs[:, ::-1]
-        rounds.append(pairs[(pairs < n).all(axis=1)])
-        arr = np.concatenate([arr[:1], arr[-1:], arr[1:-1]])
-    return rounds
-
-
-def league_rounds(n: int, double: bool = True) -> list:
-    r = round_robin(n)
-    return r + [p[:, ::-1] for p in r] if double else r
 
 
 # --------------------------------------------------------------------------------------------------------- runtime
@@ -77,6 +57,7 @@ class Runtime:
         self.tie_rows = {}            # tie id -> match rows (knockout)
         self.round_ties = {}          # (comp, season, round) -> tie ids
         self.busy = {}                # day -> set of club ids with a pending match (calendar conflict detection)
+        self.reserved = {}            # day -> clubs whose later competition stage holds that day (stages.reservations)
         self._pend_days = np.zeros(0, dtype=np.int64)
         self._pend_rows = np.zeros(0, dtype=np.int64)
         self.rebuild()
@@ -91,6 +72,8 @@ class Runtime:
                 d.setdefault(int(ct.cols["assoc_id"][r]), []).append(int(ct.id[r]))
         self.comps_of_assoc = d
         self._rebuild_pending()
+        from . import stages
+        self.reserved = stages.reservations(w)
         self.tie_rows, self.round_ties = {}, {}
         mt = w.tables["matches"]
         if mt.n:
@@ -139,7 +122,7 @@ class Runtime:
             d = preferred + shift
             if nations.is_blackout(d):
                 continue                                   # international windows / tournaments: no club matches
-            if not any(cl & self.busy.get(x, set()) for x in (d - 1, d, d + 1)):
+            if not any(cl & self.busy.get(x, set()) or cl & self.reserved.get(x, set()) for x in (d - 1, d, d + 1)):
                 return d
         raise RuntimeError(f"no free day within {max_shift} days of {preferred} for {len(cl)} clubs")
 
@@ -303,43 +286,24 @@ def season_label_for(w: World, comp_id: int, season: int) -> str:
 
 
 def start_season(w: World, assoc_row: int) -> None:
+    """Plan and start every league competition of the association inside its season window (``schedule.py``), then its
+    cups. A format that does not fit raises ``ScheduleInfeasible``: never an overrun into the next season."""
+    from . import schedule, stages
     rt = runtime(w)
-    at, ct, mt, sd = w.tables["assocs"], w.tables["comps"], w.tables["matches"], w.tables["standings"]
+    at, ct = w.tables["assocs"], w.tables["comps"]
     aid = int(at.id[assoc_row])
-    season = int(day_to_date(int(at.cols["next_start"][assoc_row])).year)
     start = int(at.cols["next_start"][assoc_row])
-    brk = RULES.break_days if has_winter_break(int(at.cols["start_month"][assoc_row])) else 0
+    season = int(day_to_date(start).year)
+    month, offset = int(at.cols["start_month"][assoc_row]), int(at.cols["start_offset"][assoc_row])
+    window = schedule.season_window(season, month, offset, start)
     clubs = w.tables["clubs"]
-    rng = w.rng.get("schedule")
     last_day, started = start, []
     for cid in rt.comps_of_assoc.get(aid, []):
         members = clubs.ids()[(clubs.col("comp_id") == cid) & (clubs.col("alive") == 1)]
-        n = len(members)
-        if n < 2:
+        if len(members) < 2:
             continue
-        members = members[rng.permutation(n)]
-        rounds = league_rounds(n, RULES.double_round_robin)
-        nr = len(rounds)
-        s_start = sd.n
-        sd.append(w.ids.allocate_many(Kind.RECORD, n), comp_id=cid, season=season, club_id=members)
         tier = int(ct.cols["tier"][ct.row(cid)])
-        homes, aways, days, rnds = [], [], [], []
-        prev_day = -10 ** 9
-        for r, pairs in enumerate(rounds):
-            day = max(start + 7 * r + (brk if r >= nr // 2 else 0) + (tier % 2), prev_day + 7)
-            msets = set(int(x) for x in members.tolist())
-            while nations.is_blackout(day) or any(msets & rt.busy.get(x, set()) for x in (day - 1, day, day + 1)):
-                day += 7                                    # skip international windows and already-booked days (same weekday)
-            prev_day = day
-            homes.append(pairs[:, 0]); aways.append(pairs[:, 1])
-            days.append(np.full(len(pairs), day)); rnds.append(np.full(len(pairs), r + 1))
-        h, a = np.concatenate(homes), np.concatenate(aways)
-        day_arr, rnd_arr = np.concatenate(days), np.concatenate(rnds)
-        m0 = mt.n
-        mt.append(w.ids.allocate_many(Kind.MATCH, len(h)), comp_id=cid, season=season, round=rnd_arr, day=day_arr,
-                  home=members[h], away=members[a], hg=0, ag=0, status=0, hrow=s_start + h, arow=s_start + a)
-        rt.add_pending(np.arange(m0, mt.n), day_arr)
-        last_day = max(last_day, int(day_arr.max()))
+        last_day = max(last_day, stages.start_competition(w, rt, cid, season, members, window, month, tier))
         started.append(cid)
     cup_end = cups.start_national_cup(w, rt, assoc_row, season, start)
     sc = cups.start_supercup(w, rt, aid, season, start)
@@ -351,14 +315,13 @@ def start_season(w: World, assoc_row: int) -> None:
 
 
 def _final_table(w: World, comp_id: int, season: int):
-    sd = w.tables["standings"]
-    idx = np.nonzero((sd.col("comp_id") == comp_id) & (sd.col("season") == season))[0]
-    pts, gf, ga = (sd.col(c)[idx].astype(np.int64) for c in ("pts", "gf", "ga"))
-    o = np.lexsort((sd.col("club_id")[idx], -gf, -(gf - ga), -pts))
-    return idx[o]
+    """Standings rows in final-ranking order (the format's outcome; champion first)."""
+    from . import stages
+    return np.array([r for _, r in stages.final_order(w, comp_id, season)], dtype=np.int64)
 
 
 def close_season(w: World, assoc_row: int) -> None:
+    from . import stages
     rt = runtime(w)
     at, clubs, sr = w.tables["assocs"], w.tables["clubs"], w.tables["season_results"]
     aid, season = int(at.id[assoc_row]), int(at.cols["season_year"][assoc_row])
@@ -374,6 +337,7 @@ def close_season(w: World, assoc_row: int) -> None:
         base = sr.n - k
         tiers.append((cid, base, k, sd.col("club_id")[order]))
         champs[cid] = int(sd.col("club_id")[order[0]])
+        stages.close_season_formats(w, cid, season)
     moves = []
     from . import regulations
     acode = at.str_cols["code"][assoc_row]
@@ -391,6 +355,11 @@ def close_season(w: World, assoc_row: int) -> None:
     at.cols["state"][assoc_row] = 0
     nxt, _ = next_start_on_or_after(int(at.cols["season_end"][assoc_row]) + 1, int(at.cols["start_month"][assoc_row]),
                                     int(at.cols["start_offset"][assoc_row]))
+    regular = season_start_day(season + 1, int(at.cols["start_month"][assoc_row]), int(at.cols["start_offset"][assoc_row]))
+    if nxt != regular:
+        # never silent: e.g. a cup that ran past the window delays the next season (and can skip a year)
+        w.log_event("SeasonStartDelayed", {"assoc_id": aid, "season": season, "regular_start": regular, "next_start": nxt,
+                                           "last_day": int(at.cols["season_end"][assoc_row])})
     at.cols["next_start"][assoc_row] = nxt
     w.version += 1
     w.log_event("SeasonEnded", {"assoc_id": aid, "season": season, "champions": champs, "moves": moves})
@@ -495,7 +464,12 @@ def sys_competitions(w: World) -> None:
     rt = runtime(w)
     today = w.calendar.today
     state, end, nxt = at.col("state"), at.col("season_end"), at.col("next_start")
+    from . import stages
     waiting = cups.assocs_with_active_cups(w)
+    open_comps = stages.unfinished_comps(w)
+    if open_comps:
+        ct = w.tables["comps"]
+        waiting |= {int(ct.cols["assoc_id"][ct.row(c)]) for c in open_comps}
     for r in np.nonzero((state == 1) & (end < today))[0].tolist():
         if int(at.id[r]) in waiting:
             continue                      # season closes only after the association's cups are decided
@@ -505,4 +479,5 @@ def sys_competitions(w: World) -> None:
     from . import continental
     continental.maybe_start(w, rt)
     play_day(w)
+    stages.advance(w, rt)
     cups.advance_cups(w, rt)

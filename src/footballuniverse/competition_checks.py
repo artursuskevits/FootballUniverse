@@ -28,7 +28,8 @@ def check_competition_consistency(w: World) -> list:
         np.add.at(exp["lost"], rr, f < a)
         np.add.at(exp["pts"], rr, np.where(f > a, RULES.win, np.where(f == a, RULES.draw, 0)))
     for k, e in exp.items():
-        if not np.array_equal(e, sd.col(k).astype(np.int64)):
+        # a stage may start with a record carried over from an earlier stage (c_*); only the rest comes from its matches
+        if not np.array_equal(e, sd.col(k).astype(np.int64) - sd.col("c_" + k).astype(np.int64)):
             v.append(f"standings.{k} differs from match history")
     if np.any(sd.col("won") + sd.col("drawn") + sd.col("lost") != sd.col("played")):
         v.append("standings: W+D+L != played")
@@ -66,6 +67,19 @@ def check_competition_consistency(w: World) -> list:
         _, cnt = np.unique(key, axis=0, return_counts=True)
         if np.any(cnt > 1):
             v.append(f"calendar conflict: {int((cnt > 1).sum())} club-days with two matches")
+    st = w.tables["stages"]
+    if st.n:
+        done_ko = np.nonzero(st.col("state") == 2)[0]
+        from . import stages as _stages
+        for r in done_ko.tolist():
+            spec = _stages.season_spec(w, int(st.cols["comp_id"][r]), int(st.cols["season"][r]))
+            si = int(st.cols["stage"][r])
+            if si < len(spec["stages"]) and spec["stages"][si]["type"] == "knockout" and not st.cols["winner"][r]:
+                v.append("finished knockout stage without a winner")
+        # a club appears at most once per stage table
+        key = np.stack([sd.col("comp_id"), sd.col("season").astype(np.int64), sd.col("stage").astype(np.int64), sd.col("club_id")], axis=1)
+        if len(key) and len(np.unique(key, axis=0)) != len(key):
+            v.append("a club appears twice in one stage table")
     cu = w.tables["cups"]
     if cu.n:
         done = np.nonzero((cu.col("state") == 1) & (cu.col("ctype") != 4))[0]          # qualifying groups have no single winner

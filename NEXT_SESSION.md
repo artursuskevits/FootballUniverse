@@ -8,6 +8,19 @@ Read first: `CLAUDE.md`, `docs/DECISIONS.md` (D-028..D-032), `docs/PHASE2_PROGRE
 ## Standing rules (from the user)
 Free/offline only, local AI; no live scraping of Transfermarkt/Sofascore without explicit approval (cache-first); hidden attributes (true ability/potential) never exposed via API/UI; no fake data for unimplemented mechanics; synthetic approximations are labelled; do not delete saves/data; no full transfer system yet; never tune formulas for one seed; "unknown is not absent" (missing data != missing competition/club); keep registration / pyramid / international-qualification right separate.
 
+## Universal Competition Engine — status 2026-12-03 (read `docs/COMPETITION_ENGINE.md` first)
+- **A done:** the "24-club limit" was the old one-round-per-week scheduler without a season window; 22 clubs already overran and the
+  association silently skipped a season (real world: ENG, ESP, ARG, USA). `schedule.py` plans inside the window (weekends first, then
+  Wednesdays), rejects infeasible formats (`ScheduleInfeasible`), logs `SeasonStartDelayed`. Wikidata's 24 is now
+  `UNSTRUCTURED_TABLE_MAX`, a labelled data-quality heuristic, plus a calendar-feasibility gate. Audit: `experiments/league_size_audit.py`.
+- **B core done:** `formats.py` + `stages.py` (league/knockout/aggregate stages, groups, inter-group legs, split + carry, Apertura/Clausura,
+  playoffs, replays, final-order composition, reserved days for future stages). Schema 5 (v4 saves migrate). API standings are stage-aware
+  (`?stage=`). Tests: `tests/test_competition_engine.py`.
+- **Next:** finish B (head-to-head tiebreaks, other point schemes, byes/play-in), then C pyramids, D real national regulations, E international,
+  F Browser pages. No real league has a real format assigned yet (all use the labelled engine default).
+- National-team 0-3 forfeit (D-036) is still the temporary fallback; replacement (generated eligible pool or explicit simulation limit) not done.
+- Network import still paused (Wikidata 429); nothing network-related was run this session.
+
 ## State (implemented and tested)
 Core SoA world, event log, snapshots (SCHEMA 4), knockout/cup engine with per-competition format snapshot, calendar conflict resolution (international windows = blackout), continental club tournaments (synthetic formats), national teams (`nations.py`: Elo, call-ups, qualifiers, World Cup 48, continental championships), regulations as versioned data (`regulations_v2.json`, snapshot in `w.meta`), real/hybrid/synthetic modes, individual player profile import (exact birth dates, 2nd citizenships, foot, height), API + Football Browser pages (national teams, groups, brackets, club coverage box).
 
@@ -87,7 +100,7 @@ membership files; `datasetup pin`; clean-folder restore test with network (`git 
 
 **Known data gaps found today (not fixed, belong to the next stage or need data):** England tiers 3-4 come from OpenFootball 2023/24
 (22/23 clubs; e.g. Cardiff City, now League One, is missing); MLS and Argentina (30 clubs) play a simplified double round robin;
-the 24-club engine limit (see ROADMAP, next-stage architectural task).
+the old 24-club "engine limit" is resolved (see Universal Competition Engine above); Argentina/MLS still need real formats (subphase D).
 
 ## Next steps (priority order)
 1. DONE (first pass): OpenFootball + Wikidata importers. Remaining: large regional tables/groups, USA/BLR retry, martj42 results + history in the Browser, stadiums/aliases, Docker Football Data Service.

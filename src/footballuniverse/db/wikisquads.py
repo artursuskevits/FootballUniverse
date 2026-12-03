@@ -435,7 +435,7 @@ def build_countries(isos) -> dict:
         for L in leagues.values():
             if L.tier and L.tier <= 3:
                 S, stale = L.season_as_of(as_of)
-                if S and not stale and 6 <= len(S.clubs) <= wd.ENGINE_MAX_LEAGUE_SIZE and not wd._NOT_MENS_LEAGUE.search(L.name):
+                if S and not stale and 6 <= len(S.clubs) <= wd.UNSTRUCTURED_TABLE_MAX and not wd._NOT_MENS_LEAGUE.search(L.name):
                     qids += list(S.clubs)
         qids = sorted(set(qids))
         titles = club_titles(qids, cache)

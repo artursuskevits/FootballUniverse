@@ -12,8 +12,12 @@ Rules that protect data quality
   reported with a reason (women's, youth, cup/other, unchained) - a tier is never guessed;
 * clubs with a dissolution date (P576) on or before the world start are 'dissolved' (historical) and not imported; reserve teams
   (II / B / U21 ...) are teams of their organisation, not clubs; both are counted in the report;
-* a division with more participants than the engine can schedule in one season (ENGINE_MAX_LEAGUE_SIZE, derived from the calendar)
-  is a multi-group/regional division: its clubs are imported WITHOUT a division (incomplete coverage) and it is listed in the report;
+* Wikidata gives participants but NO format. A participant list larger than UNSTRUCTURED_TABLE_MAX is treated as a
+  multi-group/regional/conference competition listed as one item (real single tables above 24 clubs are rare; Argentina's 28-30,
+  MLS 29-30, Nigeria's NNL 34 and Brazil's Serie D 64 are all split into zones/groups): its clubs are imported WITHOUT a division
+  (incomplete coverage) and listed in the report until a regulation config defines the format. This is a DATA-QUALITY rule, not an
+  engine limit (the engine schedules any size that fits the calendar, ``schedule.py``). In addition the default double round
+  robin must fit the association's season window (``schedule.association_fits``), otherwise the division is not created;
 * a club is never merged with an existing club by name alone: same association AND same normalised name.
 """
 from __future__ import annotations
@@ -35,11 +39,14 @@ from .importers import _ALIASES
 ENDPOINT = "https://query.wikidata.org/sparql"
 USER_AGENT = "FootballUniverseOfflineSim/0.1 (open-source offline football simulation; local cache)"
 MIN_INTERVAL = 3.0
+from .. import schedule
+
 LICENSE = "CC0-1.0 (Wikidata)"
 SOURCE = "wikidata"
 SCHEMA = 2
 SINCE = "2023-01-01"                 # seasons older than this are not downloaded
-ENGINE_MAX_LEAGUE_SIZE = 24          # double round robin = 46 rounds: the most that fits one calendar year (competitions.py)
+UNSTRUCTURED_TABLE_MAX = 24          # data-quality heuristic for format-less participant lists (see module doc); NOT an engine limit
+ENGINE_MAX_LEAGUE_SIZE = UNSTRUCTURED_TABLE_MAX   # deprecated alias kept for older scripts
 MIN_LEAGUE_SIZE = 6
 _DATA = Path(__file__).resolve().parents[1] / "data" / "iso_fifa.json"
 ISO_TO_FIFA = json.loads(_DATA.read_text(encoding="utf-8"))["map"]
@@ -319,6 +326,7 @@ class ImportReport:
     cross_registered: int = 0
     unplaced_leagues: list = field(default_factory=list)       # (code, name, clubs, reason)
     multi_group_divisions: list = field(default_factory=list)  # (code, name, tier, participants): too large for one table, clubs imported without a division
+    calendar_infeasible: list = field(default_factory=list)    # (code, name, tier, participants): default format does not fit the season window
     regional_groups: list = field(default_factory=list)        # (code, name, tier, participants): parallel leagues of one level, clubs imported without a division
     stale_leagues: list = field(default_factory=list)
     duplicate_tier_candidates: list = field(default_factory=list)
@@ -336,7 +344,7 @@ class ImportReport:
     def as_dict(self) -> dict:
         return {"as_of": self.as_of, "countries": self.countries, "divisions": self.divisions, "clubs": self.clubs, "matched_existing_clubs": self.matched_existing,
                 "clubs_registered_with_other_association": self.cross_registered, "unplaced_leagues": self.unplaced_leagues,
-                "multi_group_divisions_not_simulated": self.multi_group_divisions, "regional_groups_not_simulated": self.regional_groups, "stale_leagues": self.stale_leagues,
+                "multi_group_divisions_not_simulated": self.multi_group_divisions, "calendar_infeasible_not_simulated": self.calendar_infeasible, "regional_groups_not_simulated": self.regional_groups, "stale_leagues": self.stale_leagues,
                 "duplicate_tier_candidates": self.duplicate_tier_candidates, "dissolved_clubs_skipped": self.dissolved_clubs,
                 "reserve_teams_skipped": self.reserve_clubs, "skipped_no_national_league": self.skipped_no_national_league,
                 "synthetic_squad_players": self.synthetic_squad_players, "real_squads": self.real_squads, "real_squad_players": self.real_players,
@@ -351,6 +359,7 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
     rep = ImportReport()
     d = Path(cache_dir) if cache_dir else default_dir()
     code_id = {r[1]: r[0] for r in cat.conn.execute("SELECT id, code FROM associations")}
+    confed_of = {r[0]: r[1] for r in cat.conn.execute("SELECT a.code, c.code FROM associations a JOIN confederations c ON c.id = a.confed_id")}
     strength = {r[0]: r[1] for r in cat.conn.execute("SELECT id, strength FROM associations")}
     have_tiers: dict = {}
     for aid, tier in cat.conn.execute("SELECT assoc_id, tier FROM competitions WHERE kind = 'league'"):
@@ -403,7 +412,7 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
             if stale:
                 rep.stale_leagues.append((code, L.name, stale))
                 continue
-            if S.qid == "membership" and len(S.clubs) > ENGINE_MAX_LEAGUE_SIZE:
+            if S.qid == "membership" and len(S.clubs) > UNSTRUCTURED_TABLE_MAX:
                 rep.unplaced_leagues.append((code, L.name, len(S.clubs), "undated P118 membership is larger than any single season table: stale entries likely, no season data to verify"))
                 continue
             cands.setdefault(L.tier, []).append((S.start, len(S.clubs), L, S))
@@ -434,7 +443,9 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                         rep.reserve_clubs += 1                 # a team of its organisation, not a club
                     else:
                         live.append(c)
-                playable = not regional and MIN_LEAGUE_SIZE <= len(live) <= ENGINE_MAX_LEAGUE_SIZE
+                n_live = len(live)
+                playable = (not regional and MIN_LEAGUE_SIZE <= n_live <= UNSTRUCTURED_TABLE_MAX
+                            and schedule.association_fits(code, confed_of.get(code, "UEFA"), 2 * (n_live - 1 + (n_live & 1)), today))
                 cid = None
                 if playable:
                     cid = int(world.ids.allocate(Kind.COMPETITION))
@@ -447,8 +458,10 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                     rep.divisions += 1; stat["divisions"] += 1
                 elif regional:
                     rep.regional_groups.append((code, L.name, tier, len(live)))
-                else:
+                elif n_live > UNSTRUCTURED_TABLE_MAX or n_live < MIN_LEAGUE_SIZE:
                     rep.multi_group_divisions.append((code, L.name, tier, len(live)))
+                else:
+                    rep.calendar_infeasible.append((code, L.name, tier, len(live)))
                 stat["seasons"][L.name] = S.label
                 for rank, c in enumerate(live):
                     key = core(c["name"])
@@ -516,6 +529,6 @@ def covered_codes(cache_dir=None, as_of: str = "2026-07-01") -> set:
                 S, stale = L.season_as_of(as_of)
                 if S and not stale:
                     cands.append((S.qid != "membership", S.start, len(S.clubs)))
-        if cands and MIN_LEAGUE_SIZE <= max(cands)[2] <= ENGINE_MAX_LEAGUE_SIZE:
+        if cands and MIN_LEAGUE_SIZE <= max(cands)[2] <= UNSTRUCTURED_TABLE_MAX:
             out.add(code)
     return out

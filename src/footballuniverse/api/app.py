@@ -204,8 +204,8 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         return guarded(lambda: Q.competition_profile(w(), cid))
 
     @app.get("/api/competitions/{cid}/standings")
-    def comp_standings(cid: int, season: int | None = None):
-        return guarded(lambda: Q.standings(w(), cid, season))
+    def comp_standings(cid: int, season: int | None = None, stage: int | None = None):
+        return guarded(lambda: Q.standings(w(), cid, season, stage))
 
     @app.get("/api/national-teams")
     def national_teams(confed_id: int = 0, q: str = "", page: int = 1, size: int = 50):

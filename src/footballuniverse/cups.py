@@ -36,6 +36,7 @@ class KnockoutFormat:
     leg_gap: int = 7
     all_neutral: bool = False       # tournament held at one host: every match neutral
     min_wait: int = 6               # minimum days between a round's end and the next round's draw date
+    replay: bool = False            # a level single match is replayed (no extra time/penalties in the first match)
 
     def legs_for(self, round_idx: int, rounds: int, entrants: int) -> int:
         if self.two_leg_all:
@@ -246,11 +247,17 @@ def play_knockout_extras(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray
         tie = int(mt.cols["tie"][r])
         if tie == 0 or mt.cols["leg"][r] != mt.cols["legs"][r]:
             continue
-        key = (int(mt.cols["comp_id"][r]), int(mt.cols["season"][r]))
+        key = (int(mt.cols["comp_id"][r]), int(mt.cols["season"][r]), int(mt.cols["stage"][r]))
         if key not in fcache:
-            ci = cup_row(w, *key)
-            fcache[key] = fmt_of(w, ci) if ci >= 0 else FORMATS[CUP_NATIONAL]
+            ci = cup_row(w, key[0], key[1])
+            fm = fmt_of(w, ci) if ci >= 0 else None
+            if fm is None:
+                from . import stages
+                fm = stages.ko_format(w, *key) or FORMATS[CUP_NATIONAL]      # knockout stage of a league competition
+            fcache[key] = fm
         fm = fcache[key]
+        if fm.replay and not mt.cols["replay"][r]:
+            continue                                     # level after the first match: a replay decides (stages.py)
         h, a = int(mt.cols["home"][r]), int(mt.cols["away"][r])
         prior_h = prior_a = 0
         for pr in rt.tie_rows.get(tie, ()):

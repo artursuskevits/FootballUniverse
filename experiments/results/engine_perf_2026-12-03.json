@@ -1,0 +1,7 @@
+{
+ "note": "Universal Competition Engine A+B vs checkpoint 3aecac7, same machine, runs alternated",
+ "synthetic_small_seed1_1095d": {"matches_both": 31439, "before_simulate_s": [9.48, 9.93], "after_simulate_s": [10.27, 10.06], "change": "+5%"},
+ "real_small_seed1_730d": {"before": {"simulate_s": [12.3, 12.8], "matches": 52731, "persons": 38674},
+                           "after": {"simulate_s": [14.4, 14.8], "matches": 57321, "persons": 44464},
+                           "caveat": "not comparable 1:1: the old checkout lacked the cached Wikipedia squads (fewer persons) and skipped seasons (fewer matches); per match about +7%"}
+}

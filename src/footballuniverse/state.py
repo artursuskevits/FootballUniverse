@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 class EntityTable:
@@ -137,7 +137,8 @@ def make_tables() -> dict:
         "matches": EntityTable("matches", Kind.MATCH,
                                {"comp_id": "i8", "season": "i2", "round": "i2", "day": "i4", "home": "i8", "away": "i8",
                                 "hg": "i1", "ag": "i1", "status": "i1", "hrow": "i4", "arow": "i4",
-                                "tie": "i8", "leg": "i1", "legs": "i1", "et": "i1", "hpen": "i1", "apen": "i1", "neutral": "i1"},
+                                "tie": "i8", "leg": "i1", "legs": "i1", "et": "i1", "hpen": "i1", "apen": "i1", "neutral": "i1",
+                                "stage": "i1", "replay": "i1"},
                                indexed=False),
         "cups": EntityTable("cups", Kind.RECORD,
                             {"comp_id": "i8", "season": "i2", "base_day": "i4", "rounds": "i1", "cur_round": "i1",
@@ -161,7 +162,15 @@ def make_tables() -> dict:
         "cup_byes": EntityTable("cup_byes", Kind.RECORD, {"comp_id": "i8", "season": "i2", "club_id": "i8"}, indexed=False),
         "standings": EntityTable("standings", Kind.RECORD,
                                  {"comp_id": "i8", "season": "i2", "club_id": "i8", "played": "i2", "won": "i2",
-                                  "drawn": "i2", "lost": "i2", "gf": "i2", "ga": "i2", "pts": "i2", "grp": "i1"}, indexed=False),
+                                  "drawn": "i2", "lost": "i2", "gf": "i2", "ga": "i2", "pts": "i2", "grp": "i1",
+                                  # stage of a multi-stage format (0 = first/only stage) and the record carried over from an
+                                  # earlier stage (c_*): played..pts include c_*, match history explains (value - c_value)
+                                  "stage": "i1", "c_played": "i2", "c_won": "i2", "c_drawn": "i2", "c_lost": "i2",
+                                  "c_gf": "i2", "c_ga": "i2", "c_pts": "i2"}, indexed=False),
+        # one row per stage of a multi-stage league competition season (formats.py / stages.py)
+        "stages": EntityTable("stages", Kind.RECORD,
+                              {"comp_id": "i8", "season": "i2", "stage": "i1", "phase": "i1", "state": "i1", "size": "i2",
+                               "rounds": "i1", "cur_round": "i1", "first_day": "i4", "last_day": "i4", "winner": "i8"}, indexed=False),
         "pstats": EntityTable("pstats", Kind.RECORD,
                               {"person_id": "i8", "club_id": "i8", "comp_id": "i8", "season": "i2", "apps": "i2",
                                "minutes": "i4", "goals": "i2", "assists": "i2"}, indexed=False),

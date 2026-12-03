@@ -56,7 +56,13 @@ def _v3_to_v4(meta: dict) -> dict:
     return {**meta, "schema_version": 4}
 
 
-MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4}
+def _v4_to_v5(meta: dict) -> dict:
+    # v5 (universal competition engine) adds matches.stage/replay, standings.stage + carried record c_*, and the stages
+    # table. Zero defaults are correct for v4 rows: every league was a single stage (stage 0) with nothing carried.
+    return {**meta, "schema_version": 5}
+
+
+MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5}
 
 
 def new_world(seed: int, start_day: int) -> World:
@@ -283,6 +289,7 @@ def _verify_snapshot(snap: Path) -> dict:
 
 def _restore(snap: Path, meta: dict, root: Path) -> World:
     sv = meta["schema_version"]
+    migrated = sv < SCHEMA_VERSION
     if sv > SCHEMA_VERSION:
         raise SaveError(f"save schema {sv} is newer than this program ({SCHEMA_VERSION})")
     while sv < SCHEMA_VERSION:
@@ -302,7 +309,9 @@ def _restore(snap: Path, meta: dict, root: Path) -> World:
     w.events.last_seq, w.events.last_hash = ev["last_seq"], ev["last_hash"]
     w.events.persisted_seq = ev["last_seq"]
     w.events.counts = dict(ev["counts"])
-    if w.state_hash() != meta["state_hash"]:
+    if not migrated and w.state_hash() != meta["state_hash"]:
+        # a migrated save cannot reproduce its old hash (schema version and new columns are part of the hash); its files
+        # were already verified against the manifest checksums above
         raise SaveError("state hash mismatch after restore")
     return w
 

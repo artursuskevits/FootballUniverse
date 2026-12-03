@@ -85,8 +85,9 @@ def test_group_seasons_and_regional_groups_are_not_simulated_as_one_league(real)
         assert not cat.conn.execute("SELECT 1 FROM competitions WHERE name = ?", (name,)).fetchone()
 
 
-def test_wikidata_divisions_never_exceed_the_current_engine_table_size(real):
-    # the 24-club limit is an ENGINE limit (next stage); larger real divisions keep their clubs without a division and are reported
+def test_wikidata_divisions_never_exceed_the_unstructured_table_max(real):
+    # format-less Wikidata lists above UNSTRUCTURED_TABLE_MAX are a data-quality rule (likely zones/groups listed as one item),
+    # not an engine limit (the engine schedules any size that fits the calendar: test_competition_engine.py)
     _, cat, rep, _, _ = real
     for (cid,) in cat.conn.execute("SELECT id FROM competitions WHERE origin LIKE 'wikidata:%'"):
         n = cat.scalar("SELECT COUNT(*) FROM clubs WHERE competition_id = ?", (cid,))
