@@ -120,26 +120,100 @@ def test_national_teams_reproducible():
     assert a.state_hash() == b.state_hash()
 
 
-def test_a_national_team_without_a_squad_forfeits_0_3_instead_of_stopping_the_world(monkeypatch):
+def _team(w, code):
+    N.init(w)
+    at, nt = w.tables["assocs"], w.tables["nteams"]
+    a = int(at.id[list(at.str_cols["code"]).index(code)])
+    return a, int(nt.ids()[nt.col("assoc_id") == a][0])
+
+
+def _retire_nationals(w, a):
+    """Make association ``a`` have no eligible real players (birth nation or citizenship)."""
+    pt, cz = w.tables["persons"], w.tables["citizen"]
+    for r in np.nonzero((pt.col("nation_assoc") == a) & (pt.col("staff_role") == 0))[0].tolist():
+        pt.cols["nation_assoc"][r] = 0
+    if cz.n:
+        cz.cols["assoc_id"][np.nonzero(cz.col("assoc_id") == a)[0]] = 0
+    w.version += 1
+
+
+def test_short_team_gets_back_dual_nationals_a_stronger_team_can_replace():
+    """D-039 repair: a stronger team called up dual nationals first; the short team gets them back while the stronger
+    team replaces each of them from its own pool. Nobody is in two squads; no synthetic player is needed."""
+    from footballuniverse.ids import Kind
+    w, _ = generate_world("tiny", seed=4)
+    pt, cz, nt, sq = w.tables["persons"], w.tables["citizen"], w.tables["nteams"], w.tables["nt_squad"]
+    a, ta = _team(w, "LIE")
+    b, tb = _team(w, "GER")
+    _retire_nationals(w, a)
+    rows, assoc = N.eligible_pairs(w)
+    gb = rows[assoc == b]
+    best = gb[np.argsort(-pt.cols["ability"][gb])][:16]
+    cz.append(w.ids.allocate_many(Kind.RECORD, len(best)), person_id=pt.ids()[best], assoc_id=a, basis=1, since=w.calendar.today)
+    nt.cols["active"][nt.row(ta)] = 1
+    nt.cols["elo"][nt.row(tb)] = 2000.0
+    nt.cols["elo"][nt.row(ta)] = 1000.0
+    got = N.callup(w, [tb, ta], w.calendar.today + 7)
+    assert set(got) == {ta, tb}
+    sa = set(sq.col("person_id")[sq.col("team_id") == ta].tolist())
+    sb = set(sq.col("person_id")[sq.col("team_id") == tb].tolist())
+    assert not (sa & sb) and len(sb) == 23
+    duals = set(pt.ids()[best].tolist())
+    singles = set(pt.ids()[gb].tolist()) - duals
+    assert singles <= sb                                        # the stronger team used all its own players first
+    back = duals - sb
+    assert len(back) == 16 - (23 - len(singles)) and back <= sa  # every dual national it could spare went to the short team
+    assert [e for e in w.events.pending() if e.type == "NationalPoolRepaired"]
+    fill = [e.payload["players"] for e in w.events.pending() if e.type == "SyntheticNationalPoolPlayers"]
+    assert sum(map(len, fill)) == max(0, N.MIN_POOL - len(back))   # synthetic players only for the real shortfall
+
+
+def test_team_without_real_coverage_gets_labelled_synthetic_players_once():
+    w, _ = generate_world("tiny", seed=4)
+    pt, nt, sq = w.tables["persons"], w.tables["nteams"], w.tables["nt_squad"]
+    a, ta = _team(w, "SMR")
+    _retire_nationals(w, a)
+    nt.cols["active"][nt.row(ta)] = 1
+    n0 = pt.n
+    assert N.callup(w, [ta], w.calendar.today + 7) == [ta]
+    fill = {int(p) for p, x in w.meta["nt_pool_fill"].items() if x == a}
+    assert len(fill) == N.MIN_POOL and pt.n == n0 + N.MIN_POOL
+    for p in fill:
+        r = pt.row(p)
+        assert pt.cols["origin"][r] == 0 and pt.cols["club_id"][r] == 0 and pt.cols["nation_assoc"][r] == a
+    assert set(sq.col("person_id")[sq.col("team_id") == ta].tolist()) == fill
+    ev = [e for e in w.events.pending() if e.type == "SyntheticNationalPoolPlayers"]
+    assert len(ev) == 1 and "synthetic" in ev[0].payload["label"]
+    N.callup(w, [ta], w.calendar.today + 7)                     # the next window reuses them: no new persons
+    assert pt.n == n0 + N.MIN_POOL
+
+
+def test_match_without_a_squad_triggers_emergency_callup_not_a_forfeit():
+    """Replaces the D-036 0-3 forfeit: a national team that reaches a match without a squad is called up on the spot."""
     from footballuniverse import competitions as K
     w, _ = generate_world("tiny", seed=4)
     sim = Simulation(w)
-    nt, mt = w.tables["nteams"], w.tables["matches"]
+    nt, mt, sq = w.tables["nteams"], w.tables["matches"], w.tables["nt_squad"]
     victim = None
-    for _ in range(800):                                         # find the next national-team match that is still to be played
+    for _ in range(800):                                         # the next national-team match that is still to be played
         sim.run_days(1)
         pend = np.nonzero((mt.col("status") == 0) & np.isin(mt.col("home"), nt.ids()) & (mt.col("tie") == 0))[0]
         if len(pend):
             r = pend[np.argmin(mt.col("day")[pend])]
-            victim, mid, r = int(mt.cols["home"][r]), int(mt.ids()[r]), int(r)
+            victim, mid, r, day = int(mt.cols["home"][r]), int(mt.ids()[r]), int(r), int(mt.cols["day"][r])
             break
     assert victim is not None
-    real = K.build_lineup
-    monkeypatch.setattr(K, "build_lineup", lambda rt, cid, c, s: None if cid == victim else real(rt, cid, c, s))
+    sim.run_days(day - w.calendar.today)                         # stop just before the match day
+    keep = sq.col("team_id") != victim                           # the squad disappears (e.g. withdrawn call-ups)
+    ids, t, p, u = sq.id[keep].copy(), sq.cols["team_id"][keep].copy(), sq.cols["person_id"][keep].copy(), sq.cols["until"][keep].copy()
+    sq.n = 0
+    sq.append(ids, team_id=t, person_id=p, until=u)
+    w.version += 1
     K.runtime(w).lu.pop(victim, None)
-    while int(mt.ids()[r]) == mid and mt.cols["status"][r] == 0:              # the matches table is not id-indexed: follow the row
+    while int(mt.ids()[r]) == mid and mt.cols["status"][r] == 0:
         sim.run_days(1)
-    ev = [e for e in w.events.pending() if e.type == "Forfeits"]
-    assert ev and mid in ev[0].payload["matches"] and ev[0].payload["score"] == "0-3"
-    assert (int(mt.cols["hg"][r]), int(mt.cols["ag"][r])) == (0, 3)
+    assert not [e for e in w.events.pending() if e.type == "Forfeits"]
+    assert (sq.col("team_id") == victim).any()
+    ps = w.tables["pstats"]
+    assert ((ps.col("club_id") == victim) & (ps.col("apps") > 0)).sum() >= 11
     assert check_invariants(w) == [] and check_competition_consistency(w) == []

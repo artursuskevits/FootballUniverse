@@ -273,12 +273,31 @@ def callup(w, teams: list, until: int, reset: bool = True) -> list:
         sq.n = 0
     out_t, out_p = [], []
     got = []
+    team_of = {}                                       # person row -> team that called him up in this call
+    fill = _fill_rows(w)
     for t in order_team:
         a = int(nt.cols["assoc_id"][nt.row(t)])
         idx = np.array(by_assoc.get(a, []), dtype=np.int64)
-        if not len(idx):
-            continue
-        idx = idx[~taken[rows[idx]]]
+        idx = idx[~taken[rows[idx]]] if len(idx) else idx
+        if len(idx) < SQUAD_SIZE:
+            idx = _repair_pool(w, t, a, idx, rows, assoc, by_assoc, taken, team_of, out_t, out_p, tied, ab)
+        if len(idx) < MIN_POOL and not nt.cols["active"][nt.row(t)]:
+            continue                                   # inactive team (no competitions): never padded
+        if len(idx) < MIN_POOL:
+            # real coverage is not enough: labelled synthetic players of this association complete the pool (D-039)
+            own = [r for r in fill.get(a, []) if not taken[r]]
+            if len(own) + len(idx) < MIN_POOL:
+                _create_fill(w, a, MIN_POOL - len(own) - len(idx), idx, rows, ab)
+                if len(taken) < pt.n:
+                    taken = np.concatenate([taken, np.zeros(pt.n - len(taken), dtype=bool)])
+                fill = _fill_rows(w)
+                own = [r for r in fill.get(a, []) if not taken[r]]
+            base = len(rows)
+            rows = np.concatenate([rows, np.array(own, dtype=np.int64)])
+            assoc = np.concatenate([assoc, np.full(len(own), a, dtype=assoc.dtype)])
+            ab = np.concatenate([ab, pt.cols["ability"][np.array(own, dtype=np.int64)].astype(np.float64)])
+            pos = np.concatenate([pos, pt.cols["position"][np.array(own, dtype=np.int64)]])
+            idx = np.concatenate([idx, np.arange(base, base + len(own), dtype=np.int64)])
         if len(idx) < MIN_POOL:
             continue
         comp = float(pt.cols["ability"][pt.row(int(nt.cols["coach"][nt.row(t)]))]) / 100.0
@@ -294,6 +313,7 @@ def callup(w, teams: list, until: int, reset: bool = True) -> list:
             chosen.extend(rest[:23 - len(chosen)])
         for i in chosen:
             taken[rows[i]] = True
+            team_of[int(rows[i])] = t
             out_t.append(t); out_p.append(int(pt.ids()[rows[i]]))
         got.append(t)
     if out_t:
@@ -301,6 +321,84 @@ def callup(w, teams: list, until: int, reset: bool = True) -> list:
                   until=until)
     w.version += 1
     return got
+
+
+SQUAD_SIZE = sum(SQUAD)
+
+
+def _repair_pool(w, t, a, idx, rows, assoc, by_assoc, taken, team_of, out_t, out_p, tied, ab):
+    """A team short of players gets back dual nationals (not tied by a competitive cap) that a stronger team called up,
+    as long as that team can replace each of them from its own untaken pool (best replacement first). Returns the new
+    candidate index array for ``t``."""
+    pt = w.tables["persons"]
+    nt = w.tables["nteams"]
+    have = list(idx.tolist())
+    cands = [i for i in by_assoc.get(a, []) if taken[rows[i]] and int(rows[i]) in team_of and team_of[int(rows[i])] != t]
+    cands.sort(key=lambda i: -ab[i])
+    for i in cands:
+        if len(have) >= SQUAD_SIZE:
+            break
+        r = int(rows[i])
+        other = team_of[r]
+        pid = int(pt.ids()[r])
+        if tied.get(pid) == other:
+            continue
+        a2 = int(nt.cols["assoc_id"][nt.row(other)])
+        mine = {int(rows[x]) for x in have}
+        repl = [j for j in by_assoc.get(a2, []) if not taken[rows[j]] and int(rows[j]) not in mine]
+        if not repl:
+            continue
+        j = max(repl, key=lambda j: (ab[j], -j))
+        k = next(k for k in range(len(out_p)) if out_p[k] == pid and out_t[k] == other)
+        out_p[k] = int(pt.ids()[rows[j]])
+        taken[rows[j]] = True
+        team_of[int(rows[j])] = other
+        taken[r] = False
+        team_of.pop(r)
+        have.append(i)
+        w.log_event("NationalPoolRepaired", {"team": int(t), "player": pid, "released_by": int(other),
+                                             "replacement": int(pt.ids()[rows[j]])})
+    return np.array(have, dtype=np.int64)
+
+
+def _fill_rows(w) -> dict:
+    """assoc -> person rows of the ACTIVE labelled synthetic national-pool players (meta ``nt_pool_fill``)."""
+    pt = w.tables["persons"]
+    out: dict = {}
+    for pid, a in (w.meta.get("nt_pool_fill") or {}).items():
+        if pt.has(int(pid)):
+            r = pt.row(int(pid))
+            if pt.cols["status"][r] == ACTIVE:
+                out.setdefault(int(a), []).append(int(r))
+    return out
+
+
+def _create_fill(w, a: int, n: int, idx, rows, ab) -> None:
+    """Create ``n`` labelled SYNTHETIC players for association ``a`` (no club; positions completing the squad shape;
+    level just below the association's own real pool, or a low default when it has none). Never copies a person."""
+    pt = w.tables["persons"]
+    rng = w.rng.get("nations")
+    level = float(np.percentile(ab[idx], 25)) - 3.0 if len(idx) else 42.0
+    have = np.bincount(pt.cols["position"][rows[idx]].astype(np.int64), minlength=4) if len(idx) else np.zeros(4, dtype=np.int64)
+    want = []
+    for p, need in enumerate(SQUAD):
+        want += [p] * max(0, need - int(have[p]))
+    while len(want) < n:
+        want.append(len(want) % 4)
+    want = want[:n]
+    pids = w.ids.allocate_many(Kind.PERSON, n)
+    age = rng.uniform(19, 32, n)
+    skill = np.clip(rng.normal(level, 4.0, n), 25, 90).astype(np.int64)
+    pt.append(pids, birth_day=(w.calendar.today - age * 365.25).astype(np.int64), ability=skill, potential=skill, club_id=0,
+              status=ACTIVE, created_day=w.calendar.today, retired_day=0, nation_assoc=a, role=ROLE_PLAYER,
+              position=np.array(want, dtype=np.int64), staff_role=0, origin=0, name=_names(rng, n))
+    reg = w.meta.setdefault("nt_pool_fill", {})
+    for p in pids.tolist():
+        reg[str(int(p))] = int(a)
+    w.version += 1
+    w.log_event("SyntheticNationalPoolPlayers", {"assoc_id": int(a), "players": [int(p) for p in pids.tolist()],
+                                                 "reason": "eligible real players insufficient for a squad (coverage limit)",
+                                                 "label": "synthetic, generated; not real persons"})
 
 
 # ------------------------------------------------------------------------------------------------------------- matches
