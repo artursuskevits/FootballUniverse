@@ -348,7 +348,7 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
             comp, n = placed.most_common(1)[0]
             ci = comp_info.get(comp, (None, None, None))
             same_tier = tier is None or ci[2] == tier                # promoted/relegated clubs are shared across tiers: not the same league
-            if ci[1] == "league" and same_tier and n * 2 >= sum(placed.values()) and n >= min(3, max(1, len(L["members"]) // 2)):
+            if ci[1] == "league" and same_tier and n * 2 >= sum(placed.values()) and n >= (max(1, len(L["members"]) // 2) if tier is None else min(3, max(1, len(L["members"]) // 2))):
                 info["status"] = f"equivalent to existing division {comp} ({n} shared clubs)"
                 if comp not in claimed:                              # one TM id per division (Apertura/Clausura: the first is linked)
                     refs.append((SOURCE, "competition", lid, comp, f"shared-clubs:{n}", 0.9))
