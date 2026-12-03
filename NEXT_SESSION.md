@@ -1,7 +1,8 @@
 # NEXT_SESSION — start here
 
 Football Universe = simulation FOUNDATION, not a finished game. Historical session reports: `docs/DEV_JOURNAL.md`.
-Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-050), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
+**Overnight run 2026-12-03/04: read `docs/OVERNIGHT_PLAN.md` FIRST (running importer, commands, checkpoint).**
+Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-051), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
 
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
