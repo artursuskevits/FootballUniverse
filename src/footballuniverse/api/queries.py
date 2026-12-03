@@ -15,7 +15,7 @@ from ..state import (ACTIVE, POSITIONS, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER
                      STAFF_MANAGER, STAFF_SCOUT, World)
 
 STAFF_ROLE_NAMES = {STAFF_MANAGER: "Manager", STAFF_SCOUT: "Scout", STAFF_DIRECTOR: "Director of football", 4: "National team head coach"}
-KIND_NAMES = ("league", "cup", "continental", "international")
+KIND_NAMES = ("league", "cup", "continental", "international", "play-off")
 SORTS = {"name", "age", "perceived", "position"}          # whitelist: nothing hidden can be sorted on
 HIDDEN = ("ability", "potential")
 ORIGIN_LABELS = ("synthetic", "real", "real (birth date estimated)")
@@ -184,7 +184,7 @@ def association_profile(w: World, aid: int) -> dict:
     for cr in np.nonzero(ct.col("assoc_id") == aid)[0].tolist():
         cid = int(ct.id[cr])
         comps.append({"id": cid, "name": ct.str_cols["name"][cr], "kind": KIND_NAMES[int(ct.cols["kind"][cr])],
-                      "tier": int(ct.cols["tier"][cr]), "simulated": bool(ct.cols["kind"][cr] in (0, 1)),
+                      "tier": int(ct.cols["tier"][cr]), "simulated": bool(ct.cols["kind"][cr] in (0, 1, 4)),
                       "clubs": int((cl.col("comp_id") == cid).sum())})
     comps.sort(key=lambda c: (c["kind"] != "league", c["tier"]))
     nat = pt.col("nation_assoc") == aid
@@ -211,13 +211,26 @@ def competition_profile(w: World, cid: int) -> dict:
     kind = int(ct.cols["kind"][r])
     aid = int(ct.cols["assoc_id"][r])
     out = {"id": cid, "name": ct.str_cols["name"][r], "kind": KIND_NAMES[kind], "tier": int(ct.cols["tier"][r]),
-           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1, 2) or (kind == 3 and _has_matches(w, cid)),
-           "layout": {0: "league", 1: "cup", 2: "groups_cup"}.get(kind, "matches"),
+           "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1, 2) or (kind in (3, 4) and _has_matches(w, cid)),
+           "layout": {0: "league", 1: "cup", 2: "groups_cup", 4: "playoff"}.get(kind, "matches"),
            "origin": ORIGIN_LABELS[int(ct.cols["origin"][r])]}
     # existence of the real competition and reliability of its game format are different things
     out["existence"] = ("exists in reality (from imported league data)" if int(ct.cols["origin"][r]) == 1 and kind == 0 else
                         "synthetic competition" if int(ct.cols["origin"][r]) == 0 else "exists in reality")
     out["format_reliability"] = "synthetic approximation of the game format (real regulations are not imported yet)"
+    if kind in (0, 4):
+        out["format"] = format_info(w, cid)
+        out["format_reliability"] = out["format"]["summary"]
+    if kind == 4:
+        mt = w.tables["matches"]
+        seasons = sorted({int(x) for x in mt.col("season")[mt.col("comp_id") == cid].tolist()}) if mt.n else []
+        out["seasons"] = [{"season": x, "label": str(x)} for x in seasons]
+        out["champions"] = []
+        out["pyramid_of"] = aid
+        out["simulated"] = True                              # implemented; it may simply not have been played yet
+        if not seasons:
+            out["note"] = "Not played yet: an inter-division play-off starts when the divisions it draws from have finished."
+        return out
     if kind in (1, 2):
         cu = w.tables["cups"]
         sel = np.nonzero(cu.col("comp_id") == cid)[0] if cu.n else []
@@ -531,11 +544,263 @@ def standings(w: World, cid: int, season: int | None = None, stage: int | None =
     mt = w.tables["matches"]
     msel = (mt.col("comp_id") == cid) & (mt.col("season") == season)
     total_rounds = int(mt.col("round")[msel].max()) if msel.any() else 0
+    zones, zstate = _row_zones(w, cid, season, spec)
+    for r in rows:
+        r["zones"] = zones.get(r["club_id"], [])
+    cfg = sts if sts.get("tiebreak") else {"tiebreak": list(DEFAULT_CRITERIA), "points": [3, 1, 0], "h2h_reapply": False}
     return {"competition_id": cid, "season": season, "label": season_label_for(w, cid, season), "rows": rows,
-            "rounds": total_rounds, "stage": {"index": si, "id": sts["id"], "type": sts["type"],
+            "rounds": total_rounds, "stage": {"index": si, "id": sts["id"], "type": sts["type"], "groups": sts.get("groups", 1),
                                               "carry": (sts.get("carry") or {}).get("mode", "none")},
             "stages": stage_list, "format": {"key": spec["key"], "name": spec.get("name", spec["key"]), "origin": spec.get("origin")},
-            "rule": "3 points for a win, 1 for a draw; ties: goal difference, goals for, club id (provisional; head-to-head not implemented)"}
+            "zones": [{"name": n, "category": _zone_category(n), "label": {"moved_up": "promoted", "moved_down": "relegated"}.get(n, n.replace("_", " "))} for n in sorted({z for v in zones.values() for z in v})],
+            "zones_state": zstate,
+            "tiebreak": {"points": list(cfg.get("points", [3, 1, 0])), "criteria": list(cfg["tiebreak"]), "labels": [_CRIT_LABEL.get(c, c) for c in cfg["tiebreak"]],
+                         "reapply_head_to_head": bool(cfg.get("h2h_reapply")),
+                         "between_groups": [c for c in cfg["tiebreak"] if not c.startswith("h2h_")] if sts.get("groups", 1) > 1 else None},
+            "rule": _rule_text(cfg)}
+
+
+DEFAULT_CRITERIA = ("points", "goal_difference", "goals_for", "id_placeholder")
+_CRIT_LABEL = {"points": "points", "goal_difference": "goal difference", "goals_for": "goals scored", "fewer_goals_against": "fewer goals conceded",
+               "wins": "wins", "away_goals_for": "away goals", "away_wins": "away wins", "points_per_game": "points per game",
+               "fewer_losses": "fewer defeats", "h2h_points": "head-to-head points", "h2h_goal_difference": "head-to-head goal difference",
+               "h2h_goals_for": "head-to-head goals", "h2h_away_goals_for": "head-to-head away goals", "h2h_wins": "head-to-head wins",
+               "lots": "drawing of lots", "id_placeholder": "club id (engine placeholder, no regulation known)"}
+
+
+def _rule_text(cfg: dict) -> str:
+    w_, d_, l_ = cfg.get("points", [3, 1, 0])
+    crit = ", ".join(_CRIT_LABEL.get(c, c) for c in cfg["tiebreak"][1:])
+    extra = "; head-to-head criteria re-applied to clubs still level" if cfg.get("h2h_reapply") else ""
+    return f"{w_} points for a win, {d_} for a draw, {l_} for a defeat; level on points: {crit}{extra}"
+
+
+def _zone_category(name: str) -> str:
+    n = name.lower()
+    if n == "moved_up":
+        return "promotion"
+    if n == "moved_down":
+        return "relegation"
+    if "relegat" in n and "playoff" not in n:
+        return "relegation"
+    if "promot" in n:
+        return "promotion"
+    if "playoff" in n or "barrage" in n or "play_off" in n:
+        return "playoff"
+    if "europe" in n or "continental" in n:
+        return "continental"
+    if "champion" in n or "finalist" in n:
+        return "title"
+    return "other"
+
+
+def _row_zones(w: World, cid: int, season: int, spec: dict) -> tuple:
+    """{club: [zone names]} and the state: "final" = recorded zones of the closed season + the club movements actually applied
+    (season_results.move); "projected" = the regulation's zones and the pyramid movements of this division applied to the
+    current ranking (knockout-decided zones appear only once decided); "none" = no zone is defined."""
+    from .. import stages as _stages
+    zt, sr = w.tables["zones"], w.tables["season_results"]
+    out: dict = {}
+    closed = sr.n and ((sr.col("comp_id") == cid) & (sr.col("season") == season)).any()
+    if closed:
+        if zt.n:
+            for i in np.nonzero((zt.col("comp_id") == cid) & (zt.col("season") == season))[0].tolist():
+                if zt.str_cols["zone"][i] != "champion":
+                    out.setdefault(int(zt.cols["club_id"][i]), []).append(zt.str_cols["zone"][i])
+        for i in np.nonzero((sr.col("comp_id") == cid) & (sr.col("season") == season) & (sr.col("move") != 0))[0].tolist():
+            out.setdefault(int(sr.cols["club_id"][i]), []).append("moved_up" if sr.cols["move"][i] > 0 else "moved_down")
+        return out, "final"
+    zdefs = dict((spec.get("outcome") or {}).get("zones") or {})
+    pz = _pyramid_zones(w, cid, season)
+    if not zdefs and not pz:
+        return out, "none"
+    order = _stages.final_order(w, cid, season)
+    for name, z in list(zdefs.items()) + pz:
+        if isinstance(z, str):                               # the movement uses a zone of the format: already shown by its name
+            if z in zdefs:
+                continue
+            z = zdefs.get(z)
+            if z is None:
+                continue
+        try:
+            clubs = _stages.zone_clubs(w, cid, season, z, order)
+        except (KeyError, IndexError, ValueError):
+            clubs = []
+        for c in clubs:
+            lst = out.setdefault(int(c), [])
+            if name not in lst:
+                lst.append(name)
+    return out, "projected"
+
+
+def _pyramid_zones(w: World, cid: int, season: int) -> list:
+    """[(zone name, zone def)] the association's pyramid applies to this division: promotion / relegation / play-off places."""
+    from .. import pyramid as _py
+    ct = w.tables["comps"]
+    aid = int(ct.cols["assoc_id"][ct.row(cid)])
+    try:
+        spec = _py.season_spec(w, aid, season)
+    except KeyError:
+        return []
+    div = next((k for k, d in spec["divisions"].items() if d["comp"] == cid), None)
+    if div is None or season in spec["suspended_seasons"]:
+        return []
+    tier = spec["divisions"][div]["tier"]
+    out = []
+    for m in spec["movements"]:
+        if m["type"] == "direct" and m["from"] == div:
+            to = m["to"] if isinstance(m["to"], list) else [m["to"]]
+            up = spec["divisions"][to[0]]["tier"] < tier
+            out.append(("promotion" if up else "relegation", m["zone"]))
+        elif m["type"] != "direct":
+            for p in m["participants"]:
+                if p["division"] == div:
+                    out.append(("promotion_playoff" if m["upper"] != div else "relegation_playoff", p["zone"]))
+    return out
+
+
+def format_info(w: World, cid: int) -> dict:
+    """The format and pyramid regulation of a competition with its source and reliability (D: per-section statuses)."""
+    from .. import stages as _stages
+    spec = _stages.assigned(w, cid)
+    rep = w.meta.get("real_formats") or {}
+    rec = next((r for r in rep.get("competitions", []) if r.get("comp_id") == cid), None)
+    if rec is None:                                          # an inter-division play-off: its regulation is the pyramid's
+        for key, py in (w.meta.get("pyramid_registry") or {}).items():
+            if any(m.get("comp") == cid for m in py["movements"]):
+                prec = next((r for r in rep.get("pyramids", []) if r.get("key") == key), None) or {}
+                rec = {"status": prec.get("status", py.get("status", "UNKNOWN")), "season": prec.get("season"), "sections": None,
+                       "sources": prec.get("sources", []), "notes": f"Inter-division play-off of the pyramid '{key}' ({py.get('origin')})",
+                       "mismatches": prec.get("mismatches", [])}
+                break
+    default = spec["key"] == "engine-default:double-round-robin"
+    status = rec["status"] if rec else ("SYNTHETIC" if default or spec.get("status") == "SYNTHETIC" or spec["key"].startswith("synthetic") else spec.get("status", "UNKNOWN"))
+    summary = (f"{status}: {spec.get('origin')}" if not default else
+               "SYNTHETIC: engine default (double round robin; tie-break goal difference, goals scored, club id) - no regulation known")
+    return {"key": spec["key"], "origin": spec.get("origin"), "status": status, "engine_default": default, "summary": summary,
+            "season": rec["season"] if rec else None, "sections": rec["sections"] if rec else None,
+            "sources": rec["sources"] if rec else [], "notes": rec["notes"] if rec else None,
+            "mismatches": rec["mismatches"] if rec else [], "checked_on": (w.meta.get("real_formats") or {}).get("checked_on") if rec else None}
+
+
+def stage_bracket(w: World, cid: int, season: int | None = None, stage: int | None = None) -> dict:
+    """Knockout stage(s) of a stage-based competition (liguilla, conference brackets, inter-division play-offs)."""
+    from .. import stages as _stages
+    ct, mt = w.tables["comps"], w.tables["matches"]
+    if not ct.has(cid):
+        raise KeyError("competition")
+    m = mt.col("comp_id") == cid if mt.n else np.zeros(0, dtype=bool)
+    if not m.any():
+        return {"competition_id": cid, "season": None, "stages": [], "note": "No knockout matches yet."}
+    season = int(season if season is not None else mt.col("season")[m].max())
+    spec = _stages.season_spec(w, cid, season)
+    snap = (w.meta.get("season_formats") or {}).get(f"{cid}:{season}") or {}
+    out = []
+    for si, st in enumerate(spec["stages"]):
+        if st["type"] != "knockout" or (stage is not None and si != stage):
+            continue
+        idx = np.nonzero(m & (mt.col("season") == season) & (mt.col("stage") == si) & (mt.col("tie") != 0))[0]
+        rounds = _tie_rounds(w, idx)
+        rn = sorted(rounds)
+        out.append({"index": si, "id": st["id"], "legs": st["legs"], "final_legs": st["final_legs"], "seeding": st["seeding"],
+                    "partial_rounds": st.get("rounds") or None,
+                    "rounds": [{"round": r, "name": _ko_round_name(st, i, len(rounds[r])), "ties": rounds[r]} for i, r in enumerate(rn)]})
+    seeds = [{"seed": i + 1, "club_id": c, "club": _club_name(w, c)} for i, c in enumerate(snap.get("members") or [])] if ct.cols["kind"][ct.row(cid)] == 4 else []
+    return {"competition_id": cid, "season": season, "stages": out, "participants": seeds,
+            "note": None if out else "This competition has no knockout stage."}
+
+
+def _ko_round_name(st: dict, i: int, ties: int) -> str:
+    label = st["id"].replace("_", " ").replace("-", " ")
+    if st.get("rounds"):                                     # partial knockout (play-in / eliminators): no final
+        return f"{label.capitalize()}, round {i + 1}" if st["rounds"] > 1 else label.capitalize()
+    return {1: "Final", 2: "Semi-finals", 4: "Quarter-finals"}.get(ties, f"Round of {2 * ties}")
+
+
+def _tie_rounds(w: World, idx) -> dict:
+    mt = w.tables["matches"]
+    byround: dict = {}
+    for i in idx[np.argsort(mt.col("day")[idx], kind="stable")].tolist():
+        byround.setdefault(int(mt.cols["round"][i]), {}).setdefault(int(mt.cols["tie"][i]), []).append(i)
+    out = {}
+    for rnd, ties_ in byround.items():
+        ties = []
+        for t, rows in ties_.items():
+            r0 = rows[0]
+            a, b = int(mt.cols["home"][r0]), int(mt.cols["away"][r0])
+            legs, tot, done = [], {a: 0, b: 0}, True
+            for r in rows:
+                played = mt.cols["status"][r] == 1
+                done &= bool(played)
+                h, aw = int(mt.cols["home"][r]), int(mt.cols["away"][r])
+                if played:
+                    tot[h] += int(mt.cols["hg"][r]); tot[aw] += int(mt.cols["ag"][r])
+                legs.append({"match_id": int(mt.id[r]), "date": format_day(int(mt.cols["day"][r])), "home_id": h, "away_id": aw,
+                             "played": bool(played), "hg": int(mt.cols["hg"][r]) if played else None, "ag": int(mt.cols["ag"][r]) if played else None,
+                             "extra_time": bool(mt.cols["et"][r]), "replay": bool(mt.cols["replay"][r]), "neutral": bool(mt.cols["neutral"][r]),
+                             "pens": [int(mt.cols["hpen"][r]), int(mt.cols["apen"][r])] if (mt.cols["hpen"][r] or mt.cols["apen"][r]) else None})
+            winner = None
+            if done:
+                last = rows[-1]
+                if tot[a] != tot[b]:
+                    winner = a if tot[a] > tot[b] else b
+                elif mt.cols["hpen"][last] or mt.cols["apen"][last]:
+                    winner = int(mt.cols["home"][last]) if mt.cols["hpen"][last] > mt.cols["apen"][last] else int(mt.cols["away"][last])
+            ties.append({"tie": t, "a_id": a, "a": _club_name(w, a), "b_id": b, "b": _club_name(w, b), "legs": legs,
+                         "aggregate": [tot[a], tot[b]] if done and len(rows) > 1 else None, "winner_id": winner,
+                         "winner": _club_name(w, winner) if winner else None})
+        out[rnd] = ties
+    return out
+
+
+def pyramid_view(w: World, aid: int) -> dict:
+    """The association's pyramid for its current/next season: divisions by tier, movements, eligibility, source/status."""
+    from .. import pyramid as _py
+    at, ct, cl = w.tables["assocs"], w.tables["comps"], w.tables["clubs"]
+    if not at.has(aid):
+        raise KeyError("association")
+    season = int(at.cols["season_year"][at.row(aid)])
+    key = (w.meta.get("assoc_pyramids") or {}).get(str(int(aid)))
+    spec = w.meta["pyramid_registry"][key] if key else _py.default_spec(w, aid)
+    if not spec["divisions"]:
+        return {"assoc_id": aid, "key": spec["key"], "status": spec["status"], "origin": spec["origin"], "tiers": [], "movements": [],
+                "note": "No league divisions in this association (clubs may play in another association's pyramid)."}
+    divs = {}
+    for k, d in spec["divisions"].items():
+        c = d["comp"]
+        divs[k] = {"id": k, "comp_id": c, "name": ct.str_cols["name"][ct.row(c)] if ct.has(c) else k, "tier": d["tier"],
+                   "regions": d.get("regions") or [], "closed": bool(d.get("closed")),
+                   "clubs": int(((cl.col("comp_id") == c) & (cl.col("alive") == 1)).sum())}
+    tiers = []
+    for t in sorted({d["tier"] for d in divs.values()}):
+        tiers.append({"tier": t, "divisions": [d for d in divs.values() if d["tier"] == t]})
+
+    def zdesc(z):
+        if isinstance(z, str):
+            return z.replace("_", " ")
+        if "pos" in z:
+            return f"places {z['pos'][0]}-{z['pos'][1]}" if z["pos"][0] != z["pos"][1] else f"place {z['pos'][0]}"
+        if "from_bottom" in z:
+            a, b = z["from_bottom"]
+            return f"bottom {b}" if a == 1 else f"{a}{'th' if a > 3 else ('st', 'nd', 'rd')[a - 1]} to {b}th from bottom"
+        return ", ".join(f"{k}: {v}" for k, v in z.items())
+    mv = []
+    for m in spec["movements"]:
+        if m["type"] == "direct":
+            to = m["to"] if isinstance(m["to"], list) else [m["to"]]
+            mv.append({"id": m["id"], "type": "direct", "from": divs[m["from"]]["name"], "to": [divs[x]["name"] for x in to],
+                       "zone": zdesc(m["zone"]), "assign": m.get("assign") if len(to) > 1 else None, "if_ineligible": m["if_ineligible"]})
+        else:
+            mv.append({"id": m["id"], "type": "playoff", "comp_id": m.get("comp"), "name": ct.str_cols["name"][ct.row(m["comp"])] if m.get("comp") else m["id"],
+                       "upper": divs[m["upper"]]["name"], "participants": [f"{divs[p['division']]['name']}: {zdesc(p['zone'])}" for p in m["participants"]],
+                       "if_ineligible": m["if_ineligible"]})
+    inside = {d["comp_id"] for d in divs.values()}
+    outside = [{"comp_id": int(c), "name": ct.str_cols["name"][ct.row(int(c))], "tier": int(ct.cols["tier"][ct.row(int(c))]),
+                "clubs": int(((cl.col("comp_id") == int(c)) & (cl.col("alive") == 1)).sum())}
+               for c in ct.ids()[(ct.col("assoc_id") == aid) & (ct.col("kind") == 0)].tolist() if int(c) not in inside]
+    return {"assoc_id": aid, "key": spec["key"], "status": spec.get("status", "UNKNOWN"), "origin": spec.get("origin"),
+            "engine_default": spec["key"] == _py.DEFAULT_KEY, "tiers": tiers, "outside": sorted(outside, key=lambda x: (x["tier"], x["name"])), "movements": mv, "eligibility": spec["eligibility"],
+            "suspended_seasons": spec["suspended_seasons"], "rebalance": spec["rebalance"], "season": season or None}
 
 
 def matches(w: World, cid: int, season: int | None = None, rnd: int = 0, club: int = 0, page: int = 1, size: int = 50) -> dict:

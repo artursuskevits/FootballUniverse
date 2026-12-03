@@ -199,6 +199,14 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def association(aid: int):
         return guarded(lambda: Q.association_profile(w(), aid))
 
+    @app.get("/api/associations/{aid}/pyramid")
+    def association_pyramid(aid: int):
+        return guarded(lambda: Q.pyramid_view(w(), aid))
+
+    @app.get("/api/competitions/{cid}/knockout")
+    def comp_knockout(cid: int, season: int | None = None, stage: int | None = None):
+        return guarded(lambda: Q.stage_bracket(w(), cid, season, stage))
+
     @app.get("/api/competitions/{cid}")
     def competition(cid: int):
         return guarded(lambda: Q.competition_profile(w(), cid))

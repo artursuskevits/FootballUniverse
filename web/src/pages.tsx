@@ -4,6 +4,7 @@ import { api, J, useApi } from "./api";
 import {
   AssocLink, Card, ClubLink, Col, CompLink, fmt, Loading, MONTHS, NotImplemented, PlayerLink, Rating, ServerTable,
   Tabs, useTable, useWorld, Facts, PageHeader } from "./ui";
+import { FormatPanel, KnockoutView, PyramidView, StageBar, StageTable, StatusPill } from "./formats";
 
 // ------------------------------------------------------------------------------------------------ world setup
 export function Setup() {
@@ -160,7 +161,8 @@ export function AssociationPage() {
                   chips={<><span className="pill">{a.code}</span><span className="chip">{cal.state}</span>{a.national_team?.team_id && <Link to={`/national-team/${a.national_team.team_id}`}>National team (#{a.national_team.elo})</Link>}</>} />
       <Facts items={[["Season starts (typical)", MONTHS[cal.season_start_month]], ["Current / last season", cal.current_or_last_season ?? "—"],
         ["Next season starts", cal.next_season_starts], ["Clubs", fmt(a.clubs)], ["Active players (nationality)", fmt(a.players_of_nationality)]]} />
-      <Tabs tabs={["Competitions", "Clubs", "Players", "National team"]} active={tab} onChange={setTab} />
+      <Tabs tabs={["Competitions", "Pyramid", "Clubs", "Players", "National team"]} active={tab} onChange={setTab} />
+      {tab === "Pyramid" && <PyramidView aid={a.id} tick={tick} />}
       {tab === "Competitions" && (
         <table className="data"><thead><tr><th>Competition</th><th>Type</th><th>Tier</th><th style={{ textAlign: "right" }}>Clubs</th><th>Simulation</th></tr></thead>
           <tbody>{a.competitions.map((c: J) => (
@@ -237,27 +239,34 @@ export function CompetitionPage() {
   const [tab, setTab] = useState("Table");
   const [season, setSeason] = useState<number | undefined>(undefined);
   const [round, setRound] = useState(0);
+  const [stage, setStage] = useState<number | undefined>(undefined);
   const mt = useTable("name");
   const layout = c?.layout ?? "league";
   const isCup = layout === "cup" || layout === "groups_cup";
   const isLeague = layout === "league";
+  const isPlayoff = layout === "playoff";
   const hasGroupsOnly = layout === "groups";
-  const standings = useApi(c?.simulated && isLeague ? `/api/competitions/${id}/standings` : null, { season }, [tick]);
+  const stageInfo = useApi(c?.simulated && isLeague ? `/api/competitions/${id}/standings` : null, { season }, [tick]);
+  const stages: J[] = stageInfo.data?.stages ?? [];
+  const pick = stage !== undefined && stages[stage] ? stages[stage] : null;
+  const tableStage = pick && pick.has_table ? String(stage) : undefined;
+  const standings = useApi(c?.simulated && isLeague && tableStage !== undefined ? `/api/competitions/${id}/standings` : null, { season, stage: tableStage }, [tick]);
   const bracket = useApi(isCup ? `/api/competitions/${id}/bracket` : null, { season }, [tick]);
   const groups = useApi(c?.has_groups ? `/api/competitions/${id}/groups` : null, { season }, [tick]);
   const scorers = useApi(c?.simulated && isLeague && tab === "Top scorers" ? `/api/competitions/${id}/scorers` : null, { season }, [tick, tab]);
   if (!c) return <Loading error={error} loading />;
-  const s = standings.data;
+  const s = tableStage !== undefined ? standings.data : stageInfo.data;
+  const koStage = pick && pick.type === "knockout";
   return (
     <div>
       <PageHeader title={c.name} crumbs={[{ label: "Associations", to: "/associations" }, ...(c.assoc_id ? [{ label: c.assoc, to: `/association/${c.assoc_id}` }] : []), { label: c.name }]}
-                  chips={<><span className="chip">{c.kind}</span><span className="chip">tier {c.tier}</span>{c.origin && <span className="chip">{c.origin}</span>}{c.existence && <span className="chip" title={c.format_reliability}>{c.existence}</span>}</>} />
+                  chips={<><span className="chip">{c.kind}</span><span className="chip">tier {c.tier}</span>{c.origin && <span className="chip">{c.origin}</span>}{c.existence && <span className="chip">{c.existence}</span>}{c.format && <StatusPill status={c.format.status} />}</>} />
       {c.format_reliability && <p className="muted small">Format: {c.format_reliability}.</p>}
       {!c.simulated ? <NotImplemented>{c.note}</NotImplemented> : (
         <>
           <div className="toolbar">
             <label className="inline">Season
-              <select value={season ?? ""} onChange={(e) => { setSeason(e.target.value ? Number(e.target.value) : undefined); setRound(0); mt.reset(); }}>
+              <select value={season ?? ""} onChange={(e) => { setSeason(e.target.value ? Number(e.target.value) : undefined); setRound(0); setStage(undefined); mt.reset(); }}>
                 <option value="">latest</option>
                 {c.seasons.map((x: J) => <option key={x.season} value={x.season}>{x.label}</option>)}
               </select>
@@ -267,16 +276,15 @@ export function CompetitionPage() {
           {isCup && <CupView c={c} id={id} b={bracket.data} s={season} mt={mt} g={groups.data} />}
           {hasGroupsOnly && <><Tabs tabs={["Groups", "Matches"]} active={tab === "Matches" ? "Matches" : "Groups"} onChange={setTab} />
             {tab !== "Matches" && <GroupsView g={groups.data as J} />}</>}
-          {!isCup && !isLeague && !hasGroupsOnly && <div className="muted small">{c.format_note}</div>}
-          {isLeague && <Tabs tabs={["Table", "Matches", "Top scorers", "History"]} active={tab} onChange={setTab} />}
-          {isLeague && tab === "Table" && (s?.rows?.length ? (
-            <table className="data table-league"><thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead>
-              <tbody>{s.rows.map((r: J, i: number) => (
-                <tr key={r.club_id} className={`${i === 0 ? "first" : ""} ${c.tier > 1 && i < 2 ? "zone-up" : ""} ${i >= s.rows.length - 2 && s.rows.length >= 8 ? "zone-down" : ""}`}><td>{r.pos}</td><td><ClubLink id={r.club_id} name={r.club} /></td>
-                  <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td><td><b>{r.pts}</b></td></tr>
-              ))}</tbody></table>
-          ) : <div className="muted pad">{s?.note ?? "Loading…"}</div>)}
-          {isLeague && s?.rule && tab === "Table" && <div className="muted small">{s.rule}</div>}
+          {!isCup && !isLeague && !hasGroupsOnly && !isPlayoff && <div className="muted small">{c.format_note}</div>}
+          {isPlayoff && <Tabs tabs={["Bracket", "Matches", "Format"]} active={["Matches", "Format"].includes(tab) ? tab : "Bracket"} onChange={setTab} />}
+          {isPlayoff && !["Matches", "Format"].includes(tab) && <KnockoutView cid={id!} season={season} tick={tick} empty={c.note} />}
+          {isLeague && <Tabs tabs={["Table", "Matches", "Top scorers", "History", "Format"]} active={tab} onChange={setTab} />}
+          {isLeague && tab === "Table" && <>
+            <StageBar stages={stages} active={pick ? stage : s?.stage?.index} onPick={(i) => setStage(i)} />
+            {koStage ? <KnockoutView cid={id!} season={stageInfo.data?.season} stage={stage} tick={tick} /> : <StageTable s={s} />}
+          </>}
+          {(isLeague || isPlayoff) && tab === "Format" && <FormatPanel f={c.format} s={s} />}
           {!isCup && (tab === "Matches" || layout === "matches") && (!hasGroupsOnly || tab === "Matches") && (
             <>
               <div className="toolbar"><label className="inline">Round

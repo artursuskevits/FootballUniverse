@@ -104,3 +104,26 @@ ul.plain { margin: 0; padding-left: 18px; } .skeleton { height: 14px; border-rad
 @media (max-width: 767px) { .content { padding: var(--s-3); } .grid2 { grid-template-columns: 1fr; } .timebar { flex-wrap: wrap; } .topbar { height: auto; flex-wrap: wrap; padding: 6px var(--s-3); } }
 
 .grid-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--s-4); margin: var(--s-3) 0; }
+
+/* competition formats (B-D): zone markers per DESIGN.md §league table, legend under the table, stage chooser, pyramid */
+.table-league tr.zr-promotion td:first-child { border-left-color: var(--promo); }
+.table-league tr.zr-relegation td:first-child { border-left-color: var(--relg); }
+.table-league tr.zr-playoff td:first-child { border-left-color: var(--info); }
+.table-league tr.zr-relegation_playoff td:first-child { border-left-color: var(--warn); }
+.table-league tr.zr-continental td:first-child { border-left-color: var(--cont-1); }
+.table-league tr.zr-title td:first-child { border-left-color: var(--cont-2); }
+.table-league tr.zr-other td:first-child { border-left-color: var(--text-3); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin: var(--s-2) 0; color: var(--text-2); }
+.legend .zm { display: inline-block; width: 3px; height: 12px; margin-right: 6px; vertical-align: -2px; border-radius: 1px; }
+.zm-promotion { background: var(--promo); } .zm-relegation { background: var(--relg); } .zm-playoff { background: var(--info); }
+.zm-relegation_playoff { background: var(--warn); } .zm-continental { background: var(--cont-1); } .zm-title { background: var(--cont-2); } .zm-other { background: var(--text-3); }
+.stagebar { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 var(--s-3); }
+.stagebar button { height: 28px; padding: 0 10px; text-transform: capitalize; }
+.stage-cap { margin: var(--s-2) 0; } .stage-cap::first-letter { text-transform: uppercase; }
+.pill.part { color: var(--info); border-color: var(--info); } .pill.syn { color: var(--text-3); border-style: dashed; }
+ul.plain { list-style: none; padding: 0; margin: 0 0 var(--s-2); } ul.plain li { padding: 2px 0; }
+.pyramid { display: flex; flex-direction: column; gap: var(--s-2); margin: 0 0 var(--s-3); }
+.pyramid .tier { display: flex; gap: var(--s-3); align-items: stretch; }
+.pyramid .tier-n { width: 56px; flex: none; font: 500 var(--fs-micro)/28px var(--mono); text-transform: uppercase; color: var(--text-3); }
+.pyramid .tier-divs { display: flex; flex-wrap: wrap; gap: var(--s-2); flex: 1; justify-content: center; }
+.pyramid .div-box { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--rad-2); padding: 6px var(--s-3); min-width: 200px; text-align: center; }
