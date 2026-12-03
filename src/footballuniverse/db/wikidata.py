@@ -25,7 +25,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import subprocess
 import time
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -50,7 +49,6 @@ ENGINE_MAX_LEAGUE_SIZE = UNSTRUCTURED_TABLE_MAX   # deprecated alias kept for ol
 MIN_LEAGUE_SIZE = 6
 _DATA = Path(__file__).resolve().parents[1] / "data" / "iso_fifa.json"
 ISO_TO_FIFA = json.loads(_DATA.read_text(encoding="utf-8"))["map"]
-_last = [0.0]
 _NOT_MENS_LEAGUE = re.compile(r"women|femenil|feminin|femenin|frauen|ladies|girls|\bw[- ]?league|youth|junior|\bu-?\d\d|reserve|futsal|beach|veteran|senior", re.I)
 _OTHER_SPORT = re.compile(r"basket|b[aá]squet|volei|voley|volley|handball|balonmano|hockey|rugby|beach soccer|water ?polo|baseball|b[eé]isbol|cricket|netball|kabaddi|e-?sports|f[uú]tbol sala|calcio a 5|corfball|bandy", re.I)
 _MOJIBAKE = re.compile("[ÃÂÐÑØÙ][\x80-\xbf]|â€")
@@ -93,24 +91,25 @@ def fetch_country(iso: str, cache_dir=None, refresh: bool = False, kind: str = "
     f = d / (f"seasons_{iso}.json" if kind == "seasons" else f"clubs_{iso}.json")
     if f.exists() and not refresh:
         return json.loads(f.read_text(encoding="utf-8"))
+    from . import net
     last_err = None
     restricted = False
     for attempt in range(4):
         # a country too large for one query (USA: thousands of amateur leagues) is retried once restricted to leagues WITH a level chain;
-        # the restriction is recorded in the cache file, so a reader knows lower/unchained leagues are not covered
+        # the restriction is recorded in the cache file, so a reader knows lower/unchained leagues are not covered.
+        # Network goes through the shared FDS limiter (db/net.py): a refusal (403/429/503/CAPTCHA) raises AccessRefused and is never
+        # retried; only transient failures (timeouts, 5xx, unreadable bodies) are tried again, each attempt taking a new slot.
         qtext = QUERY if kind == "seasons" else QUERY_MEMBERSHIP
         if attempt == 3 and kind != "seasons":
             qtext = qtext.replace("?league wdt:P17 ?country.", "?league wdt:P17 ?country. FILTER EXISTS { ?league wdt:P2499|wdt:P2500 ?chain }")
             restricted = True
-        wait = MIN_INTERVAL * min(attempt + 1, 3) - (time.time() - _last[0])
-        if wait > 0:
-            time.sleep(wait)
-        p = subprocess.run(["curl", "-s", "-m", "120", "-A", USER_AGENT, "-H", "Accept: application/sparql-results+json",
-                            "--data-urlencode", "query=" + qtext % {"iso": iso, "since": SINCE}, ENDPOINT], capture_output=True, encoding="utf-8")
-        _last[0] = time.time()
         try:
-            rows = json.loads(p.stdout)["results"]["bindings"]
+            body = net.fetch("wikidata", ENDPOINT, form={"query": qtext % {"iso": iso, "since": SINCE}},
+                             headers={"Accept": "application/sparql-results+json"}, user_agent=USER_AGENT)
+            rows = json.loads(body)["results"]["bindings"]
             break
+        except net.Transient as e:
+            last_err = e
         except (ValueError, KeyError) as e:
             last_err = e
     else:

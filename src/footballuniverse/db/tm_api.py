@@ -8,8 +8,8 @@ request. Therefore a call through it is an automated collection from Transfermar
   * live requests need ``live=True`` AND ``tos_acknowledged=True`` (an explicit, logged decision of the project owner);
   * the cache uses the legacy file naming (``clubs__<id>__players__season_id-2025.json``) so the already downloaded data is reused
     as is and is never refreshed without need;
-  * live mode adds a minimum interval between requests, retries with back-off on transient errors, a persistent resumable queue
-    and a request log. Nothing in this module bypasses an access restriction.
+  * live mode uses the shared FDS limiter (request slots, cool-downs), retries with back-off on transient errors only, a persistent
+    resumable queue and a request log. A refusal (403/429/503) is never retried. Nothing in this module bypasses an access restriction.
 """
 from __future__ import annotations
 
@@ -88,13 +88,18 @@ class CachedApiTransport:
         return data
 
     def _fetch(self, path: str, params: dict | None) -> dict:
+        """Live request through the shared FDS limiter (db/net.py, source "transfermarkt"): request slots and cool-downs are shared
+        with every other process. 403/429/503 = refusal: shared cool-down (Retry-After honoured), AccessRefused, NO retry.
+        Only transient failures (500/502/504, timeouts, connection errors) are retried with back-off."""
+        from . import net
         url = self.base_url + "/" + path.lstrip("/") + (("?" + urllib.parse.urlencode(params)) if params else "")
         last_err = None
         for attempt in range(self.retries + 1):
-            wait = self.min_interval - (self._clock() - self._last)
-            if wait > 0:
-                self._sleep(wait)
-            self._last = self._clock()
+            st = net.store().acquire_slot("transfermarkt", self.min_interval)
+            if st[0] == "cooldown":
+                raise net.AccessRefused(f"transfermarkt is cooling down ({st[2]}); not retrying")
+            if st[1] > 0:
+                self._sleep(st[1])
             self.stats["live_requests"] += 1
             try:
                 with urllib.request.urlopen(url, timeout=self.timeout) as r:
@@ -102,7 +107,13 @@ class CachedApiTransport:
                 self._log(f"OK {path} {params or ''}")
                 return body
             except urllib.error.HTTPError as e:
-                if e.code in (429, 500, 502, 503, 504):
+                if e.code in (403, 429, 503):
+                    wait = net.retry_after_seconds(e.headers.get("Retry-After") if e.headers else None)
+                    secs = wait if wait is not None else 3600.0
+                    net.store().set_cooldown("transfermarkt", secs, f"HTTP {e.code} via local transfermarkt-api")
+                    self._log(f"REFUSED {e.code} {path}: cool-down {int(secs)} s")
+                    raise net.AccessRefused(f"{path}: HTTP {e.code} (refused); shared cool-down {int(secs)} s; not retrying") from e
+                if e.code in (500, 502, 504):
                     last_err = e
                 else:
                     self._log(f"FAIL {e.code} {path}")

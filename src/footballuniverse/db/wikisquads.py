@@ -19,7 +19,6 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import time
 import urllib.parse
 from pathlib import Path
@@ -43,19 +42,23 @@ def default_dir() -> Path:
 
 # ------------------------------------------------------------------------------------------------ polite fetching (cached)
 def _curl(url: str, data: str | None = None, headers=()) -> str:
-    cmd = ["curl", "-s", "-m", "120", "-A", USER_AGENT]
-    for h in headers:
-        cmd += ["-H", h]
+    """One request through the shared FDS limiter (db/net.py). A refusal (403/429/503/CAPTCHA) raises net.AccessRefused, which callers
+    do NOT catch: the build stops and the source cools down. A transient failure returns "" so the caller's polite back-off applies."""
+    from . import net
+    form = None
     if data is not None:
-        cmd += ["--data-urlencode", data]
-    p = subprocess.run(cmd + [url], capture_output=True, encoding="utf-8")
-    return p.stdout
+        k, _, v = data.partition("=")
+        form = {k: v}
+    hdr = dict(h.split(": ", 1) for h in headers)
+    try:
+        return net.fetch("wikidata" if url == ENDPOINT else "wikipedia", url, form=form, headers=hdr, user_agent=USER_AGENT)
+    except net.Transient:
+        return ""
 
 
 def _wait(kind: str, gap: float) -> None:
-    w = gap - (time.time() - _last[kind])
-    if w > 0:
-        time.sleep(w)
+    """Spacing between requests is enforced by the shared limiter (net.MIN_INTERVAL); kept for the call sites' readability."""
+    return None
 
 
 def sparql(query: str, cache: Path) -> list:

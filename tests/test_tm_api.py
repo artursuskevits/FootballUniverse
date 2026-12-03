@@ -41,11 +41,18 @@ class _H(BaseHTTPRequestHandler):
     hits = {}
     def do_GET(self):                                                   # a fake LOCAL service, not Transfermarkt
         n = _H.hits[self.path] = _H.hits.get(self.path, 0) + 1
-        if "flaky" in self.path and n < 3:
-            self.send_response(503); self.end_headers(); return
+        if "flaky" in self.path and n < 3:                              # transient server error: retried
+            self.send_response(502); self.end_headers(); return
+        if "refuse" in self.path:                                       # refusal: never retried, shared cool-down
+            self.send_response(429); self.send_header("Retry-After", "120"); self.end_headers(); return
         body = json.dumps(SQUAD).encode()
         self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body)
     def log_message(self, *a): pass
+
+
+@pytest.fixture(autouse=True)
+def _own_limiter_state(tmp_path, monkeypatch):
+    monkeypatch.setenv("FU_NET_STATE", str(tmp_path / "net_state.sqlite"))
 
 
 @pytest.fixture()
@@ -67,6 +74,22 @@ def test_live_fetch_retries_caches_and_rate_limits(tmp_path, fake_service):
     t.get("/clubs/flaky/players", {"season_id": 2025})                   # second call: cache, no request
     assert t.stats["live_requests"] == 3 and t.stats["cache_hits"] == 1
     assert "RETRY" in (tmp_path / "log.txt").read_text()
+
+
+def test_refusal_is_not_retried_and_cools_down_every_process(tmp_path, fake_service):
+    """Requirement (Global Data Service v3): 403/429/503 go through the shared limiter: no retry, shared persisted cool-down."""
+    from footballuniverse.db import net
+    sleeps = []
+    t = CachedApiTransport(tmp_path / "c", base_url=fake_service, live=True, tos_acknowledged=True, min_interval=0, backoff=1.0, sleep=sleeps.append)
+    with pytest.raises(net.AccessRefused):
+        t.get("/clubs/refuse/players")
+    assert _H.hits["/clubs/refuse/players"] == 1 and t.stats["retries"] == 0
+    other = CachedApiTransport(tmp_path / "c2", base_url=fake_service, live=True, tos_acknowledged=True, min_interval=0, sleep=sleeps.append)
+    with pytest.raises(net.AccessRefused, match="cooling down"):
+        other.get("/clubs/1002/players")                                  # another client: blocked by the shared state, no request
+    assert "/clubs/1002/players" not in _H.hits
+    st = net.store().source_states()["transfermarkt"]
+    assert st["cooling_down"] and 100 <= st["cooldown_seconds_left"] <= 120
 
 
 def test_permanent_failure_raises_transient_after_retries(tmp_path):
