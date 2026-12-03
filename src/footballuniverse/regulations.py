@@ -48,3 +48,16 @@ def registered_clubs(reg: dict | None = None) -> list:
     ``[(assoc_code, club_entry), ...]``. A missing league never removes a club."""
     reg = reg or load()
     return [(e["code"], c) for e in reg["entries"] for c in e.get("registered_clubs", [])]
+
+
+def cross_pyramid_route(reg: dict | None, registered_code: str) -> str:
+    """How clubs registered with ``registered_code`` but playing in another association's pyramid reach international
+    competitions: 'own_association' (default, also when UNKNOWN: never silently take a host place), 'host_pyramid', 'own_and_host'."""
+    e = entry(reg or load(), registered_code)
+    return (e.get("cross_pyramid_qualification") or {}).get("route", "own_association")
+
+
+def registered_cross_pyramid(reg: dict | None = None) -> list:
+    """``[(registered code, club name, host code), ...]`` clubs that are registered with one association and play in another pyramid."""
+    reg = reg or load()
+    return [(e["code"], c["name"], c["plays_in"]) for e in reg["entries"] for c in e.get("registered_cross_pyramid", [])]

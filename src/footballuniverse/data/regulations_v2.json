@@ -70,7 +70,12 @@
      "division_hint": null
     }
    ],
-   "status_code": "PARTIAL"
+   "status_code": "PARTIAL",
+   "cross_pyramid_qualification": {
+    "route": "own_association",
+    "status_code": "UNKNOWN",
+    "note": "Engine assumption: Liechtenstein clubs take part in UEFA competitions via the Liechtenstein Cup winner, not via Swiss league places. The UEFA page does not state the route."
+   }
   },
   {
    "code": "AND",
@@ -121,7 +126,30 @@
    ],
    "notes": "Some Welsh clubs play in the English pyramid; their international qualification path is a special rule that needs a source.",
    "status_code": "PARTIAL",
-   "intl_qualification_cross_pyramid_clubs": "via_host_pyramid_only"
+   "intl_qualification_cross_pyramid_clubs": "via_host_pyramid_only",
+   "cross_pyramid_qualification": {
+    "route": "host_pyramid",
+    "status_code": "PARTIAL",
+    "note": "Welsh clubs in the English pyramid use English routes (see docs/SPECIAL_CASES_AUDIT_2026-12.md)."
+   },
+   "registered_cross_pyramid": [
+    {
+     "name": "Cardiff City",
+     "plays_in": "ENG"
+    },
+    {
+     "name": "Swansea City",
+     "plays_in": "ENG"
+    },
+    {
+     "name": "Newport County",
+     "plays_in": "ENG"
+    },
+    {
+     "name": "Wrexham",
+     "plays_in": "ENG"
+    }
+   ]
   },
   {
    "code": "IRL",
@@ -210,7 +238,26 @@
     }
    ],
    "notes": "Canadian clubs in MLS; also an own league.",
-   "status_code": "PARTIAL"
+   "status_code": "PARTIAL",
+   "cross_pyramid_qualification": {
+    "route": "own_and_host",
+    "status_code": "PARTIAL",
+    "note": "Concacaf 2027 Champions Cup: MLS 5 slots, CPL 2, Canadian Championship 1; Canadian MLS clubs may qualify through the MLS route or the Canadian Championship."
+   },
+   "registered_cross_pyramid": [
+    {
+     "name": "Toronto FC",
+     "plays_in": "USA"
+    },
+    {
+     "name": "CF Montreal",
+     "plays_in": "USA"
+    },
+    {
+     "name": "Vancouver Whitecaps",
+     "plays_in": "USA"
+    }
+   ]
   },
   {
    "code": "IND",
@@ -278,6 +325,34 @@
     }
    ],
    "notes": "Registration/pyramid facts for AS Monaco (registered with the French association) are PARTIAL; engine reference list has no Monaco association, so AS Monaco belongs to FRA via the real dataset."
+  },
+  {
+   "code": "NZL",
+   "has_national_league": null,
+   "status_code": "PARTIAL",
+   "status": "partly verified: Wellington Phoenix (and Auckland FC) play in the Australian A-League; OFC vs AFC membership see docs/SPECIAL_CASES_AUDIT_2026-12.md",
+   "verified_on": "2026-12-03",
+   "sources": [
+    {
+     "ref": "docs/SPECIAL_CASES_AUDIT_2026-12.md",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "cross_pyramid_qualification": {
+    "route": "host_pyramid",
+    "status_code": "UNKNOWN",
+    "note": "Phoenix were not selected for the OFC Pro League 2026 (club statement 2025-08-29); the route used for continental entry is not modelled."
+   },
+   "registered_cross_pyramid": [
+    {
+     "name": "Wellington Phoenix",
+     "plays_in": "AUS"
+    },
+    {
+     "name": "Auckland FC",
+     "plays_in": "AUS"
+    }
+   ]
   }
  ],
  "unaudited": "All other associations are unaudited: nothing is asserted about them. See docs/WORLD_FOOTBALL_AUDIT.md for the audit plan and status."

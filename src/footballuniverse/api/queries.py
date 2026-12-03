@@ -214,6 +214,10 @@ def competition_profile(w: World, cid: int) -> dict:
            "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1, 2) or (kind == 3 and _has_matches(w, cid)),
            "layout": {0: "league", 1: "cup", 2: "groups_cup"}.get(kind, "matches"),
            "origin": ORIGIN_LABELS[int(ct.cols["origin"][r])]}
+    # existence of the real competition and reliability of its game format are different things
+    out["existence"] = ("exists in reality (from imported league data)" if int(ct.cols["origin"][r]) == 1 and kind == 0 else
+                        "synthetic competition" if int(ct.cols["origin"][r]) == 0 else "exists in reality")
+    out["format_reliability"] = "synthetic approximation of the game format (real regulations are not imported yet)"
     if kind in (1, 2):
         cu = w.tables["cups"]
         sel = np.nonzero(cu.col("comp_id") == cid)[0] if cu.n else []
@@ -612,6 +616,15 @@ def club_profile(w: World, cid: int, views: Views) -> dict:
            "reputation": int(cl.cols["reputation"][r]), "staff": staff, "origin": ORIGIN_LABELS[int(cl.cols["origin"][r])],
            "finance": {"implemented": False, "note": "Club finances are a placeholder and are not shown."},
            "transfers": {"implemented": False}}
+    sq = np.nonzero((pt.col("club_id") == cid) & (pt.col("role") == ROLE_PLAYER) & (pt.col("status") == ACTIVE))[0]
+    n_real = int((pt.col("origin")[sq] != 0).sum())
+    n_syn = int(len(sq) - n_real)
+    club_real = int(cl.cols["origin"][r]) == 1
+    out["completeness"] = {
+        "category": ("synthetic club" if not club_real else "real club, real squad" if n_syn == 0 and n_real else
+                     "real club, synthetic squad" if n_real == 0 else "real club, partly real squad"),
+        "real_players": n_real, "synthetic_players": n_syn,
+        "note": "Real = from imported provider data (ability is still an estimate). Synthetic players are generated to fill squads and are not real people."}
     cov = next((c for c in w.meta.get("club_registry_coverage", []) if c.get("club_id") == cid), None)
     if cov:       # registered club whose pyramid division is not in the data: shown explicitly, never hidden
         out["coverage"] = {"status": cov["status"], "note": cov.get("note"), "source": cov.get("source"), "squad": cov.get("squad")}

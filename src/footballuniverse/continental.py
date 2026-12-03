@@ -112,7 +112,18 @@ def _ranked_clubs(w, assoc_id: int) -> np.ndarray:
     if not len(order):
         mem = np.nonzero((cl.col("comp_id") == comp) & (cl.col("alive") == 1))[0]
         order = cl.ids()[mem[np.lexsort((cl.ids()[mem], -cl.col("reputation")[mem]))]]
-    alive = np.array([cl.cols["alive"][cl.row(int(c))] == 1 and int(cl.cols["assoc_id"][cl.row(int(c))]) == assoc_id for c in order], dtype=bool) if len(order) else np.zeros(0, dtype=bool)
+    code_of = {int(at.id[i]): at.str_cols["code"][i] for i in range(at.n)}
+
+    def eligible(club: int) -> bool:
+        r = cl.row(int(club))
+        if cl.cols["alive"][r] != 1:
+            return False
+        reg_assoc = int(cl.cols["assoc_id"][r])
+        if reg_assoc == assoc_id:
+            return True
+        # registered elsewhere: the registered association's cross-pyramid rule decides (default: own association only)
+        return regulations.cross_pyramid_route(regulations.snapshot(w), code_of.get(reg_assoc, "")) in ("host_pyramid", "own_and_host")
+    alive = np.array([eligible(c) for c in order], dtype=bool) if len(order) else np.zeros(0, dtype=bool)
     return order[alive]
 
 

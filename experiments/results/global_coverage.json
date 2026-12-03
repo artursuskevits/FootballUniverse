@@ -21,8 +21,28 @@
    "second_nationality_added": 2194,
    "foot_filled": 9803,
    "height_filled": 9609,
-   "contract_filled": 0,
+   "contract_filled": 9129,
+   "market_value_filled": 10063,
    "unreadable": 0
+  },
+  "provenance_audit": {
+   "market_value_real": 20376,
+   "market_value_unknown": 1890,
+   "market_value_computed_by_legacy_engine_not_used": 22266,
+   "contract_real": 19071,
+   "contract_unknown_legacy_random": 3195,
+   "players": 22266,
+   "computed_by_legacy_engine_not_real": [
+    "attributes (technical/physical/mental)",
+    "potential and hidden traits",
+    "wage",
+    "release clause",
+    "player reputation",
+    "club finances",
+    "club reputation",
+    "transfer policy",
+    "market value rebalancing"
+   ]
   }
  },
  "associations": [
@@ -42,6 +62,11 @@
    ],
    "real_clubs": 42,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 42,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 1103,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -74,6 +99,11 @@
    ],
    "real_clubs": 36,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 36,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 957,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -102,12 +132,25 @@
     {
      "name": "Championship",
      "tier": 2
+    },
+    {
+     "name": "League One",
+     "tier": 3
+    },
+    {
+     "name": "League Two",
+     "tier": 4
     }
    ],
-   "real_clubs": 44,
+   "real_clubs": 86,
    "registry_clubs": 0,
-   "real_players": 1214,
-   "synthetic_players_in_real_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 42,
+    "real club, synthetic squad": 44,
+    "real club, partly real squad": 0
+   },
+   "real_players": 1158,
+   "synthetic_players_in_real_clubs": 880,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -130,12 +173,21 @@
     {
      "name": "Primeira Liga",
      "tier": 1
+    },
+    {
+     "name": "Portuguese Segunda Liga",
+     "tier": 2
     }
    ],
-   "real_clubs": 18,
+   "real_clubs": 32,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 18,
+    "real club, synthetic squad": 14,
+    "real club, partly real squad": 0
+   },
    "real_players": 486,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 280,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -144,7 +196,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -159,12 +210,21 @@
     {
      "name": "Belgian Pro League",
      "tier": 1
+    },
+    {
+     "name": "Challenger Pro League",
+     "tier": 2
     }
    ],
-   "real_clubs": 16,
+   "real_clubs": 27,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 11,
+    "real club, partly real squad": 0
+   },
    "real_players": 452,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 220,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -173,7 +233,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -188,12 +247,21 @@
     {
      "name": "Eredivisie",
      "tier": 1
+    },
+    {
+     "name": "Netherlands Eerste Divisie",
+     "tier": 2
     }
    ],
-   "real_clubs": 18,
+   "real_clubs": 36,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 18,
+    "real club, synthetic squad": 18,
+    "real club, partly real squad": 0
+   },
    "real_players": 498,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 360,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -202,7 +270,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -225,6 +292,11 @@
    ],
    "real_clubs": 36,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 36,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 1048,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -249,12 +321,25 @@
     {
      "name": "Swiss Super League",
      "tier": 1
+    },
+    {
+     "name": "Swiss Challenge League",
+     "tier": 2
+    },
+    {
+     "name": "Promotion League",
+     "tier": 3
     }
    ],
-   "real_clubs": 12,
+   "real_clubs": 28,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 344,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 320,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -263,7 +348,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -286,6 +370,11 @@
    ],
    "real_clubs": 40,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 40,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 1112,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -314,6 +403,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 300,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -343,6 +437,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 416,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -368,12 +467,21 @@
     {
      "name": "Danish Superliga",
      "tier": 1
+    },
+    {
+     "name": "Denmark 1. Division",
+     "tier": 2
     }
    ],
-   "real_clubs": 12,
+   "real_clubs": 23,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 11,
+    "real club, partly real squad": 0
+   },
    "real_players": 323,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 220,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -382,7 +490,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -397,12 +504,21 @@
     {
      "name": "Austrian Bundesliga",
      "tier": 1
+    },
+    {
+     "name": "2. Liga",
+     "tier": 2
     }
    ],
-   "real_clubs": 12,
+   "real_clubs": 27,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 15,
+    "real club, partly real squad": 0
+   },
    "real_players": 345,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 300,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -411,7 +527,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -430,6 +545,11 @@
    ],
    "real_clubs": 18,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 18,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 515,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -459,6 +579,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 426,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -488,13 +613,18 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 449,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
    "statistics": "none",
-   "regulation_status": "UNKNOWN",
+   "regulation_status": "PARTIAL",
    "sources": [
-    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+    "source (no url recorded)"
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
@@ -517,6 +647,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 421,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -546,6 +681,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 357,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -571,12 +711,21 @@
     {
      "name": "Polish Ekstraklasa",
      "tier": 1
+    },
+    {
+     "name": "Poland I Liga",
+     "tier": 2
     }
    ],
-   "real_clubs": 18,
+   "real_clubs": 34,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 18,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 518,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 320,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -585,7 +734,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -604,6 +752,11 @@
    ],
    "real_clubs": 14,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 14,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 437,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -631,15 +784,20 @@
      "tier": 1
     }
    ],
-   "real_clubs": 12,
+   "real_clubs": 15,
    "registry_clubs": 0,
-   "real_players": 259,
-   "synthetic_players_in_real_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 14,
+    "real club, synthetic squad": 1,
+    "real club, partly real squad": 0
+   },
+   "real_players": 315,
+   "synthetic_players_in_real_clubs": 20,
    "squads": "real (partly incomplete)",
    "statistics": "none",
-   "regulation_status": "UNKNOWN",
+   "regulation_status": "PARTIAL",
    "sources": [
-    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+    "source (no url recorded)"
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
@@ -662,6 +820,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 324,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -691,6 +854,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 456,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -720,6 +888,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 329,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -749,6 +922,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 259,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -774,12 +952,21 @@
     {
      "name": "Czech First League",
      "tier": 1
+    },
+    {
+     "name": "Czech Republic National League",
+     "tier": 2
     }
    ],
-   "real_clubs": 16,
+   "real_clubs": 27,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 11,
+    "real club, partly real squad": 0
+   },
    "real_players": 466,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 220,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -788,7 +975,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -807,6 +993,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 312,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -836,6 +1027,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 295,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -865,6 +1061,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 464,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -894,6 +1095,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 311,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -923,6 +1129,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 268,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -952,6 +1163,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 285,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -981,6 +1197,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 291,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1010,6 +1231,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 257,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1039,6 +1265,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 311,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1064,12 +1295,21 @@
     {
      "name": "Israeli Premier League",
      "tier": 1
+    },
+    {
+     "name": "Israel National League",
+     "tier": 2
     }
    ],
-   "real_clubs": 14,
+   "real_clubs": 29,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 14,
+    "real club, synthetic squad": 15,
+    "real club, partly real squad": 0
+   },
    "real_players": 375,
-   "synthetic_players_in_real_clubs": 0,
+   "synthetic_players_in_real_clubs": 300,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -1078,7 +1318,6 @@
    ],
    "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
@@ -1097,6 +1336,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 250,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1126,6 +1370,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 277,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1155,6 +1404,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 402,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1176,18 +1430,30 @@
    "code": "BLR",
    "association": "Belarus",
    "confed": "UEFA",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Belarus Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1207,6 +1473,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 438,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1236,6 +1507,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 264,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1265,6 +1541,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 260,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1294,6 +1575,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 378,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1323,6 +1609,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 298,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1352,6 +1643,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 306,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1381,6 +1677,11 @@
    ],
    "real_clubs": 14,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 14,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 397,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1410,6 +1711,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 270,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1439,6 +1745,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 10,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 248,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1468,6 +1779,11 @@
    ],
    "real_clubs": 11,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 8,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 3
+   },
    "real_players": 208,
    "synthetic_players_in_real_clubs": 22,
    "squads": "real (partly incomplete)",
@@ -1497,6 +1813,11 @@
    ],
    "real_clubs": 14,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 14,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 348,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1526,6 +1847,11 @@
    ],
    "real_clubs": 10,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 9,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 1
+   },
    "real_players": 238,
    "synthetic_players_in_real_clubs": 8,
    "squads": "real (partly incomplete)",
@@ -1555,6 +1881,11 @@
    ],
    "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 12,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 316,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1579,9 +1910,14 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 7,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 7,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 140,
-   "squads": "none",
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "PARTIAL",
    "sources": [],
@@ -1607,6 +1943,11 @@
    ],
    "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 16,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 385,
    "synthetic_players_in_real_clubs": 0,
    "squads": "real (partly incomplete)",
@@ -1628,18 +1969,30 @@
    "code": "ARG",
    "association": "Argentina",
    "confed": "CONMEBOL",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Argentina Primera Division",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 30,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 30,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 600,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1651,18 +2004,33 @@
    "code": "BRA",
    "association": "Brazil",
    "confed": "CONMEBOL",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Brasileiro Série A",
+     "tier": 1
+    },
+    {
+     "name": "Brasileiro Série B",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 39,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 39,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 780,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1674,18 +2042,30 @@
    "code": "COL",
    "association": "Colombia",
    "confed": "CONMEBOL",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Colombia Primera A",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 20,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 20,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 400,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1697,18 +2077,33 @@
    "code": "URU",
    "association": "Uruguay",
    "confed": "CONMEBOL",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Uruguayan Primera DivisiÃ³n",
+     "tier": 1
+    },
+    {
+     "name": "Uruguayan Segunda DivisiÃ³n",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 37,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 37,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 740,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1720,18 +2115,30 @@
    "code": "ECU",
    "association": "Ecuador",
    "confed": "CONMEBOL",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Ecuador Serie A",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1743,18 +2150,30 @@
    "code": "PAR",
    "association": "Paraguay",
    "confed": "CONMEBOL",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Paraguay Primera Division",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 12,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 240,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1769,6 +2188,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -1792,6 +2216,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -1815,6 +2244,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -1838,6 +2272,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -1858,18 +2297,33 @@
    "code": "MEX",
    "association": "Mexico",
    "confed": "CONCACAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Liga MX",
+     "tier": 1
+    },
+    {
+     "name": "Liga de Expansión MX",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 33,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 33,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 660,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1881,18 +2335,30 @@
    "code": "USA",
    "association": "USA",
    "confed": "CONCACAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Major League Soccer",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 27,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 27,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 540,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1905,13 +2371,18 @@
    "association": "Canada",
    "confed": "CONCACAF",
    "real_leagues": [],
-   "real_clubs": 0,
+   "real_clubs": 3,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 3,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 60,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
-   "regulation_status": "UNKNOWN",
+   "regulation_status": "PARTIAL",
    "sources": [],
    "data_date": null,
    "gaps": [
@@ -1930,6 +2401,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -1950,18 +2426,30 @@
    "code": "CRC",
    "association": "Costa Rica",
    "confed": "CONCACAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Costa Rica Primera División",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 12,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 240,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -1976,6 +2464,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -1999,6 +2492,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2022,6 +2520,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2045,6 +2548,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2068,6 +2576,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2091,6 +2604,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2114,6 +2632,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2137,6 +2660,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2160,6 +2688,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2183,6 +2716,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2206,6 +2744,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2229,6 +2772,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2252,6 +2800,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2275,6 +2828,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2298,6 +2856,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2321,6 +2884,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2344,6 +2912,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2367,6 +2940,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2390,6 +2968,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2413,6 +2996,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2436,6 +3024,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2459,6 +3052,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2482,6 +3080,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2505,6 +3108,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2528,6 +3136,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2551,6 +3164,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2574,6 +3192,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2597,6 +3220,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2620,6 +3248,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2643,6 +3276,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2663,18 +3301,30 @@
    "code": "MAR",
    "association": "Morocco",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Botola Pro 1",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -2686,18 +3336,30 @@
    "code": "SEN",
    "association": "Senegal",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Ligue 1",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -2709,18 +3371,30 @@
    "code": "EGY",
    "association": "Egypt",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Premiership",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 18,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 360,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -2735,6 +3409,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2755,18 +3434,33 @@
    "code": "NGA",
    "association": "Nigeria",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Nigeria Professional League",
+     "tier": 1
+    },
+    {
+     "name": "Nigeria National League",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 54,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 54,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 1080,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -2778,18 +3472,30 @@
    "code": "ALG",
    "association": "Algeria",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Ligue 1",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -2804,6 +3510,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2827,6 +3538,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2850,6 +3566,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2870,18 +3591,30 @@
    "code": "RSA",
    "association": "South Africa",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "South Africa Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -2896,6 +3629,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2919,6 +3657,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2939,18 +3682,30 @@
    "code": "GHA",
    "association": "Ghana",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 18,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 360,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -2965,6 +3720,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -2988,6 +3748,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3011,6 +3776,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3034,6 +3804,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3057,6 +3832,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3077,18 +3857,30 @@
    "code": "UGA",
    "association": "Uganda",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Uganda Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3100,18 +3892,30 @@
    "code": "ZAM",
    "association": "Zambia",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Zambia Super League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 18,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 360,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3126,6 +3930,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3149,6 +3958,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3172,6 +3986,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3195,6 +4014,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3218,6 +4042,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3241,6 +4070,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3261,18 +4095,30 @@
    "code": "TAN",
    "association": "Tanzania",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3287,6 +4133,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3310,6 +4161,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3330,18 +4186,30 @@
    "code": "KEN",
    "association": "Kenya",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 18,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 360,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3356,6 +4224,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3379,6 +4252,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3402,6 +4280,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3422,18 +4305,30 @@
    "code": "RWA",
    "association": "Rwanda",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 18,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 360,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3445,18 +4340,30 @@
    "code": "ZIM",
    "association": "Zimbabwe",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Premier Soccer League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 18,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 360,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3471,6 +4378,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3491,18 +4403,30 @@
    "code": "MWI",
    "association": "Malawi",
    "confed": "CAF",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Super League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3517,6 +4441,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3540,6 +4469,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3563,6 +4497,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3586,6 +4525,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3609,6 +4553,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3632,6 +4581,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3655,6 +4609,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3678,6 +4637,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3701,6 +4665,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3724,6 +4693,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3747,6 +4721,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3770,6 +4749,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3793,6 +4777,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3816,6 +4805,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3839,6 +4833,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3862,6 +4861,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3885,6 +4889,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3905,18 +4914,45 @@
    "code": "JPN",
    "association": "Japan",
    "confed": "AFC",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "J1 League",
+     "tier": 1
+    },
+    {
+     "name": "J2 League",
+     "tier": 2
+    },
+    {
+     "name": "J3 League",
+     "tier": 3
+    },
+    {
+     "name": "Japan Football League",
+     "tier": 4
+    },
+    {
+     "name": "Shikoku Soccer League",
+     "tier": 5
+    }
+   ],
+   "real_clubs": 80,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 80,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 1600,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3931,6 +4967,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -3951,18 +4992,30 @@
    "code": "AUS",
    "association": "Australia",
    "confed": "AFC",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "A-League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 11,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 11,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 220,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
-   "regulation_status": "UNKNOWN",
-   "sources": [],
+   "regulation_status": "PARTIAL",
+   "sources": [
+    "source (no url recorded)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3974,18 +5027,41 @@
    "code": "KOR",
    "association": "Korea Republic",
    "confed": "AFC",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "K League 1",
+     "tier": 1
+    },
+    {
+     "name": "K League 2",
+     "tier": 2
+    },
+    {
+     "name": "K3 League",
+     "tier": 3
+    },
+    {
+     "name": "K4 League",
+     "tier": 4
+    }
+   ],
+   "real_clubs": 56,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 56,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 1120,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -3997,18 +5073,37 @@
    "code": "KSA",
    "association": "Saudi Arabia",
    "confed": "AFC",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Saudi Arabia Saudi Professional League",
+     "tier": 1
+    },
+    {
+     "name": "Saudi First Division League",
+     "tier": 2
+    },
+    {
+     "name": "Saudi The first Division",
+     "tier": 3
+    }
+   ],
+   "real_clubs": 47,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 47,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 940,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -4023,6 +5118,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4046,6 +5146,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4069,6 +5174,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4092,6 +5202,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4115,6 +5230,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4138,6 +5258,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4161,6 +5286,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4184,6 +5314,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4207,6 +5342,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4227,18 +5367,30 @@
    "code": "CHN",
    "association": "China PR",
    "confed": "AFC",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Super League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 16,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 320,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -4253,6 +5405,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4276,6 +5433,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4299,6 +5461,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4322,6 +5489,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4345,6 +5517,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4368,6 +5545,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4391,6 +5573,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4414,6 +5601,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4437,6 +5629,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4460,6 +5657,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4483,11 +5685,16 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
    "statistics": "none",
-   "regulation_status": "UNKNOWN",
+   "regulation_status": "PARTIAL",
    "sources": [],
    "data_date": null,
    "gaps": [
@@ -4506,6 +5713,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4529,6 +5741,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4552,6 +5769,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4575,6 +5797,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4598,6 +5825,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4621,6 +5853,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4644,6 +5881,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4667,6 +5909,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4690,6 +5937,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4713,6 +5965,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4736,6 +5993,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4759,6 +6021,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4782,6 +6049,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4805,6 +6077,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4828,6 +6105,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4851,6 +6133,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4874,6 +6161,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4897,6 +6189,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4920,6 +6217,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4943,6 +6245,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -4964,13 +6271,18 @@
    "association": "New Zealand",
    "confed": "OFC",
    "real_leagues": [],
-   "real_clubs": 0,
+   "real_clubs": 2,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 2,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 40,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
-   "regulation_status": "UNKNOWN",
+   "regulation_status": "PARTIAL",
    "sources": [],
    "data_date": null,
    "gaps": [
@@ -4978,7 +6290,7 @@
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
-    "regulation not audited"
+    "regulation partly audited"
    ],
    "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
   },
@@ -4989,6 +6301,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -5009,18 +6326,30 @@
    "code": "FIJ",
    "association": "Fiji",
    "confed": "OFC",
-   "real_leagues": [],
-   "real_clubs": 0,
+   "real_leagues": [
+    {
+     "name": "Fiji National Football League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 12,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 0,
-   "squads": "none",
+   "synthetic_players_in_real_clubs": 240,
+   "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
-   "sources": [],
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
    "data_date": null,
    "gaps": [
-    "no real league in the dataset",
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -5035,6 +6364,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -5058,6 +6392,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -5081,6 +6420,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -5104,6 +6448,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -5127,6 +6476,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -5150,6 +6504,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -5173,6 +6532,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",
@@ -5196,6 +6560,11 @@
    "real_leagues": [],
    "real_clubs": 0,
    "registry_clubs": 0,
+   "club_categories": {
+    "real club, real squad": 0,
+    "real club, synthetic squad": 0,
+    "real club, partly real squad": 0
+   },
    "real_players": 0,
    "synthetic_players_in_real_clubs": 0,
    "squads": "none",

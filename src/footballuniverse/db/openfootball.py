@@ -54,6 +54,16 @@ def norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
+_NOISE = {"fc", "afc", "cf", "sc", "ac", "as", "cd", "ud", "sd", "fk", "sk", "bk", "if", "ik", "club", "football", "futbol", "calcio", "sporting"}
+
+
+def core(name: str) -> str:
+    """Duplicate-detection key: normalised name without club-type affixes ("Wrexham AFC" == "Wrexham"). Used ONLY together with
+    the association (never across countries) - a name match alone never merges clubs of different associations."""
+    toks = [t for t in norm(name).split() if t not in _NOISE]
+    return " ".join(toks) or norm(name)
+
+
 def is_reserve(team: str) -> bool:
     return bool(_RESERVE.search(team.strip()))
 
@@ -383,7 +393,7 @@ def import_into_catalog(world, cat, root=None, registry_names: set | None = None
     have_tiers: dict = {}
     for aid, tier in cat.conn.execute("SELECT assoc_id, tier FROM competitions WHERE kind = 'league'"):
         have_tiers.setdefault(aid, set()).add(tier)
-    existing_clubs = {(aid, norm(nm)) for aid, nm in cat.conn.execute("SELECT assoc_id, name FROM clubs")}
+    existing_clubs = {(aid, core(nm)) for aid, nm in cat.conn.execute("SELECT assoc_id, name FROM clubs")}
     registry_names = registry_names or set()
     rng = world.rng.get("worldgen")
     today = world.calendar.today
@@ -419,9 +429,9 @@ def import_into_catalog(world, cat, root=None, registry_names: set | None = None
                 if is_reserve(team):
                     rep.reserve_teams_not_clubs += 1
                     continue
-                key = norm(team)
-                if key in registry_names:
-                    rep.registry_placed[key] = (code, tier)             # registered elsewhere (e.g. FC Vaduz, LIE): placed by the registry
+                key = core(team)
+                if norm(team) in registry_names:
+                    rep.registry_placed[norm(team)] = (code, tier)             # registered elsewhere (e.g. FC Vaduz, LIE): placed by the registry
                     continue
                 if (aid, key) in existing_clubs:
                     rep.matched_existing += 1

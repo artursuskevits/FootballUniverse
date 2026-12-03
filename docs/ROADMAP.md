@@ -48,3 +48,6 @@ Owner, Federation, World Simulator, Empire, Agent. **[УТВ]**
 
 ## Статус на 2026-12-02 (конец сессии)
 Сделано: нокаут-движок, континентальные турниры (синтетические форматы), сборные и ЧМ, регламенты v2 как данные, реестр клубов (Лихтенштейн), профили игроков, API/Browser для сборных. Ближайшее (подробно — `NEXT_SESSION.md`): мультисидовые длинные прогоны, аудит допущений, происхождение рыночных стоимостей, реальные форматы турниров, FM-атрибуты, расширение матч-симуляции, молодёжь, архив истории, страницы Browser.
+
+## 2026-12-03 — Global Database Expansion (first pass done)
+OpenFootball (CC0) and Wikidata (CC0) importers, cross-pyramid registration, real-mode world 832 -> 1,747 clubs and 53 -> 113 leagues, squad completeness categories in API/UI. Open: large national tables, martj42 international results, history in the Browser, Docker Football Data Service (cache-first, no restriction bypass).

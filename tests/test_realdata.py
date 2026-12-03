@@ -42,7 +42,7 @@ def test_real_catalog_is_consistent_and_labelled(real_world):
     assert rep["persons_real"] > 20000 and rep["import"]["leagues"] >= 50
     origins = {r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons")}
     # real players + labelled synthetic parts only: managers, squad top-ups for incomplete scraped squads, registry-club squads
-    assert origins == {realdata.SOURCE, "synthetic:manager", "synthetic:squad-topup", "synthetic:registry-squad", "synthetic:openfootball-club-squad"}
+    assert origins == {realdata.SOURCE, "synthetic:manager", "synthetic:squad-topup", "synthetic:registry-squad", "synthetic:openfootball-club-squad", "synthetic:wikidata-club-squad"}
     assert cat.scalar("SELECT COUNT(*) FROM external_refs WHERE provider='transfermarkt' AND entity_type='person'") == rep["persons_real"]
     assert cat.scalar("SELECT COUNT(*) FROM citizenships") > rep["persons_real"] * 0.9
     ab = w.tables["persons"].col("ability")
@@ -53,7 +53,7 @@ def test_real_clubs_are_in_the_simulation_with_valid_squads(real_world):
     w, cat, rep = real_world
     cl, pt = w.tables["clubs"], w.tables["persons"]
     n_reg = sum(1 for c in rep["club_registry_coverage"] if c["status"] != "present_in_data")   # registry clubs absent from the dataset (Liechtenstein)
-    assert (cl.col("origin") == 1).all() and cl.n == rep["import"]["clubs"] + n_reg + (rep["openfootball"]["clubs"] if rep.get("openfootball") else 0)
+    assert (cl.col("origin") == 1).all() and cl.n == rep["import"]["clubs"] + n_reg + (rep["openfootball"]["clubs"] if rep.get("openfootball") else 0) + (rep["wikidata"]["clubs"] if rep.get("wikidata") else 0)
     sim = Simulation(w)
     sim.run_days(380)
     assert check_invariants(w) == [] and check_competition_consistency(w) == []
@@ -69,7 +69,13 @@ def test_hybrid_has_all_associations_and_no_synthetic_clone_of_a_real_club():
     real = {(a, n) for a, n, o in zip(cl.col("assoc_id").tolist(), cl.str_cols["name"], cl.col("origin").tolist()) if o == 1}
     syn = {(a, n) for a, n, o in zip(cl.col("assoc_id").tolist(), cl.str_cols["name"], cl.col("origin").tolist()) if o == 0}
     assert not (real & syn)
-    assert {a for a, _ in real}.isdisjoint({a for a, _ in syn})          # real countries are not padded with synthetic clubs
+    # real countries are not padded with synthetic clubs; the exception is an association whose only real clubs play in a
+    # FOREIGN pyramid (cross-pyramid registration: Canadian/NZ clubs in MLS/A-League) - its domestic league is still synthetic
+    from footballuniverse import regulations
+    at = w.tables["assocs"]
+    code = {int(at.id[i]): at.str_cols["code"][i] for i in range(at.n)}
+    foreign_only = {a for a in {a for a, _ in real} if code[a] in {x[0] for x in regulations.registered_cross_pyramid(regulations.load())}}
+    assert ({a for a, _ in real} & {a for a, _ in syn}) <= foreign_only
     assert cat.integrity_check() == []
 
 
