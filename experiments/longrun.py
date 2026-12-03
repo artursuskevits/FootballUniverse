@@ -49,6 +49,18 @@ def metrics(w) -> dict:
         if len(s) >= 5:
             _, cnt = np.unique(sr.cols["club_id"][s], return_counts=True)
             share.append(cnt.max() / len(s)); distinct.append(len(cnt) / len(s))
+    # WINDOWED metrics (the cumulative ones above mechanically fall as history grows: distinct/len(s) <= pool/len(s)).
+    # Last 10 completed seasons per top league: distinct champions, share of the most successful club, year-over-year repeat rate.
+    wd, wsh, rep = [], [], []
+    for c in top.tolist():
+        s = np.nonzero((sr.col("comp_id") == c) & (sr.col("pos") == 1))[0]
+        if len(s) < 10:
+            continue
+        s = s[np.argsort(sr.cols["season"][s], kind="stable")]
+        champs = sr.cols["club_id"][s][-10:]
+        _, cnt = np.unique(champs, return_counts=True)
+        wd.append(len(cnt) / 10); wsh.append(cnt.max() / 10)
+        rep.append(float((champs[1:] == champs[:-1]).mean()))
     elo = nt.col("elo")
     return {"matches_played": int(len(played)), "league_goals_per_match": round(float(goals.mean()), 3),
             "league_goals_std": round(float(goals.std()), 3), "home_win_share": round(float((mt.col("hg")[lg] > mt.col("ag")[lg]).mean()), 3),
@@ -57,6 +69,9 @@ def metrics(w) -> dict:
             "age_p95": float(np.percentile(ages, 95)),
             "title_share_of_top_club_mean": round(float(np.mean(share)), 3) if share else None,
             "distinct_champions_per_season_mean": round(float(np.mean(distinct)), 3) if distinct else None,
+            "window10_distinct_champions_per_season": round(float(np.mean(wd)), 3) if wd else None,
+            "window10_top_club_title_share": round(float(np.mean(wsh)), 3) if wsh else None,
+            "window10_champion_repeat_rate": round(float(np.mean(rep)), 3) if rep else None,
             "elo_min": round(float(elo.min())), "elo_max": round(float(elo.max())), "elo_std": round(float(elo.std()), 1),
             "persons_total": int(pt.n), "matches_rows": int(mt.n), "pstats_rows": int(w.tables["pstats"].n)}
 

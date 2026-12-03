@@ -51,6 +51,9 @@ class LegacyPlayer:
     contract_end: int
     raw: bool = False             # enriched from raw cache
     profile: bool = False         # enriched from an individual player profile (raw/tmapi_alpha)
+    mv_source: str = ""           # provenance of market_value: 'raw:<cache date>' / 'profile:<determined>' / '' = unknown (NOT real)
+    mv_computed: float = 0.0      # the legacy engine's own computed value (rebalanced/capped): kept for audit, never used as real
+    contract_source: str = ""     # 'raw' / 'profile' / '' = unknown (the legacy engine filled random 2026-2030 years)
 
 
 @dataclass
@@ -132,6 +135,14 @@ def load_legacy(legacy_dir=None) -> LegacyData:
     rep["unique_players"] = len(out)
     rep["import_csv"] = "data/import/players_source.csv (wsc_* sample rows) is not real data and is not imported"
     rep["profiles"] = apply_profiles(out, d)
+    n = len(out)
+    rep["provenance_audit"] = {
+        "market_value_real": sum(1 for x in out if x.mv_source), "market_value_unknown": sum(1 for x in out if not x.mv_source),
+        "market_value_computed_by_legacy_engine_not_used": sum(1 for x in out if x.mv_computed),
+        "contract_real": sum(1 for x in out if x.contract_source), "contract_unknown_legacy_random": sum(1 for x in out if not x.contract_source),
+        "players": n,
+        "computed_by_legacy_engine_not_real": ["attributes (technical/physical/mental)", "potential and hidden traits", "wage", "release clause",
+                                               "player reputation", "club finances", "club reputation", "transfer policy", "market value rebalancing"]}
     return LegacyData(leagues, clubs, out, rep)
 
 
@@ -141,7 +152,7 @@ def apply_profiles(players: list, d: Path) -> dict:
     file wins (provenance: file mtime). Values already present from the raw club cache are kept and conflicts are counted."""
     base = d / "raw" / "tmapi_alpha"
     rep = {"files": 0, "matched": 0, "unmatched_ids": 0, "birth_upgraded": 0, "birth_conflicts": 0, "second_nationality_added": 0,
-           "foot_filled": 0, "height_filled": 0, "contract_filled": 0, "unreadable": 0}
+           "foot_filled": 0, "height_filled": 0, "contract_filled": 0, "market_value_filled": 0, "unreadable": 0}
     if not base.is_dir():
         return rep
     try:
@@ -195,7 +206,13 @@ def apply_profiles(players: list, d: Path) -> dict:
         cu = str(attrs.get("contractUntil") or "")[:4]
         if cu.isdigit() and not p.contract_end:
             p.contract_end = int(cu)
+            p.contract_source = "profile"
             rep["contract_filled"] += 1
+        cur = ((x.get("marketValueDetails") or {}).get("current") or {})
+        if not p.market_value and cur.get("currency") == "EUR" and float(cur.get("value") or 0) > 0:
+            p.market_value = float(cur["value"])
+            p.mv_source = "profile:" + str(cur.get("determined") or "unknown-date")
+            rep["market_value_filled"] = rep.get("market_value_filled", 0) + 1
     return rep
 
 
@@ -212,18 +229,19 @@ def _merge(tid: str, g: dict | None, r: dict | None, club_slug: str) -> LegacyPl
     if dob and re.match(r"^\d{4}-\d{2}-\d{2}$", dob):
         y, m, dd = (int(x) for x in dob.split("-"))
         birth = (y, m, dd)
-    mv = float((g or {}).get("market_value") or (r or {}).get("marketValue") or 0)
-    ce = 0
-    if g and g.get("contract", {}).get("end_year"):
-        ce = int(g["contract"]["end_year"])
-    elif r and r.get("contract"):
-        ce = int(str(r["contract"])[:4]) if str(r["contract"])[:4].isdigit() else 0
+    # PROVENANCE: the legacy generator rewrote market values (median 2.5x the Transfermarkt value, capped by its own rules) and
+    # filled missing contract years with random 2026-2030. Only values present in the raw cache / profiles are treated as real.
+    mv = float((r or {}).get("marketValue") or 0)
+    ce, ce_src = 0, ""
+    if r and str(r.get("contract") or "")[:4].isdigit():
+        ce, ce_src = int(str(r["contract"])[:4]), "raw"
     return LegacyPlayer(tid, name, pos, pos_detail, club_slug, nats, birth, int((g or r).get("age") or 0),
-                        int((r or {}).get("height") or 0), (r or {}).get("foot") or "", mv, ce, raw=r is not None)
+                        int((r or {}).get("height") or 0), (r or {}).get("foot") or "", mv, ce, raw=r is not None,
+                        mv_source="raw:2026-05" if mv else "", mv_computed=float((g or {}).get("market_value") or 0), contract_source=ce_src)
 
 
 # ---------------------------------------------------------------------------------------------------- estimates
-def estimate_ability(market_value: float, age: int, league_strength: float) -> int:
+def estimate_ability(market_value: float, age: int, league_strength: float, jitter: float = 0.0) -> int:
     """Estimated current ability on the 10..195 internal scale. Documented placeholder: market value on a log scale,
     blended with competition strength when the value is unknown. Replaced by statistics-based derivation later."""
     prior = 30 + 1.3 * league_strength
@@ -231,7 +249,7 @@ def estimate_ability(market_value: float, age: int, league_strength: float) -> i
         mv = 40 + 35 * np.log10(max(market_value, 1e4) / 1e4)
         ab = 0.85 * mv + 0.15 * prior
     else:
-        ab = prior - 10
+        ab = prior - 10 + jitter          # unknown value: league prior + deterministic per-player noise (an estimate, labelled)
     return int(np.clip(round(ab), 15, 190))
 
 
@@ -364,7 +382,7 @@ def import_real(world, cat, legacy: LegacyData, min_squad: int = 11, managers: b
             seen_key[key] = (p.tm_id, pid)
             persons.append((pid, p.name, birth, nat_ids[0] if nat_ids else None, "player", p.position or "MID", k, SOURCE))
             age = max(15, today_year - (p.birth[0] if p.birth else today_year - (p.age or 25)))
-            ab = estimate_ability(p.market_value, age, strength)
+            ab = estimate_ability(p.market_value, age, strength, 0.0 if p.market_value else float(np.random.default_rng(int(p.tm_id) if p.tm_id.isdigit() else 0).normal(0, 8)))
             extra.append((pid, p.market_value or None, p.contract_end or None, p.height or None, p.foot or None,
                           p.position_detail or None, est, ab, estimate_potential(ab, age),
                           "market value (log) blended with competition strength; no match statistics"))
@@ -374,7 +392,11 @@ def import_real(world, cat, legacy: LegacyData, min_squad: int = 11, managers: b
             prov.append((pid, "*", SOURCE, stamp, LICENSE, 0.8, "tm_" + p.tm_id))
             prov.append((pid, "name", SOURCE, stamp, LICENSE, 0.95, ""))
             prov.append((pid, "birth_day", SOURCE, stamp, LICENSE, 0.4 if est else 0.95, "estimated from age" if est else "dateOfBirth"))
-            prov.append((pid, "ability", "estimate:market-value", stamp, "derived", 0.35, "not a statistic-based rating"))
+            prov.append((pid, "ability", "estimate:market-value" if p.market_value else "estimate:league-prior", stamp, "derived", 0.35 if p.market_value else 0.15, "not a statistic-based rating"))
+            if p.market_value:
+                prov.append((pid, "market_value", "transfermarkt:" + p.mv_source, stamp, LICENSE, 0.85, "real provider value; the legacy engine's rebalanced value is NOT used"))
+            if p.contract_source:
+                prov.append((pid, "contract_end", "transfermarkt:" + p.contract_source, stamp, LICENSE, 0.85, ""))
         n_real = len(persons) - p0
         if n_real < min_squad:
             # a real club whose scraped squad is incomplete stays in its league; the gap is filled with labelled synthetic players

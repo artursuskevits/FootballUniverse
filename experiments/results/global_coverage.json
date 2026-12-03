@@ -1,0 +1,5216 @@
+{
+ "mode": "real",
+ "legacy_report": {
+  "generated_rows": 22310,
+  "fillers_skipped": 44,
+  "duplicate_ids_skipped": 0,
+  "raw_files": 482,
+  "raw_rows": 13248,
+  "raw_unique_players": 10785,
+  "raw_players_listed_in_several_files": 2463,
+  "raw_only_added": 0,
+  "raw_only_left_out_no_club": 194,
+  "unique_players": 22266,
+  "import_csv": "data/import/players_source.csv (wsc_* sample rows) is not real data and is not imported",
+  "profiles": {
+   "files": 11564,
+   "matched": 11564,
+   "unmatched_ids": 0,
+   "birth_upgraded": 11541,
+   "birth_conflicts": 0,
+   "second_nationality_added": 2194,
+   "foot_filled": 9803,
+   "height_filled": 9609,
+   "contract_filled": 0,
+   "unreadable": 0
+  }
+ },
+ "associations": [
+  {
+   "code": "ESP",
+   "association": "Spain",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "LaLiga",
+     "tier": 1
+    },
+    {
+     "name": "LaLiga 2",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 42,
+   "registry_clubs": 0,
+   "real_players": 1103,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "FRA",
+   "association": "France",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Ligue 1",
+     "tier": 1
+    },
+    {
+     "name": "Ligue 2",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 36,
+   "registry_clubs": 0,
+   "real_players": 957,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "ENG",
+   "association": "England",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Premier League",
+     "tier": 1
+    },
+    {
+     "name": "Championship",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 44,
+   "registry_clubs": 0,
+   "real_players": 1214,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "POR",
+   "association": "Portugal",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Primeira Liga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
+   "registry_clubs": 0,
+   "real_players": 486,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "BEL",
+   "association": "Belgium",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Belgian Pro League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 452,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "NED",
+   "association": "Netherlands",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Eredivisie",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
+   "registry_clubs": 0,
+   "real_players": 498,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "GER",
+   "association": "Germany",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Bundesliga",
+     "tier": 1
+    },
+    {
+     "name": "2. Bundesliga",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 36,
+   "registry_clubs": 0,
+   "real_players": 1048,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "SUI",
+   "association": "Switzerland",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Swiss Super League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 344,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "ITA",
+   "association": "Italy",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Serie A",
+     "tier": 1
+    },
+    {
+     "name": "Serie B",
+     "tier": 2
+    }
+   ],
+   "real_clubs": 40,
+   "registry_clubs": 0,
+   "real_players": 1112,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "CRO",
+   "association": "Croatia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "SuperSport HNL",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 300,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "NOR",
+   "association": "Norway",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Eliteserien",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 416,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "DEN",
+   "association": "Denmark",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Danish Superliga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 323,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "AUT",
+   "association": "Austria",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Austrian Bundesliga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 345,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "TUR",
+   "association": "Türkiye",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Super Lig",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
+   "registry_clubs": 0,
+   "real_players": 515,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "SWE",
+   "association": "Sweden",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Allsvenskan",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 426,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "RUS",
+   "association": "Russia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Russian Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 449,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "UKR",
+   "association": "Ukraine",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Ukrainian Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 421,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "HUN",
+   "association": "Hungary",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Nemzeti Bajnoksag I",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 357,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "POL",
+   "association": "Poland",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Polish Ekstraklasa",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 18,
+   "registry_clubs": 0,
+   "real_players": 518,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "GRE",
+   "association": "Greece",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Greek Super League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 14,
+   "registry_clubs": 0,
+   "real_players": 437,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "WAL",
+   "association": "Wales",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Cymru Premier",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 259,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "SCO",
+   "association": "Scotland",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Scottish Premiership",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 324,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "SRB",
+   "association": "Serbia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Serbian SuperLiga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 456,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "SVK",
+   "association": "Slovakia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Slovak Nike Liga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 329,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "SVN",
+   "association": "Slovenia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Slovenian PrvaLiga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 259,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "CZE",
+   "association": "Czechia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Czech First League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 466,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "IRL",
+   "association": "Republic of Ireland",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "League of Ireland Premier Division",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 312,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "BIH",
+   "association": "Bosnia and Herzegovina",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Premier League of Bosnia",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 295,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "ROU",
+   "association": "Romania",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Romanian SuperLiga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 464,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "NIR",
+   "association": "Northern Ireland",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "NIFL Premiership",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 311,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "ALB",
+   "association": "Albania",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Kategoria Superiore",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 268,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "ISL",
+   "association": "Iceland",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Besta deild karla",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 285,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "MKD",
+   "association": "North Macedonia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Macedonian First League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 291,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "GEO",
+   "association": "Georgia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Erovnuli Liga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 257,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "FIN",
+   "association": "Finland",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Veikkausliiga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 311,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "ISR",
+   "association": "Israel",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Israeli Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 14,
+   "registry_clubs": 0,
+   "real_players": 375,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "MNE",
+   "association": "Montenegro",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Montenegrin First League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 250,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "KOS",
+   "association": "Kosovo",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Kosovo Superleague",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 277,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "BUL",
+   "association": "Bulgaria",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Bulgarian First League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 402,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "BLR",
+   "association": "Belarus",
+   "confed": "UEFA",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "LUX",
+   "association": "Luxembourg",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Luxembourg National Division",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 438,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "ARM",
+   "association": "Armenia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Armenian Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 264,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "EST",
+   "association": "Estonia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Meistriliiga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 260,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "KAZ",
+   "association": "Kazakhstan",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Kazakhstan Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 378,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "FRO",
+   "association": "Faroe Islands",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Faroe Islands Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 298,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "AZE",
+   "association": "Azerbaijan",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Azerbaijan Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 306,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "CYP",
+   "association": "Cyprus",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Cypriot First Division",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 14,
+   "registry_clubs": 0,
+   "real_players": 397,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "LVA",
+   "association": "Latvia",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Latvian Virsliga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 270,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "LTU",
+   "association": "Lithuania",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "A Lyga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 248,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "MDA",
+   "association": "Moldova",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Moldovan Super Liga",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 11,
+   "registry_clubs": 0,
+   "real_players": 208,
+   "synthetic_players_in_real_clubs": 22,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "MLT",
+   "association": "Malta",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Maltese Premier League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 14,
+   "registry_clubs": 0,
+   "real_players": 348,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "AND",
+   "association": "Andorra",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Primera Divisio",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 10,
+   "registry_clubs": 0,
+   "real_players": 238,
+   "synthetic_players_in_real_clubs": 8,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "GIB",
+   "association": "Gibraltar",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Gibraltar Football League",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 12,
+   "registry_clubs": 0,
+   "real_players": 316,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "LIE",
+   "association": "Liechtenstein",
+   "confed": "UEFA",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 7,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 140,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "PARTIAL",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "SMR",
+   "association": "San Marino",
+   "confed": "UEFA",
+   "real_leagues": [
+    {
+     "name": "Campionato Sammarinese",
+     "tier": 1
+    }
+   ],
+   "real_clubs": 16,
+   "registry_clubs": 0,
+   "real_players": 385,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "real (partly incomplete)",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [
+    "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
+   ],
+   "data_date": "2026-05 (raw cache updatedAt)",
+   "gaps": [
+    "only one division available (lower tiers missing)",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
+  },
+  {
+   "code": "ARG",
+   "association": "Argentina",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BRA",
+   "association": "Brazil",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "COL",
+   "association": "Colombia",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "URU",
+   "association": "Uruguay",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ECU",
+   "association": "Ecuador",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PAR",
+   "association": "Paraguay",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "VEN",
+   "association": "Venezuela",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CHI",
+   "association": "Chile",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PER",
+   "association": "Peru",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BOL",
+   "association": "Bolivia",
+   "confed": "CONMEBOL",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MEX",
+   "association": "Mexico",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "USA",
+   "association": "USA",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CAN",
+   "association": "Canada",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PAN",
+   "association": "Panama",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CRC",
+   "association": "Costa Rica",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "JAM",
+   "association": "Jamaica",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "HON",
+   "association": "Honduras",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CUW",
+   "association": "Curaçao",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "HAI",
+   "association": "Haiti",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GUA",
+   "association": "Guatemala",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SLV",
+   "association": "El Salvador",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TRI",
+   "association": "Trinidad and Tobago",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SUR",
+   "association": "Suriname",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "NCA",
+   "association": "Nicaragua",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "DOM",
+   "association": "Dominican Republic",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GUY",
+   "association": "Guyana",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SKN",
+   "association": "St. Kitts and Nevis",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PUR",
+   "association": "Puerto Rico",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CUB",
+   "association": "Cuba",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "LCA",
+   "association": "St. Lucia",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ATG",
+   "association": "Antigua and Barbuda",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "VIN",
+   "association": "St. Vincent / Grenadines",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GRN",
+   "association": "Grenada",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BER",
+   "association": "Bermuda",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BRB",
+   "association": "Barbados",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MSR",
+   "association": "Montserrat",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BLZ",
+   "association": "Belize",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ARU",
+   "association": "Aruba",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "DMA",
+   "association": "Dominica",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CAY",
+   "association": "Cayman Islands",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TCA",
+   "association": "Turks and Caicos Islands",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "VIR",
+   "association": "US Virgin Islands",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BAH",
+   "association": "Bahamas",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "VGB",
+   "association": "British Virgin Islands",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "AIA",
+   "association": "Anguilla",
+   "confed": "CONCACAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MAR",
+   "association": "Morocco",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SEN",
+   "association": "Senegal",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "EGY",
+   "association": "Egypt",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CIV",
+   "association": "Côte d'Ivoire",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "NGA",
+   "association": "Nigeria",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ALG",
+   "association": "Algeria",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "COD",
+   "association": "Congo DR",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CMR",
+   "association": "Cameroon",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MLI",
+   "association": "Mali",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "RSA",
+   "association": "South Africa",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BFA",
+   "association": "Burkina Faso",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TUN",
+   "association": "Tunisia",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GHA",
+   "association": "Ghana",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CPV",
+   "association": "Cabo Verde",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GUI",
+   "association": "Guinea",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ANG",
+   "association": "Angola",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BEN",
+   "association": "Benin",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GAB",
+   "association": "Gabon",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "UGA",
+   "association": "Uganda",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ZAM",
+   "association": "Zambia",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MOZ",
+   "association": "Mozambique",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "COM",
+   "association": "Comoros",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "LBY",
+   "association": "Libya",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GAM",
+   "association": "The Gambia",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "EQG",
+   "association": "Equatorial Guinea",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MAD",
+   "association": "Madagascar",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TAN",
+   "association": "Tanzania",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TOG",
+   "association": "Togo",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "NIG",
+   "association": "Niger",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "KEN",
+   "association": "Kenya",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MTN",
+   "association": "Mauritania",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GNB",
+   "association": "Guinea-Bissau",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SDN",
+   "association": "Sudan",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "RWA",
+   "association": "Rwanda",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ZIM",
+   "association": "Zimbabwe",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "NAM",
+   "association": "Namibia",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MWI",
+   "association": "Malawi",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SLE",
+   "association": "Sierra Leone",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CGO",
+   "association": "Congo",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BDI",
+   "association": "Burundi",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BOT",
+   "association": "Botswana",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "LBR",
+   "association": "Liberia",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ETH",
+   "association": "Ethiopia",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "LES",
+   "association": "Lesotho",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CTA",
+   "association": "Central African Republic",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SWZ",
+   "association": "Eswatini",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SSD",
+   "association": "South Sudan",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MRI",
+   "association": "Mauritius",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CHA",
+   "association": "Chad",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ERI",
+   "association": "Eritrea",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "STP",
+   "association": "São Tomé and Príncipe",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "DJI",
+   "association": "Djibouti",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SOM",
+   "association": "Somalia",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SEY",
+   "association": "Seychelles",
+   "confed": "CAF",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "JPN",
+   "association": "Japan",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "IRN",
+   "association": "IR Iran",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "AUS",
+   "association": "Australia",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "KOR",
+   "association": "Korea Republic",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "KSA",
+   "association": "Saudi Arabia",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "UZB",
+   "association": "Uzbekistan",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "QAT",
+   "association": "Qatar",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "IRQ",
+   "association": "Iraq",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "UAE",
+   "association": "United Arab Emirates",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "JOR",
+   "association": "Jordan",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "OMA",
+   "association": "Oman",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SYR",
+   "association": "Syria",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "THA",
+   "association": "Thailand",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PLE",
+   "association": "Palestine",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CHN",
+   "association": "China PR",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BHR",
+   "association": "Bahrain",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "VIE",
+   "association": "Vietnam",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TJK",
+   "association": "Tajikistan",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "KGZ",
+   "association": "Kyrgyz Republic",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "LBN",
+   "association": "Lebanon",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "IDN",
+   "association": "Indonesia",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PRK",
+   "association": "DPR Korea",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MAS",
+   "association": "Malaysia",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "KUW",
+   "association": "Kuwait",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PHI",
+   "association": "Philippines",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "IND",
+   "association": "India",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation partly audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TKM",
+   "association": "Turkmenistan",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "YEM",
+   "association": "Yemen",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SGP",
+   "association": "Singapore",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "HKG",
+   "association": "Hong Kong",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MYA",
+   "association": "Myanmar",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "AFG",
+   "association": "Afghanistan",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MDV",
+   "association": "Maldives",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "CAM",
+   "association": "Cambodia",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TPE",
+   "association": "Chinese Taipei",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "NEP",
+   "association": "Nepal",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BAN",
+   "association": "Bangladesh",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SRI",
+   "association": "Sri Lanka",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "LAO",
+   "association": "Laos",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MNG",
+   "association": "Mongolia",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BHU",
+   "association": "Bhutan",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "MAC",
+   "association": "Macau, China",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "BRU",
+   "association": "Brunei",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PAK",
+   "association": "Pakistan",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TLS",
+   "association": "Timor-Leste",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "GUM",
+   "association": "Guam",
+   "confed": "AFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "NZL",
+   "association": "New Zealand",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SOL",
+   "association": "Solomon Islands",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "FIJ",
+   "association": "Fiji",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "NCL",
+   "association": "New Caledonia",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TAH",
+   "association": "Tahiti",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "VAN",
+   "association": "Vanuatu",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "PNG",
+   "association": "Papua New Guinea",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "COK",
+   "association": "Cook Islands",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "SAM",
+   "association": "Samoa",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "ASA",
+   "association": "American Samoa",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  },
+  {
+   "code": "TGA",
+   "association": "Tonga",
+   "confed": "OFC",
+   "real_leagues": [],
+   "real_clubs": 0,
+   "registry_clubs": 0,
+   "real_players": 0,
+   "synthetic_players_in_real_clubs": 0,
+   "squads": "none",
+   "statistics": "none",
+   "regulation_status": "UNKNOWN",
+   "sources": [],
+   "data_date": null,
+   "gaps": [
+    "no real league in the dataset",
+    "no real players",
+    "no season statistics in the dataset",
+    "no national cup/format data",
+    "regulation not audited"
+   ],
+   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+  }
+ ]
+}

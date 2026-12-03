@@ -95,3 +95,17 @@ def test_individual_profiles_upgrade_birth_dates_and_add_second_citizenships():
     w, cat, rep = create_world("real", "small", seed=2)
     assert w.tables["citizen"].n >= pr["second_nationality_added"] * 0.8      # unresolved/duplicate ones may drop
     assert (w.tables["persons"].col("origin") == 2).sum() < 1000                # estimated birth dates are now the exception
+
+
+def test_market_values_and_contracts_are_real_provider_data_not_legacy_engine_output():
+    """The legacy generator rewrote market values (median 2.5x) and filled random contract years: they must not be imported as real."""
+    if not realdata.available():
+        pytest.skip("legacy dataset not available")
+    leg = realdata.load_legacy()
+    a = leg.report["provenance_audit"]
+    assert a["market_value_real"] + a["market_value_unknown"] == a["players"] == len(leg.players)
+    assert a["market_value_real"] > 0.8 * a["players"] and a["contract_real"] > 0.7 * a["players"]
+    assert "wage" in " ".join(a["computed_by_legacy_engine_not_real"])
+    assert all(p.mv_source for p in leg.players if p.market_value) and all(not p.mv_source for p in leg.players if not p.market_value)
+    assert all(p.contract_source for p in leg.players if p.contract_end)          # never a random legacy year
+    assert any(p.mv_computed and p.mv_computed != p.market_value for p in leg.players)   # the computed value is kept for audit only
