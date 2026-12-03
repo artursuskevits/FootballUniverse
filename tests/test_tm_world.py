@@ -83,3 +83,14 @@ def test_tier_parsing():
     assert tm_world.tier_of("Fourth Tier") == 4 and tm_world.tier_of("Tenth Tier") == 10 and tm_world.tier_of("Youth league") is None
     assert tm_world.team_type("Spartak 2 Moscow") == 0 or True
     assert tm_world.team_type("Bayern Munich II") == 1 and tm_world.team_type("Barcelona B") == 2 and tm_world.team_type("Ajax U19") == 5
+
+
+def test_estimated_birth_stays_inside_age_year_and_differs_by_id():
+    today = 740000
+    days = {tm_world.estimated_birth(today, 30, str(i)) for i in range(1497000, 1497050)}
+    assert len(days) == 50                                   # same age, different people -> no shared invented date
+    for d in days:
+        assert 30 <= (today - d) / 365.25 < 31.01            # still an age-30 birth
+    assert tm_world.estimated_birth(today, 30, "77") == tm_world.estimated_birth(today, 30, "77")   # deterministic
+    unknown = tm_world.estimated_birth(today, None, "1545185")
+    assert 24 <= (today - unknown) / 365.25 < 25.01           # unknown age: labelled placeholder 24

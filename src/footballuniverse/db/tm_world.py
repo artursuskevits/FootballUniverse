@@ -132,6 +132,19 @@ class Report(dict):
     pass
 
 
+_BIRTH_NOTE = {0: "dateOfBirth", 1: "ESTIMATED from age (day inside the age year chosen from the id)",
+               2: "UNKNOWN: no date and no age in the source; placeholder age 24 (day chosen from the id)"}
+
+
+def estimated_birth(today: int, age, ext_id: str) -> int:
+    """Birth day for a player without a date of birth. Age N means a birth inside the year (today-(N+1)y, today-Ny]; the day
+    inside that window comes from the provider id, so different people of the same age do not share one invented date
+    (which would look like a same name + birth duplicate). Unknown age uses the placeholder 24 and is labelled as unknown."""
+    n = int(age) if isinstance(age, int) else 24
+    h = int(ext_id) if str(ext_id).isdigit() else sum(map(ord, str(ext_id)))
+    return int(today - (n + 1) * 365.25) + 1 + h % 365
+
+
 def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None = None) -> dict:
     from ..calendar import ymd_to_day
     from ..ids import Kind
@@ -244,8 +257,8 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
             if re.match(r"^\d{4}-\d{2}-\d{2}", dob):
                 birth = ymd_to_day(int(dob[:4]), int(dob[5:7]), int(dob[8:10]))
             else:
-                age = p.get("age") if isinstance(p.get("age"), int) else 24
-                birth, est = int(today - (age + 0.5) * 365.25), 1
+                age_known = isinstance(p.get("age"), int)
+                birth, est = estimated_birth(today, p.get("age") if age_known else None, pid_ext), (1 if age_known else 2)
             if not est and (core(p.get("name") or ""), birth) in name_birth:
                 rep["players_same_name_and_birth_skipped"].append((pid_ext, p.get("name"), dob, tm))
                 continue
@@ -265,7 +278,7 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
             contract = p.get("contract") or ""
             persons.append((pid, p.get("name") or "?", birth, nats[0] if nats else aid, "player", pos, club_id, f"{SOURCE}:{stamp}"))
             extras.append((pid, mv, int(contract[:4]) if re.match(r"^\d{4}", contract) else None, p.get("height") if isinstance(p.get("height"), int) else None,
-                           p.get("foot") or None, pos_detail or None, est, ab, estimate_potential(ab, agey),
+                           p.get("foot") or None, pos_detail or None, min(est, 1), ab, estimate_potential(ab, agey),
                            "transfermarkt squad: ability ESTIMATED (market value if given, else division strength); no match statistics"))
             for r, a in enumerate(nats):
                 cits.append((pid, a, r))
@@ -274,7 +287,7 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
             name_birth.add((core(p.get("name") or ""), birth))
             facts = "; ".join(f"{k} {p[k]}" for k in ("joinedOn", "signedFrom", "contract") if p.get(k))
             prov.append((pid, "*", f"{SOURCE}:clubs/{tm}/players#{pid_ext}", stamp, LICENCE, 0.85 if not est else 0.6,
-                         f"{ATTRIBUTION}; {facts or 'no contract facts'}; birth {'ESTIMATED from age' if est else 'dateOfBirth'}; "
+                         f"{ATTRIBUTION}; {facts or 'no contract facts'}; birth {_BIRTH_NOTE[est]}; "
                          f"{'market value as listed (not a transfer fee)' if mv else 'no market value in this answer'}; ability ESTIMATED"))
         n_real = len(persons) - n0
         if 0 < n_real < min_real:
