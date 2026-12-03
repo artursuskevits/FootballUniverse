@@ -343,7 +343,8 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
                 "complete_list": L["complete"]}
         rep["leagues"][lid] = info
         if aid is None:
-            info["status"] = "unplaced: country not mapped to an association"
+            info["status"] = (f"unplaced: country '{L['country']}' not mapped to an association" if L.get("country") else
+                              "unplaced: no single country (international / confederation competition or country unknown)")
             rep["unplaced"].append((lid, L["name"], info["status"]))
             continue
         for c in sorted(L["members"]):
