@@ -94,3 +94,18 @@ def test_estimated_birth_stays_inside_age_year_and_differs_by_id():
     assert tm_world.estimated_birth(today, 30, "77") == tm_world.estimated_birth(today, 30, "77")   # deterministic
     unknown = tm_world.estimated_birth(today, None, "1545185")
     assert 24 <= (today - unknown) / 365.25 < 25.01           # unknown age: labelled placeholder 24
+
+
+def test_created_club_never_name_matched_to_a_second_tm_id(world_and_snapshot, tmp_path, monkeypatch):
+    """Ourense CF (created from its own TM id) and UD Ourense (another TM id, same normalised name): one ref per club."""
+    w, cat, aid, tier, snap = world_and_snapshot
+    aname = cat.conn.execute("SELECT name FROM associations WHERE id=?", (aid,)).fetchone()[0]
+    live = tmp_path / "live"
+    (live / "competitions__ZED1__clubs__season_id-2025.json").write_text(json.dumps(
+        {"id": "ZED1", "name": "Zed League", "seasonId": "2025", "clubs": [{"id": "51", "name": "Lonely FC"}]}))
+    (live / "clubs__51__profile.json").write_text(json.dumps({"name": "Lonely FC", "league": {"id": "ZED1", "name": "Zed League",
+                                                  "countryName": aname, "tier": f"{ORD[tier]} Tier"}}))
+    tm_world.make_snapshot("test2")
+    rep = tm_world.import_into_catalog(w, cat, tm_world.Layer.pinned(), EMPTY_CW)
+    assert cat.integrity_check() == []
+    assert not any(c == "51" for c, _, _ in rep["clubs_matched_by_name_association"])

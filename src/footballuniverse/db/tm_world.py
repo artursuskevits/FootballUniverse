@@ -317,6 +317,7 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
             wd_club[next(iter(qs))] = k
         prov.append((k, "*", f"{SOURCE}:clubs/{tm}", stamp, LICENCE, 0.85, f"{ATTRIBUTION}; {why}; reputation = labelled spread, not a rating"))
         tm_club[tm] = k
+        has_tm.add(k)                                          # a club linked to one TM id is never name-matched to another
         new_club_of[tm] = k
         real = add_players(k, aid, tm, st, MIN_REAL)
         if real:
