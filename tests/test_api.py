@@ -47,7 +47,7 @@ def test_full_navigation_confederation_to_player(client):
     assocs = client.get("/api/associations", params={"confed": uefa["id"], "size": 100}).json()
     assert assocs["total"] == 55
     a = client.get(f"/api/associations/{assocs['rows'][0]['id']}").json()
-    assert a["competitions"] and a["national_team"]["implemented"] is False
+    assert a["competitions"] and a["national_team"]["implemented"] is True      # national teams exist since Phase 1D
     league = next(c for c in a["competitions"] if c["kind"] == "league")
     advance(client, 400)
     comp = client.get(f"/api/competitions/{league['id']}").json()
@@ -153,9 +153,9 @@ def test_unimplemented_mechanics_are_labelled(client):
     new_world(client, "tiny")
     w = client.app.state.session.world
     ct = w.tables["comps"]
-    cid = int(ct.ids()[ct.col("kind") == 3][0])                 # international competitions are not simulated yet
+    cid = int(ct.ids()[ct.col("kind") == 3][0])                 # international competition before any edition was scheduled
     cp = client.get(f"/api/competitions/{cid}").json()
-    assert cp["simulated"] is False and "not simulated" in cp["note"]
+    assert cp["simulated"] is False and "Not played yet" in cp["note"]   # labelled, nothing invented
     assert client.get(f"/api/competitions/{cid}/standings").json()["rows"] == []
 
 

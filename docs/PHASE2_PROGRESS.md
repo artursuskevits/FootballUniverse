@@ -21,3 +21,6 @@
 - Multi-seed decade-scale autonomous runs; only 3-year large and 5-year small runs done.
 - Direction B remainder: importing provider squad records beyond the cache; coverage reports.
 - `git push`: FootballUniverse has no remote configured.
+
+## Update 2026-12-02 (end of session)
+Implemented and verified: Liechtenstein clubs via registry (tests in `tests/test_regulations.py`), cup entry by registration, host-league qualification filter, profile import, newest-file raw merge, squad top-up for the 4 formerly skipped clubs, api `bracket` restored. Approximate/labelled: club reputation 30 and squads of registry clubs, squad top-ups, ability estimated from market value, synthetic tournament formats, NT binding rule. Long runs: only small 100y seed 1 (see NEXT_SESSION.md). Remaining: see NEXT_SESSION.md.

@@ -23,3 +23,8 @@ Monaco (not in the 211 list; plays in the French pyramid) · associations in a c
 2. Extend the JSON schema (versioned) rather than adding code branches; add a regression test per special rule.
 3. Engine work still required: groups/playoff phases in leagues, Apertura/Clausura, cross-pyramid international-qualification rules, reserve-team entries, sporting restrictions.
 4. Free sources only; no live scraping against site terms.
+
+## Update 2026-12-02 (after review of 389bb13)
+- Liechtenstein corrected: no league, but **seven registered clubs** (FC Vaduz, FC Balzers, FC Triesen, FC Schaan, FC Ruggell, FC Triesenberg, USV Eschen/Mauren). Source: https://www.uefa.com/nationalassociations/LIE/ (retrieved 2026-12-02; page footer dated 2023-07-26; names the clubs without the FC prefix; says they play in the Swiss league system and the Liechtenstein Cup; does NOT state the European qualification route; Vaduz was promoted to the Challenge League in 2001, current division unverified).
+- Data: `regulations_v2.json` `registered_clubs`; created by `db/registry.py` in hybrid/real; Swiss divisions missing from the dataset -> `incomplete_coverage` (clubs unplaced, play the LIE cup). This is not absence.
+- Engine assumptions fixed: cup entry by registration; host-league European places only for clubs registered with the organiser.

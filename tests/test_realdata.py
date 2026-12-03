@@ -52,7 +52,8 @@ def test_real_catalog_is_consistent_and_labelled(real_world):
 def test_real_clubs_are_in_the_simulation_with_valid_squads(real_world):
     w, cat, rep = real_world
     cl, pt = w.tables["clubs"], w.tables["persons"]
-    assert (cl.col("origin") == 1).all() and cl.n == rep["import"]["clubs"]
+    n_reg = sum(1 for c in rep["club_registry_coverage"] if c["status"] != "present_in_data")   # registry clubs absent from the dataset (Liechtenstein)
+    assert (cl.col("origin") == 1).all() and cl.n == rep["import"]["clubs"] + n_reg
     sim = Simulation(w)
     sim.run_days(380)
     assert check_invariants(w) == [] and check_competition_consistency(w) == []
