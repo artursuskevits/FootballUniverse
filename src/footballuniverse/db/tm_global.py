@@ -284,6 +284,10 @@ def discover(plan: dict, index: CacheIndex, transport=None, season: int | None =
                 pending["competitions"].add(k)
         if stopped:
             break
+    # a league known only from its participant list has no tier/country yet: one member's profile tells both
+    for k, m in comp_clubs.items():
+        if m and not any(c in index.profiles for c in m):
+            pending.setdefault("tier_profiles", set()).add(sorted(m, key=str)[0])
     members = defaultdict(set, {k: set(v) for k, v in comp_clubs.items()})
     for c, k in club_comp.items():
         members[k].add(c)
@@ -310,6 +314,7 @@ def discovery_summary(res: dict) -> dict:
             "clubs": res["clubs"], "clubs_with_competition": len(res["club_competition"]),
             "squads_cached": res["squads_cached"], "squads_missing": len(res["squads_missing"]),
             "pending_profiles": len(res["pending"]["profiles"]), "pending_competitions": len(res["pending"]["competitions"]),
+            "pending_tier_profiles": len(res["pending"].get("tier_profiles", [])),
             "stopped": res["stopped"]}
 
 
@@ -337,6 +342,8 @@ def enqueue(res: dict, queue, season: int | None = 2025, targets: dict | None = 
     code_of = {c["tm"]: p["code"] for p in (plan or {"associations": {}})["associations"].values() for c in p["clubs"]}
     for k in res["pending"]["competitions"]:
         added["competitions"] += queue.add(f"/competitions/{k}/clubs", params, priority=0)
+    for c in res["pending"].get("tier_profiles", []):
+        added["tier_profiles"] += queue.add(f"/clubs/{c}/profile", priority=0)
     for c in res["pending"]["profiles"]:
         pr = 1 if code_of.get(c) and code_of[c] not in targets["codes_with_real_players"] else 2
         added["profiles"] += queue.add(f"/clubs/{c}/profile", priority=pr)
