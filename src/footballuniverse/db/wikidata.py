@@ -321,6 +321,7 @@ class ImportReport:
     divisions: int = 0
     clubs: int = 0
     matched_existing: int = 0
+    matched_by_transfermarkt_id: list = field(default_factory=list)  # (code, name, qid, tm id): same club by id, not created twice (D-051)
     cross_registered: int = 0
     unplaced_leagues: list = field(default_factory=list)       # (code, name, clubs, reason)
     multi_group_divisions: list = field(default_factory=list)  # (code, name, tier, participants): too large for one table, clubs imported without a division
@@ -344,7 +345,7 @@ class ImportReport:
     squad_dedupe: dict = field(default_factory=dict)      # real-squad players skipped as duplicates (TM id / listed by two clubs)
 
     def as_dict(self) -> dict:
-        return {"as_of": self.as_of, "countries": self.countries, "divisions": self.divisions, "clubs": self.clubs, "matched_existing_clubs": self.matched_existing,
+        return {"as_of": self.as_of, "countries": self.countries, "divisions": self.divisions, "clubs": self.clubs, "matched_existing_clubs": self.matched_existing, "matched_by_transfermarkt_id": self.matched_by_transfermarkt_id,
                 "clubs_registered_with_other_association": self.cross_registered, "unplaced_leagues": self.unplaced_leagues,
                 "multi_group_divisions_not_simulated": self.multi_group_divisions, "calendar_infeasible_not_simulated": self.calendar_infeasible, "regional_groups_not_simulated": self.regional_groups,
                 "regional_groups_simulated": self.regional_groups_simulated, "large_tables_simulated": self.large_tables_simulated, "stale_leagues": self.stale_leagues,
@@ -368,6 +369,17 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
     for aid, tier in cat.conn.execute("SELECT assoc_id, tier FROM competitions WHERE kind = 'league'"):
         have_tiers.setdefault(aid, set()).add(tier)
     existing = {(aid, core(nm)) for aid, nm in cat.conn.execute("SELECT assoc_id, name FROM clubs")}
+    # identity by id before name (D-051): a Wikidata club whose Transfermarkt id (P7223) is already a club of the catalog IS that club
+    from . import tm_global
+    tm_existing = {e: i for e, i in cat.conn.execute("SELECT external_id, internal_id FROM external_refs WHERE provider='transfermarkt' AND entity_type='club'")}
+    wd_linked = {i for (i,) in cat.conn.execute("SELECT internal_id FROM external_refs WHERE provider='wikidata' AND entity_type='club'")}
+    qid_tm: dict = {}
+    for r in tm_global.load_crosswalk()["clubs"]["rows"]:
+        qid_tm.setdefault(r["club"].rsplit("/", 1)[-1], set()).add(r["tm"])
+    qid_tm = {q: next(iter(t)) for q, t in qid_tm.items() if len(t) == 1}
+
+    def same_by_id(c):
+        return tm_existing.get(qid_tm.get(c.get("qid")))
     top_clubs: dict = {}                          # clubs of the tier-1 division another source already supplies (root check, D-047)
     for aid, nm in cat.conn.execute("SELECT c.assoc_id, c.name FROM clubs c JOIN competitions k ON k.id = c.competition_id WHERE k.kind = 'league' AND k.tier = 1"):
         top_clubs.setdefault(aid, set()).add(core(nm))
@@ -460,7 +472,7 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                     else:
                         live.append(c)
                 # clubs already imported from another source keep their division (never duplicated); only NEW clubs form this table
-                n_live = sum(1 for c in live if (aid, core(c["name"])) not in existing)
+                n_live = sum(1 for c in live if (aid, core(c["name"])) not in existing and same_by_id(c) is None)
                 groups = _groups_that_fit(code, confed_of.get(code, "UEFA"), n_live, today)
                 dated = S.qid != "membership"
                 # D-043: regional parallel divisions and large dated tables are simulated now (engine limits removed in A-C);
@@ -501,6 +513,14 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                     key = core(c["name"])
                     if (aid, key) in existing:
                         rep.matched_existing += 1
+                        continue
+                    k_same = same_by_id(c)
+                    if k_same is not None:                      # same Transfermarkt id: the club already exists (maybe under another name)
+                        rep.matched_existing += 1
+                        rep.matched_by_transfermarkt_id.append((code, c["name"], c["qid"], qid_tm[c["qid"]]))
+                        if k_same not in wd_linked:
+                            refs.append((SOURCE, "club", c["qid"], k_same, "same Transfermarkt id (P7223)", 0.95))
+                            wd_linked.add(k_same)
                         continue
                     existing.add((aid, key))
                     reg_aid = aid

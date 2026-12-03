@@ -240,6 +240,10 @@ function Shell() {
                     <Route path="*" element={<div className="notice error">Page not found.</div>} />
                   </Routes>
                 )}
+                <footer className="data-credit">
+                  Data: <a href="https://www.transfermarkt.com" target="_blank" rel="noreferrer">Transfermarkt</a> (club, squad and player data, non-commercial use with permission),
+                  Wikidata (CC0), Wikipedia (CC BY-SA), OpenFootball (CC0). Ratings are estimates; synthetic data is labelled.
+                </footer>
               </main>
             </div>
           </div>

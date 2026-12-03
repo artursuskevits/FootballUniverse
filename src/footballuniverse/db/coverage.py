@@ -86,7 +86,11 @@ def matrix(w) -> dict:
         if any(x["real"] for x in leagues) and not sources:
             sources.append("legacy Transfermarkt cache (2026-05, private, local only)")
         if n_real:
-            sources.append("real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads")
+            sources.append("real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads")
+        tml = ((meta.get("transfermarkt_live") or {}).get("per_association") or {}).get(code)
+        if tml:
+            snap = ((meta.get("transfermarkt_live") or {}).get("snapshot") or {})
+            sources.append(f"Transfermarkt (live snapshot {str(snap.get('created', '?'))[:10]}; Data: Transfermarkt)")
         if registry.get(code):
             sources.append("regulations registry (club names only)")
         if code in no_league:

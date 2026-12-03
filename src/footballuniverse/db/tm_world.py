@@ -320,6 +320,7 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
 
     # ---------- decide every league (tier order inside each association, so the tier above exists first)
     order = sorted(leagues.values(), key=lambda L: (L["aid"] or 0, L["tier"] or 99, L["id"]))
+    claimed = {i for (i,) in cat.conn.execute("SELECT internal_id FROM external_refs WHERE provider='transfermarkt' AND entity_type='competition'")}
     for L in order:
         lid, aid, tier = L["id"], L["aid"], L["tier"]
         info = {"name": L["name"], "tier": tier, "tier_text": L["tier_text"], "assoc": id_code.get(aid), "members_known": len(L["members"]),
@@ -342,9 +343,13 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
         placed = Counter(club_info[k][1] for k in in_world.values() if k in club_info and club_info[k][1])
         if placed:
             comp, n = placed.most_common(1)[0]
-            if comp_info.get(comp, (None, None))[1] == "league" and n * 2 >= sum(placed.values()) and n >= min(3, max(1, len(L["members"]) // 2)):
+            ci = comp_info.get(comp, (None, None, None))
+            same_tier = tier is None or ci[2] == tier                # promoted/relegated clubs are shared across tiers: not the same league
+            if ci[1] == "league" and same_tier and n * 2 >= sum(placed.values()) and n >= min(3, max(1, len(L["members"]) // 2)):
                 info["status"] = f"equivalent to existing division {comp} ({n} shared clubs)"
-                refs.append((SOURCE, "competition", lid, comp, f"shared-clubs:{n}", 0.9))
+                if comp not in claimed:                              # one TM id per division (Apertura/Clausura: the first is linked)
+                    refs.append((SOURCE, "competition", lid, comp, f"shared-clubs:{n}", 0.9))
+                    claimed.add(comp)
                 rep["equivalent_divisions"].append((lid, L["name"], comp, n))
                 why_new = f"member of {L['name']} ({lid}); that league is already simulated from another source: club kept without a division"
                 for rank, c in enumerate(sorted(L["members"])):
@@ -448,6 +453,22 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
     rep["per_association"] = {id_code.get(a, str(a)): dict(c) for a, c in sorted(per_assoc.items())}
     rep["players_same_name_and_birth_skipped"] = rep["players_same_name_and_birth_skipped"][:300]
     return rep
+
+
+def write_priority_targets(cat) -> dict:
+    """For the importer: Transfermarkt ids of world clubs that still have a synthetic squad, and the associations whose clubs
+    already have real players (their profiles can wait)."""
+    rows = cat.conn.execute("SELECT r.external_id FROM external_refs r WHERE r.provider='transfermarkt' AND r.entity_type='club' AND "
+                            "EXISTS (SELECT 1 FROM persons p WHERE p.club_id = r.internal_id AND p.role='player' AND p.origin LIKE 'synthetic%') AND "
+                            "NOT EXISTS (SELECT 1 FROM persons p WHERE p.club_id = r.internal_id AND p.role='player' AND p.origin NOT LIKE 'synthetic%')").fetchall()
+    codes = [c for (c,) in cat.conn.execute("SELECT DISTINCT a.code FROM persons p JOIN clubs c ON c.id = p.club_id JOIN associations a ON a.id = c.assoc_id "
+                                            "WHERE p.role='player' AND p.origin NOT LIKE 'synthetic%'")]
+    data = {"written": time.strftime("%Y-%m-%dT%H:%M:%S"), "squads": sorted(r[0] for r in rows), "codes_with_real_players": sorted(codes)}
+    f = tm_global.priority_targets_path()
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data), encoding="utf-8")
+    tmp.replace(f)
+    return {"squads": len(data["squads"]), "codes_with_real_players": len(codes)}
 
 
 def apply_world_extras(w, rep: dict) -> None:

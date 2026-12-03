@@ -313,17 +313,35 @@ def discovery_summary(res: dict) -> dict:
             "stopped": res["stopped"]}
 
 
-def enqueue(res: dict, queue, season: int | None = 2025) -> dict:
+def priority_targets_path() -> Path:
+    return net.state_path().with_name("tm_priority_targets.json")
+
+
+def load_targets() -> dict:
+    f = priority_targets_path()
+    if not f.exists():
+        return {"squads": set(), "codes_with_real_players": set()}
+    d = json.loads(f.read_text(encoding="utf-8"))
+    return {"squads": set(d.get("squads", [])), "codes_with_real_players": set(d.get("codes_with_real_players", []))}
+
+
+def enqueue(res: dict, queue, season: int | None = 2025, targets: dict | None = None, plan: dict | None = None) -> dict:
     """What discovery could not answer offline, as requests in the persistent ImportQueue (tm_api): club profiles (-> league),
     competition participants, then squads. Resumable; running it live is the owner's decision (see module doc)."""
     params = {"season_id": season} if season else None
     added = Counter()
-    for k in res["pending"]["competitions"]:            # priorities = the owner's order: competitions, structure, squads
+    # priorities (owner's order, then geography first): 0 competition lists and squads of clubs ALREADY in the world with a
+    # synthetic squad (each answer turns synthetic players into real ones); 1 profiles of clubs of associations without any
+    # real player; 2 other profiles; 3 other squads
+    targets = targets or {"squads": set(), "codes_with_real_players": set()}
+    code_of = {c["tm"]: p["code"] for p in (plan or {"associations": {}})["associations"].values() for c in p["clubs"]}
+    for k in res["pending"]["competitions"]:
         added["competitions"] += queue.add(f"/competitions/{k}/clubs", params, priority=0)
     for c in res["pending"]["profiles"]:
-        added["profiles"] += queue.add(f"/clubs/{c}/profile", priority=1)
+        pr = 1 if code_of.get(c) and code_of[c] not in targets["codes_with_real_players"] else 2
+        added["profiles"] += queue.add(f"/clubs/{c}/profile", priority=pr)
     for c in res["squads_missing"]:
-        added["squads"] += queue.add(f"/clubs/{c}/players", params, priority=2)
+        added["squads"] += queue.add(f"/clubs/{c}/players", params, priority=0 if c in targets["squads"] else 3)
     return dict(added)
 
 

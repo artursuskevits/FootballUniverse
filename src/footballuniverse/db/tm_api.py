@@ -204,8 +204,8 @@ class ImportQueue:
         k = self.key(path, params)
         cur = self.db.execute("INSERT OR IGNORE INTO tasks(key, path, params, priority) VALUES (?,?,?,?)",
                               (k, path, json.dumps(params or {}), priority))
-        if cur.rowcount == 0:                      # known task: only ever RAISE its priority (a later, better reason to fetch it)
-            self.db.execute("UPDATE tasks SET priority=? WHERE key=? AND priority>? AND status IN ('pending','retry')", (priority, k, priority))
+        if cur.rowcount == 0:                      # known, still open task: the newest discovery decides its priority
+            self.db.execute("UPDATE tasks SET priority=? WHERE key=? AND status IN ('pending','retry')", (priority, k))
         self.db.commit()
         return cur.rowcount == 1
 

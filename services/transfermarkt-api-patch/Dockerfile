@@ -10,3 +10,6 @@ RUN F=/app/app/schemas/clubs/profile.py \
 # Competition pages: the season tab link has no season_id any more -> seasonId None -> HTTP 500. Fall back to the requested season.
 COPY patch_competition_clubs.py /tmp/patch_competition_clubs.py
 RUN python /tmp/patch_competition_clubs.py && grep -q "FootballUniverse patch" /app/app/services/competitions/clubs.py
+# Club profiles: every required scalar field optional (e.g. currentTransferRecord missing on small clubs -> HTTP 500).
+COPY patch_optional_fields.py /tmp/patch_optional_fields.py
+RUN python /tmp/patch_optional_fields.py && grep -q "FU-optional" /app/app/schemas/clubs/profile.py

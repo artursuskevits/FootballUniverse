@@ -132,3 +132,6 @@ table.data th.num, table.data td.num { text-align: right; font-variant-numeric: 
 .chip.active { color: var(--text); border-color: var(--text-2); background: var(--surface-2); }
 .cov-table table.data th { position: static; }
 .cov-table .pill { white-space: nowrap; }
+
+.data-credit { margin-top: var(--s-5); padding-top: var(--s-2); border-top: 1px solid var(--line); color: var(--text-2); font-size: var(--fs-small); }
+.data-credit a { color: inherit; text-decoration: underline; }

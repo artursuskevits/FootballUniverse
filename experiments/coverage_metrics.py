@@ -85,6 +85,35 @@ def main(label: str, days: int = 60) -> dict:
         "simulated_days": days, "matches_played": played, "matches_scheduled_at_start": int(m0),
         "seconds_per_1000_matches": round(1000 * sim / max(1, played), 3),
     }
+    # overnight additions: pyramid depth, per confederation / association, Transfermarkt live layer, memory, cache size
+    from footballuniverse.db import coverage
+    mx = coverage.matrix(w)
+    out["max_pyramid_depth"] = max((r["pyramid_depth"] for r in mx["rows"]), default=0)
+    per_conf = {}
+    for r in mx["rows"]:
+        c = per_conf.setdefault(r["confed"] or "?", Counter())
+        c["associations"] += 1
+        c["with_simulated_league"] += bool(r["competitions_simulated"])
+        c["with_real_players_in_clubs"] += bool(r["players_real"])
+        c["divisions"] += r["competitions_simulated"]
+        c["clubs"] += r["clubs"]
+        c["players_real"] += r["players_real"]
+        c["players_synthetic"] += r["players_synthetic"]
+    out["per_confederation"] = {k: dict(v) for k, v in sorted(per_conf.items())}
+    out["per_association"] = {r["code"]: {k: r[k] for k in ("status", "competitions_simulated", "pyramid_depth", "clubs", "players_real",
+                                                            "players_synthetic", "squad_completeness")} for r in mx["rows"]}
+    tl = w.meta.get("transfermarkt_live") or {}
+    out["transfermarkt_live"] = {k: tl.get(k) for k in ("snapshot", "divisions_created", "regional_groups", "clubs_created",
+                                                       "clubs_created_without_division", "real_players", "squads_real", "squads_synthetic",
+                                                       "synthetic_squads_upgraded", "players_already_in_world_by_tm_id")}
+    out["transfermarkt_live"]["unplaced_leagues"] = len(tl.get("unplaced") or [])
+    out["transfermarkt_live"]["equivalent_divisions"] = len(tl.get("equivalent_divisions") or [])
+    out["tm_live_cache_bytes"] = folder_size(ROOT / "data" / "tm_live" / "raw")
+    try:
+        import psutil
+        out["rss_mb_after_sim"] = round(psutil.Process().memory_info().rss / 2 ** 20)
+    except ImportError:
+        pass
     f = ROOT / "experiments" / "results" / f"coverage_metrics_{label}.json"
     f.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False))

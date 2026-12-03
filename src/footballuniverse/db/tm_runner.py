@@ -113,15 +113,16 @@ class Runner:
         du = shutil.disk_usage(str(_state()))
         _atomic_json(self.p["checkpoint"], {
             **self.stats, "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "queue": self.q.counts(),
-            "queue_by_priority": self.q.counts_by_priority(), "priority_meaning": {"0": "competition clubs", "1": "club profiles", "2": "squads"},
+            "queue_by_priority": self.q.counts_by_priority(), "priority_meaning": {"0": "competition lists + squads of world clubs with synthetic squads", "1": "profiles, associations without real players", "2": "other profiles", "3": "other squads"},
             "live_cache_files": len(files), "live_cache_mb": round(sum(f.stat().st_size for f in files) / 2 ** 20, 1),
             "disk_free_gb": round(du.free / 2 ** 30, 1), "transport": getattr(self.t, "stats", {}), "paths": {k: str(v) for k, v in self.p.items()},
             "resume": "python -m footballuniverse.db.tm_runner start --live --tos-acknowledged"})
 
     # ------------------------------------------------------------------ discovery
     def _rediscover(self) -> dict:
-        res = tm_global.discover(tm_global.build_plan(tm_global.load_crosswalk()), tm_global.CacheIndex(tm_global._legacy_dir(), self.p["live_cache"]))
-        added = tm_global.enqueue(res, self.q)
+        plan = tm_global.build_plan(tm_global.load_crosswalk())
+        res = tm_global.discover(plan, tm_global.CacheIndex(tm_global._legacy_dir(), self.p["live_cache"]))
+        added = tm_global.enqueue(res, self.q, targets=tm_global.load_targets(), plan=plan)
         return {"summary": tm_global.discovery_summary(res), "added": added}
 
     def rediscover(self) -> dict:
