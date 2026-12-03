@@ -24,11 +24,15 @@ Queue priorities: 0 competition participant lists → 1 club profiles (league, t
 - [x] Importer v2 (priorities, lock, checkpoints, disk check, cool-down wait, separate live cache) — running.
 - [x] Parser fixes reproducible (Dockerfile in `services/transfermarkt-api-patch`): stadium/squad fields optional; competition seasonId fallback.
 - [x] tm_world integration + tests.
-- [ ] Every ~1-2 h: `tm_world snapshot`, build the real world, check integrity/invariants, record metrics (experiments/overnight_metrics.py).
-- [ ] Full test suite + frontend build; Browser attribution "Data: Transfermarkt"; coverage page/doc.
+- [ ] (cycles c1, c2 done 17:3x; `experiments/overnight_cycle.py <label>`) Every ~1-2 h: `tm_world snapshot`, build the real world, check integrity/invariants, record metrics (experiments/overnight_metrics.py).
+- [x] Full test suite 17:33 run: 318 passed, exit 0; frontend build OK; 1-year sim of the expanded world: 0 violations, 0 invariants (`overnight_sim_1y_c2.json`); hybrid world OK.
+- [x] Browser footer attribution "Data: Transfermarkt"; coverage sources list the live snapshot. Panserraikos / AE Larisa merged by TM id.
+- [ ] Final full test suite + frontend build + Browser screenshots (dark/light, 1440/1024); Browser attribution "Data: Transfermarkt"; coverage page/doc.
 - [ ] Morning report `docs/OVERNIGHT_DATA_IMPORT_REPORT.md` (before/after, per confederation and association; discovered / downloaded /
       verified / integrated kept apart).
 - Not started on purpose: Sofascore live (API key promised after onboarding; no key yet), economy, transfers, international regulations.
+
+Wikidata seasons discovery resumes at most every 30 min (`data/fds/wd_resume_loop.sh`, log `data/fds/wd_resume.log`); it pauses itself on 429.
 
 ## Baseline before the night (real world, 2026-12-03)
 211 associations; 161 simulated real divisions; 2,520 clubs; 25,631 unique real players; 31,970 synthetic players; tests 298 (+ new).
