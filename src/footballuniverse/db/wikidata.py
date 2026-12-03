@@ -12,12 +12,10 @@ Rules that protect data quality
   reported with a reason (women's, youth, cup/other, unchained) - a tier is never guessed;
 * clubs with a dissolution date (P576) on or before the world start are 'dissolved' (historical) and not imported; reserve teams
   (II / B / U21 ...) are teams of their organisation, not clubs; both are counted in the report;
-* Wikidata gives participants but NO format. A participant list larger than UNSTRUCTURED_TABLE_MAX is treated as a
-  multi-group/regional/conference competition listed as one item (real single tables above 24 clubs are rare; Argentina's 28-30,
-  MLS 29-30, Nigeria's NNL 34 and Brazil's Serie D 64 are all split into zones/groups): its clubs are imported WITHOUT a division
-  (incomplete coverage) and listed in the report until a regulation config defines the format. This is a DATA-QUALITY rule, not an
-  engine limit (the engine schedules any size that fits the calendar, ``schedule.py``). In addition the default double round
-  robin must fit the association's season window (``schedule.association_fits``), otherwise the division is not created;
+* Wikidata gives participants but NO format. A DATED season table of any size is simulated: as one table when its double round
+  robin fits the association's season window, otherwise in the fewest groups that fit (labelled SYNTHETIC "format UNKNOWN") -
+  D-043, D-047. An UNDATED membership list (P118) above UNSTRUCTURED_TABLE_MAX stays out as a data-quality problem (stale entries
+  likely); that is the only remaining use of the 24. Parallel regional leagues of one level are separate divisions;
 * a club is never merged with an existing club by name alone: same association AND same normalised name.
 """
 from __future__ import annotations
@@ -44,9 +42,10 @@ LICENSE = "CC0-1.0 (Wikidata)"
 SOURCE = "wikidata"
 SCHEMA = 2
 SINCE = "2023-01-01"                 # seasons older than this are not downloaded
-UNSTRUCTURED_TABLE_MAX = 24          # data-quality heuristic for format-less participant lists (see module doc); NOT an engine limit
+UNSTRUCTURED_TABLE_MAX = 24          # data-quality heuristic for UNDATED membership lists only (module doc); NOT an engine or group limit
 ENGINE_MAX_LEAGUE_SIZE = UNSTRUCTURED_TABLE_MAX   # deprecated alias kept for older scripts
 MIN_LEAGUE_SIZE = 6
+ROOT_MIN_SHARED = 0.30               # D-047: share of clubs a Wikidata chain root needs with a top division known from another source
 _DATA = Path(__file__).resolve().parents[1] / "data" / "iso_fifa.json"
 ISO_TO_FIFA = json.loads(_DATA.read_text(encoding="utf-8"))["map"]
 _NOT_MENS_LEAGUE = re.compile(r"women|femenil|feminin|femenin|frauen|ladies|girls|\bw[- ]?league|youth|junior|\bu-?\d\d|reserve|futsal|beach|veteran|senior", re.I)
@@ -369,6 +368,9 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
     for aid, tier in cat.conn.execute("SELECT assoc_id, tier FROM competitions WHERE kind = 'league'"):
         have_tiers.setdefault(aid, set()).add(tier)
     existing = {(aid, core(nm)) for aid, nm in cat.conn.execute("SELECT assoc_id, name FROM clubs")}
+    top_clubs: dict = {}                          # clubs of the tier-1 division another source already supplies (root check, D-047)
+    for aid, nm in cat.conn.execute("SELECT c.assoc_id, c.name FROM clubs c JOIN competitions k ON k.id = c.competition_id WHERE k.kind = 'league' AND k.tier = 1"):
+        top_clubs.setdefault(aid, set()).add(core(nm))
     rng = world.rng.get("worldgen")
     today = world.calendar.today
     from ..calendar import day_to_date
@@ -382,11 +384,16 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
     assign = wikisquads.player_assignment()
     for iso in (isos or sorted(ISO_TO_FIFA)):
         f = d / f"seasons_{iso}.json"
-        if not f.exists() and not online:
-            continue
-        data = fetch_country(iso, d)
         mf = d / f"clubs_{iso}.json"
         mdata = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else None
+        if not f.exists() and not online:
+            if mdata is None:
+                continue
+            # dated seasons not fetched yet, but the cached membership is real data: use it (undated, lowered confidence);
+            # nothing is written to the cache, so a later season fetch still happens
+            data = {"rows": [], "retrieved": mdata.get("retrieved", "unknown"), "seasons_not_fetched": True}
+        else:
+            data = fetch_country(iso, d)
         code = ISO_TO_FIFA[iso]
         aid = code_id.get(code)
         leagues = parse(data, mdata, rep.text_repair)
@@ -397,6 +404,11 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
             rep.skipped_no_national_league.append(code)
             continue
         have = set(have_tiers.get(aid, set()))
+        bad_root = _unlinked_root(leagues, top_clubs.get(aid))
+        if bad_root:                                   # the chain does not start at the national top division: no tier is trusted
+            for L in leagues.values():
+                if L.tier is not None and not L.excluded:
+                    L.tier, L.chain_note = None, bad_root
         # one candidate division per tier: the league whose chosen season is newest (then largest); the rest are reported
         cands: dict = {}
         for L in leagues.values():
@@ -447,7 +459,8 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                         rep.reserve_clubs += 1                 # a team of its organisation, not a club
                     else:
                         live.append(c)
-                n_live = len(live)
+                # clubs already imported from another source keep their division (never duplicated); only NEW clubs form this table
+                n_live = sum(1 for c in live if (aid, core(c["name"])) not in existing)
                 groups = _groups_that_fit(code, confed_of.get(code, "UEFA"), n_live, today)
                 dated = S.qid != "membership"
                 # D-043: regional parallel divisions and large dated tables are simulated now (engine limits removed in A-C);
@@ -476,6 +489,9 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                                             "stages": [{"id": "groups", "type": "league", "legs": 2, "groups": groups}]}
                 elif regional:
                     rep.regional_groups.append((code, L.name, tier, len(live)))
+                elif n_live < MIN_LEAGUE_SIZE <= len(live):
+                    rep.unplaced_leagues.append((code, L.name, len(live), f"only {n_live} of {len(live)} clubs are not already in another "
+                                                 f"division of this association (stale undated list likely): no table of {n_live} is invented"))
                 elif n_live > UNSTRUCTURED_TABLE_MAX or n_live < MIN_LEAGUE_SIZE:
                     rep.multi_group_divisions.append((code, L.name, tier, len(live)))
                 else:
@@ -531,11 +547,51 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
     return rep
 
 
+_LOWER_DIVISION_NAME = re.compile(r"\b(segunda|tercera|cuarta|quinta|second|third|fourth|fifth|serie [b-e]|ascenso)\b|"
+                                  r"\b(division|divisi[oó]n|liga|league|divisjon) ?[2-9]\b|\b[2-9]\. ?(liga|division|divisjon|lig)\b", re.I)
+
+
+def _unlinked_root(leagues: dict, known_top: set | None) -> str | None:
+    """Reason why the root (tier 1) of the Wikidata level chain is NOT the national top division, or None if it may be.
+    Wikidata often lacks the P2499 link from a lower chain to the top league (Paraguay's Tercera Division, El Salvador's Tercera
+    Division looked like tier 1). Two checks, both conservative (a refused chain is reported, never guessed):
+    * when another source already supplies the top division, the root must share clubs with it;
+    * a root whose name says it is a lower division (Segunda, Tercera, Serie B, Liga 2 ...) is never tier 1."""
+    roots = [L for L in leagues.values() if L.tier == 1 and not L.excluded]
+    if not roots:
+        return None
+    root = roots[0]
+    if _LOWER_DIVISION_NAME.search(root.name):
+        return f"level chain starts at '{root.name}', which is named as a lower division: link to the national top division missing in Wikidata, place unknown"
+    if known_top:
+        top = [k for k in (_club_key(n) for n in known_top) if k]
+        clubs = [k for k in {_club_key(c["name"]) for S in root.seasons.values() for c in S.clubs.values()} if k]
+        shared = sum(1 for a in clubs if any(a <= b or b <= a for b in top))
+        # measured on the local data (2026-12-03): true top divisions share >= 0.44 of either roster (stale membership lists and
+        # other name forms lower it), wrong roots <= 0.25 (Paraguay's Division Intermedia, Ascenso MX, regional leagues: 0).
+        # Iceland's top division (0.25, Icelandic name forms) is refused too: conservative, reported, never a wrong pyramid.
+        if clubs and max(shared / len(clubs), shared / max(1, len(top))) < ROOT_MIN_SHARED:
+            return (f"level chain starts at '{root.name}', which shares {shared} of {len(clubs)} clubs with the known top division: "
+                    f"not shown to be the same league, place in the pyramid unknown")
+    return None
+
+
+_CLUB_AFFIX = {"f", "c", "fc", "sc", "cf", "ac", "afc", "cd", "sd", "ud", "club", "football", "futbol", "fútbol", "fk", "sk", "nk", "ik",
+               "if", "bk", "kf", "pfc", "cs", "as", "us", "ss", "sv", "tsv", "vfb", "vfl", "de", "del", "la", "el", "the", "s", "a", "fbc"}
+
+
+def _club_key(name: str) -> frozenset:
+    """Club identity tokens for comparing two sources' rosters (affixes such as FC/SC/club removed). Used ONLY to test whether two
+    lists describe the same league; never to merge clubs (club merging needs the same association and the same normalised name)."""
+    return frozenset(t for t in core(name).split() if t not in _CLUB_AFFIX)
+
+
 def _groups_that_fit(code: str, confed: str, n: int, today: int, max_groups: int = 8):
     """Fewest groups (double round robin inside each) whose rounds fit the association's season window; None if none.
-    UNSTRUCTURED_TABLE_MAX bounds the size of ONE group (labelled assumption: a table of more clubs is not played as a single
-    round robin), not the size of a league that can be simulated."""
-    for g in range(max(1, -(-n // UNSTRUCTURED_TABLE_MAX)), max_groups + 1):
+    A real dated table is kept as ONE table whenever the calendar holds it (D-047: no group-size cap; the former bound of 24
+    per group was the format-less heuristic reused, not a rule of football or of the engine). Groups are used only when one
+    table does not fit, and are then labelled a SYNTHETIC format."""
+    for g in range(1, max_groups + 1):
         m = -(-n // g)
         if m < 2:
             return None

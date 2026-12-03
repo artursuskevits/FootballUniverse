@@ -1,0 +1,126 @@
+{
+ "clubs": 2520,
+ "clubs_in_a_simulated_division": 2470,
+ "clubs_without_division": 50,
+ "league_divisions": 161,
+ "wikidata_divisions": 63,
+ "regional_groups_simulated": [
+  [
+   "BIH",
+   "First League of the Federation of Bosnia and Herzegovina",
+   2,
+   24,
+   1
+  ],
+  [
+   "BIH",
+   "First League of the Republika Srpska",
+   2,
+   18,
+   2
+  ],
+  [
+   "JPN",
+   "Tohoku Soccer League",
+   5,
+   12,
+   1
+  ],
+  [
+   "JPN",
+   "Shikoku Soccer League",
+   5,
+   6,
+   2
+  ]
+ ],
+ "large_tables_simulated": [],
+ "regional_groups_not_simulated": [],
+ "multi_group_divisions_not_simulated": [
+  [
+   "ARM",
+   "Armenian First League",
+   2,
+   5
+  ]
+ ],
+ "calendar_infeasible_not_simulated": [],
+ "unplaced_leagues": 878,
+ "unplaced_by_reason": {
+  "league without a level chain (P2499/P2500) in Wikidata": 598,
+  "women's / youth / reserve / futsal competition (not modelled as a men's division)": 87,
+  "undated P118 membership is larger than any single season table": 76,
+  "cup or other knockout competition (not a league division)": 24,
+  "competition of another sport (multi-sport club membership); not football": 13,
+  "level chain not linked to the national top division (J1 League)": 11,
+  "level chain not linked to the national top division (Bundesliga)": 8,
+  "level chain not linked to the national top division (Campeonato Brasileiro Série A)": 7,
+  "level chain not linked to the national top division (Chinese Super League)": 5,
+  "level chain not linked to the national top division (Ligue 1)": 5,
+  "level chain starts at 'Football Championship of the Latvian SSR', which shares 0 of 1 club": 4,
+  "level chain not linked to the national top division (Cypriot First Division)": 3,
+  "level chain not linked to the national top division (Veikkausliiga)": 3,
+  "level chain starts at 'Paraguayan División Intermedia', which shares 3 of 16 clubs with th": 3,
+  "level chain starts at 'Tercera División de El Salvador', which is named as a lower divisio": 3,
+  "level chain starts at 'Victorian State League Division 4', which is named as a lower divis": 2,
+  "level chain starts at 'Ligue Régional I', which shares 0 of 2 clubs with the known top div": 2,
+  "level chain not linked to the national top division (Israeli Premier League)": 2,
+  "level chain not linked to the national top division (Q15804)": 2,
+  "level chain starts at 'Ascenso MX', which is named as a lower division": 2,
+  "level chain starts at 'Gozo Football League First Division', which shares 0 of 5 clubs wit": 2,
+  "level chain not linked to the national top division (Allsvenskan)": 2,
+  "level chain not linked to the national top division (Argentine Primera División)": 1,
+  "level chain not linked to the national top division (Primera División de Bolivia)": 1,
+  "level chain not linked to the national top division (Danish Superliga)": 1,
+  "level chain not linked to the national top division (Ligue Régional I)": 1,
+  "level chain starts at 'Egyptian Third Division', which is named as a lower division": 1,
+  "level chain not linked to the national top division (La Liga)": 1,
+  "level chain starts at 'Besta deild karla', which shares 3 of 12 clubs with the known top d": 1,
+  "level chain starts at 'Kenyan Provincial League', which shares 0 of 2 clubs with the known": 1,
+  "level chain not linked to the national top division (Dhivehi League)": 1,
+  "level chain not linked to the national top division (Ascenso MX)": 1,
+  "level chain not linked to the national top division (Gozo Football League First Division)": 1,
+  "level chain not linked to the national top division (Eliteserien)": 1,
+  "only 5 of 6 clubs are not already in another division of this association (stale undated l": 1,
+  "level chain not linked to the national top division (Russian Premier League)": 1
+ },
+ "japan": [
+  [
+   "J1 League",
+   1,
+   20
+  ],
+  [
+   "J2 League",
+   2,
+   20
+  ],
+  [
+   "J3 League",
+   3,
+   20
+  ],
+  [
+   "Japan Football League",
+   4,
+   16
+  ],
+  [
+   "Shikoku Soccer League",
+   5,
+   6
+  ],
+  [
+   "Tohoku Soccer League",
+   5,
+   12
+  ]
+ ],
+ "nigeria": [
+  [
+   "Nigeria Professional League",
+   1,
+   20
+  ]
+ ]
+}

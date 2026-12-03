@@ -103,3 +103,21 @@ def test_a_person_listed_by_two_clubs_enters_the_world_once_at_the_club_he_plays
     b = ws.dedupe_squad(borrower, {"77"}, assign, rep)
     assert [p["name"] for p in a["players"]] == ["A"] and [p["name"] for p in b["players"]] == ["Loanee", "No Id"]
     assert rep == {"duplicates_skipped_same_wikidata_item": 1, "duplicates_skipped_already_real_from_transfermarkt": 1}
+
+
+def test_a_loanee_without_id_listed_by_the_loan_club_enters_once(tmp_path):
+    """No Wikidata item, but the parent club marks him 'out on loan' AND the loan club lists him as playing: one person, at the
+    loan club. A same-name player WITHOUT the loan mark is never merged (no merge by name alone)."""
+    d = tmp_path / "squads"
+    d.mkdir()
+    parent = {"club_qid": "Q1", "revision_time": "2026-06-01T00:00:00Z", "players": [{"qid": None, "name": "Keita Example", "loan_out": True},
+                                                                                     {"qid": None, "name": "Same Name"}]}
+    borrower = {"club_qid": "Q2", "revision_time": "2026-05-01T00:00:00Z", "players": [{"qid": None, "name": "Keita Example"}, {"qid": None, "name": "Same Name"}]}
+    for sq in (parent, borrower):
+        (d / f"{sq['club_qid']}.json").write_text(json.dumps(sq), encoding="utf-8")
+    assign = ws.player_assignment(tmp_path)
+    rep = {}
+    a = ws.dedupe_squad(parent, set(), assign, rep)
+    b = ws.dedupe_squad(borrower, set(), assign, rep)
+    assert [p["name"] for p in a["players"]] == ["Same Name"] and [p["name"] for p in b["players"]] == ["Keita Example", "Same Name"]
+    assert rep == {"loaned_out_listed_by_loan_club_skipped": 1}

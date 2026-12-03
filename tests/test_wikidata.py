@@ -90,18 +90,31 @@ def test_import_is_offline_deterministic_and_counts_dissolved_reserve_and_duplic
     assert r2.clubs == 0 and r2.divisions == 0
 
 
-def test_oversize_dated_table_is_simulated_in_labelled_groups(tmp_path):
-    """D-043 (requirement change: UNSTRUCTURED_TABLE_MAX is no longer an inclusion limit): a DATED season of 40 clubs is
-    simulated as the fewest groups of at most 24 that fit the calendar, with a SYNTHETIC format saying the split is assumed."""
+def test_large_dated_table_stays_one_table_when_the_calendar_holds_it(tmp_path):
+    """D-047 (requirement change of 2026-12-03, "no artificial splitting of a real league"; replaces the D-043 expectation of
+    2 groups): a DATED season of 40 clubs whose double round robin fits the season window is ONE table, with no invented format."""
     rows = [srow(f"A{i}", "BIG", "S1", "2025-08-01", below="X", label=f"Big {i}") for i in range(40)]
     rows += [srow(f"B{i}", "X", "S2", "2025-08-01", above="BIG", label=f"Low {i}") for i in range(10)]
     w, cat = _world_with_cache(tmp_path, rows)
     r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
-    assert r.multi_group_divisions == [] and r.large_tables_simulated == [("KOR", "BIG", 1, 40, 2)]
+    assert r.multi_group_divisions == [] and r.large_tables_simulated == [("KOR", "BIG", 1, 40, 1)]
     comp = {n: c for n, c in cat.conn.execute("SELECT name, competition_id FROM clubs WHERE origin LIKE 'wikidata:%'")}
-    assert comp["Big 3"] is not None and r.divisions == 2
+    assert comp["Big 3"] is not None and comp["Big 3"] == comp["Big 39"] and r.divisions == 2
+    assert comp["Big 3"] not in r.formats                                            # no synthetic group format invented
+
+
+def test_dated_table_too_large_for_the_calendar_is_grouped_and_labelled(tmp_path):
+    """Groups only when one table cannot fit the season window; the split is then a labelled SYNTHETIC format."""
+    n = 80
+    rows = [srow(f"A{i}", "BIG", "S1", "2025-08-01", below="X", label=f"Big {i}") for i in range(n)]
+    rows += [srow(f"B{i}", "X", "S2", "2025-08-01", above="BIG", label=f"Low {i}") for i in range(10)]
+    w, cat = _world_with_cache(tmp_path, rows)
+    r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
+    ((code, name, tier, size, groups),) = r.large_tables_simulated
+    assert size == n and groups > 1
+    comp = {nm: c for nm, c in cat.conn.execute("SELECT name, competition_id FROM clubs WHERE origin LIKE 'wikidata:%'")}
     (spec,) = [f for c, f in r.formats.items() if c == comp["Big 3"]]
-    assert spec["status"] == "SYNTHETIC" and "format UNKNOWN" in spec["origin"] and spec["stages"][0]["groups"] == 2
+    assert spec["status"] == "SYNTHETIC" and "format UNKNOWN" in spec["origin"] and spec["stages"][0]["groups"] == groups
 
 
 def test_oversize_undated_membership_stays_out_as_data_quality(tmp_path):

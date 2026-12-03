@@ -302,6 +302,7 @@ def player_assignment(cache: Path | None = None) -> dict:
     as loaned out wins (the club he actually plays for), then the newest revision, then the club QID (deterministic)."""
     sq_dir = (cache or default_dir()) / "squads"
     best: dict = {}
+    playing: dict = {}                       # players WITHOUT a Wikidata item listed as playing (not loaned out): name -> clubs
     for f in sorted(sq_dir.glob("*.json")) if sq_dir.exists() else []:
         d = json.loads(f.read_text(encoding="utf-8"))
         for p in d.get("players", []):
@@ -309,7 +310,19 @@ def player_assignment(cache: Path | None = None) -> dict:
                 k = (not p.get("loan_out"), d.get("revision_time", ""), d["club_qid"])
                 if p["qid"] not in best or k > best[p["qid"]]:
                     best[p["qid"]] = k
-    return {q: k[2] for q, k in best.items()}
+            elif not p.get("loan_out"):
+                playing.setdefault(_person_key(p.get("name", "")), set()).add(d["club_qid"])
+    out = {q: k[2] for q, k in best.items()}
+    out[PLAYING_WITHOUT_ID] = playing
+    return out
+
+
+PLAYING_WITHOUT_ID = "_playing_without_id"     # key inside the assignment map (Wikidata ids start with Q: no collision)
+
+
+def _person_key(name: str) -> str:
+    import unicodedata
+    return " ".join("".join(ch for ch in unicodedata.normalize("NFKD", name) if not unicodedata.combining(ch)).lower().split())
 
 
 def dedupe_squad(sq: dict, tm_ids: set, assign: dict, rep: dict) -> dict:
@@ -322,6 +335,11 @@ def dedupe_squad(sq: dict, tm_ids: set, assign: dict, rep: dict) -> dict:
             continue
         if p.get("qid") and assign.get(p["qid"], sq["club_qid"]) != sq["club_qid"]:
             rep["duplicates_skipped_same_wikidata_item"] = rep.get("duplicates_skipped_same_wikidata_item", 0) + 1   # listed by two clubs (loan, military service)
+            continue
+        if not p.get("qid") and p.get("loan_out") and (assign.get(PLAYING_WITHOUT_ID, {}).get(_person_key(p.get("name", ""))) or set()) - {sq["club_qid"]}:
+            # no id, but two independent facts: this club says "out on loan" AND another club lists him as playing -> one person,
+            # entered at the club he plays for (not a merge by name alone: the loan mark is required)
+            rep["loaned_out_listed_by_loan_club_skipped"] = rep.get("loaned_out_listed_by_loan_club_skipped", 0) + 1
             continue
         keep.append(p)
     return dict(sq, players=keep)
