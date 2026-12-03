@@ -1,0 +1,40 @@
+{
+ "label": "after_v3",
+ "measured": "2026-12-03 16:40",
+ "associations_with_real_league": 110,
+ "associations_with_real_players_by_nationality": 162,
+ "associations_with_real_players_in_their_clubs": 55,
+ "competitions_total": 238,
+ "league_divisions": 161,
+ "real_league_divisions": 161,
+ "parallel_divisions_regional_groups": 4,
+ "clubs_alive": 2520,
+ "teams_non_first": 0,
+ "organisations": 2520,
+ "players_total": 57601,
+ "real_players_unique": 25631,
+ "squads": {
+  "real": 919,
+  "partly real": 4,
+  "synthetic": 1597
+ },
+ "duplicate_real_players_same_name_and_birth": 0,
+ "catalog_integrity_issues": 0,
+ "sources": {
+  "openfootball": 40,
+  "wikidata_divisions": 63,
+  "wikidata_clubs": 976,
+  "wikipedia_squad_players": null
+ },
+ "world_creation_s": 8.25,
+ "save_size_bytes": 4302987,
+ "local_source_bytes": {
+  "wikidata": 31518226,
+  "wikipedia": 6182101,
+  "openfootball": 50433964
+ },
+ "simulated_days": 60,
+ "matches_played": 2387,
+ "matches_scheduled_at_start": 0,
+ "seconds_per_1000_matches": 0.391
+}

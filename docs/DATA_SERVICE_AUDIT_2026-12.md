@@ -79,3 +79,13 @@ robots.txt is not a licence: an allowed path does not grant reuse rights over th
   players) with Wikidata as the working discovery source and Transfermarkt/Sofascore as gated adapters.
 * Season files (`seasons_*`, participants of one dated season) exist for 22 countries only: extend them to all associations through
   the shared limiter (CC0, permitted), stopping at the first refusal.
+
+## 7. What happened in subphases B-F (same day)
+
+* Network run (Wikidata, CC0, through the shared limiter, resumable FDS job `core:wikidata` / `cache-seasons`): 35 of 185 associations
+  fetched, then **HTTP 429 (Retry-After 120 s)** twice; the job paused itself, nothing was retried around the refusal. Of the 35, only
+  ARE returned dated season participants (34 have no P3450/P1923 season items). Log: `experiments/results/discovery_seasons_2026-12-03.log`.
+* The real growth came from data already on disk: 192 cached membership files were ignored for countries without a season file
+  (D-048). With chain-root checks (D-047) the real world went from 114 to 161 divisions and from 1,771 to 2,520 clubs.
+* Transfermarkt and Sofascore: no live request was made. No adapter is presented as a source of imported data: the clubs and
+  players of this stage come from OpenFootball, Wikidata, Wikipedia caches and the existing private Transfermarkt snapshot.

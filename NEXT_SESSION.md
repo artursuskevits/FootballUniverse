@@ -1,16 +1,31 @@
 # NEXT_SESSION — start here
 
 Football Universe = simulation FOUNDATION, not a finished game. Historical session reports: `docs/DEV_JOURNAL.md`.
-Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DECISIONS.md` (D-037..D-045), `DESIGN.md` (UI).
+Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-049), `DESIGN.md` (UI).
 
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
-- Last pushed: `9ea6a08` (Competition Engine A+B). Local commits after it (B completion, C, D pilots, NT pool, import, Browser, docs) are
-  **NOT pushed**: push only with the user's permission (`git log origin/master..master` lists them).
+- Pushed with the user's permission: up to `b1c39cf`, then the Global Data Service v3 commits (see `git log`). Push again only with permission.
 
 ## 2. Status (2026-12-03)
 Stage 1 "Foundation", Universal Competition Engine: **A, B, C, D (10 pilots, all PARTIAL), Browser pages for formats done**;
 E (international regulations) not started. No economy, transfers, personalities or career gameplay (out of scope until stage 2+).
+
+**Temporary main priority: Global Football Data Service v3** (`docs/DATA_SERVICE_AUDIT_2026-12.md`, D-046..D-049):
+- A done: Docker/FDS/upstream/terms audit. Core network = `db/net.py` over the FDS shared limiter (no direct curl/urllib anywhere).
+- B partial: `python -m footballuniverse.db.discovery run seasons` (resumable FDS job, adapter `core:wikidata`) — **paused on HTTP 429
+  at 35/185** (resume continues at CHN; job and cool-down in `data/fds/host_state.sqlite`). 34 of 35 fetched associations have NO dated
+  season items in Wikidata: growth comes from membership and level chains, not season files.
+- C done on local data: membership used without season files (D-048), chain-root check + no artificial groups (D-047), loanee dedupe.
+- D/E not started: no new squads (TM/Sofascore live access not permitted, terms unconfirmed); Sofascore = design + permitted packs only.
+- F done: coverage matrix (`db/coverage.py`, `/api/coverage`, Browser "Data coverage", `docs/GLOBAL_COVERAGE.md`).
+- Before/after (real world, `experiments/results/coverage_metrics_before_v3.json` / `_after_v3.json`): associations with a real league
+  83 -> 110; real players in own clubs 55 -> 55; divisions 114 -> 161; regional groups 2 -> 4; clubs 1,771 -> 2,520; players 42,693 -> 57,601;
+  unique real players 25,703 -> 25,631 (loanee double entries removed); duplicates 0 -> 0; integrity issues 0 -> 0; known leagues 532
+  (+470 minor items); save 3.2 -> 4.3 MB; world creation 6.1 -> 5.5-8.3 s; 0.42 -> 0.39 s per 1,000 matches.
+- Clean install verified in a fresh venv + fresh clone: `pip install -e .[api,dev]`, tests, `fu-serve`, `npm ci && npm run build`,
+  `datasetup fetch` + `verify`, real world (open data only and with `FU_LEGACY_DATA`), save/load hash, 14 days after load.
+  Note: the private cache is found by default only as the sibling `../FootballGame/data`; otherwise set `FU_LEGACY_DATA`.
 
 ## 3. Save schema
 `state.SCHEMA_VERSION = 6` (v4 and v5 saves migrate on load). v6 added `standings.pscheme`, `clubs.org_id / team_type / region`
@@ -70,9 +85,20 @@ and the `zones` table. Meta keys of the engine: `format_registry`, `comp_formats
   (`.[api,dev]`, `httpx` for the API tests; data JSON packaged).
 
 ## 7. Current tasks (open in this stage)
-- Push of the local commits: waits for the user's permission.
-- Wikidata: still HTTP 429; resume only after the limit is lifted, through the shared limiter (D-035), in the order of
-  `docs/DEV_JOURNAL.md` ("Stopped on purpose").
+- Data v3 B: resume `discovery run seasons` after the 429 cool-down (it pauses itself on the next refusal; never loop around it).
+- Data v3: 598 known leagues lack a Wikidata level chain (main gap); 98 associations have no league in the local data; 1,597 clubs
+  have labelled synthetic squads. Iceland's lower tiers refused by the chain-root check (0.25 shared clubs, name forms).
+- Data v3 D/E: Transfermarkt discovery parser and live squads only after the owner decides with the terms evidence; Sofascore packs.
+- Wikidata pilot squads (`wikisquads build ...`) in the order of `docs/DEV_JOURNAL.md` ("Stopped on purpose"), through the limiter.
+
+**Tech debt (recorded, not fixed now; only blockers of import/simulation are fixed):**
+- England's simulated season ends around June and its play-offs fall in July (slot calendar, not the real fixture list).
+- National-team blackouts are global: January in AFCON / Asian Cup years closes every association.
+- Japanese regional leagues (tier 5) are not linked to the JFL (no regional promotion play-off).
+- Calendars changed to fit formats must be confirmed per season against real fixture lists.
+- FDS Docker image `footballuniverse-data-service:0.1` predates D-046 (rebuild before using it for jobs); Docker and host keep
+  separate limiter state files by design.
+- `All Japan Senior Football Championship` is classified as women/youth by the name filter ("senior"); it is a cup (unplaced either way).
 
 ## 8. Next tasks (priority order)
 1. E: real international regulations (UEFA league phase, CONMEBOL, Concacaf, CAF, AFC, OFC, Club World Cup) as per-edition data.
