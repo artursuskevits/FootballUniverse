@@ -127,3 +127,8 @@ ul.plain { list-style: none; padding: 0; margin: 0 0 var(--s-2); } ul.plain li {
 .pyramid .tier-n { width: 56px; flex: none; font: 500 var(--fs-micro)/28px var(--mono); text-transform: uppercase; color: var(--text-3); }
 .pyramid .tier-divs { display: flex; flex-wrap: wrap; gap: var(--s-2); flex: 1; justify-content: center; }
 .pyramid .div-box { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--rad-2); padding: 6px var(--s-3); min-width: 200px; text-align: center; }
+/* coverage matrix */
+table.data th.num, table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.chip.active { color: var(--text); border-color: var(--text-2); background: var(--surface-2); }
+.cov-table table.data th { position: static; }
+.cov-table .pill { white-space: nowrap; }

@@ -5,6 +5,7 @@ import {
   AssociationPage, Associations, ClubPage, CompetitionPage, Home, NationalTeamPage, NationalTeamsPage, HistoryPage, PersonPage, PlayersPage, Setup, StaffPage,
 } from "./pages";
 import { Crumb, fmt, MetaCtx, PrefsCtx, Saved, World } from "./ui";
+import { CoveragePage } from "./coverage";
 
 const ROUTE: J = { association: "association", competition: "competition", club: "club", player: "person", staff: "person" };
 
@@ -26,7 +27,7 @@ function Palette({ onClose, status, advance, prefs }: { onClose: () => void; sta
     { label: "Toggle compact tables", run: () => prefs.setDensity(prefs.density === "compact" ? "normal" : "compact") },
     { label: "Toggle light/dark theme", run: () => prefs.setTheme(prefs.theme === "light" ? "dark" : "light") },
     { label: "Go to National teams", run: () => nav("/national-teams") }, { label: "Go to Players", run: () => nav("/players") }, { label: "Go to Associations", run: () => nav("/associations") },
-    { label: "Go to World", run: () => nav("/") }, { label: "Go to Worlds & saves", run: () => nav("/setup") },
+    { label: "Go to World", run: () => nav("/") }, { label: "Go to Data coverage", run: () => nav("/coverage") }, { label: "Go to Worlds & saves", run: () => nav("/setup") },
   ], [advance, prefs, nav]);
   useEffect(() => {
     window.clearTimeout(timer.current);
@@ -188,6 +189,7 @@ function Shell() {
                 <NavLink to="/associations"><span className="t">Associations</span></NavLink>
                 <NavLink to="/national-teams"><span className="t">National teams</span></NavLink>
                 <NavLink to="/history"><span className="t">History</span></NavLink>
+                <NavLink to="/coverage"><span className="t">Data coverage</span></NavLink>
                 <NavLink to="/players"><span className="t">Players</span></NavLink>
                 <NavLink to="/staff"><span className="t">Staff</span></NavLink>
                 <NavLink to="/setup"><span className="t">Worlds &amp; saves</span></NavLink>
@@ -230,6 +232,7 @@ function Shell() {
                     <Route path="/club/:id" element={<ClubPage />} />
                     <Route path="/national-teams" element={<NationalTeamsPage />} />
                     <Route path="/history" element={<HistoryPage />} />
+                    <Route path="/coverage" element={<CoveragePage />} />
                     <Route path="/national-team/:id" element={<NationalTeamPage />} />
                     <Route path="/players" element={<PlayersPage />} />
                     <Route path="/staff" element={<StaffPage />} />
