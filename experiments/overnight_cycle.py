@@ -19,6 +19,7 @@ def main(label: str) -> dict:
            "invariants": invariants.check_invariants(w), "targets": tm_world.write_priority_targets(cat)}
     tl = w.meta["transfermarkt_live"]
     out["transfermarkt_live"] = {k: v for k, v in tl.items() if not isinstance(v, (list, dict)) or k in ("snapshot",)}
+    out["nationality_names_unresolved"] = tl.get("nationality_names_unresolved")
     out["unplaced_reasons"] = {}
     for _, _, why in tl["unplaced"]:
         key = why.split(":")[0][:80]

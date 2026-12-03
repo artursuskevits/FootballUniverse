@@ -228,6 +228,7 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
     today = world.calendar.today
     comp_rows, club_rows, persons, extras, cits, prov, refs = [], [], [], [], [], [], []
     per_assoc: dict = defaultdict(Counter)
+    unresolved_nat: Counter = Counter()
     new_club_of: dict = {}                                   # tm id -> new internal club id
 
     def add_players(club_id: int, aid: int, tm: str, st: float, min_real: int) -> int:
@@ -251,7 +252,9 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
             nats = []
             for nm in p.get("nationality") or []:
                 a = _resolve_country(nm, lookup)
-                if a is not None and a not in nats:
+                if a is None:
+                    unresolved_nat[nm] += 1
+                elif a not in nats:
                     nats.append(a)
             pid = int(world.ids.allocate(Kind.PERSON))
             pos_detail = p.get("position") or ""
@@ -450,6 +453,7 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
     with cat.conn:                                         # a re-import of the same snapshot adds nothing twice
         cat.conn.executemany("INSERT OR IGNORE INTO external_refs VALUES (?,?,?,?,?,?)", refs)
     cat.insert_provenance(prov)
+    rep["nationality_names_unresolved"] = dict(unresolved_nat.most_common(60))
     rep["per_association"] = {id_code.get(a, str(a)): dict(c) for a, c in sorted(per_assoc.items())}
     rep["players_same_name_and_birth_skipped"] = rep["players_same_name_and_birth_skipped"][:300]
     return rep

@@ -16,7 +16,7 @@ from .catalog import Catalog
 from .model import Provenance
 
 LEGACY_SOURCE = "legacy:transfermarkt-derived"
-_ALIASES = {"south-korea": "korea-republic", "korea-south": "korea-republic", "north-korea": "dpr-korea", "iran": "ir-iran", "turkey": "turkiye",
+_ALIASES = {"hongkong": "hong-kong", "turks-and-caicosinseln": "turks-and-caicos-islands", "south-korea": "korea-republic", "korea-south": "korea-republic", "north-korea": "dpr-korea", "iran": "ir-iran", "turkey": "turkiye",
             "ivory-coast": "cote-d-ivoire", "dr-congo": "congo-dr", "cape-verde": "cabo-verde", "gambia": "the-gambia",
             "united-states": "usa", "kyrgyzstan": "kyrgyz-republic", "macau": "macau-china", "china": "china-pr",
             "st-kitts-and-nevis": "st-kitts-and-nevis", "saint-lucia": "st-lucia", "curacao": "curacao",
