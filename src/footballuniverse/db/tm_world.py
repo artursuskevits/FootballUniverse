@@ -482,12 +482,15 @@ def write_priority_targets(cat) -> dict:
                             "NOT EXISTS (SELECT 1 FROM persons p WHERE p.club_id = r.internal_id AND p.role='player' AND p.origin NOT LIKE 'synthetic%')").fetchall()
     codes = [c for (c,) in cat.conn.execute("SELECT DISTINCT a.code FROM persons p JOIN clubs c ON c.id = p.club_id JOIN associations a ON a.id = c.assoc_id "
                                             "WHERE p.role='player' AND p.origin NOT LIKE 'synthetic%'")]
-    data = {"written": time.strftime("%Y-%m-%dT%H:%M:%S"), "squads": sorted(r[0] for r in rows), "codes_with_real_players": sorted(codes)}
+    have = set(codes)
+    search = {c: n for c, n in cat.conn.execute("SELECT code, name FROM associations") if c not in have and n}
+    data = {"written": time.strftime("%Y-%m-%dT%H:%M:%S"), "squads": sorted(r[0] for r in rows), "codes_with_real_players": sorted(codes),
+            "search_names": search}                                  # associations without real players: search their competitions
     f = tm_global.priority_targets_path()
     tmp = f.with_suffix(".tmp")
     tmp.write_text(json.dumps(data), encoding="utf-8")
     tmp.replace(f)
-    return {"squads": len(data["squads"]), "codes_with_real_players": len(codes)}
+    return {"squads": len(data["squads"]), "codes_with_real_players": len(codes), "search_names": len(search)}
 
 
 def apply_world_extras(w, rep: dict) -> None:

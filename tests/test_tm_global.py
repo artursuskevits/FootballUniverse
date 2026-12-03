@@ -130,3 +130,25 @@ def test_cli_live_needs_owner_switches(monkeypatch, capsys):
     monkeypatch.setenv("FU_LIVE_ALLOWED", "wikidata,transfermarkt")
     assert tm_global.main(["run", "--live"]) == 3
     assert "refused" in capsys.readouterr().out
+
+
+def test_country_search_seeds_competitions_and_is_asked_once(tmp_path):
+    """Associations without real players: one /competitions/search/{country} each; its national competitions become seeds."""
+    root = _cache(tmp_path)
+    targets = {"squads": set(), "codes_with_real_players": {"AAA"}, "search_names": {"KEN": "Kenya", "CIV": "Côte d'Ivoire"}}
+    q = ImportQueue(tmp_path / "q.sqlite")
+    idx = tm_global.CacheIndex(root)
+    res = tm_global.discover(tm_global.build_plan(_cw()), idx)
+    added = tm_global.enqueue(res, q, targets=targets, searched=idx.searched)
+    assert added["searches"] == 2
+    from footballuniverse.db.tm_api import cache_name
+    path = tm_global.search_path("Kenya")
+    (root / "raw" / "transfermarkt" / cache_name(path)).write_text(json.dumps({"results": [
+        {"id": "KPL", "name": "Kenyan Premier League", "country": "Kenya"},
+        {"id": "AFCN", "name": "Africa Cup of Nations", "country": None}]}))        # international: no country, not a seed
+    idx = tm_global.CacheIndex(root)
+    res = tm_global.discover(tm_global.build_plan(_cw()), idx)
+    assert "KPL" in res["competitions"] and "AFCN" not in res["competitions"]
+    assert "KPL" in res["pending"]["competitions"]                                 # next: its participant list
+    again = tm_global.enqueue(res, ImportQueue(tmp_path / "q2.sqlite"), targets=targets, searched=idx.searched)
+    assert again["searches"] == 1                                                  # Kenya answered: only Côte d'Ivoire is left

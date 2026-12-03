@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -170,13 +171,20 @@ class CacheIndex:
         self.squads: set = set()
         self.club_name: dict = {}
         self.profiles: dict = {}                 # club -> {name, league id/name, tier, country} from service profiles
+        self.search_hits: dict = {}              # competition id -> {name, country} from /competitions/search/{country name}
+        self.searched: set = set()               # cache file names of the searches already answered
         tm, alpha = d / "raw" / "transfermarkt", d / "raw" / "tmapi_alpha"
         dirs = [x for x in (tm, Path(live) if live else None) if x and x.is_dir()]
         for f in (f for x in dirs for f in x.glob("*.json")):
             p = f.stem.split("__")
             if len(p) < 3:
                 continue
-            if p[0] == "competitions" and p[2] == "clubs":
+            if p[0] == "competitions" and p[1] == "search":
+                self.searched.add(f.name)
+                for r in _read(f).get("results") or []:
+                    if r.get("id") and r.get("country"):            # a country's competition (international ones have none)
+                        self.search_hits[str(r["id"])] = {"name": r.get("name"), "country": r.get("country")}
+            elif p[0] == "competitions" and p[2] == "clubs":
                 for c in _read(f).get("clubs", []):
                     self.comp_clubs[p[1]].add(str(c["id"]))
                     self.club_name.setdefault(str(c["id"]), c.get("name"))
@@ -238,6 +246,7 @@ def discover(plan: dict, index: CacheIndex, transport=None, season: int | None =
     stopped = None
     clubs = set(iso_of)
     comps = {c["tm"] for p in plan["associations"].values() for c in p["competitions"]}
+    comps |= set(index.search_hits)                 # competitions found by searching a country name (associations without seeds)
 
     def ask(path):
         nonlocal stopped
@@ -325,12 +334,18 @@ def priority_targets_path() -> Path:
 def load_targets() -> dict:
     f = priority_targets_path()
     if not f.exists():
-        return {"squads": set(), "codes_with_real_players": set()}
+        return {"squads": set(), "codes_with_real_players": set(), "search_names": {}}
     d = json.loads(f.read_text(encoding="utf-8"))
-    return {"squads": set(d.get("squads", [])), "codes_with_real_players": set(d.get("codes_with_real_players", []))}
+    return {"squads": set(d.get("squads", [])), "codes_with_real_players": set(d.get("codes_with_real_players", [])),
+            "search_names": dict(d.get("search_names", {}))}
 
 
-def enqueue(res: dict, queue, season: int | None = 2025, targets: dict | None = None, plan: dict | None = None) -> dict:
+def search_path(name: str) -> str:
+    return "/competitions/search/" + urllib.parse.quote(name, safe="")
+
+
+def enqueue(res: dict, queue, season: int | None = 2025, targets: dict | None = None, plan: dict | None = None,
+            searched: set | None = None) -> dict:
     """What discovery could not answer offline, as requests in the persistent ImportQueue (tm_api): club profiles (-> league),
     competition participants, then squads. Resumable; running it live is the owner's decision (see module doc)."""
     params = {"season_id": season} if season else None
@@ -342,6 +357,13 @@ def enqueue(res: dict, queue, season: int | None = 2025, targets: dict | None = 
     code_of = {c["tm"]: p["code"] for p in (plan or {"associations": {}})["associations"].values() for c in p["clubs"]}
     for k in res["pending"]["competitions"]:
         added["competitions"] += queue.add(f"/competitions/{k}/clubs", params, priority=0)
+    # associations still without any real player: one search by the country's name finds its competitions (discovery chain
+    # association -> competition), each answered once (the cache file is the memory)
+    for code, name in sorted((targets.get("search_names") or {}).items()):
+        path = search_path(name)
+        from .tm_api import cache_name
+        if cache_name(path) not in (searched or set()):
+            added["searches"] += queue.add(path, priority=0)
     for c in res["pending"].get("tier_profiles", []):
         added["tier_profiles"] += queue.add(f"/clubs/{c}/profile", priority=0)
     for c in res["pending"]["profiles"]:
