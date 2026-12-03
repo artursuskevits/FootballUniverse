@@ -327,7 +327,11 @@ class ImportReport:
     unplaced_leagues: list = field(default_factory=list)       # (code, name, clubs, reason)
     multi_group_divisions: list = field(default_factory=list)  # (code, name, tier, participants): too large for one table, clubs imported without a division
     calendar_infeasible: list = field(default_factory=list)    # (code, name, tier, participants): default format does not fit the season window
-    regional_groups: list = field(default_factory=list)        # (code, name, tier, participants): parallel leagues of one level, clubs imported without a division
+    regional_groups: list = field(default_factory=list)        # (code, name, tier, participants): parallel leagues of one level that could NOT be simulated
+    regional_groups_simulated: list = field(default_factory=list)  # (code, name, tier, participants, region): parallel division of a level (C pyramids)
+    large_tables_simulated: list = field(default_factory=list)     # (code, name, tier, participants, groups): dated table > UNSTRUCTURED_TABLE_MAX
+    formats: dict = field(default_factory=dict)                    # comp id -> labelled SYNTHETIC format (groups inferred from size)
+    club_regions: dict = field(default_factory=dict)               # club id -> region code of its regional division
     stale_leagues: list = field(default_factory=list)
     duplicate_tier_candidates: list = field(default_factory=list)
     dissolved_clubs: int = 0
@@ -344,7 +348,8 @@ class ImportReport:
     def as_dict(self) -> dict:
         return {"as_of": self.as_of, "countries": self.countries, "divisions": self.divisions, "clubs": self.clubs, "matched_existing_clubs": self.matched_existing,
                 "clubs_registered_with_other_association": self.cross_registered, "unplaced_leagues": self.unplaced_leagues,
-                "multi_group_divisions_not_simulated": self.multi_group_divisions, "calendar_infeasible_not_simulated": self.calendar_infeasible, "regional_groups_not_simulated": self.regional_groups, "stale_leagues": self.stale_leagues,
+                "multi_group_divisions_not_simulated": self.multi_group_divisions, "calendar_infeasible_not_simulated": self.calendar_infeasible, "regional_groups_not_simulated": self.regional_groups,
+                "regional_groups_simulated": self.regional_groups_simulated, "large_tables_simulated": self.large_tables_simulated, "stale_leagues": self.stale_leagues,
                 "duplicate_tier_candidates": self.duplicate_tier_candidates, "dissolved_clubs_skipped": self.dissolved_clubs,
                 "reserve_teams_skipped": self.reserve_clubs, "skipped_no_national_league": self.skipped_no_national_league,
                 "synthetic_squad_players": self.synthetic_squad_players, "real_squads": self.real_squads, "real_squad_players": self.real_players,
@@ -431,7 +436,7 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                     rep.duplicate_tier_candidates.append((code, L.name, tier, n, "another league claims this tier; kept: dated season data first, then the newest season"))
             if tier in have or (tier > 1 and (tier - 1) not in have):
                 continue
-            for _, _, L, S in picks:
+            for gi, (_, _, L, S) in enumerate(picks):
                 if len(S.clubs) < MIN_LEAGUE_SIZE:
                     continue
                 clubs = [c for c in sorted(S.clubs.values(), key=lambda c: c["name"])]
@@ -444,8 +449,13 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                     else:
                         live.append(c)
                 n_live = len(live)
-                playable = (not regional and MIN_LEAGUE_SIZE <= n_live <= UNSTRUCTURED_TABLE_MAX
-                            and schedule.association_fits(code, confed_of.get(code, "UEFA"), 2 * (n_live - 1 + (n_live & 1)), today))
+                groups = _groups_that_fit(code, confed_of.get(code, "UEFA"), n_live, today)
+                dated = S.qid != "membership"
+                # D-043: regional parallel divisions and large dated tables are simulated now (engine limits removed in A-C);
+                # an undated membership list above UNSTRUCTURED_TABLE_MAX stays out (data quality, not an engine limit)
+                playable = (MIN_LEAGUE_SIZE <= n_live and groups is not None
+                            and (n_live <= UNSTRUCTURED_TABLE_MAX or dated)
+                            and (not regional or groups == 1))
                 cid = None
                 if playable:
                     cid = int(world.ids.allocate(Kind.COMPETITION))
@@ -456,6 +466,15 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                         prov[-1] = prov[-1][:5] + (0.45, prov[-1][6] + "; membership is undated P118 data, confidence lowered")
                     have.add(tier); have_tiers.setdefault(aid, set()).add(tier)
                     rep.divisions += 1; stat["divisions"] += 1
+                    if regional:
+                        rep.regional_groups_simulated.append((code, L.name, tier, n_live, gi + 1))
+                    if n_live > UNSTRUCTURED_TABLE_MAX:
+                        rep.large_tables_simulated.append((code, L.name, tier, n_live, groups))
+                    if groups > 1:
+                        rep.formats[cid] = {"key": f"synthetic:groups-{groups}:{cid}", "status": "SYNTHETIC",
+                                            "origin": f"format UNKNOWN: {n_live} participants (Wikidata, {S.label}) do not fit one double "
+                                                      f"round robin in the season window; engine splits them into {groups} groups (labelled assumption)",
+                                            "stages": [{"id": "groups", "type": "league", "legs": 2, "groups": groups}]}
                 elif regional:
                     rep.regional_groups.append((code, L.name, tier, len(live)))
                 elif n_live > UNSTRUCTURED_TABLE_MAX or n_live < MIN_LEAGUE_SIZE:
@@ -477,6 +496,8 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
                     k = int(world.ids.allocate(Kind.CLUB))
                     rep_val = int(round(max(5.0, min(85.0, strength.get(aid, 40) - 9 * (tier - 1) + 4 - 8 * rank / max(1, len(live) - 1)))))
                     club_rows.append((k, reg_aid, cid, c["name"], rep_val, f"{SOURCE}:{data['retrieved']}"))
+                    if regional and playable:
+                        rep.club_regions[k] = gi + 1
                     note = "; ".join(x for x in (f"city {c['city']}" if c["city"] else "", f"venue {c['venue']}" if c["venue"] else "",
                                                  f"inception {c['inception']}" if c["inception"] else "") if x) or "no extra facts"
                     where = f"participant of {S.label}" + ("" if playable else (" (one of several parallel regional groups of this level: club placed without a division)" if regional else " (multi-group/regional division: no single table, club placed without a division)"))
@@ -509,6 +530,33 @@ def import_into_catalog(world, cat, cache_dir=None, online: bool = False, isos=N
     cat.insert_provenance(prov)
     rep.synthetic_squad_players = sum(1 for p in persons if p[4] == "player" and str(p[7]).startswith("synthetic"))
     return rep
+
+
+def _groups_that_fit(code: str, confed: str, n: int, today: int, max_groups: int = 8):
+    """Fewest groups (double round robin inside each) whose rounds fit the association's season window; None if none.
+    UNSTRUCTURED_TABLE_MAX bounds the size of ONE group (labelled assumption: a table of more clubs is not played as a single
+    round robin), not the size of a league that can be simulated."""
+    for g in range(max(1, -(-n // UNSTRUCTURED_TABLE_MAX)), max_groups + 1):
+        m = -(-n // g)
+        if m < 2:
+            return None
+        if schedule.association_fits(code, confed, 2 * (m - 1 + (m & 1)), today):
+            return g
+    return None
+
+
+def apply_world_extras(w, rep: "ImportReport") -> None:
+    """After the world is built from the catalog: labelled formats of grouped divisions and the regions of clubs in
+    parallel regional divisions (persisted in the world, not in the catalog)."""
+    from .. import stages
+    for cid, spec in rep.formats.items():
+        if w.tables["comps"].has(int(cid)):
+            stages.assign(w, int(cid), spec)
+    cl = w.tables["clubs"]
+    for k, reg in rep.club_regions.items():
+        if cl.has(int(k)):
+            cl.cols["region"][cl.row(int(k))] = int(reg)
+    w.version += 1
 
 
 def covered_codes(cache_dir=None, as_of: str = "2026-07-01") -> set:

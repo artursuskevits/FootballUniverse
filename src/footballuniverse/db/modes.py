@@ -70,4 +70,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
                            "managers": "synthetic (no real manager data)", "synthetic_persons": n_syn, "real_persons": n_real,
                            "legacy_report": legacy.report, "import_report": rep.as_dict()}
     w.meta["generator"] = {"name": f"real-{mode}", "seed": seed, "scale": scale if mode == "hybrid" else None}
-    return w, cat, {"mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "club_registry_coverage": coverage, "openfootball": of_rep.as_dict() if of_rep else None, "wikidata": wd_rep.as_dict(), "wikipedia_squads": ws_rep, "cross_pyramid_registration": xreg, "persons_real": n_real, "persons_synthetic": n_syn}
+    wikidata.apply_world_extras(w, wd_rep)
+    from .. import realformats
+    fmt_rep = realformats.apply(w)                     # pilot real regulations (subphase D); others keep the labelled default
+    return w, cat, {"real_formats": fmt_rep, "mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "club_registry_coverage": coverage, "openfootball": of_rep.as_dict() if of_rep else None, "wikidata": wd_rep.as_dict(), "wikipedia_squads": ws_rep, "cross_pyramid_registration": xreg, "persons_real": n_real, "persons_synthetic": n_syn}

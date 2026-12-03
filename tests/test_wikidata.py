@@ -90,15 +90,29 @@ def test_import_is_offline_deterministic_and_counts_dissolved_reserve_and_duplic
     assert r2.clubs == 0 and r2.divisions == 0
 
 
-def test_oversize_division_keeps_clubs_without_a_division_and_is_reported(tmp_path):
+def test_oversize_dated_table_is_simulated_in_labelled_groups(tmp_path):
+    """D-043 (requirement change: UNSTRUCTURED_TABLE_MAX is no longer an inclusion limit): a DATED season of 40 clubs is
+    simulated as the fewest groups of at most 24 that fit the calendar, with a SYNTHETIC format saying the split is assumed."""
     rows = [srow(f"A{i}", "BIG", "S1", "2025-08-01", below="X", label=f"Big {i}") for i in range(40)]
     rows += [srow(f"B{i}", "X", "S2", "2025-08-01", above="BIG", label=f"Low {i}") for i in range(10)]
     w, cat = _world_with_cache(tmp_path, rows)
     r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
-    assert [m[:3] for m in r.multi_group_divisions] == [("KOR", "BIG", 1)] and r.multi_group_divisions[0][3] == 40
+    assert r.multi_group_divisions == [] and r.large_tables_simulated == [("KOR", "BIG", 1, 40, 2)]
     comp = {n: c for n, c in cat.conn.execute("SELECT name, competition_id FROM clubs WHERE origin LIKE 'wikidata:%'")}
-    assert comp["Big 3"] is None                                                      # incomplete coverage (no single table), never an invented group split
-    assert r.divisions == 0                                                           # tier 2 is not created without a playable tier 1
+    assert comp["Big 3"] is not None and r.divisions == 2
+    (spec,) = [f for c, f in r.formats.items() if c == comp["Big 3"]]
+    assert spec["status"] == "SYNTHETIC" and "format UNKNOWN" in spec["origin"] and spec["stages"][0]["groups"] == 2
+
+
+def test_oversize_undated_membership_stays_out_as_data_quality(tmp_path):
+    rows = [srow(f"A{i}", "L1", "S1", "2025-08-01", below="BIG", label=f"Top {i}") for i in range(10)]
+    memb = [mrow(f"M{i}", "BIG", above="L1", label=f"Big {i}") for i in range(40)]
+    w, cat = _world_with_cache(tmp_path, rows, membership=memb)
+    r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
+    assert r.divisions == 1 and r.large_tables_simulated == []
+    assert [(x[1], x[2]) for x in r.unplaced_leagues] == [("BIG", 40)] and "undated" in r.unplaced_leagues[0][3]
+    comp = {n: c for n, c in cat.conn.execute("SELECT name, competition_id FROM clubs WHERE origin LIKE 'wikidata:%'")}
+    assert comp.get("Big 3") is None                                                  # undated P118 list: no table is invented
 
 
 def test_unchained_leagues_are_reported_with_a_reason_and_not_placed(tmp_path):
@@ -200,7 +214,11 @@ def test_import_parallel_regional_groups_get_no_division_and_dated_seasons_beat_
     w, cat = _world_with_cache(tmp_path, rows, membership=memb)
     r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
     comps = {n for (n,) in cat.conn.execute("SELECT name FROM competitions WHERE origin LIKE 'wikidata:%'")}
-    assert comps == {"J1", "J2"}                                                       # J2 (dated 2025 season) kept over the undated 12-club claim
-    assert sorted(x[1] for x in r.regional_groups) == ["SHIKOKU", "TOHOKU"] and r.divisions == 2
+    # D-043 (requirement change): parallel regional groups of one level are simulated as separate divisions with a region
+    assert comps == {"J1", "J2", "TOHOKU", "SHIKOKU"}                                  # J2 (dated 2025 season) kept over the undated 12-club claim
+    assert r.regional_groups == [] and sorted(x[1] for x in r.regional_groups_simulated) == ["SHIKOKU", "TOHOKU"] and r.divisions == 4
+    assert {x[2] for x in r.regional_groups_simulated} == {3}
     comp = {n: c for n, c in cat.conn.execute("SELECT name, competition_id FROM clubs WHERE origin LIKE 'wikidata:%'")}
-    assert comp["Toho 1"] is None and comp["Shik 1"] is None and comp["Kay 1"] is not None
+    assert comp["Toho 1"] is not None and comp["Shik 1"] is not None and comp["Toho 1"] != comp["Shik 1"] and comp["Kay 1"] is not None
+    assert comp.get("Zed 1") is None
+    assert len(set(r.club_regions.values())) == 2

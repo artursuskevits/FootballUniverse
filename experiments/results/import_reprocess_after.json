@@ -1,0 +1,78 @@
+{
+ "clubs": 1771,
+ "clubs_in_a_simulated_division": 1731,
+ "clubs_without_division": 40,
+ "league_divisions": 114,
+ "wikidata_divisions": 16,
+ "regional_groups_simulated": [
+  [
+   "JPN",
+   "Tohoku Soccer League",
+   5,
+   12,
+   1
+  ],
+  [
+   "JPN",
+   "Shikoku Soccer League",
+   5,
+   6,
+   2
+  ]
+ ],
+ "large_tables_simulated": [],
+ "regional_groups_not_simulated": [],
+ "multi_group_divisions_not_simulated": [],
+ "calendar_infeasible_not_simulated": [],
+ "unplaced_leagues": 216,
+ "unplaced_by_reason": {
+  "league without a level chain (P2499/P2500) in Wikidata": 151,
+  "women's / youth / reserve / futsal competition (not modelled as a men's division)": 19,
+  "undated P118 membership is larger than any single season table": 14,
+  "level chain not linked to the national top division (J1 League)": 11,
+  "cup or other knockout competition (not a league division)": 8,
+  "level chain not linked to the national top division (Campeonato Brasileiro Série A)": 7,
+  "competition of another sport (multi-sport club membership); not football": 4,
+  "level chain not linked to the national top division (Argentine Primera División)": 1,
+  "level chain not linked to the national top division (Ascenso MX)": 1
+ },
+ "japan": [
+  [
+   "J1 League",
+   1,
+   20
+  ],
+  [
+   "J2 League",
+   2,
+   20
+  ],
+  [
+   "J3 League",
+   3,
+   20
+  ],
+  [
+   "Japan Football League",
+   4,
+   16
+  ],
+  [
+   "Shikoku Soccer League",
+   5,
+   6
+  ],
+  [
+   "Tohoku Soccer League",
+   5,
+   12
+  ]
+ ],
+ "nigeria": [
+  [
+   "Nigeria Professional League",
+   1,
+   20
+  ]
+ ]
+}

@@ -1,0 +1,515 @@
+{
+ "years": 2.2,
+ "create_s": 6.9,
+ "simulate_s": 29.4,
+ "matches": 73027,
+ "seconds_per_1000_matches": 0.521,
+ "violations": [],
+ "invariants": [],
+ "events": {
+  "NationalPoolRepaired": 2,
+  "SyntheticNationalPoolPlayers": 1
+ },
+ "moves": 212,
+ "moves_why": {
+  "down1": 60,
+  "up2": 60,
+  "l1-down": 8,
+  "down2": 6,
+  "up3": 6,
+  "pl-down": 6,
+  "ch-down": 6,
+  "l2-up": 6,
+  "j1-down": 6,
+  "j2-down": 6,
+  "barrage": 4,
+  "ch-up": 4,
+  "l1-up": 4,
+  "j2-up": 4,
+  "j3-up": 4,
+  "ssl-down": 2,
+  "scl-up": 2,
+  "scl-down": 2,
+  "pl-up": 2,
+  "ch-po": 2
+ },
+ "competitions": [
+  {
+   "assoc": "ENG",
+   "name": "Premier League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Brighton & Hove Albion",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Brighton & Hove Albion",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 40,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "ENG",
+   "name": "Championship",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 552,
+     "matches_total": 552,
+     "knockout_matches": 0,
+     "champion": "Coventry City",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 552,
+     "matches_total": 552,
+     "knockout_matches": 0,
+     "champion": "Lincoln",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 60,
+     "matches_total": 552,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "ENG",
+   "name": "League One",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 462,
+     "matches_total": 462,
+     "knockout_matches": 0,
+     "champion": "Barnsley",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 462,
+     "matches_total": 462,
+     "knockout_matches": 0,
+     "champion": "Stevenage",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 44,
+     "matches_total": 462,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "ENG",
+   "name": "League Two",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 506,
+     "matches_total": 506,
+     "knockout_matches": 0,
+     "champion": "Mansfield Town",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 506,
+     "matches_total": 506,
+     "knockout_matches": 0,
+     "champion": "Walsall",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 55,
+     "matches_total": 506,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "SCO",
+   "name": "Scottish Premiership",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 228,
+     "matches_total": 228,
+     "knockout_matches": 0,
+     "champion": "Rangers FC",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 228,
+     "matches_total": 228,
+     "knockout_matches": 0,
+     "champion": "Motherwell FC",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 24,
+     "matches_total": 198,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "BEL",
+   "name": "Belgian Pro League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 240,
+     "matches_total": 240,
+     "knockout_matches": 0,
+     "champion": "Union Saint-Gilloise",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 240,
+     "matches_total": 240,
+     "knockout_matches": 0,
+     "champion": "Waasland-beveren",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 32,
+     "matches_total": 240,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "SUI",
+   "name": "Swiss Super League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 228,
+     "matches_total": 228,
+     "knockout_matches": 0,
+     "champion": "Grasshopper Club Zurich",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 228,
+     "matches_total": 228,
+     "knockout_matches": 0,
+     "champion": "FC Aarau",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 24,
+     "matches_total": 198,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "SUI",
+   "name": "Swiss Challenge League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 180,
+     "matches_total": 180,
+     "knockout_matches": 0,
+     "champion": "FC Aarau",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 180,
+     "matches_total": 180,
+     "knockout_matches": 0,
+     "champion": "FC Thun Berner Oberland",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 20,
+     "matches_total": 180,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "EST",
+   "name": "Meistriliiga",
+   "status": "PARTIAL",
+   "seasons": {
+    "2027": {
+     "matches_played": 180,
+     "matches_total": 180,
+     "knockout_matches": 0,
+     "champion": "Kalju FC",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 100,
+     "matches_total": 180,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "ARG",
+   "name": "Argentina Primera Division",
+   "status": "PARTIAL",
+   "seasons": {
+    "2027": {
+     "matches_played": 450,
+     "matches_total": 450,
+     "knockout_matches": 30,
+     "champion": "San Lorenzo",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 281,
+     "matches_total": 435,
+     "knockout_matches": 15,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "MEX",
+   "name": "Liga MX",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 334,
+     "matches_total": 334,
+     "knockout_matches": 28,
+     "champion": "Club Tijuana",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 334,
+     "matches_total": 334,
+     "knockout_matches": 28,
+     "champion": "CF América",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 81,
+     "matches_total": 153,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "USA",
+   "name": "Major League Soccer",
+   "status": "PARTIAL",
+   "seasons": {
+    "2027": {
+     "matches_played": 225,
+     "matches_total": 225,
+     "knockout_matches": 15,
+     "champion": "Portland Timbers",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 225,
+     "matches_total": 225,
+     "knockout_matches": 15,
+     "champion": "D.C. United",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "JPN",
+   "name": "J1 League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Tokyo Verdy",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Gamba Osaka",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 40,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "JPN",
+   "name": "J2 League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Júbilo Iwata",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Vissel Kobe",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 40,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "JPN",
+   "name": "J3 League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "FC Ryukyu Okinawa",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Blaublitz Akita",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 40,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "NGA",
+   "name": "Nigeria Professional League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Rangers International FC",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Rivers United FC",
+     "finished": true
+    },
+    "2028": {
+     "matches_played": 40,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  }
+ ],
+ "playoffs": [
+  {
+   "pyramid": "real:ENG:pyramid:2026-27",
+   "playoff": "Championship play-offs",
+   "matches": 14
+  },
+  {
+   "pyramid": "real:ENG:pyramid:2026-27",
+   "playoff": "League One play-offs",
+   "matches": 10
+  },
+  {
+   "pyramid": "real:ENG:pyramid:2026-27",
+   "playoff": "League Two play-offs",
+   "matches": 10
+  },
+  {
+   "pyramid": "real:SUI:pyramid:2026-27",
+   "playoff": "Super League barrage",
+   "matches": 4
+  },
+  {
+   "pyramid": "real:JPN:pyramid:2026-27",
+   "playoff": "J1 promotion play-offs",
+   "matches": 6
+  },
+  {
+   "pyramid": "real:JPN:pyramid:2026-27",
+   "playoff": "J2 promotion play-offs",
+   "matches": 6
+  }
+ ],
+ "calendars": [
+  {
+   "assoc": "JPN",
+   "start_month": 8,
+   "world_had": 2,
+   "status": "VERIFIED",
+   "note": "J.League moves to August-June from 2026-27 (J1 Aug 7 2026 - Jun 6 2027)",
+   "applied": true
+  },
+  {
+   "assoc": "NGA",
+   "start_month": 8,
+   "world_had": 10,
+   "status": "PARTIAL",
+   "note": "2026-27 kick-off 27/28 August 2026 (secondary)",
+   "applied": true
+  }
+ ]
+}

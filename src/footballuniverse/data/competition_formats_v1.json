@@ -1,0 +1,247 @@
+{
+ "version": 1,
+ "kind": "real-competition-formats",
+ "checked_on": "2026-12-03",
+ "policy": "Formats of REAL competitions for the first season the world simulates (world start 2026-07-01). Each competition carries per-section statuses: VERIFIED = stated on an official page that was read; PARTIAL = from secondary reporting or derived; UNKNOWN = no source, the engine default (labelled) is used for that section; SYNTHETIC = an engine approximation of a known rule the engine cannot express. A competition is VERIFIED only if every section is VERIFIED (computed by realformats.status, never stored by hand). 'mismatches' list differences between the world's data and the chosen season. Sections: participants, stages, ranking, points, movement, qualification, restrictions.",
+ "sources": {
+  "pl-handbook": {"url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/08/19/84747a4b-b2bd-45a3-90ce-20ec2ef68b61/Premier-League-and-Pro-Ref-Competition-Guidance-Handbook-2026-27.pdf", "note": "found by search, NOT read (PDF); rule C.17 table placings", "official": true, "read": false},
+  "efl-playoffs-sky": {"url": "https://www.skysports.com/football/news/12040/13515549/championship-play-offs-efl-confirms-expansion-from-four-to-six-teams-from-2026-27-season-onwards", "note": "secondary: six-team Championship play-offs from 2026-27; first-round legs reported inconsistently", "official": false, "read": false},
+  "spfl-wiki": {"url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Scottish_Premiership", "note": "secondary: 33 + 5 split, 12th relegated, 11th play-off", "official": false, "read": false},
+  "bel-18": {"url": "https://www.insideworldfootball.com/2025/06/17/belgian-football-association-abolishes-playoffs-pro-league-2026-27-season/", "note": "secondary: 18 clubs, no play-offs from 2026-27; 1-4 European places, 17-18 relegated (secondary)", "official": false, "read": false},
+  "sui-wiki": {"url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Swiss_Super_League", "note": "secondary: 33 + split 6/6, 11th play-off v Challenge League runner-up, 12th relegated", "official": false, "read": false},
+  "est-wiki": {"url": "https://wikimili.com/en/2026_Meistriliiga", "note": "secondary mirror: 10 clubs, four rounds; 9th play-off, 10th relegated", "official": false, "read": false},
+  "arg-espn": {"url": "https://espndeportes.espn.com/futbol/argentina/nota/_/id/15982654/como-sera-formato-torneos-futbol-argentino-2026-afa", "note": "secondary: 2026 two zones of 15, 16 rounds, top 8 per zone to play-offs; relegation by annual table and by averages", "official": false, "read": false},
+  "arg-2027": {"url": "https://eleconomista.com.ar/deportes/la-afa-vuelve-cambiar-formato-liga-profesional-como-jugara-partir-2027-n99315", "note": "secondary: from 2027 no zones, 30 clubs all play each other; Apertura/Clausura and annual-table league champion kept", "official": false, "read": false},
+  "mex-playin": {"url": "https://www.mediotiempo.com/futbol/liga-mx/liga-mx-elimina-play-in-definitivamiente-asi-cambiara-formato-torneo", "note": "secondary: play-in abolished, eight-club liguilla from Apertura 2026", "official": false, "read": false},
+  "mls-official": {"url": "https://www.mlssoccer.com/news/mls-to-align-calendar-with-top-leagues-around-the-world", "note": "official press release 2025-11-13, read 2026-12-03: 30 clubs; 2027 transition season Feb-May 2027, 14-game regular season, playoffs, MLS Cup; 2027-28 from mid/late July 2027 to late May 2028 with a winter break; playoff format not finalized", "official": true, "read": true},
+  "mls-ap": {"url": "https://www.aol.com/articles/mls-play-2027-sprint-season-174109749.html", "note": "secondary (AP): sprint season conference opponents only, 7 home 7 away; top 8 per conference single elimination, conference champions in the final", "official": false, "read": false},
+  "jleague-j1": {"url": "https://www.jleague.jp/en/outline/j1/", "note": "official, read 2026-12-03: J1 Aug 7 2026 - Jun 6 2027, double round robin 38 matchdays 380 matches, 3/1/0, tie-break GD, GF, head-to-head points/GD/GF, lots; bottom 3 relegated, top 2 of J2 promoted + J1 promotion play-off winner (J2 3rd-6th); J1 licence rules change the counts; play-off match format NOT stated", "official": true, "read": true},
+  "jleague-j2": {"url": "https://www.jleague.jp/en/outline/j2/", "note": "official, read 2026-12-03: J2 Aug 8 2026 - May 23 2027, double round robin 38/380, same tie-break; bottom 3 relegated to J3, top 2 of J3 promoted + J2 promotion play-off (J3 3rd-6th)", "official": true, "read": true},
+  "npfl-guide": {"url": "https://news.22bet.com/news/npfl-2026-27-season-guide/", "note": "secondary (betting site): 20 clubs, 38 matchdays, bottom four relegated, late August to end of May", "official": false, "read": false}
+ },
+ "associations": [
+  {
+   "code": "ENG", "season": "2026-27",
+   "competitions": [
+    {"name": "Premier League", "tier": 1, "participants": 20,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "PARTIAL", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": ["pl-handbook"],
+     "notes": "Tie-break from general knowledge of Handbook rule C.17 (points, GD, GF, head-to-head points, head-to-head away goals, play-off match); the Handbook was not read. A play-off match is approximated by drawing of lots (SYNTHETIC detail).",
+     "format": {"key": "real:ENG:PL:2026-27", "origin": "Premier League Handbook 2026/27 rule C.17 (not read: PARTIAL)",
+                "stages": [{"id": "league", "type": "league", "legs": 2,
+                            "tiebreak": ["points", "goal_difference", "goals_for", "h2h_points", "h2h_away_goals_for", "lots"]}],
+                "outcome": {"zones": {"relegated": {"order": true, "from_bottom": [1, 3]}}}}},
+    {"name": "Championship", "tier": 2, "participants": 24,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": ["efl-playoffs-sky"],
+     "notes": "Six-club play-offs from 2026-27 (3rd-8th). First round 5v8, 6v7 modelled as single matches (reports conflict: one or two legs); semi-finals two legs (3 and 4 v the remaining clubs, best v worst); final single match.",
+     "format": {"key": "real:ENG:CH:2026-27", "origin": "EFL 2026-27 (secondary reporting: PARTIAL)",
+                "stages": [{"id": "league", "type": "league", "legs": 2}],
+                "outcome": {"zones": {"promoted": {"order": true, "pos": [1, 2]}, "playoffs": {"order": true, "pos": [3, 8]}, "relegated": {"order": true, "from_bottom": [1, 3]}}}}},
+    {"name": "League One", "tier": 3, "participants": 24,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": [], "notes": "General knowledge, not checked against the 2026-27 EFL regulations: top 2 up, 3rd-6th play-offs, bottom 4 down.",
+     "format": {"key": "real:ENG:L1:2026-27", "origin": "EFL (general knowledge: PARTIAL)", "stages": [{"id": "league", "type": "league", "legs": 2}],
+                "outcome": {"zones": {"promoted": {"order": true, "pos": [1, 2]}, "playoffs": {"order": true, "pos": [3, 6]}, "relegated": {"order": true, "from_bottom": [1, 4]}}}}},
+    {"name": "League Two", "tier": 4, "participants": 24,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": [], "notes": "General knowledge: top 3 up, 4th-7th play-offs, bottom 2 to the National League (not in the world: zone recorded only).",
+     "format": {"key": "real:ENG:L2:2026-27", "origin": "EFL (general knowledge: PARTIAL)", "stages": [{"id": "league", "type": "league", "legs": 2}],
+                "outcome": {"zones": {"promoted": {"order": true, "pos": [1, 3]}, "playoffs": {"order": true, "pos": [4, 7]}, "relegated": {"order": true, "from_bottom": [1, 2]}}}}}
+   ],
+   "pyramid": {"key": "real:ENG:pyramid:2026-27", "origin": "EFL / Premier League 2026-27 (PARTIAL)", "status": "PARTIAL",
+     "divisions": {"PL": {"comp": "Premier League", "tier": 1}, "CH": {"comp": "Championship", "tier": 2}, "L1": {"comp": "League One", "tier": 3}, "L2": {"comp": "League Two", "tier": 4}},
+     "movements": [
+      {"id": "pl-down", "type": "direct", "from": "PL", "to": "CH", "zone": "relegated"},
+      {"id": "ch-up", "type": "direct", "from": "CH", "to": "PL", "zone": "promoted"},
+      {"id": "ch-po", "type": "playoff", "upper": "PL", "lower": "CH", "name": "Championship play-offs",
+       "participants": [{"division": "CH", "zone": "playoffs"}],
+       "format": {"origin": "EFL 2026-27 six-club play-offs (PARTIAL)", "stages": [
+         {"id": "eliminators", "type": "knockout", "entrants": {"parts": [{"seed": [3, 6]}]}, "rounds": 1},
+         {"id": "semis", "type": "knockout", "entrants": {"parts": [{"seed": [1, 2]}, {"winners_of": "eliminators"}]}, "legs": 2, "final_legs": 1, "seeding": "reseed", "neutral_final": true}],
+         "outcome": {"order": [], "champion": "semis"}}},
+      {"id": "ch-down", "type": "direct", "from": "CH", "to": "L1", "zone": "relegated"},
+      {"id": "l1-up", "type": "direct", "from": "L1", "to": "CH", "zone": "promoted"},
+      {"id": "l1-po", "type": "playoff", "upper": "CH", "lower": "L1", "name": "League One play-offs",
+       "participants": [{"division": "L1", "zone": "playoffs"}],
+       "format": {"origin": "EFL (general knowledge: PARTIAL)", "stages": [{"id": "po", "type": "knockout", "legs": 2, "final_legs": 1, "neutral_final": true}]}},
+      {"id": "l1-down", "type": "direct", "from": "L1", "to": "L2", "zone": "relegated"},
+      {"id": "l2-up", "type": "direct", "from": "L2", "to": "L1", "zone": "promoted"},
+      {"id": "l2-po", "type": "playoff", "upper": "L1", "lower": "L2", "name": "League Two play-offs",
+       "participants": [{"division": "L2", "zone": "playoffs"}],
+       "format": {"origin": "EFL (general knowledge: PARTIAL)", "stages": [{"id": "po", "type": "knockout", "legs": 2, "final_legs": 1, "neutral_final": true}]}}
+     ]}
+  },
+  {
+   "code": "SCO", "season": "2026-27",
+   "competitions": [
+    {"name": "Scottish Premiership", "tier": 1, "participants": 12,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": ["spfl-wiki"], "notes": "The Championship is not in the world: relegation and the play-off are recorded as zones only.",
+     "format": {"key": "real:SCO:PREM:2026-27", "origin": "SPFL 2026-27 (secondary: PARTIAL)",
+                "stages": [{"id": "regular", "type": "league", "legs": 3},
+                           {"id": "top6", "type": "league", "legs": 1, "entrants": {"from": "regular", "pos": [1, 6]}, "carry": {"mode": "full", "from": "regular"}},
+                           {"id": "bottom6", "type": "league", "legs": 1, "parallel_with": "top6", "entrants": {"from": "regular", "pos": [7, 12]}, "carry": {"mode": "full", "from": "regular"}}],
+                "outcome": {"order": [["top6", 1, 6], ["bottom6", 1, 6]],
+                            "zones": {"relegated": {"order": true, "from_bottom": [1, 1]}, "relegation_playoff": {"order": true, "from_bottom": [2, 2]}}}}}
+   ]
+  },
+  {
+   "code": "BEL", "season": "2026-27",
+   "competitions": [
+    {"name": "Belgian Pro League", "tier": 1, "participants": 18,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "UNKNOWN", "qualification": "PARTIAL", "restrictions": "UNKNOWN"},
+     "sources": ["bel-18"], "notes": "From 2026-27 a plain double round robin of 18 clubs, no play-offs. Promotion from the Challenger Pro League is not sourced: no pyramid assigned, the labelled engine default moves clubs.",
+     "format": {"key": "real:BEL:JPL:2026-27", "origin": "Pro League 2026-27 (secondary: PARTIAL)", "stages": [{"id": "league", "type": "league", "legs": 2}],
+                "outcome": {"zones": {"europe": {"order": true, "pos": [1, 4]}, "relegated": {"order": true, "from_bottom": [1, 2]}}}}}
+   ]
+  },
+  {
+   "code": "SUI", "season": "2026-27",
+   "competitions": [
+    {"name": "Swiss Super League", "tier": 1, "participants": 12,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "PARTIAL"},
+     "sources": ["sui-wiki"], "notes": "Liechtenstein clubs play in the Swiss pyramid (regulations_v2 LIE) and may be promoted/relegated; their European route is not via the Swiss league.",
+     "format": {"key": "real:SUI:SSL:2026-27", "origin": "SFL 2026-27 (secondary: PARTIAL)",
+                "stages": [{"id": "regular", "type": "league", "legs": 3},
+                           {"id": "championship", "type": "league", "legs": 1, "entrants": {"from": "regular", "pos": [1, 6]}, "carry": {"mode": "full", "from": "regular"}},
+                           {"id": "relegation", "type": "league", "legs": 1, "parallel_with": "championship", "entrants": {"from": "regular", "pos": [7, 12]}, "carry": {"mode": "full", "from": "regular"}}],
+                "outcome": {"order": [["championship", 1, 6], ["relegation", 1, 6]],
+                            "zones": {"relegated": {"order": true, "from_bottom": [1, 1]}, "barrage": {"order": true, "from_bottom": [2, 2]}}}}},
+    {"name": "Swiss Challenge League", "tier": 2, "participants": 10,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": [], "notes": "General knowledge: 10 clubs, four rounds (36 matchdays); champion promoted, runner-up in the barrage, last relegated.",
+     "format": {"key": "real:SUI:SCL:2026-27", "origin": "SFL (general knowledge: PARTIAL)", "stages": [{"id": "league", "type": "league", "legs": 4}],
+                "outcome": {"zones": {"promoted": {"order": true, "pos": [1, 1]}, "barrage": {"order": true, "pos": [2, 2]}, "relegated": {"order": true, "from_bottom": [1, 1]}}}}}
+   ],
+   "pyramid": {"key": "real:SUI:pyramid:2026-27", "origin": "SFL 2026-27 (PARTIAL)", "status": "PARTIAL",
+     "divisions": {"SSL": {"comp": "Swiss Super League", "tier": 1}, "SCL": {"comp": "Swiss Challenge League", "tier": 2}, "PL": {"comp": "Promotion League", "tier": 3, "participants": 18}},
+     "movements": [
+      {"id": "ssl-down", "type": "direct", "from": "SSL", "to": "SCL", "zone": "relegated"},
+      {"id": "scl-up", "type": "direct", "from": "SCL", "to": "SSL", "zone": "promoted"},
+      {"id": "barrage", "type": "playoff", "upper": "SSL", "lower": "SCL", "name": "Super League barrage",
+       "participants": [{"division": "SSL", "zone": "barrage"}, {"division": "SCL", "zone": "barrage"}],
+       "format": {"origin": "SFL barrage, two legs (PARTIAL)", "stages": [{"id": "barrage", "type": "knockout", "legs": 2, "final_legs": 2}]}},
+      {"id": "scl-down", "type": "direct", "from": "SCL", "to": "PL", "zone": "relegated"},
+      {"id": "pl-up", "type": "direct", "from": "PL", "to": "SCL", "zone": {"order": true, "pos": [1, 1]}}
+     ],
+     "eligibility": {"reserve_max_tier": 3}}
+  },
+  {
+   "code": "EST", "season": "2026",
+   "competitions": [
+    {"name": "Meistriliiga", "tier": 1, "participants": 10,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": ["est-wiki"], "notes": "The world's first Estonian season is 2027; its regulations are not published, the 2026 format is used. Esiliiga is not in the world: relegation recorded as zones only.",
+     "format": {"key": "real:EST:ML:2026", "origin": "Meistriliiga 2026 (secondary: PARTIAL)", "stages": [{"id": "league", "type": "league", "legs": 4}],
+                "outcome": {"zones": {"relegated": {"order": true, "from_bottom": [1, 1]}, "relegation_playoff": {"order": true, "from_bottom": [2, 2]}}}}}
+   ]
+  },
+  {
+   "code": "ARG", "season": "2026",
+   "competitions": [
+    {"name": "Argentina Primera Division", "tier": 1, "participants": 30,
+     "sections": {"participants": "PARTIAL", "stages": "SYNTHETIC", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "UNKNOWN", "qualification": "PARTIAL", "restrictions": "UNKNOWN"},
+     "sources": ["arg-espn", "arg-2027"],
+     "notes": "2026 structure used (the world's first Argentine season is 2027, whose format - no zones, 30 clubs all against all - is only reported, not detailed). Zones are drawn by the engine (real zone membership not in the data), the interzonal derby round is not modelled, play-off matches are single ties. Relegation by AVERAGES (promedios) is not implemented: only the annual-table relegation zone is recorded.",
+     "format": {"key": "real:ARG:LPF:2026", "origin": "LPF 2026 (secondary; engine approximation: SYNTHETIC stages)",
+                "stages": [{"id": "apertura", "type": "league", "legs": 1, "groups": 2},
+                           {"id": "po_apertura", "type": "knockout", "entrants": {"from": "apertura", "pos": [1, 8], "per_group": true}},
+                           {"id": "clausura", "type": "league", "legs": 1, "groups": 2, "entrants": {"from": "apertura", "pos": [1, 30]}},
+                           {"id": "po_clausura", "type": "knockout", "entrants": {"from": "clausura", "pos": [1, 8], "per_group": true}},
+                           {"id": "annual", "type": "aggregate", "of": ["apertura", "clausura"]}],
+                "outcome": {"order": [["annual", 1, 30]], "champion": "po_clausura",
+                            "zones": {"apertura_champion": {"winner_of": "po_apertura"}, "clausura_champion": {"winner_of": "po_clausura"},
+                                      "relegated_annual_table": {"table": "annual", "from_bottom": [1, 1]}}}}}
+   ]
+  },
+  {
+   "code": "MEX", "season": "2026-27",
+   "competitions": [
+    {"name": "Liga MX", "tier": 1, "participants": 18,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": ["mex-playin"],
+     "notes": "Apertura 2026 / Clausura 2027: 17 rounds each, top 8 to the two-legged liguilla (no play-in). Liga MX decides level ties by the better regular-season seed without extra time; the engine uses extra time and penalties (SYNTHETIC detail). No promotion/relegation (closed).",
+     "format": {"key": "real:MEX:LMX:2026-27", "origin": "Liga MX 2026-27 (secondary: PARTIAL)",
+                "stages": [{"id": "apertura", "type": "league", "legs": 1},
+                           {"id": "liguilla_apertura", "type": "knockout", "entrants": {"from": "apertura", "pos": [1, 8]}, "legs": 2, "final_legs": 2, "seeding": "reseed"},
+                           {"id": "clausura", "type": "league", "legs": 1, "entrants": {"from": "apertura", "pos": [1, 18]}},
+                           {"id": "liguilla_clausura", "type": "knockout", "entrants": {"from": "clausura", "pos": [1, 8]}, "legs": 2, "final_legs": 2, "seeding": "reseed"},
+                           {"id": "annual", "type": "aggregate", "of": ["apertura", "clausura"]}],
+                "outcome": {"order": [["annual", 1, 18]], "champion": "liguilla_clausura",
+                            "zones": {"apertura_champion": {"winner_of": "liguilla_apertura"}, "clausura_champion": {"winner_of": "liguilla_clausura"}}}}}
+   ],
+   "pyramid": {"key": "real:MEX:pyramid:2026-27", "origin": "promotion/relegation suspended (PARTIAL)", "status": "PARTIAL",
+     "divisions": {"LMX": {"comp": "Liga MX", "tier": 1, "closed": true}, "EXP": {"comp": "Liga de Expansión MX", "tier": 2, "closed": true}}, "movements": []}
+  },
+  {
+   "code": "USA", "season": "2027",
+   "competitions": [
+    {"name": "Major League Soccer", "tier": 1, "participants": 30,
+     "sections": {"participants": "VERIFIED", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": ["mls-official", "mls-ap"],
+     "notes": "2027 transition ('sprint') season: 14 games (official), conference opponents only and top 8 per conference single elimination with the conference champions in MLS Cup (AP report). Conference membership: general knowledge (PARTIAL). The 2027-28 season (July 2027 - May 2028, winter break) is announced but its format is not: later seasons repeat this format (UNKNOWN) and the world keeps a spring calendar (mismatch). Closed league.",
+     "regions": {"1": ["Atlanta United FC", "Charlotte FC", "Chicago Fire", "FC Cincinnati", "Columbus Crew", "D.C. United", "Inter Miami CF", "CF Montréal", "Nashville SC", "New England Revolution", "New York City FC", "New York RB", "Orlando City", "Philadelphia Union", "Toronto FC"],
+                 "2": ["Austin FC", "Colorado Rapids", "FC Dallas", "Houston Dynamo", "Los Angeles Galaxy", "Los Angeles FC", "Minnesota United FC", "Portland Timbers", "Real Salt Lake", "San Diego FC", "San Jose Earthquakes", "Seattle Sounders", "Sporting Kansas City", "St. Louis City SC", "Vancouver Whitecaps"]},
+     "format": {"key": "real:USA:MLS:2027", "origin": "MLS 2027 transition season (official + AP: PARTIAL)",
+                "stages": [{"id": "regular", "type": "league", "legs": 1, "groups": 2, "group_draw": "region"},
+                           {"id": "east", "type": "knockout", "entrants": {"from": "regular", "pos": [1, 8], "group": 1}},
+                           {"id": "west", "type": "knockout", "parallel_with": "east", "entrants": {"from": "regular", "pos": [1, 8], "group": 2}},
+                           {"id": "mls_cup", "type": "knockout", "entrants": {"parts": [{"winners_of": "east"}, {"winners_of": "west"}]}}],
+                "outcome": {"order": [["regular", 1, 30]], "champion": "mls_cup",
+                            "zones": {"eastern_champion": {"winner_of": "east"}, "western_champion": {"winner_of": "west"}}}}}
+   ],
+   "pyramid": {"key": "real:USA:pyramid:2027", "origin": "closed league (no promotion/relegation)", "status": "PARTIAL",
+     "divisions": {"MLS": {"comp": "Major League Soccer", "tier": 1, "closed": true}}, "movements": []}
+  },
+  {
+   "code": "JPN", "season": "2026-27",
+   "calendar": {"start_month": 8, "status": "VERIFIED", "source": "jleague-j1", "note": "J.League moves to August-June from 2026-27 (J1 Aug 7 2026 - Jun 6 2027)"},
+   "competitions": [
+    {"name": "J1 League", "tier": 1, "participants": 20,
+     "sections": {"participants": "PARTIAL", "stages": "VERIFIED", "ranking": "VERIFIED", "points": "VERIFIED", "movement": "VERIFIED", "qualification": "UNKNOWN", "restrictions": "PARTIAL"},
+     "sources": ["jleague-j1"], "notes": "20 clubs derived from 380 matches in a double round robin (not stated). Lots only 'if deemed necessary' (modelled as last criterion). J1 licence rules change the movement counts: the hook exists (meta.licences), licence data is UNKNOWN.",
+     "format": {"key": "real:JPN:J1:2026-27", "origin": "J.League official competition overview 2026/27 (read 2026-12-03)",
+                "stages": [{"id": "league", "type": "league", "legs": 2,
+                            "tiebreak": ["points", "goal_difference", "goals_for", "h2h_points", "h2h_goal_difference", "h2h_goals_for", "lots"]}],
+                "outcome": {"zones": {"relegated": {"order": true, "from_bottom": [1, 3]}}}}},
+    {"name": "J2 League", "tier": 2, "participants": 20,
+     "sections": {"participants": "PARTIAL", "stages": "VERIFIED", "ranking": "VERIFIED", "points": "VERIFIED", "movement": "VERIFIED", "qualification": "UNKNOWN", "restrictions": "PARTIAL"},
+     "sources": ["jleague-j1", "jleague-j2"], "notes": "Promotion play-off match format is not stated: modelled as single matches 3v6, 4v5 and a final (PARTIAL in the pyramid).",
+     "format": {"key": "real:JPN:J2:2026-27", "origin": "J.League official competition overview 2026/27 (read 2026-12-03)",
+                "stages": [{"id": "league", "type": "league", "legs": 2,
+                            "tiebreak": ["points", "goal_difference", "goals_for", "h2h_points", "h2h_goal_difference", "h2h_goals_for", "lots"]}],
+                "outcome": {"zones": {"promoted": {"order": true, "pos": [1, 2]}, "playoffs": {"order": true, "pos": [3, 6]}, "relegated": {"order": true, "from_bottom": [1, 3]}}}}},
+    {"name": "J3 League", "tier": 3, "participants": 20,
+     "sections": {"participants": "UNKNOWN", "stages": "UNKNOWN", "ranking": "UNKNOWN", "points": "UNKNOWN", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": ["jleague-j2"], "notes": "Only its promotion to J2 is sourced (top 2 + play-off of 3rd-6th); the J3 format itself was not read. J3/JFL movement unknown.",
+     "format": {"key": "real:JPN:J3:2026-27", "origin": "promotion zones from the J2 overview; league format = engine default",
+                "stages": [{"id": "league", "type": "league", "legs": 2}],
+                "outcome": {"zones": {"promoted": {"order": true, "pos": [1, 2]}, "playoffs": {"order": true, "pos": [3, 6]}}}}}
+   ],
+   "pyramid": {"key": "real:JPN:pyramid:2026-27", "origin": "J.League 2026/27 official overviews (play-off match format PARTIAL)", "status": "PARTIAL",
+     "divisions": {"J1": {"comp": "J1 League", "tier": 1}, "J2": {"comp": "J2 League", "tier": 2}, "J3": {"comp": "J3 League", "tier": 3}, "JFL": {"comp": "Japan Football League", "tier": 4}},
+     "movements": [
+      {"id": "j1-down", "type": "direct", "from": "J1", "to": "J2", "zone": "relegated"},
+      {"id": "j2-up", "type": "direct", "from": "J2", "to": "J1", "zone": "promoted"},
+      {"id": "j1-po", "type": "playoff", "upper": "J1", "lower": "J2", "name": "J1 promotion play-offs", "participants": [{"division": "J2", "zone": "playoffs"}],
+       "format": {"origin": "match format not stated by the source: single matches assumed (PARTIAL)", "stages": [{"id": "po", "type": "knockout", "legs": 1}]}},
+      {"id": "j2-down", "type": "direct", "from": "J2", "to": "J3", "zone": "relegated"},
+      {"id": "j3-up", "type": "direct", "from": "J3", "to": "J2", "zone": "promoted"},
+      {"id": "j2-po", "type": "playoff", "upper": "J2", "lower": "J3", "name": "J2 promotion play-offs", "participants": [{"division": "J3", "zone": "playoffs"}],
+       "format": {"origin": "match format not stated by the source: single matches assumed (PARTIAL)", "stages": [{"id": "po", "type": "knockout", "legs": 1}]}}
+     ]}
+  },
+  {
+   "code": "NGA", "season": "2026-27",
+   "calendar": {"start_month": 8, "status": "PARTIAL", "source": "npfl-guide", "note": "2026-27 kick-off 27/28 August 2026 (secondary)"},
+   "competitions": [
+    {"name": "Nigeria Professional League", "tier": 1, "participants": 20,
+     "sections": {"participants": "PARTIAL", "stages": "PARTIAL", "ranking": "UNKNOWN", "points": "PARTIAL", "movement": "PARTIAL", "qualification": "UNKNOWN", "restrictions": "UNKNOWN"},
+     "sources": ["npfl-guide"], "notes": "The NNL (second tier) is not in the world: the four relegated clubs are recorded as a zone only.",
+     "format": {"key": "real:NGA:NPFL:2026-27", "origin": "NPFL 2026-27 (secondary: PARTIAL)", "stages": [{"id": "league", "type": "league", "legs": 2}],
+                "outcome": {"zones": {"relegated": {"order": true, "from_bottom": [1, 4]}}}}}
+   ]
+  }
+ ]
+}
