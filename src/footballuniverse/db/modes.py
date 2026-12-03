@@ -56,6 +56,8 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     from . import tm_global
     tm_ids = tm_global.attach_ids(cat, tm_global.load_crosswalk())       # Transfermarkt ids via Wikidata P7223 (cached crosswalk; never by name)
     ws_rep = wikisquads.upgrade_synthetic_squads(ids_world, cat)        # real squads (Wikipedia template @ world start + Wikidata facts) where cached
+    from . import tm_world
+    tmw_rep = tm_world.import_into_catalog(ids_world, cat, tm_world.Layer.pinned())   # Transfermarkt live layer, pinned snapshot only (D-051)
     xreg = registry.apply_cross_pyramid_registration(cat)
     coverage = registry.add_registered_clubs(ids_world, cat, placements=placements)      # registered clubs absent from the dataset (e.g. Liechtenstein)
     w = world_from_catalog(cat, seed=seed, start_year=start_year)
@@ -67,6 +69,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     w.meta["wikidata"] = wd_rep.as_dict()
     w.meta["wikipedia_squads"] = ws_rep
     w.meta["transfermarkt_ids"] = tm_ids
+    w.meta["transfermarkt_live"] = tmw_rep
     w.meta["cross_pyramid_registration"] = xreg
     w.meta["real_data"] = {"source": realdata.SOURCE, "license": realdata.LICENSE, "players": rep.players, "clubs": rep.clubs,
                            "leagues": rep.leagues, "ability": "estimated from market value + competition strength (no match stats)",
@@ -74,6 +77,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
                            "legacy_report": legacy.report, "import_report": rep.as_dict()}
     w.meta["generator"] = {"name": f"real-{mode}", "seed": seed, "scale": scale if mode == "hybrid" else None}
     wikidata.apply_world_extras(w, wd_rep)
+    tm_world.apply_world_extras(w, tmw_rep)
     from .. import realformats
     fmt_rep = realformats.apply(w)                     # pilot real regulations (subphase D); others keep the labelled default
     return w, cat, {"real_formats": fmt_rep, "mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "club_registry_coverage": coverage, "openfootball": of_rep.as_dict() if of_rep else None, "wikidata": wd_rep.as_dict(), "wikipedia_squads": ws_rep, "cross_pyramid_registration": xreg, "persons_real": n_real, "persons_synthetic": n_syn}

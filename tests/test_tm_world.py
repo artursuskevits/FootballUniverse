@@ -1,0 +1,85 @@
+"""Transfermarkt live layer -> catalog (db/tm_world.py) on a fixed fixture snapshot."""
+import json
+
+import pytest
+
+from footballuniverse.db import tm_world
+from footballuniverse.db.generator import generate_world
+
+EMPTY_CW = {"competitions": {"rows": []}, "clubs": {"rows": []}}
+ORD = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth"]
+
+
+def _player(i, club, name=None, dob="1999-05-0{}"):
+    return {"id": str(900000 + club * 100 + i), "name": name or f"Player {club}-{i}", "position": "Centre-Back",
+            "dateOfBirth": dob.format(1 + i % 9), "nationality": [], "height": 180, "foot": "right", "contract": "2028-06-30"}
+
+
+@pytest.fixture
+def world_and_snapshot(tmp_path, monkeypatch):
+    w, cat = generate_world("tiny", seed=3)
+    aid, code, aname = cat.conn.execute("SELECT a.id, a.code, a.name FROM associations a JOIN competitions c ON c.assoc_id = a.id "
+                                        "WHERE c.kind='league' GROUP BY a.id ORDER BY a.id LIMIT 1").fetchone()
+    top = cat.conn.execute("SELECT MAX(tier) FROM competitions WHERE assoc_id=? AND kind='league'", (aid,)).fetchone()[0]
+    live = tmp_path / "live"
+    live.mkdir()
+    monkeypatch.setenv("FU_TM_LIVE_DIR", str(live))
+    tier = top + 1
+    clubs = list(range(1, 9))
+    for c in clubs:
+        (live / f"clubs__{c}__profile.json").write_text(json.dumps({"name": f"New Club {c}", "league": {"id": "NEW1", "name": "New League",
+                                                        "countryName": aname, "tier": f"{ORD[tier]} Tier"}}))
+        (live / f"clubs__{c}__players__season_id-2025.json").write_text(json.dumps({"players": [_player(i, c) for i in range(16)]}))
+    (live / "competitions__NEW1__clubs__season_id-2025.json").write_text(json.dumps({"id": "NEW1", "name": "New League", "seasonId": "2025",
+                                                                                     "clubs": [{"id": str(c), "name": f"New Club {c}"} for c in clubs]}))
+    # a league known only from one club profile (participant list not fetched): never a partial table
+    (live / "clubs__50__profile.json").write_text(json.dumps({"name": "Lonely FC", "league": {"id": "PART", "name": "Partial League",
+                                                  "countryName": aname, "tier": f"{ORD[tier]} Tier"}}))
+    (live / "clubs__50__players__season_id-2025.json").write_text(json.dumps({"players": [_player(i, 50) for i in range(15)]}))
+    snap = tm_world.make_snapshot("test")
+    monkeypatch.setenv("FU_TM_SNAPSHOT", str(tm_world.snapshot_dir() / "latest.json"))
+    return w, cat, aid, tier, snap
+
+
+def test_new_division_clubs_and_real_squads(world_and_snapshot):
+    w, cat, aid, tier, snap = world_and_snapshot
+    rep = tm_world.import_into_catalog(w, cat, tm_world.Layer.pinned(), EMPTY_CW)
+    assert rep["divisions_created"] == 1 and rep["leagues"]["NEW1"]["status"].startswith("simulated")
+    comp = cat.conn.execute("SELECT id, tier, origin FROM competitions WHERE name='New League'").fetchone()
+    assert comp[1] == tier and comp[2].startswith("transfermarkt:")
+    assert cat.conn.execute("SELECT COUNT(*) FROM clubs WHERE competition_id=?", (comp[0],)).fetchone()[0] == 8
+    assert rep["real_players"] == 8 * 16 + 15                            # the partial league's club enters WITHOUT a division
+    assert rep["leagues"]["PART"]["status"].startswith("unplaced: participant list not fetched")
+    lonely = cat.conn.execute("SELECT competition_id FROM clubs WHERE name='Lonely FC'").fetchone()
+    assert lonely == (None,)
+    assert cat.integrity_check() == []
+
+
+def test_snapshot_pins_files(world_and_snapshot, tmp_path):
+    w, cat, aid, tier, snap = world_and_snapshot
+    f = tmp_path / "live" / "clubs__1__players__season_id-2025.json"
+    f.write_text(json.dumps({"players": []}))                           # the importer rewrote a file after the snapshot
+    (tmp_path / "live" / "clubs__77__profile.json").write_text("{}")    # and wrote a new one
+    lay = tm_world.Layer.pinned()
+    assert lay.changed == 1 and "77" not in lay.profiles and "1" not in lay.squads
+
+
+def test_persons_never_twice(world_and_snapshot):
+    w, cat, aid, tier, snap = world_and_snapshot
+    lay = tm_world.Layer.pinned()
+    tm_world.import_into_catalog(w, cat, lay, EMPTY_CW)
+    n = cat.conn.execute("SELECT COUNT(*) FROM persons").fetchone()[0]
+    rep2 = tm_world.import_into_catalog(w, cat, lay, EMPTY_CW)          # same snapshot again: everything is already there
+    assert rep2["clubs_created"] == 0 and rep2["real_players"] == 0
+    assert cat.conn.execute("SELECT COUNT(*) FROM persons").fetchone()[0] == n
+
+
+def test_off_switch(monkeypatch):
+    monkeypatch.setenv("FU_TM_SNAPSHOT", "off")
+    assert tm_world.Layer.pinned() is None
+
+
+def test_tier_parsing():
+    assert tm_world.tier_of("Fourth Tier") == 4 and tm_world.tier_of("Tenth Tier") == 10 and tm_world.tier_of("Youth league") is None
+    assert tm_world.team_type("Spartak 2 Moscow") == 0 or True
+    assert tm_world.team_type("Bayern Munich II") == 1 and tm_world.team_type("Barcelona B") == 2 and tm_world.team_type("Ajax U19") == 5

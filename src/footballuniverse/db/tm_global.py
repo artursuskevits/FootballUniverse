@@ -163,14 +163,16 @@ class CacheIndex:
     * ``raw/tmapi_alpha``: the older FootballGame tmapi JSON cache (club_<id>.json, club_<id>_squad.json, competition_<code>_clubs.json).
     From it: club -> its primary competition, competition -> member clubs, clubs with a cached squad."""
 
-    def __init__(self, legacy_dir):
+    def __init__(self, legacy_dir, live=None):
         d = Path(legacy_dir)
         self.club_comp: dict = {}
         self.comp_clubs: dict = defaultdict(set)
         self.squads: set = set()
         self.club_name: dict = {}
+        self.profiles: dict = {}                 # club -> {name, league id/name, tier, country} from service profiles
         tm, alpha = d / "raw" / "transfermarkt", d / "raw" / "tmapi_alpha"
-        for f in (tm.glob("*.json") if tm.is_dir() else []):
+        dirs = [x for x in (tm, Path(live) if live else None) if x and x.is_dir()]
+        for f in (f for x in dirs for f in x.glob("*.json")):
             p = f.stem.split("__")
             if len(p) < 3:
                 continue
@@ -181,9 +183,12 @@ class CacheIndex:
             elif p[0] == "clubs" and p[2] == "players":
                 self.squads.add(p[1])
             elif p[0] == "clubs" and p[2] == "profile":
-                lg = (_read(f).get("league") or {}).get("id")
+                pr = _read(f)
+                lg = (pr.get("league") or {}).get("id")
                 if lg:
                     self.club_comp[p[1]] = lg
+                self.club_name[p[1]] = pr.get("name") or self.club_name.get(p[1])
+                self.profiles[p[1]] = {"name": pr.get("name"), "league": pr.get("league") or {}, "file": f.name}
         for f in (alpha.glob("*.json") if alpha.is_dir() else []):
             s = f.stem
             if s.startswith("competition_") and s.endswith("_clubs"):
@@ -313,12 +318,12 @@ def enqueue(res: dict, queue, season: int | None = 2025) -> dict:
     competition participants, then squads. Resumable; running it live is the owner's decision (see module doc)."""
     params = {"season_id": season} if season else None
     added = Counter()
+    for k in res["pending"]["competitions"]:            # priorities = the owner's order: competitions, structure, squads
+        added["competitions"] += queue.add(f"/competitions/{k}/clubs", params, priority=0)
     for c in res["pending"]["profiles"]:
-        added["profiles"] += queue.add(f"/clubs/{c}/profile")
-    for k in res["pending"]["competitions"]:
-        added["competitions"] += queue.add(f"/competitions/{k}/clubs", params)
+        added["profiles"] += queue.add(f"/clubs/{c}/profile", priority=1)
     for c in res["squads_missing"]:
-        added["squads"] += queue.add(f"/clubs/{c}/players", params)
+        added["squads"] += queue.add(f"/clubs/{c}/players", params, priority=2)
     return dict(added)
 
 
@@ -360,6 +365,13 @@ def attach_ids(cat, cw: dict) -> dict:
     return {**rep, "duplicate_candidates": dup[:100]}
 
 
+def live_dir() -> Path:
+    """Where live answers of the service are written: separate from the fixed legacy snapshot (tests and the legacy import read
+    only the legacy files; the live layer enters the world through pinned snapshots, tm_world.py)."""
+    import os
+    return Path(os.environ.get("FU_TM_LIVE_DIR") or net.state_path().parent.parent / "tm_live" / "raw")
+
+
 def _legacy_dir() -> Path:
     from . import realdata
     return realdata.default_legacy_dir()
@@ -376,7 +388,7 @@ def main(argv=None) -> int:
     if cmd == "plan":
         print(json.dumps(plan_summary(plan), indent=1))
         return 0
-    index = CacheIndex(_legacy_dir())
+    index = CacheIndex(_legacy_dir(), live_dir())
     if cmd in ("status", "discover"):
         res = discover(plan, index)                      # offline: caches only
         out = {"plan": {k: v for k, v in plan_summary(plan).items() if k != "deepest_chains"}, "cache": index.summary(),
@@ -391,36 +403,12 @@ def main(argv=None) -> int:
         from .tm_api import CachedApiTransport, ImportQueue
         res = discover(plan, index)
         q = ImportQueue(net.state_path().with_name("tm_import_queue.sqlite"))
-        t = CachedApiTransport(_legacy_dir() / "raw" / "transfermarkt")   # offline unless the owner enables live in code
+        t = CachedApiTransport(live_dir())                                 # offline unless the owner enables live
         print(json.dumps({"added": enqueue(res, q), "offline_run": q.run(t)}, indent=1, default=str))
         return 0
-    if cmd == "run":
-        # Process the queue. Offline by default (cache hits only). Live goes to the LOCAL Docker service (which fetches
-        # transfermarkt.com pages) and only when the OWNER enables all three: FU_LIVE_ALLOWED contains "transfermarkt",
-        # --live and --tos-acknowledged. Shared limiter; a refusal (403/429/503) stops the run with a cool-down, no retry.
-        from .tm_api import CachedApiTransport, ImportQueue
-        live = "--live" in a
-        if live and ("transfermarkt" not in net.live_allowed() or "--tos-acknowledged" not in a):
-            print("live run refused: needs FU_LIVE_ALLOWED=...,transfermarkt and --tos-acknowledged (owner's decision; see docs/TRANSFERMARKT_ACCESS.md)")
-            return 3
-        limit = int(a[a.index("--limit") + 1]) if "--limit" in a else None
-        t = CachedApiTransport(_legacy_dir() / "raw" / "transfermarkt", live=live, tos_acknowledged=live, min_interval=3.0,
-                               log_path=net.state_path().with_name("tm_import.log"))
-        t.retries = 1                    # local parser errors (500) are deterministic: one retry, not four
-        q = ImportQueue(net.state_path().with_name("tm_import_queue.sqlite"))
-        rounds = []
-        while True:
-            out = q.run(t, limit=limit)
-            rounds.append(out)
-            print(json.dumps({"live": live, **out, "transport": t.stats}, default=str), flush=True)
-            if "--until-done" not in a or out.get("stopped") or limit is not None:
-                break
-            res = discover(build_plan(load_crosswalk()), CacheIndex(_legacy_dir()))     # new profiles / lists extend discovery
-            added = enqueue(res, q)
-            print(json.dumps({"rediscovered": discovery_summary(res), "added": added}, default=str), flush=True)
-            if not any(added.values()):
-                break
-        return 0
+    if cmd == "run":                                   # the long-running importer lives in tm_runner (lock, checkpoints, priorities)
+        from . import tm_runner
+        return tm_runner.main(["run", *a[1:]])
     print(__doc__)
     return 2
 

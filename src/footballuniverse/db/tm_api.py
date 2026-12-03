@@ -189,17 +189,40 @@ class ImportQueue:
         self.db = sqlite3.connect(str(path))
         self.db.execute("CREATE TABLE IF NOT EXISTS tasks(key TEXT PRIMARY KEY, path TEXT, params TEXT, status TEXT DEFAULT 'pending',"
                         " attempts INTEGER DEFAULT 0, error TEXT DEFAULT '')")
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(tasks)")}
+        if "priority" not in cols:                 # v2: lower number first (discovery before squads); old queues migrate in place
+            self.db.execute("ALTER TABLE tasks ADD COLUMN priority INTEGER DEFAULT 5")
+        if "updated" not in cols:
+            self.db.execute("ALTER TABLE tasks ADD COLUMN updated TEXT DEFAULT ''")
         self.db.commit()
 
     @staticmethod
     def key(path: str, params: dict | None) -> str:
         return cache_name(path, params)
 
-    def add(self, path: str, params: dict | None = None) -> bool:
-        cur = self.db.execute("INSERT OR IGNORE INTO tasks(key, path, params) VALUES (?,?,?)",
-                              (self.key(path, params), path, json.dumps(params or {})))
+    def add(self, path: str, params: dict | None = None, priority: int = 5) -> bool:
+        k = self.key(path, params)
+        cur = self.db.execute("INSERT OR IGNORE INTO tasks(key, path, params, priority) VALUES (?,?,?,?)",
+                              (k, path, json.dumps(params or {}), priority))
+        if cur.rowcount == 0:                      # known task: only ever RAISE its priority (a later, better reason to fetch it)
+            self.db.execute("UPDATE tasks SET priority=? WHERE key=? AND priority>? AND status IN ('pending','retry')", (priority, k, priority))
         self.db.commit()
         return cur.rowcount == 1
+
+    def next_batch(self, n: int = 50) -> list:
+        return self.db.execute("SELECT key, path, params, attempts FROM tasks WHERE status IN ('pending','retry') "
+                               "ORDER BY priority, attempts, key LIMIT ?", (n,)).fetchall()
+
+    def mark(self, key: str, status: str, error: str = "", attempt: bool = False) -> None:
+        self.db.execute("UPDATE tasks SET status=?, error=?, attempts=attempts+?, updated=? WHERE key=?",
+                        (status, error[:200], 1 if attempt else 0, time.strftime("%Y-%m-%dT%H:%M:%S"), key))
+        self.db.commit()
+
+    def counts_by_priority(self) -> dict:
+        out: dict = {}
+        for p, st, n in self.db.execute("SELECT priority, status, COUNT(*) FROM tasks GROUP BY priority, status"):
+            out.setdefault(str(p), {})[st] = n
+        return out
 
     def counts(self) -> dict:
         return dict(self.db.execute("SELECT status, COUNT(*) FROM tasks GROUP BY status").fetchall())
@@ -207,7 +230,7 @@ class ImportQueue:
     def run(self, transport: CachedApiTransport, limit: int | None = None, max_attempts: int = 3) -> dict:
         """Process pending tasks (cache hits are free). With a non-live transport misses are left pending, not failed."""
         done = failed = skipped = 0
-        rows = self.db.execute("SELECT key, path, params, attempts FROM tasks WHERE status IN ('pending','retry') ORDER BY key").fetchall()
+        rows = self.db.execute("SELECT key, path, params, attempts FROM tasks WHERE status IN ('pending','retry') ORDER BY priority, key").fetchall()
         for key, path, params, attempts in rows:
             if limit is not None and done + failed >= limit:
                 break
