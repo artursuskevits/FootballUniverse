@@ -69,7 +69,8 @@
      "pyramid_tier": null,
      "division_hint": null
     }
-   ]
+   ],
+   "status_code": "PARTIAL"
   },
   {
    "code": "AND",
@@ -85,7 +86,8 @@
    "status": "unverified (general knowledge)",
    "verified_on": null,
    "sources": [],
-   "notes": "Has its own league and cup, but FC Andorra plays in the Spanish pyramid. International qualification for such clubs follows the owner pyramid's rules (needs a source)."
+   "notes": "Has its own league and cup, but FC Andorra plays in the Spanish pyramid. International qualification for such clubs follows the owner pyramid's rules (needs a source).",
+   "status_code": "UNKNOWN"
   },
   {
    "code": "WAL",
@@ -109,10 +111,17 @@
      "plays_in": "ENG"
     }
    ],
-   "status": "unverified (general knowledge)",
-   "verified_on": null,
-   "sources": [],
-   "notes": "Some Welsh clubs play in the English pyramid; their international qualification path is a special rule that needs a source."
+   "status": "partly verified (secondary sources): Welsh clubs in England use English European routes only; UEFA ruled in 2012 they cannot use the Welsh Cup route (see docs/SPECIAL_CASES_AUDIT_2026-12.md)",
+   "verified_on": "2026-12-03",
+   "sources": [
+    {
+     "ref": "docs/SPECIAL_CASES_AUDIT_2026-12.md",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "notes": "Some Welsh clubs play in the English pyramid; their international qualification path is a special rule that needs a source.",
+   "status_code": "PARTIAL",
+   "intl_qualification_cross_pyramid_clubs": "via_host_pyramid_only"
   },
   {
    "code": "IRL",
@@ -128,7 +137,8 @@
    "status": "unverified (general knowledge)",
    "verified_on": null,
    "sources": [],
-   "notes": "Derry City is located in Northern Ireland but plays in the League of Ireland; geography and competition owner differ."
+   "notes": "Derry City is located in Northern Ireland but plays in the League of Ireland; geography and competition owner differ.",
+   "status_code": "UNKNOWN"
   },
   {
    "code": "AUS",
@@ -149,10 +159,16 @@
      "plays_in": "AUS"
     }
    ],
-   "status": "unverified (general knowledge)",
-   "verified_on": null,
-   "sources": [],
-   "notes": "Top tier historically without promotion/relegation; New Zealand clubs play in it while NZ is an OFC member and Australia an AFC member."
+   "status": "partly verified: A-League clubs are licensed under AFC-mandated regulations (Football Australia); Wellington Phoenix not selected for OFC Pro League 2026 (club statement 2025-08-29); see docs/SPECIAL_CASES_AUDIT_2026-12.md",
+   "verified_on": "2026-12-03",
+   "sources": [
+    {
+     "ref": "docs/SPECIAL_CASES_AUDIT_2026-12.md",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "notes": "Top tier historically without promotion/relegation; New Zealand clubs play in it while NZ is an OFC member and Australia an AFC member.",
+   "status_code": "PARTIAL"
   },
   {
    "code": "USA",
@@ -164,7 +180,8 @@
    "status": "unverified (general knowledge)",
    "verified_on": null,
    "sources": [],
-   "notes": "MLS has no promotion/relegation."
+   "notes": "MLS has no promotion/relegation.",
+   "status_code": "UNKNOWN"
   },
   {
    "code": "CAN",
@@ -184,10 +201,16 @@
      "plays_in": "USA"
     }
    ],
-   "status": "unverified (general knowledge)",
-   "verified_on": null,
-   "sources": [],
-   "notes": "Canadian clubs in MLS; also an own league."
+   "status": "partly verified: Concacaf 2027 Champions Cup routes (MLS 5, CPL 2, Canadian Championship 1, ...); see docs/SPECIAL_CASES_AUDIT_2026-12.md",
+   "verified_on": "2026-12-03",
+   "sources": [
+    {
+     "ref": "docs/SPECIAL_CASES_AUDIT_2026-12.md",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "notes": "Canadian clubs in MLS; also an own league.",
+   "status_code": "PARTIAL"
   },
   {
    "code": "IND",
@@ -196,10 +219,16 @@
    "closed_league_tiers": [
     1
    ],
-   "status": "unverified (general knowledge); format changing",
-   "verified_on": null,
-   "sources": [],
-   "notes": "Indian Super League was a closed league; promotion/relegation plans were announced and changed. Needs a current source."
+   "status": "partly verified: AIFF confirmed 13 clubs in a double round-robin for 2026-27 (announced 2026-08-19); see docs/SPECIAL_CASES_AUDIT_2026-12.md",
+   "verified_on": "2026-12-03",
+   "sources": [
+    {
+     "ref": "docs/SPECIAL_CASES_AUDIT_2026-12.md",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "notes": "Indian Super League was a closed league; promotion/relegation plans were announced and changed. Needs a current source.",
+   "status_code": "PARTIAL"
   },
   {
    "code": "MEX",
@@ -209,17 +238,46 @@
    "status": "unverified (general knowledge); NOT supported by the engine yet",
    "verified_on": null,
    "sources": [],
-   "notes": "Two short tournaments per year."
+   "notes": "Two short tournaments per year.",
+   "status_code": "UNKNOWN"
   },
   {
    "code": "RUS",
    "has_national_league": true,
    "national_cup": true,
-   "international_restrictions": "excluded from UEFA/FIFA competitions since 2022",
-   "status": "unverified (general knowledge); restriction not modelled yet",
-   "verified_on": null,
-   "sources": [],
-   "notes": "International sporting restriction."
+   "international_restrictions": {
+    "suspended_from": "2022-02-28",
+    "scope": "UEFA and FIFA competitions, clubs and national teams",
+    "status_code": "VERIFIED",
+    "modelled": false
+   },
+   "status": "partly verified: UEFA/FIFA suspension of Russian clubs and national teams in force since 2022-02-28 'until further notice' (UEFA page, see docs/SPECIAL_CASES_AUDIT_2026-12.md); engine does not model it yet",
+   "verified_on": "2026-12-03",
+   "sources": [
+    {
+     "ref": "docs/SPECIAL_CASES_AUDIT_2026-12.md",
+     "note": "UEFA/FIFA suspension; June 2026 continuation reported by press only (PARTIAL)",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "notes": "International sporting restriction.",
+   "status_code": "PARTIAL"
+  },
+  {
+   "code": "MON",
+   "has_national_league": null,
+   "national_cup": null,
+   "pyramid_owner": "FRA",
+   "status_code": "PARTIAL",
+   "status": "partly verified (secondary): Monaco is NOT a UEFA member (absent from UEFA's list of 55 associations, retrieved 2026-12-03); AS Monaco plays in the French pyramid and enters Europe through France's slots. Monaco is not among the 211 associations of the engine reference list.",
+   "verified_on": "2026-12-03",
+   "sources": [
+    {
+     "ref": "docs/SPECIAL_CASES_AUDIT_2026-12.md",
+     "retrieved": "2026-12-03"
+    }
+   ],
+   "notes": "Registration/pyramid facts for AS Monaco (registered with the French association) are PARTIAL; engine reference list has no Monaco association, so AS Monaco belongs to FRA via the real dataset."
   }
  ],
  "unaudited": "All other associations are unaudited: nothing is asserted about them. See docs/WORLD_FOOTBALL_AUDIT.md for the audit plan and status."

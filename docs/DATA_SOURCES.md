@@ -41,3 +41,6 @@ Both Transfermarkt (`/intern/anb`) and Sofascore (terms and conditions) restrict
 - No scraping or unofficial-API calls are made; `NetworkTransport` stays disabled; adapters work only on files supplied offline.
 - Real data requires a permitted route: a licensed data feed/API agreement, or openly licensed datasets (to be researched; check licence per dataset).
 - World creation never depends on imports: the synthetic generator (`meta data_origin = synthetic`) is the default and is labelled as such in the UI.
+
+## 2026-12-03 additions
+See `docs/SOURCES_AUDIT_2026-12.md` (licence verdicts per source), `docs/GLOBAL_COVERAGE.md` (per association) and `docs/SPECIAL_CASES_AUDIT_2026-12.md`. Provenance finding: the legacy `generated` market values/contracts/wages/attributes were computed by the old engine; only raw-cache and profile values are imported as real (see NEXT_SESSION.md).

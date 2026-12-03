@@ -1,0 +1,581 @@
+{
+ "code": {
+  "git_commit": "d6a338587a5a3811dcf77ccdcbfb0aaae5836567",
+  "dirty": true,
+  "dirty_files": [
+   "M src/footballuniverse/data/regulations_v2.json",
+   " M tests/test_regulations.py"
+  ],
+  "python": "3.14.4",
+  "numpy": "2.3.5",
+  "regulations_version": 2
+ },
+ "scale": "small",
+ "years": 100,
+ "seed": 1,
+ "total_seconds": 1067.6,
+ "invariants": [],
+ "consistency": [],
+ "series": [
+  {
+   "year": 1,
+   "seconds": 4.8,
+   "matches_played": 9592,
+   "league_goals_per_match": 2.777,
+   "league_goals_std": 1.666,
+   "home_win_share": 0.458,
+   "draw_share": 0.229,
+   "active_players": 25376,
+   "age_mean": 25.22,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": null,
+   "distinct_champions_per_season_mean": null,
+   "window10_distinct_champions_per_season": null,
+   "window10_top_club_title_share": null,
+   "window10_champion_repeat_rate": null,
+   "elo_min": 1172,
+   "elo_max": 1861,
+   "elo_std": 132.7,
+   "persons_total": 27855,
+   "matches_rows": 10545,
+   "pstats_rows": 34976
+  },
+  {
+   "year": 2,
+   "seconds": 7.9
+  },
+  {
+   "year": 3,
+   "seconds": 7.9
+  },
+  {
+   "year": 4,
+   "seconds": 7.0
+  },
+  {
+   "year": 5,
+   "seconds": 7.0,
+   "matches_played": 51300,
+   "league_goals_per_match": 2.773,
+   "league_goals_std": 1.688,
+   "home_win_share": 0.454,
+   "draw_share": 0.241,
+   "active_players": 30582,
+   "age_mean": 24.97,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": 0.573,
+   "distinct_champions_per_season_mean": 0.547,
+   "window10_distinct_champions_per_season": null,
+   "window10_top_club_title_share": null,
+   "window10_champion_repeat_rate": null,
+   "elo_min": 1216,
+   "elo_max": 2011,
+   "elo_std": 122.4,
+   "persons_total": 37436,
+   "matches_rows": 52232,
+   "pstats_rows": 181356
+  },
+  {
+   "year": 6,
+   "seconds": 7.0
+  },
+  {
+   "year": 7,
+   "seconds": 7.7
+  },
+  {
+   "year": 8,
+   "seconds": 5.9
+  },
+  {
+   "year": 9,
+   "seconds": 6.7
+  },
+  {
+   "year": 10,
+   "seconds": 10.5,
+   "matches_played": 103336,
+   "league_goals_per_match": 2.761,
+   "league_goals_std": 1.677,
+   "home_win_share": 0.457,
+   "draw_share": 0.241,
+   "active_players": 33249,
+   "age_mean": 24.22,
+   "age_p5": 17.0,
+   "age_p95": 34.0,
+   "title_share_of_top_club_mean": 0.485,
+   "distinct_champions_per_season_mean": 0.38,
+   "window10_distinct_champions_per_season": 0.371,
+   "window10_top_club_title_share": 0.486,
+   "window10_champion_repeat_rate": 0.327,
+   "elo_min": 1269,
+   "elo_max": 1886,
+   "elo_std": 109.3,
+   "persons_total": 49449,
+   "matches_rows": 104761,
+   "pstats_rows": 363392
+  },
+  {
+   "year": 11,
+   "seconds": 8.6
+  },
+  {
+   "year": 12,
+   "seconds": 8.4
+  },
+  {
+   "year": 13,
+   "seconds": 8.4
+  },
+  {
+   "year": 14,
+   "seconds": 7.8
+  },
+  {
+   "year": 15,
+   "seconds": 8.1
+  },
+  {
+   "year": 16,
+   "seconds": 7.8
+  },
+  {
+   "year": 17,
+   "seconds": 9.0
+  },
+  {
+   "year": 18,
+   "seconds": 9.9
+  },
+  {
+   "year": 19,
+   "seconds": 10.4
+  },
+  {
+   "year": 20,
+   "seconds": 8.1,
+   "matches_played": 207303,
+   "league_goals_per_match": 2.736,
+   "league_goals_std": 1.667,
+   "home_win_share": 0.458,
+   "draw_share": 0.245,
+   "active_players": 42150,
+   "age_mean": 25.35,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": 0.396,
+   "distinct_champions_per_season_mean": 0.247,
+   "window10_distinct_champions_per_season": 0.431,
+   "window10_top_club_title_share": 0.415,
+   "window10_champion_repeat_rate": 0.236,
+   "elo_min": 1270,
+   "elo_max": 1708,
+   "elo_std": 85.2,
+   "persons_total": 73541,
+   "matches_rows": 208224,
+   "pstats_rows": 729126
+  },
+  {
+   "year": 21,
+   "seconds": 8.9
+  },
+  {
+   "year": 22,
+   "seconds": 8.5
+  },
+  {
+   "year": 23,
+   "seconds": 9.2
+  },
+  {
+   "year": 24,
+   "seconds": 8.3
+  },
+  {
+   "year": 25,
+   "seconds": 8.8
+  },
+  {
+   "year": 26,
+   "seconds": 10.5
+  },
+  {
+   "year": 27,
+   "seconds": 10.1
+  },
+  {
+   "year": 28,
+   "seconds": 10.1
+  },
+  {
+   "year": 29,
+   "seconds": 9.2
+  },
+  {
+   "year": 30,
+   "seconds": 8.7,
+   "matches_played": 311495,
+   "league_goals_per_match": 2.731,
+   "league_goals_std": 1.664,
+   "home_win_share": 0.458,
+   "draw_share": 0.247,
+   "active_players": 42338,
+   "age_mean": 25.32,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": 0.352,
+   "distinct_champions_per_season_mean": 0.18,
+   "window10_distinct_champions_per_season": 0.442,
+   "window10_top_club_title_share": 0.407,
+   "window10_champion_repeat_rate": 0.217,
+   "elo_min": 1281,
+   "elo_max": 1726,
+   "elo_std": 82.7,
+   "persons_total": 97795,
+   "matches_rows": 312957,
+   "pstats_rows": 1096806
+  },
+  {
+   "year": 31,
+   "seconds": 8.3
+  },
+  {
+   "year": 32,
+   "seconds": 7.5
+  },
+  {
+   "year": 33,
+   "seconds": 9.7
+  },
+  {
+   "year": 34,
+   "seconds": 8.4
+  },
+  {
+   "year": 35,
+   "seconds": 9.8
+  },
+  {
+   "year": 36,
+   "seconds": 8.1
+  },
+  {
+   "year": 37,
+   "seconds": 10.1
+  },
+  {
+   "year": 38,
+   "seconds": 10.0
+  },
+  {
+   "year": 39,
+   "seconds": 9.4
+  },
+  {
+   "year": 40,
+   "seconds": 10.1
+  },
+  {
+   "year": 41,
+   "seconds": 10.1
+  },
+  {
+   "year": 42,
+   "seconds": 9.1
+  },
+  {
+   "year": 43,
+   "seconds": 9.4
+  },
+  {
+   "year": 44,
+   "seconds": 10.5
+  },
+  {
+   "year": 45,
+   "seconds": 12.2
+  },
+  {
+   "year": 46,
+   "seconds": 11.8
+  },
+  {
+   "year": 47,
+   "seconds": 10.6
+  },
+  {
+   "year": 48,
+   "seconds": 7.0
+  },
+  {
+   "year": 49,
+   "seconds": 7.9
+  },
+  {
+   "year": 50,
+   "seconds": 8.5,
+   "matches_played": 519907,
+   "league_goals_per_match": 2.722,
+   "league_goals_std": 1.661,
+   "home_win_share": 0.457,
+   "draw_share": 0.249,
+   "active_players": 42265,
+   "age_mean": 25.33,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": 0.312,
+   "distinct_champions_per_season_mean": 0.112,
+   "window10_distinct_champions_per_season": 0.432,
+   "window10_top_club_title_share": 0.401,
+   "window10_champion_repeat_rate": 0.237,
+   "elo_min": 1236,
+   "elo_max": 1753,
+   "elo_std": 78.4,
+   "persons_total": 146084,
+   "matches_rows": 521334,
+   "pstats_rows": 1833832
+  },
+  {
+   "year": 51,
+   "seconds": 8.5
+  },
+  {
+   "year": 52,
+   "seconds": 7.6
+  },
+  {
+   "year": 53,
+   "seconds": 7.8
+  },
+  {
+   "year": 54,
+   "seconds": 8.0
+  },
+  {
+   "year": 55,
+   "seconds": 9.0
+  },
+  {
+   "year": 56,
+   "seconds": 8.7
+  },
+  {
+   "year": 57,
+   "seconds": 11.0
+  },
+  {
+   "year": 58,
+   "seconds": 11.1
+  },
+  {
+   "year": 59,
+   "seconds": 16.9
+  },
+  {
+   "year": 60,
+   "seconds": 16.8
+  },
+  {
+   "year": 61,
+   "seconds": 13.0
+  },
+  {
+   "year": 62,
+   "seconds": 17.3
+  },
+  {
+   "year": 63,
+   "seconds": 17.6
+  },
+  {
+   "year": 64,
+   "seconds": 17.9
+  },
+  {
+   "year": 65,
+   "seconds": 13.6
+  },
+  {
+   "year": 66,
+   "seconds": 12.3
+  },
+  {
+   "year": 67,
+   "seconds": 13.8
+  },
+  {
+   "year": 68,
+   "seconds": 21.0
+  },
+  {
+   "year": 69,
+   "seconds": 19.8
+  },
+  {
+   "year": 70,
+   "seconds": 14.3
+  },
+  {
+   "year": 71,
+   "seconds": 17.4
+  },
+  {
+   "year": 72,
+   "seconds": 10.4
+  },
+  {
+   "year": 73,
+   "seconds": 13.3
+  },
+  {
+   "year": 74,
+   "seconds": 11.5
+  },
+  {
+   "year": 75,
+   "seconds": 14.5,
+   "matches_played": 780452,
+   "league_goals_per_match": 2.716,
+   "league_goals_std": 1.66,
+   "home_win_share": 0.457,
+   "draw_share": 0.249,
+   "active_players": 42144,
+   "age_mean": 25.29,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": 0.294,
+   "distinct_champions_per_season_mean": 0.076,
+   "window10_distinct_champions_per_season": 0.423,
+   "window10_top_club_title_share": 0.415,
+   "window10_champion_repeat_rate": 0.245,
+   "elo_min": 1345,
+   "elo_max": 1697,
+   "elo_std": 70.8,
+   "persons_total": 206393,
+   "matches_rows": 781462,
+   "pstats_rows": 2755624
+  },
+  {
+   "year": 76,
+   "seconds": 11.1
+  },
+  {
+   "year": 77,
+   "seconds": 11.8
+  },
+  {
+   "year": 78,
+   "seconds": 11.1
+  },
+  {
+   "year": 79,
+   "seconds": 13.9
+  },
+  {
+   "year": 80,
+   "seconds": 12.8
+  },
+  {
+   "year": 81,
+   "seconds": 12.0
+  },
+  {
+   "year": 82,
+   "seconds": 11.9
+  },
+  {
+   "year": 83,
+   "seconds": 11.3
+  },
+  {
+   "year": 84,
+   "seconds": 10.6
+  },
+  {
+   "year": 85,
+   "seconds": 11.5
+  },
+  {
+   "year": 86,
+   "seconds": 11.1
+  },
+  {
+   "year": 87,
+   "seconds": 11.7
+  },
+  {
+   "year": 88,
+   "seconds": 10.3
+  },
+  {
+   "year": 89,
+   "seconds": 11.4
+  },
+  {
+   "year": 90,
+   "seconds": 12.4
+  },
+  {
+   "year": 91,
+   "seconds": 13.3
+  },
+  {
+   "year": 92,
+   "seconds": 10.8
+  },
+  {
+   "year": 93,
+   "seconds": 11.5
+  },
+  {
+   "year": 94,
+   "seconds": 10.8
+  },
+  {
+   "year": 95,
+   "seconds": 11.7
+  },
+  {
+   "year": 96,
+   "seconds": 11.0
+  },
+  {
+   "year": 97,
+   "seconds": 12.3
+  },
+  {
+   "year": 98,
+   "seconds": 11.3
+  },
+  {
+   "year": 99,
+   "seconds": 11.7
+  },
+  {
+   "year": 100,
+   "seconds": 13.7,
+   "matches_played": 1040771,
+   "league_goals_per_match": 2.713,
+   "league_goals_std": 1.66,
+   "home_win_share": 0.456,
+   "draw_share": 0.25,
+   "active_players": 42432,
+   "age_mean": 25.32,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": 0.282,
+   "distinct_champions_per_season_mean": 0.057,
+   "window10_distinct_champions_per_season": 0.433,
+   "window10_top_club_title_share": 0.391,
+   "window10_champion_repeat_rate": 0.221,
+   "elo_min": 1323,
+   "elo_max": 1747,
+   "elo_std": 73.2,
+   "persons_total": 266985,
+   "matches_rows": 1041628,
+   "pstats_rows": 3676237
+  }
+ ]
+}

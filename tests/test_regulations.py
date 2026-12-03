@@ -52,6 +52,8 @@ def test_regulations_are_versioned_data_with_status_labels():
     for e in reg["entries"]:
         assert "unverified" in e["status"] or e["verified_on"], f"{e['code']} has no verification status"
     assert regulations.codes_without_national_league(reg) == {"LIE"}
+    assert all(e["status_code"] in ("VERIFIED", "PARTIAL", "UNKNOWN", "SYNTHETIC") for e in reg["entries"])
+    assert regulations.entry(reg, "RUS")["international_restrictions"]["status_code"] == "VERIFIED"
 
 
 def test_liechtenstein_gets_no_fictional_league_and_clubs_stay_unique(lie_world):
