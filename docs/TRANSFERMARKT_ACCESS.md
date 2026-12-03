@@ -62,3 +62,8 @@ $env:FU_LIVE_ALLOWED = "wikidata,wikipedia,transfermarkt"
 и все поля `squad` (size, average_age, foreigners, national_team_players) сделаны `Optional[...] = None` (оригинал файла: `/app/app/schemas/clubs/profile.py.orig`). Образы: `footballgame-transfermarkt-api:bee4c49-original-backup`
 (до правки), `:bee4c49-patched` (после), `:latest` не тронут. Полный цикл: `run --live --tos-acknowledged --until-done`
 (очередь → повторное обнаружение по новым профилям → очередь ...). Новые клубы входят в мир отдельным шагом после сбора.
+
+Все правки воспроизводимы: `services/transfermarkt-api-patch/Dockerfile` (образ `:bee4c49-patched-build`). Ночью 22:11 добавлен
+`patch_parse_numbers.py`: рост вида «1 87m» / «1'87m» и число членов «1.874.350» (точки как разделители тысяч) давали HTTP 500
+на составах и профилях. Импортёр был остановлен штатно (stop), правка применена, контейнер перезапущен один раз, неудачные 500
+возвращены в очередь (`retry-failed`). Отказов источника (403/429) не было; ошибки парсера учитываются отдельно от отказов.

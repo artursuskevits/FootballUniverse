@@ -13,3 +13,6 @@ RUN python /tmp/patch_competition_clubs.py && grep -q "FootballUniverse patch" /
 # Club profiles: every required scalar field optional (e.g. currentTransferRecord missing on small clubs -> HTTP 500).
 COPY patch_optional_fields.py /tmp/patch_optional_fields.py
 RUN python /tmp/patch_optional_fields.py && grep -q "FU-optional" /app/app/schemas/clubs/profile.py
+# Heights "1 87m" / "1'87m" and member counts "1.874.350" -> HTTP 500 on squads and profiles.
+COPY patch_parse_numbers.py /tmp/patch_parse_numbers.py
+RUN python /tmp/patch_parse_numbers.py && grep -q "FU-numbers" /app/app/schemas/base.py
