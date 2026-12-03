@@ -15,3 +15,17 @@ experiments/phase05/cs/obj/
 /worlds/
 /web/node_modules/
 /web/dist/
+
+# SQLite side files, logs, secrets and generated output (2026-12-03); tracked snapshots/fixtures are not affected
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.log
+.env
+.env.*
+*.pem
+build/
+dist/
+web/tsconfig.tsbuildinfo
+!experiments/phase05/results/legacy_profile.log

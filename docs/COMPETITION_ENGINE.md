@@ -1,7 +1,7 @@
 # Universal Competition Engine
 
-Status 2026-12-03: subphase **A** (calendar audit, league-size limit removed) and the core of subphase **B** (multi-stage
-formats) are implemented and tested. C–F are not started (see "Not done" below).
+Status 2026-12-03: subphases **A**, **B**, **C** and **D** (10 pilot regulations) and the minimal **Browser** pages are
+implemented and tested. **E** (real international regulations) is not started. Decisions: D-037..D-045.
 
 ## A. Audit: where did "24 clubs" come from?
 
@@ -43,8 +43,8 @@ A competition season is a list of **stages** joined by entrant rules. There is o
 
 | stage type | parameters |
 |---|---|
-| `league` | `legs` (1, 2, 3, 4 …), `groups` (parallel tables), `inter_group_legs` (conference systems: unequal number of matches between participants), `group_draw` snake/random, `carry` none/full/points/half_points (rounding up/down) |
-| `knockout` | `legs`, `final_legs`, `seeding` table (fixed bracket 1–N) / reseed / random, `replay`, `extra_time`, `penalties`, `neutral_final`; the field must be a power of two |
+| `league` | `legs` (1, 2, 3, 4 …), `groups` (parallel tables), `inter_group_legs` (conference systems: unequal number of matches between participants), `group_draw` snake/random/region, `carry` none/full/points/half_points (rounding up/down) |
+| `knockout` | `legs`, `final_legs`, `seeding` table (fixed bracket 1–N) / reseed / random / pots, `replay`, `extra_time`, `penalties`, `neutral_final`; any field size (byes for the best seeds), `rounds` for a partial knockout |
 | `aggregate` | `of`: annual table = sum of the match records of earlier league stages (Apertura + Clausura) |
 
 * Entrants are `"members"` or `{from: stage, pos: [a, b], per_group}`. Stages with `parallel_with` share calendar slots
@@ -60,26 +60,56 @@ A competition season is a list of **stages** joined by entrant rules. There is o
   reserved slot and decides by extra time and penalties.
 * Persistence: `stages` table, `standings.stage` + carried record `c_*`, `matches.stage`/`replay`, and meta
   `format_registry` (immutable keyed specs), `comp_formats` (assignment, applies from the next season),
-  `season_formats` (snapshot per season). Saves are schema 5; v4 saves migrate (zero defaults = one stage, nothing carried).
+  `season_formats` (snapshot per season). Saves are schema 6 (v4/v5 migrate; zero defaults = one stage, nothing carried, points scheme 0 = 3/1/0).
 * Consistency: the match history explains `value − c_value` of every standings row. A club appears at most once per stage
   table. A finished knockout stage always has a winner.
 * The engine default (no format assigned) is still a double round robin, labelled `engine default (format not taken from a
   regulation)`.
 
-### Limits of B (explicit)
-* Points are 3/1/0 for every format. Another scheme is rejected by validation, not ignored.
-* Tiebreaks: points, goal difference, goals for, club id. **Head-to-head is not implemented yet.**
-* Knockout fields must be a power of two (no byes or play-in rounds yet). There is no away-goals rule.
-* Fixed-bracket seeding does not avoid same-group pairings.
-* Group assignment by region (`fixed` assignment from data) is not implemented. Regional divisions belong to subphase C
-  as separate competitions of one tier.
-* Promotion/relegation between tiers still uses the old simple rule (up to 2 swaps per pair of consecutive tiers, closed
-  tiers excluded) on the composed final ranking. Playoffs between divisions, parallel divisions and unequal flows are
-  subphase C.
-* No real regulation is assigned yet. Every real league still uses the engine default (subphase D).
+### B completion (D-040)
+* **Tie-breaks** are a list per stage (`tiebreak`): points, goal difference, goals for, fewer goals against, wins, away goals,
+  away wins, points per game, fewer defeats, head-to-head points / goal difference / goals / away goals / wins (a mini-table of
+  the clubs still level, any number of clubs), `lots` (deterministic, not the club id) and `id_placeholder` (engine default only,
+  labelled). `h2h_reapply: true` re-applies the head-to-head criteria to the clubs that are still level (UEFA style).
+* **Point schemes** per stage (`points: [win, draw, loss]`, e.g. 2/1/0), stored on the standings row (`pscheme`).
+* **Knockouts of any size**: the best seeds get byes; `rounds: k` gives a partial knockout (play-in, eliminators) without a final;
+  `final_legs`, `neutral_final`. **Draw constraints**: `avoid_same_group` (backtracking).
+* **Outcome as data**: named zones in `outcome.zones` (`pos`, `from_bottom`, `winner_of`, `runner_up_of`, `table`), recorded per
+  season in the `zones` table; champion, promotion, play-off, relegation and continental places are separate paths.
+* No away-goals rule unless a regulation asks for it (none of the pilots does).
 
-## Not done (C–F)
-C pyramids (parallel divisions of one tier, regional→national promotion, unequal flows, reserve-team rules, inter-division
-playoffs); D real national regulations (EST, ENG, SCO, BEL, ARG, BRA, MEX, MLS, AUS, JPN, NGA, SUI/LIE) with sources, check
-dates and confidence; E real international regulations; F Football Browser (stages/groups/playoffs/pyramids pages) and
-integration runs. The national-team 0-3 forfeit (D-036) is still the temporary fallback.
+## C. Pyramids and organisations (`pyramid.py`, `orgs.py`, D-041, D-042)
+* A pyramid is association data: divisions (`comp`, `tier`, `regions`, `closed`) and movements: `direct` (a zone of one division
+  to one or several divisions, `assign` by region/balance) or `playoff` (an inter-division play-off: its own competition, kind 4,
+  whose participants are known only when the divisions it draws from have finished; any format of section B).
+* Participant counts may change between seasons; closed divisions reject movements; `suspended_seasons`; `rebalance` redraws
+  regional groups by club region.
+* **Eligibility is separate from sporting merit**: `eligible()` checks licences (`meta.licences`, a hook without economics) and
+  reserve-team rules (`reserve_max_tier`, never in the first team's division, below the first team). A refused club logs
+  `PromotionDenied`; the place passes on or the vacancy is filled (`vacancy`); a reserve team pushed below the limit is
+  `ReserveTeamForcedDown`.
+* Calendar: a division followed by a play-off ends early enough for the play-off slots (`league_windows`); a saturated calendar
+  may waive the minimum rest for one match (`MinimumRestWaived`), never double-books.
+* Without an assigned pyramid the engine default applies, labelled SYNTHETIC (up to two clubs swap between consecutive
+  single-division tiers; nothing is invented for parallel divisions).
+* Organisations: a team row has `org_id` (its first team) and `team_type` (first, reserve, B, U23, U21, U19, U18); a person keeps
+  one `person_id` across the teams of an organisation. No youth simulation.
+
+## D. Real regulations, pilots (`realformats.py`, `data/competition_formats_v1.json`, D-044)
+* Per association: the season, the calendar (start month with its own status), competitions and the pyramid. Per competition:
+  participants, sources (official? read?), notes, format spec, and the status of 7 sections (participants, stages, ranking,
+  points, movement, qualification, restrictions). The overall status is computed: VERIFIED only if every section is.
+* `apply(w)` runs when a real/hybrid world is created. It matches competitions by association code and name, assigns formats and
+  pyramids, sets club regions, and records mismatches between the world and the regulation season in `w.meta["real_formats"]`.
+* Pilots and status: every pilot competition is **PARTIAL** (JPN J1/J2: stages, ranking, points and movement VERIFIED from the
+  official overview; MLS participants VERIFIED). The other real championships use the labelled engine default.
+
+## Browser (D-045)
+Standings carry real zones (final = recorded zones + movements applied; projected = regulation and pyramid zones on the current
+table), the real tie-break and points; stage selector, group tables, knockout stages (`/api/competitions/{id}/knockout`),
+inter-division play-off pages, a format panel (status per section, sources, mismatches) and the association pyramid
+(`/api/associations/{id}/pyramid`). Screenshots: `docs/screenshots/formats-*.jpg`.
+
+## Not done
+E real international regulations (UEFA, CONMEBOL, Concacaf, CAF, AFC, OFC, Club World Cup); per-association national-team
+windows (blackouts are still global); real fixture-date calendars; further national regulations beyond the pilots.

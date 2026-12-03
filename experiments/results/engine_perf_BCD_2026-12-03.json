@@ -1,0 +1,10 @@
+{
+  "note": "Competition Engine B completion + C + D + NT pool (working tree before the B-D commits) vs 9ea6a08, synthetic small seed 1, 1095 days, same machine, runs alternated (base/new, base/new, new/base); the long-run and test processes were not running",
+  "matches_both": 31439,
+  "base_9ea6a08_simulate_s": [10.18, 11.59, 11.16],
+  "new_simulate_s": [11.76, 12.1, 12.63],
+  "mean_base_s": 10.98,
+  "mean_new_s": 12.16,
+  "change": "+11% for the same 31,439 matches (synthetic worlds use the engine default format and pyramid; the cost is the tie-break/zone/pyramid machinery run for every league)",
+  "violations": []
+}

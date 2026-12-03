@@ -1,111 +1,101 @@
 # NEXT_SESSION — start here
 
-Football Universe = simulation FOUNDATION, not a finished game. Repo: `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse). **Push only when the user permits** (they allowed it explicitly on 2026-12-02 for 389bb13, 5bab565 and the final commit of that day).
-Run tests: `.venv\Scripts\python.exe -m pytest tests -q` (several minutes: run in the background, log to a file). Frontend: `cd web && npm run build`. Plain `python` lacks numpy/pytest: always use `.venv`.
-Tool quirk: bash heredocs containing apostrophes fail; write files with the Write tool.
-Read first: `CLAUDE.md`, `docs/DECISIONS.md` (D-028..D-032), `docs/PHASE2_PROGRESS.md`, `docs/WORLD_FOOTBALL_AUDIT.md`, `docs/ROADMAP.md`.
+Football Universe = simulation FOUNDATION, not a finished game. Historical session reports: `docs/DEV_JOURNAL.md`.
+Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DECISIONS.md` (D-037..D-045), `DESIGN.md` (UI).
 
-## Standing rules (from the user)
-Free/offline only, local AI; no live scraping of Transfermarkt/Sofascore without explicit approval (cache-first); hidden attributes (true ability/potential) never exposed via API/UI; no fake data for unimplemented mechanics; synthetic approximations are labelled; do not delete saves/data; no full transfer system yet; never tune formulas for one seed; "unknown is not absent" (missing data != missing competition/club); keep registration / pyramid / international-qualification right separate.
+## 1. Commit
+- Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
+- Last pushed: `9ea6a08` (Competition Engine A+B). Local commits after it (B completion, C, D pilots, NT pool, import, Browser, docs) are
+  **NOT pushed**: push only with the user's permission (`git log origin/master..master` lists them).
 
-## Universal Competition Engine — status 2026-12-03 (read `docs/COMPETITION_ENGINE.md` first)
-- **A done:** the "24-club limit" was the old one-round-per-week scheduler without a season window; 22 clubs already overran and the
-  association silently skipped a season (real world: ENG, ESP, ARG, USA). `schedule.py` plans inside the window (weekends first, then
-  Wednesdays), rejects infeasible formats (`ScheduleInfeasible`), logs `SeasonStartDelayed`. Wikidata's 24 is now
-  `UNSTRUCTURED_TABLE_MAX`, a labelled data-quality heuristic, plus a calendar-feasibility gate. Audit: `experiments/league_size_audit.py`.
-- **B core done:** `formats.py` + `stages.py` (league/knockout/aggregate stages, groups, inter-group legs, split + carry, Apertura/Clausura,
-  playoffs, replays, final-order composition, reserved days for future stages). Schema 5 (v4 saves migrate). API standings are stage-aware
-  (`?stage=`). Tests: `tests/test_competition_engine.py`.
-- **Next:** finish B (head-to-head tiebreaks, other point schemes, byes/play-in), then C pyramids, D real national regulations, E international,
-  F Browser pages. No real league has a real format assigned yet (all use the labelled engine default).
-- National-team 0-3 forfeit (D-036) is still the temporary fallback; replacement (generated eligible pool or explicit simulation limit) not done.
-- Network import still paused (Wikidata 429); nothing network-related was run this session.
+## 2. Status (2026-12-03)
+Stage 1 "Foundation", Universal Competition Engine: **A, B, C, D (10 pilots, all PARTIAL), Browser pages for formats done**;
+E (international regulations) not started. No economy, transfers, personalities or career gameplay (out of scope until stage 2+).
 
-## State (implemented and tested)
-Core SoA world, event log, snapshots (SCHEMA 4), knockout/cup engine with per-competition format snapshot, calendar conflict resolution (international windows = blackout), continental club tournaments (synthetic formats), national teams (`nations.py`: Elo, call-ups, qualifiers, World Cup 48, continental championships), regulations as versioned data (`regulations_v2.json`, snapshot in `w.meta`), real/hybrid/synthetic modes, individual player profile import (exact birth dates, 2nd citizenships, foot, height), API + Football Browser pages (national teams, groups, brackets, club coverage box).
+## 3. Save schema
+`state.SCHEMA_VERSION = 6` (v4 and v5 saves migrate on load). v6 added `standings.pscheme`, `clubs.org_id / team_type / region`
+and the `zones` table. Meta keys of the engine: `format_registry`, `comp_formats`, `season_formats`, `pyramid_registry`,
+`assoc_pyramids`, `season_pyramids`, `licences`, `rest_waivers`, `nt_pool_fill`, `real_formats`.
 
-**Liechtenstein fix:** LIE has NO league but SEVEN clubs (FC Vaduz, Balzers, Triesen, Schaan, Ruggell, Triesenberg, USV Eschen/Mauren; source UEFA page, footer dated 2023-07-26). `db/registry.py` creates them in hybrid/real. Swiss divisions are missing from the dataset, so they have `comp_id=0`, are reported as `incomplete_coverage` in `w.meta["club_registry_coverage"]` and in the club profile API/UI, and play the LIE cup (cup entry = registration, not league membership). League-based European places go only to clubs registered with the organising association.
+## 4. Mechanics (implemented and tested)
+- Core: SoA world, deterministic RNG streams, event log, snapshots (reload = continuous run, state hash), invariants.
+- Calendar (`schedule.py`): season window, weekend slots then Wednesdays, `ScheduleInfeasible`, whole season planned at start,
+  reserved days for later stages; pyramid tail windows for inter-division play-offs (D-042); minimum-rest waiver only when no
+  day with rest exists (`MinimumRestWaived`), never a double booking.
+- Formats as data (`formats.py`, `stages.py`, `tables.py`): league / knockout / aggregate stages, groups (snake, random, by region),
+  inter-group legs, split + carry, Apertura/Clausura, any-size knockout with byes and play-in, draw constraints, configurable
+  tie-break lists incl. head-to-head mini-tables and re-application, point schemes, named zones (champion, promotion, play-off,
+  relegation, continental).
+- Pyramids (`pyramid.py`): several divisions per tier, regional groups, unequal flows, inter-division play-offs (own competition,
+  kind 4), participant-count changes, closed leagues, suspended seasons, regional rebalance, eligibility separate from merit
+  (licence hook in `meta.licences`, reserve-team rules, forced relegation, vacancy filling). Engine default is labelled SYNTHETIC.
+- Organisations (`orgs.py`): first team / reserve / B / U23 / U21 / U19 / U18 as teams of one organisation, one `person_id`
+  across teams. No youth simulation.
+- Real pilot regulations (`realformats.py`, `data/competition_formats_v1.json`): EST, ENG, SCO, BEL, SUI(+LIE), ARG, MEX, USA/MLS,
+  JPN, NGA with season, sources, check date, per-section status (overall status is computed) and recorded mismatches.
+- National teams (`nations.py`): call-ups with sporting citizenship; pool repair; labelled synthetic pool players when real
+  coverage is too thin; emergency call-up instead of a forfeit (D-039 replaces D-036).
+- Import (`db/wikidata.py`, `db/openfootball.py`): regional parallel divisions and dated large tables are simulated (D-043).
+- API + Browser: real zones per table row, tie-break caption, stage selector, group tables, knockout stages, play-off pages,
+  format and reliability panel, association Pyramid tab (D-045).
 
-**Real import:** the 4 formerly skipped clubs (FC Pas de la Casa, Zaria Balti, CSF Speranta Nisporeni, Academia Chisinau; only 8-9 scraped players) are now kept and topped up with labelled `synthetic:squad-topup` players. 194 raw-only players belong to 9 TM clubs absent from the club list (names unknown offline) and stay out; 44 filler rows are not real. Raw merge takes the newest `updatedAt` when several files list a player (2463 such players).
+## 5. Verified results (measured, files in `experiments/results/`)
+- Real world with pilots, 2.2 years (`real_formats_run_2026-12-03.json`): 73,027 matches, 0 consistency violations, 0 invariant
+  issues, 0.521 s per 1,000 matches; correct match counts (Championship play-offs 7/season, MLS 225, Liga MX 334, ARG 450,
+  J.League play-offs 3, Swiss barrage 2); `NationalPoolRepaired` 2, `SyntheticNationalPoolPlayers` 1, no forfeits.
+- Calendar stress (`calendar_stress_2026-12-03.json`): 20+24 clubs with play-off 0 violations; saturated 34 clubs 1 rest waiver;
+  36 + play-off and 38 rejected with `ScheduleInfeasible`; reservations about 6 days per club, 92-94% released unused.
+- Import reprocess, local cache only (`import_reprocess_before/after.json`): clubs in a simulated division 1,713 -> 1,731 of 1,771;
+  divisions 112 -> 114 (Tohoku and Shikoku regional leagues); 216 leagues unplaced (151 without a Wikidata level chain,
+  14 undated membership lists > 24, 19 women/youth, 11 Japanese chains not linked to J1, ...). Nigeria: only the NPFL is cached.
+- Synthetic small world, 20 years, seed 1 (`small_20y_seed1_engineBCD.json`, 135 s): invariants and consistency clean; windowed
+  metrics as in the earlier 100-year runs (distinct champions per 10 seasons 0.42, top-club title share 0.42, repeat rate 0.25,
+  league goals/match 2.74, Elo std 82).
+- Performance, equal matches (`engine_perf_BCD_2026-12-03.json`): synthetic small, 1,095 days, 31,439 matches in both: 9ea6a08
+  10.98 s vs now 12.16 s (+11%).
+- Full test suite: 283 tests, exit code 0; frontend build (tsc + vite) clean.
+- Browser checked in a real browser (dark/light, 1440x900 and 1024x768): `docs/screenshots/formats-*.jpg`.
 
-## Known issues / temporary solutions
-- Regression found and fixed: `api/queries.py::bracket` header was lost in commit b3703f6 (was on GitHub for a while).
-- Real-mode ability/potential are ESTIMATED from market value (labelled); provenance of market values/contracts (scraped vs computed by the old engine) NOT yet verified.
-- Synthetic formats for continental/NT competitions; real UEFA/CAF/AFC/CONMEBOL/CONCACAF/OFC regulations not implemented; Apertura/Clausura and Russia's exclusion not supported.
-- National teams: no fatigue/injuries/suspensions (needs match-sim upgrade); simplified binding rule (not FIFA's full rules).
-- Liechtenstein: cup-winner European qualification is an engine assumption NOT confirmed by the source; Swiss lower divisions absent -> clubs unplaced; reputation 30 and squads are approximations.
-- Synthetic mode still gives LIE a league (documented fiction).
-- Audit of the 211 associations is a scaffold (`docs/WORLD_FOOTBALL_AUDIT.md`); other special cases (FC Andorra, Welsh clubs, Derry City, NZ clubs in A-League, Canadian clubs in MLS) are only listed in regulations data, not exercised with real data. The audit for other "similar wrong assumptions" was partial (cup entrants and continental ranking fixed; not exhaustively searched).
-- Matches table grows ~200k rows/year at 348k players; no history archive yet.
-- No automated API test yet for the club `coverage` field.
+## 6. Limits (known, labelled)
+- Every pilot competition is PARTIAL; no competition is fully VERIFIED. All other real championships use the labelled engine default.
+- World data differs from the pilot seasons (recorded per competition): ENG League One 22/24 and League Two 23/24 clubs, BEL 16/18,
+  SUI Promotion League 6/18, JPN calendar Feb -> Aug and NGA Oct -> Aug in the world data, no lower tiers for EST/SCO/ARG/NGA.
+- England's simulated season runs later than the real one (league ends around June, play-offs in July): slot calendar, not the real
+  fixture list.
+- National-team blackouts are global (January in AFCON / Asian Cup years closes every association).
+- Japanese regional leagues (tier 5) are simulated but outside the J.League pyramid (no promotion to the JFL).
+- Ability/potential in real mode are estimates from market value (labelled). Synthetic mode gives Liechtenstein a league (documented
+  fiction); real/hybrid modes have 7 LIE clubs and no league (D-032).
+- Clean install was checked statically only (no network, no setuptools in `.venv`): dependencies declared in `pyproject.toml`
+  (`.[api,dev]`, `httpx` for the API tests; data JSON packaged).
 
-## Simulation results (`experiments/longrun.py`, `experiments/results/*.v2.json`, code commit d6a3385 + uncommitted regulation edits, dirty flag recorded)
-Small world, 100 seasons, seeds 1, 2, 3 (~1060 s each, run in parallel): invariants and competition consistency CLEAN for all three. **The earlier "fall" of title concentration 0.57 -> 0.28 and of champion diversity 0.55 -> 0.06 was an AGGREGATION ARTEFACT**: those metrics were cumulative over all history (distinct champions / seasons mechanically falls like 1/n; top-club share of ALL titles dilutes as dynasties turn over). Windowed metrics (last 10 seasons per top league) are stable after ~year 20 and agree across seeds: distinct champions per 10 seasons 0.43, top-club title share 0.39-0.41, champion year-to-year repeat rate 0.22-0.24, league goals/match 2.71, Elo std 70-75 (shrinks from 100-120 at year 10 and then stabilises). Reading: leagues are probably MORE open than reality (real repeat rates in dominant leagues are far higher) because the model has no financial snowballing, owners, or transfers yet — an expected consequence of unfinished mechanics, not a bug; do not tune now. Medium 30y and large 10y NOT run (resource limits). Older file `small_100y_seed1.json` has the cumulative metrics only.
+## 7. Current tasks (open in this stage)
+- Push of the local commits: waits for the user's permission.
+- Wikidata: still HTTP 429; resume only after the limit is lifted, through the shared limiter (D-035), in the order of
+  `docs/DEV_JOURNAL.md` ("Stopped on purpose").
 
-## New this session (2026-12-03)
-- **Provenance fix (important):** the legacy generated dataset REWROTE Transfermarkt market values (median 2.5x raw; p10 0.6x, p90 13x), filled missing contract years with random 2026-2030, and computed attributes, potential, hidden traits, wage, release clause, player reputation, club finances, club reputation and transfer policy. The import now treats as real ONLY: market value from the raw cache (`raw:2026-05`) or the player profile (`profile:<determined date>`) -> 20,376 of 22,266 players; contract years from raw/profile -> 19,071 (3,195 unknown, no longer random). Legacy computed values are kept only for audit (`LegacyPlayer.mv_computed`). `report["provenance_audit"]` lists fields that are NOT real. Ability is still an ESTIMATE (log of real value; league prior + deterministic noise when unknown).
-- 194 raw-only players: their 9 clubs (TM ids 64918 Athletic Club, 6688 Bilbao Athletic, 10773 RCD Espanyol B, 35199 TA Rennes, 35856 SVW Mainz, 5313 Vauban Strasbourg, 61436 AS Brest, 61607 FC Lyon, 97 SG Wattenscheid 09) are search hits of the legacy name search (`clubs__search__*.json`) — country/division of these clubs is NOT established by the data, so players stay out (not invented). Possible later: resolve via an authorised source, then add as clubs with `incomplete_coverage`.
-- `docs/GLOBAL_COVERAGE.md` + `experiments/coverage_report.py`: all 211 associations (real mode: 22,266 real players, 825 real clubs + 7 registry clubs; 53/211 associations have real players/leagues).
-- `docs/SOURCES_AUDIT_2026-12.md` (free-source licences; subagent research, several primary terms pages unreachable — marked "could not verify") and `docs/SPECIAL_CASES_AUDIT_2026-12.md` (Monaco, Welsh clubs, Andorra, Derry, NZ/Canada, closed leagues, Russia ban...). Verdicts: Wikidata, OpenFootball, martj42/international_results = CC0 usable; Wikipedia CC BY-SA; StatsBomb calibration only; TheSportsDB / API-Football research only; football-data.co.uk, FIFA, Transfermarkt, Sofascore, FBref NOT usable for bulk/automated use. No open source covers lower divisions / rosters / values outside Europe -> synthetic there, labelled.
-- `regulations_v2.json`: `status_code` (VERIFIED/PARTIAL/UNKNOWN/SYNTHETIC) on every entry; RUS suspension (VERIFIED since 2022-02-28, not modelled), MON entry, WAL/AUS/CAN/IND updated (PARTIAL).
+## 8. Next tasks (priority order)
+1. E: real international regulations (UEFA league phase, CONMEBOL, Concacaf, CAF, AFC, OFC, Club World Cup) as per-edition data.
+2. More real national regulations beyond the 10 pilots; verify the PARTIAL sections from official documents that were not read.
+3. Per-association national-team windows instead of global blackouts; real fixture-date calendars where known.
+4. Japanese regional leagues -> JFL promotion (needs the regional play-off format); Nigeria lower tiers (no local data yet).
+5. Historical archive (active vs history tables), medium 30y / large 10y runs.
 
-## New this session (2026-12-03, Global Database Expansion)
-BEFORE -> AFTER (real mode, small): clubs 832 -> 1,747; leagues 53 -> 113 (OpenFootball +41 divisions/714 clubs, Wikidata +14 divisions/201 clubs; both CC0); real players 22,266 (unchanged: no free source has rosters outside the TM snapshot -> new clubs carry LABELLED synthetic squads, origins `synthetic:openfootball-club-squad` / `synthetic:wikidata-club-squad`); associations with a real league 53 -> 83; real clubs outside UEFA: CONMEBOL 154, CAF 274, AFC 210, CONCACAF 75, OFC 14. World creation with cached sources ~4-6 s. Details: `docs/GLOBAL_COVERAGE.md` (regenerated by `experiments/coverage_report.py`).
-- `db/openfootball.py` (Football.TXT parser, resumable history DB, `core()` name key against duplicates, reserve teams = teams of the organisation), `db/wikidata.py` (SPARQL per country, P118/P2499/P2500 tier chain, cached JSON in `data/wikidata/`, >24-club tables skipped, no-national-league associations skipped; `covered_codes()` keeps hybrid from cloning those countries).
-- Cross-pyramid registration (`registry.apply_cross_pyramid_registration`): Welsh/Canadian/NZ clubs are registered with their own association and play in the host pyramid; European places go by regulation `cross_pyramid_qualification.route` (own_association default, host_pyramid for WAL/CAN/NZL).
-- API/UI: club `completeness` (real squad / partly / synthetic squad), `coverage`; competition `existence` vs `format_reliability` (existence of a real competition != reliability of its format).
-- Tests: `tests/test_wikidata.py`, `tests/test_openfootball.py`; expectations in `test_realdata.py` updated for the new clubs.
-Known gaps: Wikidata leagues skipped when >24 clubs (ARG/BRA/MLS/IDN need group/size handling); 171 leagues without a tier chain unplaced; USA/BLR queries returned empty (retry later), NCL 0 rows; martj42/international_results NOT imported yet; OpenFootball real-history DB not built into the API/Browser; stadiums/coordinates/aliases not stored; Docker Transfermarkt API / Football Data Service (section 2.1) NOT started.
+## 9. User rules
+Free/offline only, local AI; push only with permission; no live Transfermarkt/Sofascore scraping without approval; hidden attributes
+(true ability/potential) never in API/UI; no fake data for unimplemented mechanics; synthetic/estimated data labelled; do not delete
+saves or data; imported real data stays out of Git; "unknown is not absent"; registration / pyramid / international qualification
+are separate; regulations are versioned data with VERIFIED/PARTIAL/UNKNOWN/SYNTHETIC; never change test expectations only to pass;
+frontend verified in a real browser (dark+light, 1440x900 + 1024x768, screenshots in `docs/screenshots`); Wikidata 429: no new
+network processes until lifted, never bypass limits.
 
-## New this session (2026-12-03, Expansion II — closing state)
-BEFORE (start of the day) -> AFTER (real mode, small, world start 2026-07-01): clubs 832 -> 1,771; leagues 53 -> 112; real players
-22,266 -> 25,703 (+3,437 from Wikipedia squads after dedupe against TM); associations with real players 53 -> 55; with a real league 53 -> 83.
-Wikidata 14 divisions / 227 clubs, OpenFootball 40 divisions / 712 clubs. Layers (`docs/GLOBAL_COVERAGE.md`): open CC0 only 1,771 clubs /
-0 real players; + Wikipedia 3,443; + private TM 25,703.
-- **Wikidata importer fixes found while measuring:** (1) mojibake from the earlier batch fetch (2,811 labels in ARG/CHE/EST/URY/...) is
-  repaired in the parser (`repair_text`, `clean_rows`; a label with lost U+FFFD characters takes the clean label of the same entity);
-  (2) leagues of other sports (multi-sport clubs: basketball, volleyball, futsal, hockey...) are excluded BEFORE tiering — they could
-  claim a football tier; the membership query now also filters `P641 != Q2736` for future fetches; (3) ONE national level chain per
-  country: Japanese regional leagues had no P2499 and all looked like tier 1 — the root with dated season data / longest chain wins, the
-  others stay unplaced with a reason; (4) undated P118 membership never outranks a dated season (it had displaced J2 because its "start"
-  is the retrieval date); (5) parallel leagues of one level under the same parent (Tohoku/Shikoku below the JFL) = regional groups:
-  clubs imported without a division, `regional_groups_not_simulated`.
-- **OpenFootball:** a season whose `# Stages` header lists groups (Nigeria National League 2025/26, Groups A-D, 34 clubs) is no longer
-  imported as one 34-club table; clubs are kept without a division (`group_divisions_not_simulated`).
-- **Cross-source player dedupe:** both Wikipedia-squad paths (clubs imported from Wikidata, and upgraded OpenFootball clubs) share
-  `wikisquads.player_assignment` (each Wikidata person -> ONE club: the list where he is not loaned out, then newest revision) and
-  skip TM ids already in the catalog: 83 + 10 duplicates removed, catalog integrity clean. Persons get `wikidata/person` external refs.
-  `wikidata.covered_codes` now uses the membership fallback too (hybrid mode had generated a synthetic K League next to the real one).
-- **Real mode without the private cache** now works (`modes.open_data_available`); previously it raised. Found by the layer measurement.
-- **National team forfeit:** in the open-only world a team that was "active" could lose its whole call-up pool to stronger teams (dual
-  nationals) and the simulation stopped ("no players to field"). Such a team now forfeits 0-3 (`Forfeits` event); a CLUB without players
-  is still an error.
-- **FDS shared limiter:** `source_state` table + `Store.acquire_slot` (BEGIN IMMEDIATE, shared by every process/job on the same file),
-  `set_cooldown` honours `Retry-After` (seconds or HTTP date; default 1 h; CAPTCHA 24 h), survives restarts, shown in `/v2/sources`.
-  Store uses autocommit + explicit `tx()` for multi-statement writes; WAL. Docker image not rebuilt after this change (rebuild:
-  `docker compose build` in `services/football-data-service`).
-- **Reproducibility:** pins recorded (`datasetup pin`): 7 git sources, `data_snapshots/wikidata_cache.zip` (CC0, 1.5 MB, 215 files),
-  `data_sources/wikipedia_revisions.json` (128 revisions, ids only). `wikisquads` CLI: `build <ISO...>` / `manifest`.
-- **Squad comparison method** (`db/squadcompare.py`, `experiments/squad_source_probe.py`): control = original raw TM club files, same
-  date per club, change between dates measured apart, global cross-club matching, unidentified players counted separately. NOT RUN
-  (needs network). Findings so far: `docs/PLAYER_SOURCES_PROBE_2026-12.md`.
-- Tests added: `test_special_cases_real.py` (Toronto/Vancouver CAN in USA pyramid, Wellington/Auckland NZL in AUS, Swansea/Newport WAL
-  in ENG, LIE 7 clubs/no league, no double registration, no reserve teams, group seasons, Wikidata table size <= 24, start date),
-  Wikidata text/sport/chain/regional tests, OpenFootball group season, FDS Retry-After/shared slots, NT forfeit.
-
-**Stopped on purpose (Wikidata HTTP 429, owner: no new network processes until lifted):** the `wikisquads` pilot build (stopped at SAU;
-JPN/KOR complete) and the membership fetch (stopped around T; USA/BLR/NCL to retry). When allowed, in this order:
-`experiments\squad_source_probe.py NED SWE`; `wikisquads build SAU EGY MAR ZAF NGA AUS NZL BRA ARG MEX URY BLR CAN`; remaining
-membership files; `datasetup pin`; clean-folder restore test with network (`git clone` + `datasetup fetch` + `verify`).
-
-**Known data gaps found today (not fixed, belong to the next stage or need data):** England tiers 3-4 come from OpenFootball 2023/24
-(22/23 clubs; e.g. Cardiff City, now League One, is missing); MLS and Argentina (30 clubs) play a simplified double round robin;
-the old 24-club "engine limit" is resolved (see Universal Competition Engine above); Argentina/MLS still need real formats (subphase D).
-
-## Next steps (priority order)
-1. DONE (first pass): OpenFootball + Wikidata importers. Remaining: large regional tables/groups, USA/BLR retry, martj42 results + history in the Browser, stadiums/aliases, Docker Football Data Service.
-2. Model Russia's suspension and cross-pyramid qualification routes from `regulations_v2.json` (`international_restrictions`, WAL via host pyramid only); engine-assumption table in `docs/SPECIAL_CASES_AUDIT_2026-12.md`.
-3. Real confederation formats as per-edition configs (UEFA league phase, CONMEBOL, Concacaf 2027 routes, CAF, AFC, OFC; Club World Cup; Intercontinental Cup).
-4. Historical archive (separate active/history tables) and medium 30y / large 10y runs (`.venv\Scripts\python.exe experiments\longrun.py medium 30 1 experiments\results\medium_30y_seed1.json`).
-5. FM-style attributes, match-sim upgrade, youth teams, more Browser pages (country coverage/provenance pages, coefficients, historical results).
-6. Add API test for the club `coverage` field; show provenance (real/estimated/synthetic) per player field in the Browser.
+## 10. Commands (PowerShell; always `.venv`, plain `python` lacks numpy)
+```powershell
+.venv\Scripts\python.exe -m pytest tests -q          # ~30 min: run in the background, log to a file, check the exit code
+cd web; npm run build; cd ..                         # frontend (tsc + vite)
+.venv\Scripts\fu-serve --saves saves --port 8000     # Browser at http://127.0.0.1:8000
+.venv\Scripts\python.exe experiments\real_formats_run.py 2 out.json
+.venv\Scripts\python.exe experiments\calendar_stress.py
+.venv\Scripts\python.exe experiments\import_reprocess.py out.json
+```
+Tool quirk: bash heredocs with apostrophes fail; write such files with the Write tool.

@@ -1,0 +1,199 @@
+{
+ "code": {
+  "git_commit": "9ea6a08a9bbd090030fc209d4ecf73f8ed2320df",
+  "dirty": true,
+  "dirty_files": [
+   "M .gitignore",
+   " M NEXT_SESSION.md",
+   " M README.md",
+   " M docs/COMPETITION_ENGINE.md",
+   " M docs/DECISIONS.md",
+   " M docs/ROADMAP.md",
+   " M pyproject.toml",
+   " M src/footballuniverse/api/app.py",
+   " M src/footballuniverse/api/queries.py",
+   " M src/footballuniverse/competition_checks.py",
+   " M src/footballuniverse/competitions.py",
+   " M src/footballuniverse/continental.py",
+   " M src/footballuniverse/cups.py",
+   " M src/footballuniverse/db/modes.py",
+   " M src/footballuniverse/db/wikidata.py",
+   " M src/footballuniverse/formats.py",
+   " M src/footballuniverse/nations.py",
+   " M src/footballuniverse/persistence.py",
+   " M src/footballuniverse/stages.py",
+   " M src/footballuniverse/state.py"
+  ],
+  "python": "3.14.4",
+  "numpy": "2.3.5",
+  "regulations_version": 2
+ },
+ "scale": "small",
+ "years": 20,
+ "seed": 1,
+ "total_seconds": 135.1,
+ "invariants": [],
+ "consistency": [],
+ "series": [
+  {
+   "year": 1,
+   "seconds": 4.8,
+   "matches_played": 9564,
+   "league_goals_per_match": 2.78,
+   "league_goals_std": 1.662,
+   "home_win_share": 0.458,
+   "draw_share": 0.236,
+   "active_players": 25376,
+   "age_mean": 25.22,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": null,
+   "distinct_champions_per_season_mean": null,
+   "window10_distinct_champions_per_season": null,
+   "window10_top_club_title_share": null,
+   "window10_champion_repeat_rate": null,
+   "elo_min": 1190,
+   "elo_max": 1876,
+   "elo_std": 135.3,
+   "persons_total": 27855,
+   "matches_rows": 10545,
+   "pstats_rows": 34934
+  },
+  {
+   "year": 2,
+   "seconds": 6.5
+  },
+  {
+   "year": 3,
+   "seconds": 7.2
+  },
+  {
+   "year": 4,
+   "seconds": 6.6
+  },
+  {
+   "year": 5,
+   "seconds": 6.7,
+   "matches_played": 51265,
+   "league_goals_per_match": 2.78,
+   "league_goals_std": 1.69,
+   "home_win_share": 0.458,
+   "draw_share": 0.239,
+   "active_players": 30582,
+   "age_mean": 24.97,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": 0.571,
+   "distinct_champions_per_season_mean": 0.539,
+   "window10_distinct_champions_per_season": null,
+   "window10_top_club_title_share": null,
+   "window10_champion_repeat_rate": null,
+   "elo_min": 1223,
+   "elo_max": 1912,
+   "elo_std": 123.9,
+   "persons_total": 37422,
+   "matches_rows": 52232,
+   "pstats_rows": 181072
+  },
+  {
+   "year": 6,
+   "seconds": 7.0
+  },
+  {
+   "year": 7,
+   "seconds": 6.4
+  },
+  {
+   "year": 8,
+   "seconds": 6.6
+  },
+  {
+   "year": 9,
+   "seconds": 6.3
+  },
+  {
+   "year": 10,
+   "seconds": 8.1,
+   "matches_played": 103314,
+   "league_goals_per_match": 2.763,
+   "league_goals_std": 1.679,
+   "home_win_share": 0.46,
+   "draw_share": 0.239,
+   "active_players": 33249,
+   "age_mean": 24.22,
+   "age_p5": 17.0,
+   "age_p95": 34.0,
+   "title_share_of_top_club_mean": 0.476,
+   "distinct_champions_per_season_mean": 0.378,
+   "window10_distinct_champions_per_season": 0.369,
+   "window10_top_club_title_share": 0.478,
+   "window10_champion_repeat_rate": 0.316,
+   "elo_min": 1153,
+   "elo_max": 1808,
+   "elo_std": 118.3,
+   "persons_total": 49437,
+   "matches_rows": 104739,
+   "pstats_rows": 362644
+  },
+  {
+   "year": 11,
+   "seconds": 6.5
+  },
+  {
+   "year": 12,
+   "seconds": 6.2
+  },
+  {
+   "year": 13,
+   "seconds": 7.4
+  },
+  {
+   "year": 14,
+   "seconds": 6.6
+  },
+  {
+   "year": 15,
+   "seconds": 7.1
+  },
+  {
+   "year": 16,
+   "seconds": 6.3
+  },
+  {
+   "year": 17,
+   "seconds": 6.4
+  },
+  {
+   "year": 18,
+   "seconds": 7.3
+  },
+  {
+   "year": 19,
+   "seconds": 7.7
+  },
+  {
+   "year": 20,
+   "seconds": 7.2,
+   "matches_played": 207417,
+   "league_goals_per_match": 2.736,
+   "league_goals_std": 1.674,
+   "home_win_share": 0.458,
+   "draw_share": 0.245,
+   "active_players": 42150,
+   "age_mean": 25.35,
+   "age_p5": 17.0,
+   "age_p95": 33.0,
+   "title_share_of_top_club_mean": 0.385,
+   "distinct_champions_per_season_mean": 0.245,
+   "window10_distinct_champions_per_season": 0.424,
+   "window10_top_club_title_share": 0.418,
+   "window10_champion_repeat_rate": 0.245,
+   "elo_min": 1256,
+   "elo_max": 1692,
+   "elo_std": 81.9,
+   "persons_total": 73541,
+   "matches_rows": 208338,
+   "pstats_rows": 728757
+  }
+ ]
+}

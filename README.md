@@ -5,13 +5,15 @@ Replaces the legacy sandbox in `..\FootballGame` (tag `legacy-v1`, branch `legac
 `..\FootballGame_legacy_backup_2026-12-02`). No save compatibility with the legacy game.
 
 ## Status
-Phase 1A (world foundation), 1B (global database), 1C (Football Browser v0) and the first part of 1D (league competitions) implemented. See `docs/PHASE1C_1D_REPORT.md`.
+Stage 1 (foundation). World, global database, Football Browser, league/cup/continental/national-team competitions and the Universal
+Competition Engine A-D (formats as data, pyramids, 10 pilot national regulations, all PARTIAL) are implemented. Current state and
+limits: `NEXT_SESSION.md`; engine: `docs/COMPETITION_ENGINE.md`; history of sessions: `docs/DEV_JOURNAL.md`.
 
 ## Run locally (PowerShell)
 ```powershell
-python -m venv .venv --system-site-packages
-.venv\Scripts\python -m pip install -e .[dev]
-.venv\Scripts\python -m pytest                     # 80 tests
+python -m venv .venv
+.venv\Scripts\python -m pip install -e .[api,dev]   # numpy; fastapi + uvicorn (Browser); pytest + httpx (tests)
+.venv\Scripts\python -m pytest tests -q            # full suite takes ~30 min: run it in the background
 .venv\Scripts\fu-run --root worlds\demo --new --seed 1 --clubs 200 --years 10
 .venv\Scripts\fu-run --root worlds\demo --years 5  # resume the saved world
 ```
@@ -25,7 +27,7 @@ assert catalog.integrity_check() == []
 Football Browser (FastAPI + React):
 ```powershell
 cd web; npm install; npm run build; cd ..          # once (needs Node)
-.venv\Scriptsu-serve --saves saves --port 8000   # open http://127.0.0.1:8000
+.venv\Scripts\fu-serve --saves saves --port 8000   # open http://127.0.0.1:8000
 ```
 Create a world (tiny/small/medium/large + seed) on the first page, advance time, browse, save/load.
 
@@ -33,5 +35,8 @@ Create a world (tiny/small/medium/large + seed) on the first page, advance time,
 - `src/footballuniverse/` core: `ids`, `rng`, `calendar`, `events`, `commands`, `state`, `systems`, `sim`, `persistence`, `invariants`, `runner`
 - `src/footballuniverse/db/` Phase 1B: `refdata`, `model`, `catalog`, `generator`, `providers`, `matching`, `attributes`, `importers`, `loader`
 - `src/footballuniverse/api/` Phase 1C: `queries` (visibility layer, server-side paging), `app` (FastAPI); `web/` React + TypeScript SPA
-- `src/footballuniverse/competitions.py`, `calendars.py`, `competition_checks.py` Phase 1D league engine
+- `src/footballuniverse/competitions.py`, `calendars.py`, `schedule.py`, `competition_checks.py` league/cup runtime and calendar
+- `src/footballuniverse/formats.py`, `stages.py`, `tables.py`, `pyramid.py`, `orgs.py`, `realformats.py` (+ `data/competition_formats_v1.json`)
+  Universal Competition Engine: formats, stages, tie-breaks, pyramids, organisations, real pilot regulations
+- `src/footballuniverse/nations.py`, `continental.py`, `cups.py` national teams, continental club tournaments, cups
 - `tests/` pytest; `docs/` design and decisions; `experiments/phase05/` benchmark code (not game logic)

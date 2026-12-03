@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["numpy>=2.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "httpx"]          # httpx: FastAPI TestClient in tests/test_api*.py
 api = ["fastapi", "uvicorn"]
 
 [project.scripts]
@@ -27,3 +27,4 @@ pythonpath = ["src"]
 
 [tool.setuptools.package-data]
 "footballuniverse.db" = ["fifa_members.txt"]
+"footballuniverse" = ["data/*.json"]
