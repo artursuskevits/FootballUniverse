@@ -531,3 +531,61 @@ export function NationalTeamPage() {
     </div>
   );
 }
+
+/** REAL football history (martj42/international_results + OpenFootball, CC0) - separate from the history of the simulated world. */
+export function HistoryPage() {
+  const [tab, setTab] = useState("International");
+  const [team, setTeam] = useState("");
+  const [tournament, setTournament] = useState("");
+  const [country, setCountry] = useState("");
+  const [season, setSeason] = useState("");
+  const [from, setFrom] = useState("");
+  const [page, setPage] = useState(0);
+  const sum = useApi("/api/history/summary", undefined, []);
+  const tours = useApi("/api/history/tournaments", undefined, []);
+  const intl = useApi("/api/history/international", { team, tournament, year_from: from ? Number(from) : undefined, limit: 50, offset: page * 50 }, [team, tournament, from, page, tab]);
+  const clubs = useApi("/api/history/clubs", { country, season, team, limit: 50, offset: page * 50 }, [country, season, team, page, tab]);
+  const s = sum.data;
+  const r = tab === "International" ? intl.data : clubs.data;
+  return (
+    <div>
+      <PageHeader title="Real football history" crumbs={[{ label: "History" }]} chips={<span className="chip">real records · separate from the simulation</span>} />
+      <Loading error={sum.error} />
+      {s && !s.available && <div className="notice">Real history is not built yet. {s.how_to_build}</div>}
+      {s?.available && (
+        <div className="muted small" style={{ marginBottom: 8 }}>
+          International: {s.international.matches.toLocaleString()} matches {s.international.from}–{s.international.to}, {s.international.goals_with_scorer.toLocaleString()} goals with scorer, {s.international.shootouts} shootouts. {s.international.scope}.<br />
+          Clubs (OpenFootball): {s.clubs.matches.toLocaleString()} matches, {s.clubs.countries} countries, seasons {s.clubs.first_season}–{s.clubs.last_season}. {s.clubs.scope}.<br />
+          Sources: {s.sources.map((x: J) => `${x.name}/${x.file} @${String(x.version).slice(0, 7)} (${x.licence}, ${x.imported})`).join("; ")}
+        </div>)}
+      <div className="tabs">{["International", "Clubs"].map((t) => <button key={t} className={tab === t ? "active" : ""} onClick={() => { setTab(t); setPage(0); }}>{t}</button>)}</div>
+      <div className="toolbar">
+        <input placeholder={tab === "International" ? "National team (exact name)" : "Club (exact name)"} value={team} onChange={(e) => { setTeam(e.target.value); setPage(0); }} />
+        {tab === "International" ? (
+          <>
+            <select value={tournament} onChange={(e) => { setTournament(e.target.value); setPage(0); }}>
+              <option value="">all tournaments</option>
+              {(tours.data ?? []).slice(0, 40).map((t: J) => <option key={t.tournament} value={t.tournament}>{t.tournament} ({t.n})</option>)}
+            </select>
+            <input placeholder="From year" value={from} onChange={(e) => { setFrom(e.target.value.replace(/\D/g, "")); setPage(0); }} style={{ width: 90 }} />
+          </>
+        ) : (
+          <>
+            <input placeholder="Country (e.g. England)" value={country} onChange={(e) => { setCountry(e.target.value); setPage(0); }} />
+            <input placeholder="Season (e.g. 2024/25)" value={season} onChange={(e) => { setSeason(e.target.value); setPage(0); }} style={{ width: 130 }} />
+          </>)}
+      </div>
+      {r && r.items && (
+        <>
+          <table className="data"><thead><tr><th>Date</th><th>Home</th><th style={{ textAlign: "center" }}>Score</th><th>Away</th><th>{tab === "International" ? "Tournament" : "Competition"}</th></tr></thead>
+            <tbody>{r.items.map((m: J, i: number) => (
+              <tr key={i}><td>{m.date}</td><td>{m.home}{m.home_reserve ? <span className="chip">reserve</span> : null}</td><td style={{ textAlign: "center" }}><b>{m.hg}–{m.ag}</b></td>
+                <td>{m.away}{m.away_reserve ? <span className="chip">reserve</span> : null}</td><td>{tab === "International" ? `${m.tournament}${m.neutral ? " (neutral)" : ""}` : `${m.competition} ${m.season}`}</td></tr>))}</tbody></table>
+          <div className="pager"><button disabled={page <= 0} onClick={() => setPage(page - 1)}>Previous</button>
+            <span className="muted">{r.total.toLocaleString()} matches · page {page + 1}</span>
+            <button disabled={(page + 1) * 50 >= r.total} onClick={() => setPage(page + 1)}>Next</button></div>
+          <div className="muted small">Source: {r.source} · licence {r.licence}. Real records; not part of any simulated world.</div>
+        </>)}
+    </div>
+  );
+}

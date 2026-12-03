@@ -1,10 +1,12 @@
 """World creation modes: synthetic, hybrid (real data + synthetic filling of uncovered countries) and real (only what the
-real dataset actually covers). Real modes are offered only when the local legacy dataset is present."""
+real dataset actually covers). Real modes need SOME real data: the open sources (OpenFootball clones / cached Wikidata files) and/or
+the private legacy Transfermarkt cache. Without the private cache the real modes are built from open data only (players come from
+cached Wikipedia squads where available, otherwise labelled synthetic squads)."""
 from __future__ import annotations
 
 from ..calendar import ymd_to_day
 from ..persistence import new_world
-from . import openfootball, realdata, registry, wikidata
+from . import openfootball, realdata, registry, wikidata, wikisquads
 from .. import regulations
 from .catalog import Catalog
 from .generator import SCALES, generate_world
@@ -14,8 +16,12 @@ from .loader import world_from_catalog
 MODES = ("synthetic", "hybrid", "real")
 
 
+def open_data_available() -> bool:
+    return openfootball.available() or bool(wikidata.covered_codes())
+
+
 def available_modes(legacy_dir=None) -> list:
-    return list(MODES) if realdata.available(legacy_dir) else ["synthetic"]
+    return list(MODES) if (realdata.available(legacy_dir) or open_data_available()) else ["synthetic"]
 
 
 def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, legacy_dir=None, start_year: int = 2026):
@@ -25,9 +31,12 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     if mode == "synthetic":
         w, cat = generate_world(scale, seed=seed, start_year=start_year)
         return w, cat, {"mode": mode}
-    if not realdata.available(legacy_dir):
-        raise FileNotFoundError("real dataset not available (set FU_LEGACY_DATA or pass legacy_dir)")
-    legacy = realdata.load_legacy(legacy_dir)
+    if realdata.available(legacy_dir):
+        legacy = realdata.load_legacy(legacy_dir)
+    elif open_data_available():
+        legacy = realdata.LegacyData([], [], [], {"available": False, "note": "private Transfermarkt cache absent: open data only"})
+    else:
+        raise FileNotFoundError("no real data available: run `python -m footballuniverse.db.datasetup fetch` (open data) or set FU_LEGACY_DATA")
     if mode == "hybrid":
         of_codes = openfootball.covered_codes() if openfootball.available() else set()
         gw, cat = generate_world(scale, seed=seed, start_year=start_year, exclude_assoc_codes=set(realdata.real_country_codes(legacy)) | of_codes | wikidata.covered_codes() | regulations.codes_without_national_league())
@@ -44,6 +53,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
         of_rep = openfootball.import_into_catalog(ids_world, cat, registry_names=reg_names)
         placements = of_rep.registry_placed
     wd_rep = wikidata.import_into_catalog(ids_world, cat)               # cached country files only: offline
+    ws_rep = wikisquads.upgrade_synthetic_squads(ids_world, cat)        # real squads (Wikipedia template @ world start + Wikidata facts) where cached
     xreg = registry.apply_cross_pyramid_registration(cat)
     coverage = registry.add_registered_clubs(ids_world, cat, placements=placements)      # registered clubs absent from the dataset (e.g. Liechtenstein)
     w = world_from_catalog(cat, seed=seed, start_year=start_year)
@@ -53,10 +63,11 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     w.meta["club_registry_coverage"] = coverage
     w.meta["openfootball"] = of_rep.as_dict() if of_rep else None
     w.meta["wikidata"] = wd_rep.as_dict()
+    w.meta["wikipedia_squads"] = ws_rep
     w.meta["cross_pyramid_registration"] = xreg
     w.meta["real_data"] = {"source": realdata.SOURCE, "license": realdata.LICENSE, "players": rep.players, "clubs": rep.clubs,
                            "leagues": rep.leagues, "ability": "estimated from market value + competition strength (no match stats)",
                            "managers": "synthetic (no real manager data)", "synthetic_persons": n_syn, "real_persons": n_real,
                            "legacy_report": legacy.report, "import_report": rep.as_dict()}
     w.meta["generator"] = {"name": f"real-{mode}", "seed": seed, "scale": scale if mode == "hybrid" else None}
-    return w, cat, {"mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "club_registry_coverage": coverage, "openfootball": of_rep.as_dict() if of_rep else None, "wikidata": wd_rep.as_dict(), "cross_pyramid_registration": xreg, "persons_real": n_real, "persons_synthetic": n_syn}
+    return w, cat, {"mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "club_registry_coverage": coverage, "openfootball": of_rep.as_dict() if of_rep else None, "wikidata": wd_rep.as_dict(), "wikipedia_squads": ws_rep, "cross_pyramid_registration": xreg, "persons_real": n_real, "persons_synthetic": n_syn}

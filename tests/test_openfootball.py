@@ -67,6 +67,31 @@ def test_parser_reads_dates_scores_teams_and_reserve_teams(root):
     assert of.final_table(s)[0] == "Alpha FC"                         # points, then goal difference
 
 
+def test_a_season_played_in_separate_groups_is_not_one_league(root):
+    nl = chr(10)
+    lines = ["= Nigeria | National League 2024/25", "", "# Teams      8", "# Stages     Group A (6)  Group B (6)", ""]
+    for g, teams in (("A", ["Ant FC", "Bee FC", "Cat FC", "Dog FC"]), ("B", ["Eel FC", "Fox FC", "Gnu FC", "Hen FC"])):
+        lines += [f"▪ Group {g}", "  Sat Aug 10 2024"]
+        lines += [f"    18:00  {h:<20}  v {a:<20}  1-0" for i, h in enumerate(teams) for a in teams[i + 1:]]
+    grouped = nl.join(lines) + nl
+    (root / "europe" / "alphaland" / "2024-25_al1.txt").write_text(grouped, encoding="utf-8")
+    s = of.parse_file(root, "europe", root / "europe" / "alphaland" / "2024-25_al1.txt")
+    assert s.group_stages == ["Group A", "Group B"]
+    from footballuniverse.db.generator import generate_world
+    w, cat = generate_world("tiny", seed=3, exclude_assoc_codes={"NGA"})
+    rep = of.import_into_catalog(w, cat, root=root)
+    assert rep.divisions == 0 and rep.group_divisions and rep.group_divisions[0][3] == ["Group A", "Group B"]
+    rows = cat.conn.execute("SELECT name, competition_id FROM clubs WHERE origin LIKE 'openfootball:%'").fetchall()
+    assert rows and all(c is None for _, c in rows)                      # real clubs kept, placed without a division (no union table)
+
+
+def test_reserve_and_youth_teams_are_teams_of_their_organisation_not_clubs():
+    for team, org in (("Jong Ajax", "Ajax"), ("Jong PSV", "PSV"), ("FC BATE-2 Borisov", "FC BATE Borisov"), ("FC Minsk-2", "FC Minsk"), ("Real Madrid B", "Real Madrid"), ("Alpha FC II", "Alpha FC")):
+        assert of.is_reserve(team) and of.organisation(team) == org
+    for club in ("Ajax", "Young Boys", "Ligue 1-2", "Boavista", "FC Zurich"):
+        assert not of.is_reserve(club)
+
+
 def test_history_build_is_resumable_and_keeps_name_variants(root, tmp_path):
     db = tmp_path / "hist.sqlite"
     a = of.build_history(db, root)

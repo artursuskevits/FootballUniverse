@@ -1,0 +1,16 @@
+# Football Data Service. Port 8003 so that the legacy container (127.0.0.1:8002, footballgame-transfermarkt-api) keeps working untouched.
+services:
+  fds:
+    image: footballuniverse-data-service:0.1
+    build: .
+    ports: ["127.0.0.1:8003:8000"]
+    volumes:
+      - fds-data:/data                                   # sqlite store: cache, jobs, normalised entities
+      - ../../data/openfootball:/openfootball:ro         # optional: local OpenFootball clones (CC0)
+      - ../../data/packs:/packs:ro                       # optional: database packs (*.pack.json, checksum + licence required)
+    environment:
+      FDS_OPENFOOTBALL: /openfootball
+      FDS_PACKS: /packs
+      # FDS_LIVE_ALLOWED: wikidata                       # default. Add "transfermarkt" ONLY with the owner's explicit approval.
+volumes:
+  fds-data:

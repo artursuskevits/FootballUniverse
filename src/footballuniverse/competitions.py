@@ -235,6 +235,9 @@ def _select(pools: list, counts) -> tuple:
     return np.array(rows, dtype=np.int64), np.array(eff, dtype=np.float64), np.array(pos, dtype=np.int64)
 
 
+_EMPTY_LINEUP = Lineup(0, np.zeros(0, dtype=np.int64), np.full(11, -1, dtype=np.int64), 0.0, 0.0, np.zeros(11), np.zeros(11), 0.0)   # forfeiting side: no appearances, no goals
+
+
 def build_lineup(rt: Runtime, club_id: int, comp_id: int, season: int):
     pt = rt.w.tables["persons"]
     prow_all = rt.grp.get(club_id)
@@ -404,13 +407,21 @@ def play_day(w: World) -> None:
     home, away = mt.cols["home"][rows], mt.cols["away"][rows]
     comp, season = mt.cols["comp_id"][rows], mt.cols["season"][rows]
     lus_h, lus_a = [], []
+    forfeit_h, forfeit_a = np.zeros(n, dtype=bool), np.zeros(n, dtype=bool)
+    nteams = w.tables["nteams"]
     for i in range(n):
-        for cid, lst in ((int(home[i]), lus_h), (int(away[i]), lus_a)):
+        for cid, lst, ff in ((int(home[i]), lus_h, forfeit_h), (int(away[i]), lus_a, forfeit_a)):
             lu = rt.lu.get(cid)
             if lu is None or getattr(lu, "key", None) != (int(comp[i]), int(season[i])):
                 lu = build_lineup(rt, cid, int(comp[i]), int(season[i]))
                 if lu is None:
-                    raise RuntimeError(f"club {cid} has no players to field")
+                    if not (nteams.n and nteams.has(cid)):
+                        raise RuntimeError(f"club {cid} has no players to field")
+                    # a national team that could not call up a squad (pool taken by teams of dual nationals) forfeits 0-3, as in
+                    # international match regulations; nothing is cached so the next window calls up again
+                    ff[i] = True
+                    lst.append(_EMPTY_LINEUP)
+                    continue
                 lu.key = (int(comp[i]), int(season[i]))      # type: ignore[attr-defined]
                 rt.lu[cid] = lu
             lst.append(lu)
@@ -423,6 +434,13 @@ def play_day(w: World) -> None:
     hg = rng.poisson(h_rate)
     ag = rng.poisson(a_rate)
     hg, ag = np.minimum(hg, 12), np.minimum(ag, 12)
+    if forfeit_h.any() or forfeit_a.any():
+        hg = np.where(forfeit_h, 0, np.where(forfeit_a, 3, hg))
+        ag = np.where(forfeit_a, 0, np.where(forfeit_h, 3, ag))
+        both = forfeit_h & forfeit_a
+        hg[both], ag[both] = 0, 0
+        h_rate = np.where(forfeit_h | forfeit_a, 0.0, h_rate); a_rate = np.where(forfeit_h | forfeit_a, 0.0, a_rate)
+        w.log_event("Forfeits", {"matches": [int(mt.ids()[r]) for r in rows[forfeit_h | forfeit_a]], "reason": "no squad could be called up", "score": "0-3"})
     mt.cols["hg"][rows], mt.cols["ag"][rows], mt.cols["status"][rows] = hg, ag, 1
     ko = mt.cols["tie"][rows] != 0
     if ko.any():

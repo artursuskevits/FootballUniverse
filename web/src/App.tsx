@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api, J } from "./api";
 import {
-  AssociationPage, Associations, ClubPage, CompetitionPage, Home, NationalTeamPage, NationalTeamsPage, PersonPage, PlayersPage, Setup, StaffPage,
+  AssociationPage, Associations, ClubPage, CompetitionPage, Home, NationalTeamPage, NationalTeamsPage, HistoryPage, PersonPage, PlayersPage, Setup, StaffPage,
 } from "./pages";
 import { Crumb, fmt, MetaCtx, PrefsCtx, Saved, World } from "./ui";
 
@@ -187,6 +187,7 @@ function Shell() {
                 <NavLink to="/" end><span className="t">World</span></NavLink>
                 <NavLink to="/associations"><span className="t">Associations</span></NavLink>
                 <NavLink to="/national-teams"><span className="t">National teams</span></NavLink>
+                <NavLink to="/history"><span className="t">History</span></NavLink>
                 <NavLink to="/players"><span className="t">Players</span></NavLink>
                 <NavLink to="/staff"><span className="t">Staff</span></NavLink>
                 <NavLink to="/setup"><span className="t">Worlds &amp; saves</span></NavLink>
@@ -228,6 +229,7 @@ function Shell() {
                     <Route path="/competition/:id" element={<CompetitionPage />} />
                     <Route path="/club/:id" element={<ClubPage />} />
                     <Route path="/national-teams" element={<NationalTeamsPage />} />
+                    <Route path="/history" element={<HistoryPage />} />
                     <Route path="/national-team/:id" element={<NationalTeamPage />} />
                     <Route path="/players" element={<PlayersPage />} />
                     <Route path="/staff" element={<StaffPage />} />

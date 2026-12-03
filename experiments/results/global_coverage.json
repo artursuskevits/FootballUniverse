@@ -253,15 +253,15 @@
      "tier": 2
     }
    ],
-   "real_clubs": 36,
+   "real_clubs": 34,
    "registry_clubs": 0,
    "club_categories": {
     "real club, real squad": 18,
-    "real club, synthetic squad": 18,
+    "real club, synthetic squad": 16,
     "real club, partly real squad": 0
    },
    "real_players": 498,
-   "synthetic_players_in_real_clubs": 360,
+   "synthetic_players_in_real_clubs": 320,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -331,15 +331,15 @@
      "tier": 3
     }
    ],
-   "real_clubs": 28,
+   "real_clubs": 27,
    "registry_clubs": 0,
    "club_categories": {
     "real club, real squad": 12,
-    "real club, synthetic squad": 16,
+    "real club, synthetic squad": 15,
     "real club, partly real squad": 0
    },
    "real_players": 344,
-   "synthetic_players_in_real_clubs": 320,
+   "synthetic_players_in_real_clubs": 300,
    "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -1434,17 +1434,21 @@
     {
      "name": "Belarus Premier League",
      "tier": 1
+    },
+    {
+     "name": "Belarusian First League",
+     "tier": 2
     }
    ],
-   "real_clubs": 16,
+   "real_clubs": 29,
    "registry_clubs": 0,
    "club_categories": {
     "real club, real squad": 0,
-    "real club, synthetic squad": 16,
+    "real club, synthetic squad": 29,
     "real club, partly real squad": 0
    },
    "real_players": 0,
-   "synthetic_players_in_real_clubs": 320,
+   "synthetic_players_in_real_clubs": 580,
    "squads": "synthetic (labelled)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
@@ -1453,7 +1457,6 @@
    ],
    "data_date": null,
    "gaps": [
-    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -2079,11 +2082,11 @@
    "confed": "CONMEBOL",
    "real_leagues": [
     {
-     "name": "Uruguayan Primera DivisiÃ³n",
+     "name": "Uruguayan Primera División",
      "tier": 1
     },
     {
-     "name": "Uruguayan Segunda DivisiÃ³n",
+     "name": "Uruguayan Segunda División",
      "tier": 2
     }
    ],
@@ -3438,10 +3441,6 @@
     {
      "name": "Nigeria Professional League",
      "tier": 1
-    },
-    {
-     "name": "Nigeria National League",
-     "tier": 2
     }
    ],
    "real_clubs": 54,
@@ -3461,6 +3460,7 @@
    ],
    "data_date": null,
    "gaps": [
+    "only one division available (lower tiers missing)",
     "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
@@ -4930,35 +4930,30 @@
     {
      "name": "Japan Football League",
      "tier": 4
-    },
-    {
-     "name": "Shikoku Soccer League",
-     "tier": 5
     }
    ],
-   "real_clubs": 80,
+   "real_clubs": 94,
    "registry_clubs": 0,
    "club_categories": {
-    "real club, real squad": 0,
-    "real club, synthetic squad": 80,
+    "real club, real squad": 60,
+    "real club, synthetic squad": 34,
     "real club, partly real squad": 0
    },
-   "real_players": 0,
-   "synthetic_players_in_real_clubs": 1600,
-   "squads": "synthetic (labelled)",
+   "real_players": 2066,
+   "synthetic_players_in_real_clubs": 680,
+   "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
    "sources": [
     "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
    ],
-   "data_date": null,
+   "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
    ],
-   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
   },
   {
    "code": "IRN",
@@ -5048,26 +5043,25 @@
    "real_clubs": 56,
    "registry_clubs": 0,
    "club_categories": {
-    "real club, real squad": 0,
-    "real club, synthetic squad": 56,
+    "real club, real squad": 38,
+    "real club, synthetic squad": 18,
     "real club, partly real squad": 0
    },
-   "real_players": 0,
-   "synthetic_players_in_real_clubs": 1120,
-   "squads": "synthetic (labelled)",
+   "real_players": 1371,
+   "synthetic_players_in_real_clubs": 360,
+   "squads": "real (partly incomplete)",
    "statistics": "none",
    "regulation_status": "UNKNOWN",
    "sources": [
     "Transfermarkt snapshot via legacy project (cache dated 2026-05-07..11)"
    ],
-   "data_date": null,
+   "data_date": "2026-05 (raw cache updatedAt)",
    "gaps": [
-    "no real players",
     "no season statistics in the dataset",
     "no national cup/format data",
     "regulation not audited"
    ],
-   "synthetic_supplement": "none in real mode; hybrid/synthetic modes fill the association with labelled synthetic clubs"
+   "synthetic_supplement": "top-ups of incomplete squads and registry-club squads are labelled synthetic"
   },
   {
    "code": "KSA",

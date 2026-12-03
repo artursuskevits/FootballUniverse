@@ -1,0 +1,3 @@
+[submodule "services/football-data-service/upstream"]
+	path = services/football-data-service/upstream
+	url = https://github.com/felipeall/transfermarkt-api.git

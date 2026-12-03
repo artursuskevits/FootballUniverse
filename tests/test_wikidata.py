@@ -1,6 +1,5 @@
 import json
 
-import numpy as np
 import pytest
 
 from footballuniverse import continental, regulations
@@ -11,55 +10,126 @@ from footballuniverse.db.generator import generate_world
 from footballuniverse.db.modes import create_world
 from footballuniverse.invariants import check_invariants
 
+E = "http://www.wikidata.org/entity/"
 
-def _row(club, league, above=None, below=None, **kw):
-    r = {"club": f"http://www.wikidata.org/entity/{club}", "clubLabel": kw.get("label", club),
-         "league": f"http://www.wikidata.org/entity/{league}", "leagueLabel": league}
+
+def srow(club, league, season, start, above=None, below=None, label=None, dissolved=None, slabel=None):
+    r = {"club": E + club, "clubLabel": label or club, "league": E + league, "leagueLabel": league, "season": E + season, "seasonLabel": slabel or season, "start": start + "T00:00:00Z"}
     if above:
-        r["above"] = f"http://www.wikidata.org/entity/{above}"
+        r["above"] = E + above
     if below:
-        r["below"] = f"http://www.wikidata.org/entity/{below}"
+        r["below"] = E + below
+    if dissolved:
+        r["dissolved"] = dissolved + "T00:00:00Z"
     return r
 
 
-def test_tier_comes_from_the_level_chain_and_unchained_leagues_are_reported():
-    rows = [_row("C1", "L1", below="L2"), _row("C2", "L2", above="L1", below="L3"), _row("C3", "L3", above="L2"), _row("W1", "WOMEN")]
+def write_seasons(d, iso, rows):
+    (d / f"seasons_{iso}.json").write_text(json.dumps({"schema": 2, "iso": iso, "retrieved": "2026-12-03", "rows": rows}), encoding="utf-8")
+
+
+def mrow(club, league, above=None, below=None, label=None):
+    r = {"club": E + club, "clubLabel": label or club, "league": E + league, "leagueLabel": league}
+    if above:
+        r["above"] = E + above
+    if below:
+        r["below"] = E + below
+    return r
+
+
+def test_tier_chain_works_in_both_directions_and_never_guesses():
+    rows = [srow("C1", "L1", "S1", "2025-08-01", below="OLD"), srow("C2", "L2", "S2", "2025-08-01", above="L1", below="L3"), srow("C3", "L3", "S3", "2025-08-01", above="L2"),
+            srow("W1", "WOMEN", "S4", "2025-08-01")]
     lg = wd.parse({"rows": rows})
-    assert (lg["L1"].tier, lg["L2"].tier, lg["L3"].tier) == (1, 2, 3)
-    assert lg["WOMEN"].tier is None                      # no chain -> never guessed
+    # L1 has no 'above' and is listed as the league above L2 -> tier 1 even though its own 'below' points outside the country data
+    assert (lg["L1"].tier, lg["L2"].tier, lg["L3"].tier) == (1, 2, 3) and lg["WOMEN"].tier is None
 
 
-def test_core_key_detects_affix_variants_but_never_merges_other_names():
-    assert of.core("Wrexham AFC") == of.core("Wrexham") and of.core("FC Vaduz") == of.core("Vaduz")
-    assert of.core("Real Madrid") != of.core("Madrid FC Atletico")
+def test_one_season_is_used_never_a_union_and_future_seasons_are_ignored():
+    rows = [srow(f"A{i}", "L1", "S25", "2025-08-01", label=f"Alpha {i}") for i in range(8)]
+    rows += [srow("OLDONLY", "L1", "S23", "2023-08-01"), srow("FUT", "L1", "S27", "2026-11-01", label="Future FC")]
+    rows += [srow(f"A{i}", "L1", "S23", "2023-08-01") for i in range(3)]
+    L = wd.parse({"rows": rows})["L1"]
+    S, stale = L.season_as_of("2026-07-01")
+    assert S.qid == "S25" and stale is None and len(S.clubs) == 8 and "OLDONLY" not in S.clubs and "FUT" not in S.clubs
+    S2, stale2 = L.season_as_of("2029-07-01")
+    assert stale2 and "began" in stale2                                              # newest data is old for that world date: reported stale, not silently used
 
 
-def test_cached_country_files_make_import_offline_and_deterministic(tmp_path):
-    w, cat = generate_world("tiny", seed=3, exclude_assoc_codes={"KOR"})
+def test_membership_is_only_a_labelled_fallback_for_leagues_without_season_participants():
+    seasons = [srow(f"A{i}", "L1", "S25", "2025-08-01", below="L2") for i in range(8)]
+    members = [mrow(f"B{i}", "L2", above="L1") for i in range(7)] + [mrow(f"X{i}", "L1") for i in range(30)]       # L1 membership (30!) must NOT replace its season list
+    lg = wd.parse({"rows": seasons}, {"retrieved": "2026-12-03", "rows": members})
+    assert len(lg["L1"].seasons) == 1 and len(lg["L1"].season_as_of("2026-07-01")[0].clubs) == 8
+    S, _ = lg["L2"].season_as_of("2026-07-01")
+    assert S.qid == "membership" and "not season-verified" in S.label and lg["L2"].tier == 2
+
+
+def _world_with_cache(tmp_path, rows, iso="KOR", exclude=("KOR",), membership=None):
+    w, cat = generate_world("tiny", seed=3, exclude_assoc_codes=set(exclude))
+    write_seasons(tmp_path, iso, rows)
+    if membership is not None:
+        (tmp_path / f"clubs_{iso}.json").write_text(json.dumps({"retrieved": "2026-12-03", "rows": membership}), encoding="utf-8")
+    return w, cat
+
+
+def test_import_is_offline_deterministic_and_counts_dissolved_reserve_and_duplicates(tmp_path):
     rows = []
     for t, n in ((1, 8), (2, 8)):
         for i in range(n):
-            rows.append(_row(f"K{t}{i}", f"LG{t}", above=f"LG{t - 1}" if t > 1 else None, below=f"LG{t + 1}" if t < 2 else "LG3", label=f"Club {t}-{i}"))
-    (tmp_path / "clubs_KOR.json").write_text(json.dumps({"iso": "KOR", "retrieved": "2026-01-01", "rows": rows}), encoding="utf-8")
-    r1 = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"])
-    assert r1.divisions == 2 and r1.clubs == 16 and r1.countries["KOR"]["retrieved"] == "2026-01-01"
-    r2 = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"])          # second import: nothing is duplicated
-    assert r2.clubs == 0 and r2.matched_existing + r2.divisions == 0 or r2.clubs == 0
+            rows.append(srow(f"K{t}{i}", f"LG{t}", f"S{t}", "2025-08-01", above=f"LG{t - 1}" if t > 1 else None, below=f"LG{t + 1}" if t < 2 else "LG3", label=f"Club {t}-{i}"))
+    rows += [srow("DEAD", "LG1", "S1", "2025-08-01", below="LG2", dissolved="2024-01-01", label="Dead FC"), srow("RES", "LG1", "S1", "2025-08-01", below="LG2", label="Club 1-0 II"),
+             srow("RES2", "LG2", "S2", "2025-08-01", above="LG1", label="Jong Club 1-1")]
+    w, cat = _world_with_cache(tmp_path, rows)
+    r1 = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
+    assert r1.divisions == 2 and r1.clubs == 16
+    assert r1.dissolved_clubs == 1 and r1.reserve_clubs == 2                          # historical and reserve teams are counted, not imported as clubs
+    names = {r[0] for r in cat.conn.execute("SELECT name FROM clubs WHERE origin LIKE 'wikidata:%'")}
+    assert "Dead FC" not in names and "Club 1-0 II" not in names and len(names) == 16
+    r2 = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")        # re-import: nothing duplicated
+    assert r2.clubs == 0 and r2.divisions == 0
+
+
+def test_oversize_division_keeps_clubs_without_a_division_and_is_reported(tmp_path):
+    rows = [srow(f"A{i}", "BIG", "S1", "2025-08-01", below="X", label=f"Big {i}") for i in range(40)]
+    rows += [srow(f"B{i}", "X", "S2", "2025-08-01", above="BIG", label=f"Low {i}") for i in range(10)]
+    w, cat = _world_with_cache(tmp_path, rows)
+    r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
+    assert [m[:3] for m in r.multi_group_divisions] == [("KOR", "BIG", 1)] and r.multi_group_divisions[0][3] == 40
+    comp = {n: c for n, c in cat.conn.execute("SELECT name, competition_id FROM clubs WHERE origin LIKE 'wikidata:%'")}
+    assert comp["Big 3"] is None                                                      # incomplete coverage (no single table), never an invented group split
+    assert r.divisions == 0                                                           # tier 2 is not created without a playable tier 1
+
+
+def test_unchained_leagues_are_reported_with_a_reason_and_not_placed(tmp_path):
+    rows = [srow(f"A{i}", "L1", "S1", "2025-08-01", below="L2", label=f"Top {i}") for i in range(8)]
+    rows += [srow(f"W{i}", "Women Premier League", "S2", "2025-08-01", label=f"W {i}") for i in range(8)]
+    rows += [srow(f"C{i}", "Some Cup", "S3", "2025-08-01", label=f"Cup {i}") for i in range(8)]
+    w, cat = _world_with_cache(tmp_path, rows)
+    r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
+    why = {x[1]: x[3] for x in r.unplaced_leagues}
+    assert "women" in why["Women Premier League"] and "cup" in why["Some Cup"] and r.divisions == 1
 
 
 def test_association_without_national_league_gets_no_wikidata_league(tmp_path):
-    w, cat = generate_world("tiny", seed=3, exclude_assoc_codes={"LIE"})
-    rows = [_row(f"S{i}", "SwissSuper", below="X", label=f"Swiss {i}") for i in range(10)]
-    (tmp_path / "clubs_LIE.json").write_text(json.dumps({"iso": "LIE", "retrieved": "2026-01-01", "rows": rows}), encoding="utf-8")
-    r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["LIE"])
+    rows = [srow(f"S{i}", "SwissSuper", "S1", "2025-08-01", below="X", label=f"Swiss {i}") for i in range(10)]
+    w, cat = _world_with_cache(tmp_path, rows, iso="LIE", exclude=("LIE",))
+    r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["LIE"], as_of="2026-07-01")
     assert r.divisions == 0 and r.clubs == 0 and "LIE" in r.skipped_no_national_league
+
+
+def test_iso_map_covers_the_reference_list_and_is_unambiguous():
+    from footballuniverse.db import refdata
+    assert len(wd.ISO_TO_FIFA) >= 200 and wd.ISO_TO_FIFA["JPN"] == "JPN" and wd.ISO_TO_FIFA["CHE"] == "SUI" and wd.ISO_TO_FIFA["ZAF"] == "RSA"
+    codes = {c for _, c, _ in refdata.associations_full()}
+    assert set(wd.ISO_TO_FIFA.values()) <= codes                                      # every mapped code is a real association of the engine
 
 
 def test_cross_pyramid_qualification_rule_is_data_not_a_hard_coded_requirement():
     reg = regulations.load()
-    assert regulations.cross_pyramid_route(reg, "WAL") == "host_pyramid"          # Welsh clubs in England use English routes
-    assert regulations.cross_pyramid_route(reg, "LIE") == "own_association"       # UNKNOWN in the source: never silently takes host places
-    assert regulations.cross_pyramid_route(reg, "ZZZ") == "own_association"       # unknown association: conservative default
+    assert regulations.cross_pyramid_route(reg, "WAL") == "host_pyramid"
+    assert regulations.cross_pyramid_route(reg, "LIE") == "own_association"
+    assert regulations.cross_pyramid_route(reg, "ZZZ") == "own_association"
     assert ("WAL", "Swansea City", "ENG") in regulations.registered_cross_pyramid(reg)
 
 
@@ -71,23 +141,66 @@ def test_host_places_go_to_foreign_registered_clubs_only_when_the_rule_says_so()
     host = max(code, key=lambda a: sum(1 for i in range(ct.n) if int(ct.cols["assoc_id"][i]) == a and ct.cols["kind"][i] == 0))
     top = [int(ct.id[i]) for i in range(ct.n) if int(ct.cols["assoc_id"][i]) == host and ct.cols["kind"][i] == 0 and ct.cols["tier"][i] == 1][0]
     club = int(cl.ids()[cl.col("comp_id") == top][0])
-    cl.cols["assoc_id"][cl.row(club)] = byc["WAL"]                                  # registered WAL, plays in the host's top league
-    assert club in continental._ranked_clubs(w, host).tolist()                       # WAL rule = host_pyramid -> eligible
+    cl.cols["assoc_id"][cl.row(club)] = byc["WAL"]
+    assert club in continental._ranked_clubs(w, host).tolist()
     cl.cols["assoc_id"][cl.row(club)] = byc["LIE"]
-    assert club not in continental._ranked_clubs(w, host).tolist()                   # LIE rule = own association -> not eligible
+    assert club not in continental._ranked_clubs(w, host).tolist()
 
 
-def test_real_world_with_wikidata_is_offline_labelled_and_consistent():
-    if not (realdata.available() and of.available() and (wd.default_dir() / "clubs_KOR.json").exists()):
+def test_real_world_with_wikidata_is_offline_labelled_consistent_and_free_of_reserve_clubs():
+    if not (realdata.available() and of.available() and any(wd.default_dir().glob("seasons_*.json"))):
         pytest.skip("local caches not available")
     w, cat, rep = create_world("real", "small", 4)
     x = rep["wikidata"]
-    assert x["divisions"] >= 10 and x["clubs"] >= 100 and x["licence"].startswith("CC0")
+    assert x["divisions"] >= 5 and x["clubs"] >= 100 and x["licence"].startswith("CC0") and x["as_of"] == "2026-07-01"
     at, cl = w.tables["assocs"], w.tables["clubs"]
     code = {int(at.id[i]): at.str_cols["code"][i] for i in range(at.n)}
-    assert not any(c == "LIE" for c in {code[int(a)] for a in w.tables["comps"].col("assoc_id") if int(a)})   # still no Liechtenstein league
+    assert not any(c == "LIE" for c in {code[int(a)] for a in w.tables["comps"].col("assoc_id") if int(a)})
     keys = [(int(a), of.core(n)) for a, n in zip(cl.col("assoc_id"), cl.str_cols["name"])]
     assert len(keys) == len(set(keys))                                                # no duplicate clubs across OpenFootball/Wikidata/legacy
-    xr = {r["club"]: r["status"] for r in rep["cross_pyramid_registration"]}
-    assert xr.get("Toronto FC") == "re-registered" and xr.get("Wellington Phoenix") == "re-registered"
+    imported = [r[0] for r in cat.conn.execute("SELECT name FROM clubs WHERE origin LIKE 'openfootball:%' OR origin LIKE 'wikidata:%'")]
+    assert imported and not [n for n in imported if of.is_reserve(n)], "reserve teams must not be imported as clubs (legacy Transfermarkt B-teams are separate legacy data)"
     assert check_invariants(w) == []
+
+
+def test_mojibake_is_repaired_and_lost_characters_take_the_clean_label_of_the_same_entity():
+    st = {}
+    rows = [dict(srow("C1", "L1", "S1", "2025-08-01"), clubLabel="FC ZÃ¼rich", leagueLabel="Primera DivisiÃ³n"),
+            dict(srow("C2", "L1", "S1", "2025-08-01"), clubLabel="F�tbol Club"), dict(srow("C2", "L2", "S2", "2025-08-01"), clubLabel="Fútbol Club"),
+            dict(srow("C3", "L1", "S1", "2025-08-01"), clubLabel="S�o Bento")]
+    out = wd.clean_rows(rows, st)
+    assert out[0]["clubLabel"] == "FC Zürich" and out[0]["leagueLabel"] == "Primera División" and out[1]["clubLabel"] == "Fútbol Club"
+    assert wd.repair_text("São Paulo") == "São Paulo" and wd.repair_text("Ñuñoa") == "Ñuñoa"            # correct text is never touched
+    assert st["labels_repaired"] == 2 and st["lost_characters_restored_from_other_row"] == 1 and st["labels_with_lost_characters"] == 1
+
+
+def test_leagues_of_other_sports_never_claim_a_football_tier():
+    rows = [mrow(f"F{i}", "Primera Division", below="B") for i in range(8)] + [mrow(f"F{i}", "Liga Nacional de Basquet", below="BB") for i in range(8)]
+    rows += [mrow(f"F{i}", "B", above="Primera Division") for i in range(8, 16)] + [mrow(f"F{i}", "BB", above="Liga Nacional de Basquet") for i in range(8)]
+    lg = wd.parse({"rows": []}, {"retrieved": "2026-12-03", "rows": rows})
+    assert lg["Primera Division"].tier == 1 and lg["B"].tier == 2
+    assert lg["Liga Nacional de Basquet"].excluded and "another sport" in lg["Liga Nacional de Basquet"].excluded and lg["Liga Nacional de Basquet"].tier is None
+
+
+def test_one_national_chain_regional_roots_stay_unplaced_and_parallel_groups_are_not_one_division():
+    rows = [srow(f"J{i}", "J1", "SJ1", "2025-02-01", below="J2") for i in range(10)] + [srow(f"K{i}", "J2", "SJ2", "2025-02-01", above="J1") for i in range(10)]
+    memb = [mrow(f"R{i}", "KANTO", below="KANTO2") for i in range(10)] + [mrow(f"N{i}", "KANTO2", above="KANTO") for i in range(6)]
+    memb += [mrow(f"T{i}", "TOHOKU", above="J2") for i in range(8)] + [mrow(f"S{i}", "SHIKOKU", above="J2") for i in range(6)]
+    memb += [mrow("X", "J2", above="J1")]                                                # J2 also has (undated) membership: dated season must win
+    lg = wd.parse({"rows": rows}, {"retrieved": "2026-12-03", "rows": memb})
+    assert (lg["J1"].tier, lg["J2"].tier, lg["TOHOKU"].tier, lg["SHIKOKU"].tier) == (1, 2, 3, 3)
+    assert lg["KANTO"].tier is None and lg["KANTO2"].tier is None and "not linked to the national top division" in lg["KANTO"].chain_note
+
+
+def test_import_parallel_regional_groups_get_no_division_and_dated_seasons_beat_membership(tmp_path):
+    rows = [srow(f"J{i}", "J1", "SJ1", "2025-02-01", below="J2", label=f"Jay {i}") for i in range(10)]
+    rows += [srow(f"K{i}", "J2", "SJ2", "2025-02-01", above="J1", label=f"Kay {i}") for i in range(10)]
+    memb = [mrow(f"T{i}", "TOHOKU", above="J2", label=f"Toho {i}") for i in range(8)] + [mrow(f"S{i}", "SHIKOKU", above="J2", label=f"Shik {i}") for i in range(6)]
+    memb += [mrow(f"Z{i}", "J2B", above="J1", label=f"Zed {i}") for i in range(12)]          # undated rival claim on tier 2
+    w, cat = _world_with_cache(tmp_path, rows, membership=memb)
+    r = wd.import_into_catalog(w, cat, cache_dir=tmp_path, isos=["KOR"], as_of="2026-07-01")
+    comps = {n for (n,) in cat.conn.execute("SELECT name FROM competitions WHERE origin LIKE 'wikidata:%'")}
+    assert comps == {"J1", "J2"}                                                       # J2 (dated 2025 season) kept over the undated 12-club claim
+    assert sorted(x[1] for x in r.regional_groups) == ["SHIKOKU", "TOHOKU"] and r.divisions == 2
+    comp = {n: c for n, c in cat.conn.execute("SELECT name, competition_id FROM clubs WHERE origin LIKE 'wikidata:%'")}
+    assert comp["Toho 1"] is None and comp["Shik 1"] is None and comp["Kay 1"] is not None

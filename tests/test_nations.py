@@ -118,3 +118,28 @@ def test_national_teams_reproducible():
     Simulation(a).run_days(900)
     Simulation(b).run_days(900)
     assert a.state_hash() == b.state_hash()
+
+
+def test_a_national_team_without_a_squad_forfeits_0_3_instead_of_stopping_the_world(monkeypatch):
+    from footballuniverse import competitions as K
+    w, _ = generate_world("tiny", seed=4)
+    sim = Simulation(w)
+    nt, mt = w.tables["nteams"], w.tables["matches"]
+    victim = None
+    for _ in range(800):                                         # find the next national-team match that is still to be played
+        sim.run_days(1)
+        pend = np.nonzero((mt.col("status") == 0) & np.isin(mt.col("home"), nt.ids()) & (mt.col("tie") == 0))[0]
+        if len(pend):
+            r = pend[np.argmin(mt.col("day")[pend])]
+            victim, mid, r = int(mt.cols["home"][r]), int(mt.ids()[r]), int(r)
+            break
+    assert victim is not None
+    real = K.build_lineup
+    monkeypatch.setattr(K, "build_lineup", lambda rt, cid, c, s: None if cid == victim else real(rt, cid, c, s))
+    K.runtime(w).lu.pop(victim, None)
+    while int(mt.ids()[r]) == mid and mt.cols["status"][r] == 0:              # the matches table is not id-indexed: follow the row
+        sim.run_days(1)
+    ev = [e for e in w.events.pending() if e.type == "Forfeits"]
+    assert ev and mid in ev[0].payload["matches"] and ev[0].payload["score"] == "0-3"
+    assert (int(mt.cols["hg"][r]), int(mt.cols["ag"][r])) == (0, 3)
+    assert check_invariants(w) == [] and check_competition_consistency(w) == []

@@ -34,7 +34,7 @@ _PREFIX_COUNTRY = {"at": "Austria", "au": "Australia", "be": "Belgium", "cy": "C
                    "eng": "England", "es": "Spain", "fr": "France", "gr": "Greece", "hu": "Hungary", "it": "Italy", "lu": "Luxembourg",
                    "mx": "Mexico", "nl": "Netherlands", "pt": "Portugal", "sco": "Scotland", "tr": "Turkey", "za": "South Africa"}
 _REGIONS = {"africa", "central america", "middle east", "north america", "south america", "asia", "europe", "world", "caribbean", "oceania", "pacific"}
-_RESERVE = re.compile(r"\s+(?:II|III|IV|V|B|C|U-?\d{2})$")
+_RESERVE = re.compile(r"\s+(?:II|III|IV|V|B|C|U-?\d{2})$|(?<=[^\W\d])-\d\b|^Jong\s+")
 _CUP_WORDS = re.compile(r"cup|pokal|copa|coupe|coppa|supercup|supercopa|trophy|shield|play-?off", re.I)
 MIN_TEAMS = 6
 MIN_SEASON = 2023          # a competition whose last completed season is older than this is history only
@@ -88,6 +88,7 @@ class Season:
     expected: int = 0
     declared: int = 0
     dropped_variants: list = field(default_factory=list)
+    group_stages: list = field(default_factory=list)  # "Group A", "Zone B"... from the "# Stages" header: separate tables, not one league
 
     @property
     def played_share(self) -> float:
@@ -143,6 +144,8 @@ def parse_file(root: Path, repo: str, path: Path) -> Season | None:
     if country and country.lower() in ("uefa", "caf", "concacaf", "conmebol", "afc"):
         return None
     s = Season(repo, path, country, title, stem, kind, tier, start_year, label)
+    st = next((ln for ln in lines[:15] if ln.startswith("# Stages")), "")
+    s.group_stages = re.findall(r"((?:Group|Zone|Conference|Pool)\s+\w+)", st)
     # dates: year context from the "# Date" header
     year, last_month = start_year, 0
     for ln in lines[:12]:
@@ -370,9 +373,10 @@ class ImportReport:
     season_note: dict = field(default_factory=dict)
     unresolved_countries: dict = field(default_factory=dict)
     synthetic_squad_players: int = 0
+    group_divisions: list = field(default_factory=list)      # (code, tier, season, groups, clubs): clubs imported WITHOUT a division
 
     def as_dict(self) -> dict:
-        return {"divisions": self.divisions, "clubs": self.clubs, "reserve_teams_not_clubs": self.reserve_teams_not_clubs,
+        return {"group_divisions_not_simulated": self.group_divisions, "divisions": self.divisions, "clubs": self.clubs, "reserve_teams_not_clubs": self.reserve_teams_not_clubs,
                 "matched_existing_clubs": self.matched_existing, "associations": sorted(self.associations),
                 "skipped_division_already_supplied": self.skipped_existing_division, "skipped_tier_gap": self.skipped_gap_tier,
                 "registry_clubs_found_in_league_data": {k: list(v) for k, v in self.registry_placed.items()},
@@ -414,13 +418,19 @@ def import_into_catalog(world, cat, root=None, registry_names: set | None = None
             if tier > 1 and (tier - 1) not in have:
                 rep.skipped_gap_tier.append((code, tier))            # a pyramid with a missing upper tier is reported, not guessed
                 continue
-            cid = int(world.ids.allocate(Kind.COMPETITION))
+            grouped = len(s.group_stages) >= 2
+            if grouped:                                    # e.g. Nigeria National League 2025/26 = Groups A-D: a union of groups is not one table
+                rep.group_divisions.append((code, tier, s.label, s.group_stages, len(s.teams)))
+                cid = None
+            else:
+                cid = int(world.ids.allocate(Kind.COMPETITION))
             name = re.sub(r"\s+\d{4}(?:/\d{2,4})?$", "", s.title).strip()
-            comp_rows.append((cid, aid, None, name, "league", tier, float(max(1.0, strength.get(aid, 40) - 9 * (tier - 1))), f"{SOURCE}:{s.label}"))
-            prov.append((cid, "*", f"{SOURCE}:{s.label}", f"file:{s.repo}/{s.path.name}", LICENSE, 0.8, "league exists; game format is NOT taken from this source"))
-            have.add(tier)
-            have_tiers.setdefault(aid, set()).add(tier)
-            rep.divisions += 1
+            if not grouped:
+                comp_rows.append((cid, aid, None, name, "league", tier, float(max(1.0, strength.get(aid, 40) - 9 * (tier - 1))), f"{SOURCE}:{s.label}"))
+                prov.append((cid, "*", f"{SOURCE}:{s.label}", f"file:{s.repo}/{s.path.name}", LICENSE, 0.8, "league exists; game format is NOT taken from this source"))
+                have.add(tier)
+                have_tiers.setdefault(aid, set()).add(tier)
+                rep.divisions += 1
             rep.associations.add(code)
             rep.season_note[f"{code}-T{tier}"] = s.label
             ordered = final_table(s)
@@ -441,7 +451,8 @@ def import_into_catalog(world, cat, root=None, registry_names: set | None = None
                 rep_val = int(round(max(5.0, min(90.0, strength.get(aid, 40) - 9 * (tier - 1) + 12 - 24 * rank / max(1, n - 1)))))
                 club_rows.append((k, aid, cid, team, rep_val, f"{SOURCE}:{s.label}"))
                 prov.append((k, "*", f"{SOURCE}:{s.label}", f"file:{s.repo}/{s.path.name}", LICENSE, 0.8,
-                             "club participated in this league season; reputation is a labelled spread by final position"))
+                             "club participated in this league season; reputation is a labelled spread by final position"
+                             + ("; season played in separate groups: club placed without a division" if grouped else "")))
                 refs.append((SOURCE, "club", f"{code}:{key}", k, "name-key", 0.7))
                 make_squad(world, rng, k, aid, aid, today, persons, prov, "synthetic:openfootball-club-squad",
                            "real club, real squad unknown: synthetic squad")

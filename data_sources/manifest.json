@@ -1,0 +1,106 @@
+{
+ "schema": 1,
+ "comment": "Pinned open datasets for reproducing the real-data base. Refresh with: python -m footballuniverse.db.datasetup pin",
+ "sources": [
+  {
+   "id": "openfootball-europe",
+   "kind": "git",
+   "url": "https://github.com/openfootball/europe.git",
+   "local": "data/openfootball/europe",
+   "commit": "63df627f3c87ce71708f016522ea236cf74332c3",
+   "licence": "CC0-1.0",
+   "redistributable": true,
+   "used_for": "league structures and results, Europe"
+  },
+  {
+   "id": "openfootball-world",
+   "kind": "git",
+   "url": "https://github.com/openfootball/world.git",
+   "local": "data/openfootball/world",
+   "commit": "779121b5fadcdafa20430444c88dac6ce20afe81",
+   "licence": "CC0-1.0",
+   "redistributable": true,
+   "used_for": "league structures and results, rest of the world"
+  },
+  {
+   "id": "openfootball-world-more",
+   "kind": "git",
+   "url": "https://github.com/openfootball/world.more.git",
+   "local": "data/openfootball/world.more",
+   "commit": "242278cbb4673c9afefff8dbf6acc21d1210189a",
+   "licence": "CC0-1.0",
+   "redistributable": true,
+   "used_for": "additional world leagues"
+  },
+  {
+   "id": "openfootball-south-america",
+   "kind": "git",
+   "url": "https://github.com/openfootball/south-america.git",
+   "local": "data/openfootball/south-america",
+   "commit": "f51b2dcf5e0fab9f0abd5206ab8c24a413e67277",
+   "licence": "CC0-1.0",
+   "redistributable": true,
+   "used_for": "South American leagues"
+  },
+  {
+   "id": "openfootball-clubs",
+   "kind": "git",
+   "url": "https://github.com/openfootball/clubs.git",
+   "local": "data/openfootball/clubs",
+   "commit": "ae3800227c449447b3a337fc0aac79a8f02f4c8b",
+   "licence": "CC0-1.0",
+   "redistributable": true,
+   "used_for": "club names, aliases, cities"
+  },
+  {
+   "id": "openfootball-leagues",
+   "kind": "git",
+   "url": "https://github.com/openfootball/leagues.git",
+   "local": "data/openfootball/leagues",
+   "commit": "500b3eb4958e57849f93f816261149e0286e25c4",
+   "licence": "CC0-1.0",
+   "redistributable": true,
+   "used_for": "league names/tiers"
+  },
+  {
+   "id": "martj42-international-results",
+   "kind": "git",
+   "url": "https://github.com/martj42/international_results.git",
+   "local": "data/international_results",
+   "commit": "ca84241bb3eed854a1956a2fab442fe4daad40dd",
+   "licence": "CC0-1.0",
+   "redistributable": true,
+   "used_for": "real international match history"
+  },
+  {
+   "id": "wikidata-snapshot",
+   "kind": "snapshot",
+   "file": "data_snapshots/wikidata_cache.zip",
+   "restore_to": "data/wikidata",
+   "sha256": "a69a4183ef9889d8cde0fdd82f0db17d329c04590cf2a0ac28a75bc093fb4d13",
+   "files": 214,
+   "licence": "CC0-1.0",
+   "redistributable": true,
+   "retrieved": "2026-12-03",
+   "used_for": "clubs, league levels and season participants via SPARQL (query schema 2); the importer works from these cached files offline"
+  },
+  {
+   "id": "wikipedia-squad-revisions",
+   "kind": "revisions",
+   "file": "data_sources/wikipedia_revisions.json",
+   "restore_to": "data/wikipedia",
+   "sha256": "323d0fc1b76be440d450323075f110a2b434b01c5907e2f8a565284c2c4bff20",
+   "licence": "CC BY-SA 4.0 (text, not redistributed) + CC0 (Wikidata facts)",
+   "redistributable": false,
+   "rebuild": "python -m footballuniverse.db.wikisquads build <ISO...>",
+   "used_for": "real squads of clubs without Transfermarkt data: the exact Wikipedia revision (oldid) in force at the world start is pinned; the text itself stays in the local cache"
+  },
+  {
+   "id": "transfermarkt-legacy-players",
+   "kind": "private-local",
+   "licence": "proprietary",
+   "redistributable": false,
+   "note": "22,266 real players of the legacy project (Transfermarkt cache, private). Never fetched or published; without it the real mode builds clubs/divisions from the open data with labelled synthetic squads."
+  }
+ ]
+}

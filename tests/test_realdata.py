@@ -40,10 +40,12 @@ def test_real_catalog_is_consistent_and_labelled(real_world):
     w, cat, rep = real_world
     assert cat.integrity_check() == []
     assert rep["persons_real"] > 20000 and rep["import"]["leagues"] >= 50
-    origins = {r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons")}
-    # real players + labelled synthetic parts only: managers, squad top-ups for incomplete scraped squads, registry-club squads
+    origins = {r[0] for r in cat.conn.execute("SELECT DISTINCT origin FROM persons") if not r[0].startswith("wikipedia:")}
+    # real players (TM snapshot; Wikipedia squads = origin "wikipedia:<revision id>") + labelled synthetic parts only:
+    # managers, squad top-ups for incomplete scraped squads, registry-club squads, squads of clubs without real squad data
     assert origins == {realdata.SOURCE, "synthetic:manager", "synthetic:squad-topup", "synthetic:registry-squad", "synthetic:openfootball-club-squad", "synthetic:wikidata-club-squad"}
-    assert cat.scalar("SELECT COUNT(*) FROM external_refs WHERE provider='transfermarkt' AND entity_type='person'") == rep["persons_real"]
+    n_wp = cat.scalar("SELECT COUNT(*) FROM persons WHERE origin LIKE 'wikipedia:%'")
+    assert cat.scalar("SELECT COUNT(*) FROM external_refs WHERE provider='transfermarkt' AND entity_type='person'") == rep["persons_real"] - n_wp
     assert cat.scalar("SELECT COUNT(*) FROM citizenships") > rep["persons_real"] * 0.9
     ab = w.tables["persons"].col("ability")
     assert ab.min() >= 10 and ab.max() <= 200
@@ -100,7 +102,10 @@ def test_individual_profiles_upgrade_birth_dates_and_add_second_citizenships():
     assert pr["birth_upgraded"] > 10000 and pr["second_nationality_added"] > 2000
     w, cat, rep = create_world("real", "small", seed=2)
     assert w.tables["citizen"].n >= pr["second_nationality_added"] * 0.8      # unresolved/duplicate ones may drop
-    assert (w.tables["persons"].col("origin") == 2).sum() < 1000                # estimated birth dates are now the exception
+    tm = {int(r[0]) for r in cat.conn.execute("SELECT internal_id FROM external_refs WHERE provider='transfermarkt' AND entity_type='person'")}
+    pt = w.tables["persons"]
+    est = (pt.col("origin") == 2) & np.isin(pt.ids(), np.array(sorted(tm), dtype=np.int64))
+    assert est.sum() < 1000                # among TM players estimated birth dates are now the exception (Wikipedia red links are counted apart)
 
 
 def test_market_values_and_contracts_are_real_provider_data_not_legacy_engine_output():

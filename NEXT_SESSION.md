@@ -44,6 +44,51 @@ BEFORE -> AFTER (real mode, small): clubs 832 -> 1,747; leagues 53 -> 113 (OpenF
 - Tests: `tests/test_wikidata.py`, `tests/test_openfootball.py`; expectations in `test_realdata.py` updated for the new clubs.
 Known gaps: Wikidata leagues skipped when >24 clubs (ARG/BRA/MLS/IDN need group/size handling); 171 leagues without a tier chain unplaced; USA/BLR queries returned empty (retry later), NCL 0 rows; martj42/international_results NOT imported yet; OpenFootball real-history DB not built into the API/Browser; stadiums/coordinates/aliases not stored; Docker Transfermarkt API / Football Data Service (section 2.1) NOT started.
 
+## New this session (2026-12-03, Expansion II — closing state)
+BEFORE (start of the day) -> AFTER (real mode, small, world start 2026-07-01): clubs 832 -> 1,771; leagues 53 -> 112; real players
+22,266 -> 25,703 (+3,437 from Wikipedia squads after dedupe against TM); associations with real players 53 -> 55; with a real league 53 -> 83.
+Wikidata 14 divisions / 227 clubs, OpenFootball 40 divisions / 712 clubs. Layers (`docs/GLOBAL_COVERAGE.md`): open CC0 only 1,771 clubs /
+0 real players; + Wikipedia 3,443; + private TM 25,703.
+- **Wikidata importer fixes found while measuring:** (1) mojibake from the earlier batch fetch (2,811 labels in ARG/CHE/EST/URY/...) is
+  repaired in the parser (`repair_text`, `clean_rows`; a label with lost U+FFFD characters takes the clean label of the same entity);
+  (2) leagues of other sports (multi-sport clubs: basketball, volleyball, futsal, hockey...) are excluded BEFORE tiering — they could
+  claim a football tier; the membership query now also filters `P641 != Q2736` for future fetches; (3) ONE national level chain per
+  country: Japanese regional leagues had no P2499 and all looked like tier 1 — the root with dated season data / longest chain wins, the
+  others stay unplaced with a reason; (4) undated P118 membership never outranks a dated season (it had displaced J2 because its "start"
+  is the retrieval date); (5) parallel leagues of one level under the same parent (Tohoku/Shikoku below the JFL) = regional groups:
+  clubs imported without a division, `regional_groups_not_simulated`.
+- **OpenFootball:** a season whose `# Stages` header lists groups (Nigeria National League 2025/26, Groups A-D, 34 clubs) is no longer
+  imported as one 34-club table; clubs are kept without a division (`group_divisions_not_simulated`).
+- **Cross-source player dedupe:** both Wikipedia-squad paths (clubs imported from Wikidata, and upgraded OpenFootball clubs) share
+  `wikisquads.player_assignment` (each Wikidata person -> ONE club: the list where he is not loaned out, then newest revision) and
+  skip TM ids already in the catalog: 83 + 10 duplicates removed, catalog integrity clean. Persons get `wikidata/person` external refs.
+  `wikidata.covered_codes` now uses the membership fallback too (hybrid mode had generated a synthetic K League next to the real one).
+- **Real mode without the private cache** now works (`modes.open_data_available`); previously it raised. Found by the layer measurement.
+- **National team forfeit:** in the open-only world a team that was "active" could lose its whole call-up pool to stronger teams (dual
+  nationals) and the simulation stopped ("no players to field"). Such a team now forfeits 0-3 (`Forfeits` event); a CLUB without players
+  is still an error.
+- **FDS shared limiter:** `source_state` table + `Store.acquire_slot` (BEGIN IMMEDIATE, shared by every process/job on the same file),
+  `set_cooldown` honours `Retry-After` (seconds or HTTP date; default 1 h; CAPTCHA 24 h), survives restarts, shown in `/v2/sources`.
+  Store uses autocommit + explicit `tx()` for multi-statement writes; WAL. Docker image not rebuilt after this change (rebuild:
+  `docker compose build` in `services/football-data-service`).
+- **Reproducibility:** pins recorded (`datasetup pin`): 7 git sources, `data_snapshots/wikidata_cache.zip` (CC0, 1.5 MB, 215 files),
+  `data_sources/wikipedia_revisions.json` (128 revisions, ids only). `wikisquads` CLI: `build <ISO...>` / `manifest`.
+- **Squad comparison method** (`db/squadcompare.py`, `experiments/squad_source_probe.py`): control = original raw TM club files, same
+  date per club, change between dates measured apart, global cross-club matching, unidentified players counted separately. NOT RUN
+  (needs network). Findings so far: `docs/PLAYER_SOURCES_PROBE_2026-12.md`.
+- Tests added: `test_special_cases_real.py` (Toronto/Vancouver CAN in USA pyramid, Wellington/Auckland NZL in AUS, Swansea/Newport WAL
+  in ENG, LIE 7 clubs/no league, no double registration, no reserve teams, group seasons, Wikidata table size <= 24, start date),
+  Wikidata text/sport/chain/regional tests, OpenFootball group season, FDS Retry-After/shared slots, NT forfeit.
+
+**Stopped on purpose (Wikidata HTTP 429, owner: no new network processes until lifted):** the `wikisquads` pilot build (stopped at SAU;
+JPN/KOR complete) and the membership fetch (stopped around T; USA/BLR/NCL to retry). When allowed, in this order:
+`experiments\squad_source_probe.py NED SWE`; `wikisquads build SAU EGY MAR ZAF NGA AUS NZL BRA ARG MEX URY BLR CAN`; remaining
+membership files; `datasetup pin`; clean-folder restore test with network (`git clone` + `datasetup fetch` + `verify`).
+
+**Known data gaps found today (not fixed, belong to the next stage or need data):** England tiers 3-4 come from OpenFootball 2023/24
+(22/23 clubs; e.g. Cardiff City, now League One, is missing); MLS and Argentina (30 clubs) play a simplified double round robin;
+the 24-club engine limit (see ROADMAP, next-stage architectural task).
+
 ## Next steps (priority order)
 1. DONE (first pass): OpenFootball + Wikidata importers. Remaining: large regional tables/groups, USA/BLR retry, martj42 results + history in the Browser, stadiums/aliases, Docker Football Data Service.
 2. Model Russia's suspension and cross-pyramid qualification routes from `regulations_v2.json` (`international_restrictions`, WAL via host pyramid only); engine-assumption table in `docs/SPECIAL_CASES_AUDIT_2026-12.md`.

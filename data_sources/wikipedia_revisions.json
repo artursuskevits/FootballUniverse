@@ -1,0 +1,1287 @@
+{
+ "source": "English Wikipedia (squad templates) + Wikidata (player facts)",
+ "licence": "CC BY-SA 4.0 (Wikipedia text) + CC0 (Wikidata facts)",
+ "note": "Revision ids only; text is NOT redistributed here. Restore: python -m footballuniverse.db.wikisquads build <ISO...> re-reads the same as-of revisions (revision_at uses rvstart=as_of).",
+ "squads": [
+  {
+   "club_qid": "Q104099625",
+   "article": "Gimcheon Sangmu FC",
+   "revid": 1358679875,
+   "revision_time": "2026-06-10T06:41:41Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 14
+  },
+  {
+   "club_qid": "Q1044651",
+   "article": "Vegalta Sendai",
+   "revid": 1358367053,
+   "revision_time": "2026-06-08T06:38:47Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 17
+  },
+  {
+   "club_qid": "Q1045524",
+   "article": "Montedio Yamagata",
+   "revid": 1360632031,
+   "revision_time": "2026-06-22T17:58:19Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 34,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q1047535",
+   "article": "Kyoto Sanga FC",
+   "revid": 1359678126,
+   "revision_time": "2026-06-16T15:58:27Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 27
+  },
+  {
+   "club_qid": "Q104879210",
+   "article": "Dangjin Citizen FC",
+   "revid": 1341043857,
+   "revision_time": "2026-03-01T03:19:51Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 32,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q1051238",
+   "article": "Sagan Tosu",
+   "revid": 1361617717,
+   "revision_time": "2026-06-29T02:12:58Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q1059329",
+   "article": "Ehime FC",
+   "revid": 1355078976,
+   "revision_time": "2026-05-19T20:45:16Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 33,
+   "players_with_wikidata_item": 15
+  },
+  {
+   "club_qid": "Q1060184",
+   "article": "Mito HollyHock",
+   "revid": 1351829056,
+   "revision_time": "2026-04-30T11:35:50Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 40,
+   "players_with_wikidata_item": 19
+  },
+  {
+   "club_qid": "Q1061696",
+   "article": "Ventforet Kofu",
+   "revid": 1355082133,
+   "revision_time": "2026-05-19T21:09:08Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 32,
+   "players_with_wikidata_item": 12
+  },
+  {
+   "club_qid": "Q1062259",
+   "article": "Yokohama FC",
+   "revid": 1359821819,
+   "revision_time": "2026-06-17T12:22:39Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 37,
+   "players_with_wikidata_item": 18
+  },
+  {
+   "club_qid": "Q1069071",
+   "article": "Thespa Gunma",
+   "revid": 1355080847,
+   "revision_time": "2026-05-19T20:59:16Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 39,
+   "players_with_wikidata_item": 12
+  },
+  {
+   "club_qid": "Q1069091",
+   "article": "Tochigi SC",
+   "revid": 1355444985,
+   "revision_time": "2026-05-21T22:14:12Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 13
+  },
+  {
+   "club_qid": "Q107411723",
+   "article": "Fukuyama City FC",
+   "revid": 1297809140,
+   "revision_time": "2025-06-28T17:06:43Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 31,
+   "players_with_wikidata_item": 1
+  },
+  {
+   "club_qid": "Q109452762",
+   "article": "FC Nobeoka Agata",
+   "revid": 1356903993,
+   "revision_time": "2026-05-30T15:08:25Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 26,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q11198993",
+   "article": "FC Baleine Shimonoseki",
+   "revid": 1352929434,
+   "revision_time": "2026-05-07T02:48:48Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 24,
+   "players_with_wikidata_item": 1
+  },
+  {
+   "club_qid": "Q11198999",
+   "article": "FC Imabari",
+   "revid": 1360632083,
+   "revision_time": "2026-06-22T17:58:38Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 31,
+   "players_with_wikidata_item": 11
+  },
+  {
+   "club_qid": "Q11232186",
+   "article": "Tegevajaro Miyazaki",
+   "revid": 1361526256,
+   "revision_time": "2026-06-28T13:36:37Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 37,
+   "players_with_wikidata_item": 14
+  },
+  {
+   "club_qid": "Q11244324",
+   "article": "SRC Hiroshima",
+   "revid": 1319127946,
+   "revision_time": "2025-10-27T23:29:52Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 29,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q11251268",
+   "article": "Tonan Maebashi",
+   "revid": 1328116466,
+   "revision_time": "2025-12-17T23:51:19Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 29,
+   "players_with_wikidata_item": 3
+  },
+  {
+   "club_qid": "Q11252808",
+   "article": "Vonds Ichihara FC",
+   "revid": 1344976225,
+   "revision_time": "2026-03-23T16:39:03Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 28,
+   "players_with_wikidata_item": 12
+  },
+  {
+   "club_qid": "Q11272197",
+   "article": "Tsukuba FC",
+   "revid": 1315204316,
+   "revision_time": "2025-10-05T11:38:52Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 29,
+   "players_with_wikidata_item": 2
+  },
+  {
+   "club_qid": "Q11283587",
+   "article": "Azul Claro Numazu",
+   "revid": 1355077788,
+   "revision_time": "2026-05-19T20:36:29Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 39,
+   "players_with_wikidata_item": 13
+  },
+  {
+   "club_qid": "Q11351958",
+   "article": "Vanraure Hachinohe",
+   "revid": 1360048070,
+   "revision_time": "2026-06-18T22:22:04Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 30,
+   "players_with_wikidata_item": 20
+  },
+  {
+   "club_qid": "Q11384602",
+   "article": "Brew Saga",
+   "revid": 1311101694,
+   "revision_time": "2025-09-13T11:23:20Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 23,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q1140017",
+   "article": "Kataller Toyama",
+   "revid": 1359375989,
+   "revision_time": "2026-06-14T22:38:55Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q1145693",
+   "article": "Matsumoto Yamaga FC",
+   "revid": 1355080667,
+   "revision_time": "2026-05-19T20:58:01Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 29,
+   "players_with_wikidata_item": 12
+  },
+  {
+   "club_qid": "Q1151182",
+   "article": "Giravanz Kitakyushu",
+   "revid": 1355078873,
+   "revision_time": "2026-05-19T20:44:25Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 14
+  },
+  {
+   "club_qid": "Q115609459",
+   "article": "Wyvern FC",
+   "revid": 1335034847,
+   "revision_time": "2026-01-27T00:21:21Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 27,
+   "players_with_wikidata_item": 5
+  },
+  {
+   "club_qid": "Q118146638",
+   "article": "Belugarosso Iwami",
+   "revid": 1320337153,
+   "revision_time": "2025-11-04T02:41:43Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 27,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q12589091",
+   "article": "Gimpo FC",
+   "revid": 1358681230,
+   "revision_time": "2026-06-10T07:02:45Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 39,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q129673",
+   "article": "Ulsan HD FC",
+   "revid": 1361651977,
+   "revision_time": "2026-06-29T08:22:53Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 39,
+   "players_with_wikidata_item": 19
+  },
+  {
+   "club_qid": "Q1342155",
+   "article": "Fujieda MYFC",
+   "revid": 1355081678,
+   "revision_time": "2026-05-19T21:05:37Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 32,
+   "players_with_wikidata_item": 17
+  },
+  {
+   "club_qid": "Q1366905",
+   "article": "FC Machida Zelvia",
+   "revid": 1361885817,
+   "revision_time": "2026-06-30T17:28:41Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 29
+  },
+  {
+   "club_qid": "Q137510040",
+   "article": "Yongin FC",
+   "revid": 1360711012,
+   "revision_time": "2026-06-23T03:24:52Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 31,
+   "players_with_wikidata_item": 11
+  },
+  {
+   "club_qid": "Q15700191",
+   "article": "Hwaseong FC",
+   "revid": 1358681154,
+   "revision_time": "2026-06-10T07:01:23Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 37,
+   "players_with_wikidata_item": 8
+  },
+  {
+   "club_qid": "Q16261725",
+   "article": "Seoul E-Land FC",
+   "revid": 1358680186,
+   "revision_time": "2026-06-10T06:45:55Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 39,
+   "players_with_wikidata_item": 11
+  },
+  {
+   "club_qid": "Q168364",
+   "article": "Gwangju FC",
+   "revid": 1361209285,
+   "revision_time": "2026-06-26T11:47:47Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 37,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q16932",
+   "article": "Kashima Antlers",
+   "revid": 1358652344,
+   "revision_time": "2026-06-10T02:26:55Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 26
+  },
+  {
+   "club_qid": "Q169985",
+   "article": "Pohang Steelers",
+   "revid": 1360895794,
+   "revision_time": "2026-06-24T09:35:34Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 43,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q17208878",
+   "article": "Kagoshima United FC",
+   "revid": 1355078554,
+   "revision_time": "2026-05-19T20:42:15Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 26,
+   "players_with_wikidata_item": 11
+  },
+  {
+   "club_qid": "Q17989461",
+   "article": "FC Ise-Shima",
+   "revid": 1316001639,
+   "revision_time": "2025-10-09T22:39:39Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 25,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q1833814",
+   "article": "FC Anyang",
+   "revid": 1361814285,
+   "revision_time": "2026-06-30T07:10:43Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 41,
+   "players_with_wikidata_item": 22
+  },
+  {
+   "club_qid": "Q19577724",
+   "article": "Ryutsu Keizai Dragons Ryugasaki",
+   "revid": 1336429902,
+   "revision_time": "2026-02-03T19:31:50Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 40,
+   "players_with_wikidata_item": 1
+  },
+  {
+   "club_qid": "Q21652498",
+   "article": "Iwaki FC",
+   "revid": 1360045173,
+   "revision_time": "2026-06-18T21:59:51Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 37,
+   "players_with_wikidata_item": 11
+  },
+  {
+   "club_qid": "Q218883",
+   "article": "Urawa Red Diamonds",
+   "revid": 1359679651,
+   "revision_time": "2026-06-16T16:10:06Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 24
+  },
+  {
+   "club_qid": "Q22815363",
+   "article": "Kochi United SC",
+   "revid": 1359240794,
+   "revision_time": "2026-06-14T01:40:09Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 29,
+   "players_with_wikidata_item": 6
+  },
+  {
+   "club_qid": "Q22974438",
+   "article": "Yangpyeong FC",
+   "revid": 1358356986,
+   "revision_time": "2026-06-08T04:58:15Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 0,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q24863996",
+   "article": "Veroskronos Tsuno",
+   "revid": 1355346774,
+   "revision_time": "2026-05-21T09:41:21Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 30,
+   "players_with_wikidata_item": 2
+  },
+  {
+   "club_qid": "Q249662",
+   "article": "Nagoya Grampus",
+   "revid": 1360842672,
+   "revision_time": "2026-06-23T23:35:35Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 40,
+   "players_with_wikidata_item": 27
+  },
+  {
+   "club_qid": "Q27952107",
+   "article": "Ansan Greeners FC",
+   "revid": 1360896684,
+   "revision_time": "2026-06-24T09:48:57Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 8
+  },
+  {
+   "club_qid": "Q28693099",
+   "article": "Nankatsu SC",
+   "revid": 1346847335,
+   "revision_time": "2026-04-03T08:18:27Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 56,
+   "players_with_wikidata_item": 5
+  },
+  {
+   "club_qid": "Q287571",
+   "article": "Roasso Kumamoto",
+   "revid": 1355078684,
+   "revision_time": "2026-05-19T20:43:05Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 30,
+   "players_with_wikidata_item": 7
+  },
+  {
+   "club_qid": "Q289451",
+   "article": "AC Nagano Parceiro",
+   "revid": 1355079731,
+   "revision_time": "2026-05-19T20:50:46Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 31,
+   "players_with_wikidata_item": 13
+  },
+  {
+   "club_qid": "Q3029309",
+   "article": "V-Varen Nagasaki",
+   "revid": 1355083123,
+   "revision_time": "2026-05-19T21:16:57Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 41,
+   "players_with_wikidata_item": 25
+  },
+  {
+   "club_qid": "Q3455793",
+   "article": "Suwon FC",
+   "revid": 1358679244,
+   "revision_time": "2026-06-10T06:33:38Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 49,
+   "players_with_wikidata_item": 18
+  },
+  {
+   "club_qid": "Q383358",
+   "article": "Albirex Niigata",
+   "revid": 1356241974,
+   "revision_time": "2026-05-26T15:27:47Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 34,
+   "players_with_wikidata_item": 19
+  },
+  {
+   "club_qid": "Q385074",
+   "article": "Oita Trinita",
+   "revid": 1355081275,
+   "revision_time": "2026-05-19T21:02:23Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 20
+  },
+  {
+   "club_qid": "Q385496",
+   "article": "RB Omiya Ardija",
+   "revid": 1361881189,
+   "revision_time": "2026-06-30T16:53:28Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 42,
+   "players_with_wikidata_item": 17
+  },
+  {
+   "club_qid": "Q3916541",
+   "article": "Fukushima United FC",
+   "revid": 1355081071,
+   "revision_time": "2026-05-19T21:00:51Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 28,
+   "players_with_wikidata_item": 9
+  },
+  {
+   "club_qid": "Q4119342",
+   "article": "FC Kariya",
+   "revid": 1360453831,
+   "revision_time": "2026-06-21T15:49:09Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 28,
+   "players_with_wikidata_item": 1
+  },
+  {
+   "club_qid": "Q4210742",
+   "article": "Kamatamare Sanuki",
+   "revid": 1355079052,
+   "revision_time": "2026-05-19T20:45:58Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 33,
+   "players_with_wikidata_item": 13
+  },
+  {
+   "club_qid": "Q425690",
+   "article": "Gyeongnam FC",
+   "revid": 1358720507,
+   "revision_time": "2026-06-10T14:23:25Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 47,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q47484807",
+   "article": "Yeoju FC",
+   "revid": 1358356715,
+   "revision_time": "2026-06-08T04:55:31Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 3
+  },
+  {
+   "club_qid": "Q482406",
+   "article": "FC Seoul",
+   "revid": 1361047654,
+   "revision_time": "2026-06-25T08:24:54Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 29
+  },
+  {
+   "club_qid": "Q482449",
+   "article": "Suwon Samsung Bluewings",
+   "revid": 1361191707,
+   "revision_time": "2026-06-26T07:52:02Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 40,
+   "players_with_wikidata_item": 21
+  },
+  {
+   "club_qid": "Q482540",
+   "article": "Seongnam FC",
+   "revid": 1358679183,
+   "revision_time": "2026-06-10T06:32:51Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 32,
+   "players_with_wikidata_item": 8
+  },
+  {
+   "club_qid": "Q482562",
+   "article": "Incheon United FC",
+   "revid": 1361808208,
+   "revision_time": "2026-06-30T05:40:12Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 20
+  },
+  {
+   "club_qid": "Q482566",
+   "article": "Jeonnam Dragons",
+   "revid": 1361197785,
+   "revision_time": "2026-06-26T09:21:20Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 42,
+   "players_with_wikidata_item": 9
+  },
+  {
+   "club_qid": "Q482617",
+   "article": "Jeju SK FC",
+   "revid": 1358679680,
+   "revision_time": "2026-06-10T06:39:30Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 18
+  },
+  {
+   "club_qid": "Q483044",
+   "article": "Daegu FC",
+   "revid": 1360554403,
+   "revision_time": "2026-06-22T06:05:01Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 46,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q483152",
+   "article": "Jeonbuk Hyundai Motors",
+   "revid": 1359808710,
+   "revision_time": "2026-06-17T09:56:59Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 55,
+   "players_with_wikidata_item": 23
+  },
+  {
+   "club_qid": "Q483579",
+   "article": "Daejeon Korail FC",
+   "revid": 1325650345,
+   "revision_time": "2025-12-04T09:53:18Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 0,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q483733",
+   "article": "Busan Transportation Corporation FC",
+   "revid": 1332522194,
+   "revision_time": "2026-01-12T07:50:03Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 27,
+   "players_with_wikidata_item": 6
+  },
+  {
+   "club_qid": "Q484569",
+   "article": "Gangwon FC",
+   "revid": 1361328628,
+   "revision_time": "2026-06-27T05:57:39Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 52,
+   "players_with_wikidata_item": 22
+  },
+  {
+   "club_qid": "Q484584",
+   "article": "Daejeon Hana Citizen",
+   "revid": 1358680011,
+   "revision_time": "2026-06-10T06:43:27Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 48,
+   "players_with_wikidata_item": 28
+  },
+  {
+   "club_qid": "Q48751943",
+   "article": "Toin University of Yokohama FC",
+   "revid": 1336948642,
+   "revision_time": "2026-02-06T16:36:30Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 71,
+   "players_with_wikidata_item": 4
+  },
+  {
+   "club_qid": "Q495027",
+   "article": "Busan IPark",
+   "revid": 1361329688,
+   "revision_time": "2026-06-27T06:07:37Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 31,
+   "players_with_wikidata_item": 13
+  },
+  {
+   "club_qid": "Q495864",
+   "article": "Gimhae FC 2008",
+   "revid": 1361815059,
+   "revision_time": "2026-06-30T07:22:53Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 32,
+   "players_with_wikidata_item": 7
+  },
+  {
+   "club_qid": "Q495903",
+   "article": "Cheonan City FC",
+   "revid": 1358692171,
+   "revision_time": "2026-06-10T09:27:25Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 10
+  },
+  {
+   "club_qid": "Q4982682",
+   "article": "Bucheon FC 1995",
+   "revid": 1361672994,
+   "revision_time": "2026-06-29T11:59:42Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 37,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q5116241",
+   "article": "Chuncheon FC",
+   "revid": 1358394521,
+   "revision_time": "2026-06-08T12:01:20Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q513145",
+   "article": "Tokushima Vortis",
+   "revid": 1355081888,
+   "revision_time": "2026-05-19T21:07:18Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 22
+  },
+  {
+   "club_qid": "Q5423703",
+   "article": "FC Osaka",
+   "revid": 1360829450,
+   "revision_time": "2026-06-23T21:39:01Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 44,
+   "players_with_wikidata_item": 15
+  },
+  {
+   "club_qid": "Q5507385",
+   "article": "Fujieda City Hall SC",
+   "revid": 1295719694,
+   "revision_time": "2025-06-15T12:21:42Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 27,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q55836091",
+   "article": "Siheung Citizen FC",
+   "revid": 1360284760,
+   "revision_time": "2026-06-20T13:01:59Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 45,
+   "players_with_wikidata_item": 1
+  },
+  {
+   "club_qid": "Q586787",
+   "article": "Hokkaido Consadole Sapporo",
+   "revid": 1356876741,
+   "revision_time": "2026-05-30T11:15:25Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 25
+  },
+  {
+   "club_qid": "Q595489",
+   "article": "Fagiano Okayama",
+   "revid": 1355083414,
+   "revision_time": "2026-05-19T21:18:57Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 42,
+   "players_with_wikidata_item": 25
+  },
+  {
+   "club_qid": "Q59645",
+   "article": "FC Ryukyu",
+   "revid": 1352452677,
+   "revision_time": "2026-05-04T07:59:36Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 32,
+   "players_with_wikidata_item": 13
+  },
+  {
+   "club_qid": "Q60915208",
+   "article": "Ulsan Citizen FC",
+   "revid": 1358357274,
+   "revision_time": "2026-06-08T05:01:14Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 0,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q620499",
+   "article": "Tokyo Verdy",
+   "revid": 1357238498,
+   "revision_time": "2026-06-01T14:50:16Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 17
+  },
+  {
+   "club_qid": "Q624762",
+   "article": "FC Gangneung",
+   "revid": 1337614571,
+   "revision_time": "2026-02-10T14:27:16Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 39,
+   "players_with_wikidata_item": 5
+  },
+  {
+   "club_qid": "Q624792",
+   "article": "Gyeongju Korea Hydro & Nuclear Power FC",
+   "revid": 1333829658,
+   "revision_time": "2026-01-20T00:05:58Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 30,
+   "players_with_wikidata_item": 1
+  },
+  {
+   "club_qid": "Q624914",
+   "article": "Pocheon Citizen FC",
+   "revid": 1358363308,
+   "revision_time": "2026-06-08T05:55:10Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 34,
+   "players_with_wikidata_item": 3
+  },
+  {
+   "club_qid": "Q626785",
+   "article": "Chungbuk Cheongju FC",
+   "revid": 1361674890,
+   "revision_time": "2026-06-29T12:14:24Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 31,
+   "players_with_wikidata_item": 8
+  },
+  {
+   "club_qid": "Q626789",
+   "article": "Changwon City FC",
+   "revid": 1325650427,
+   "revision_time": "2025-12-04T09:54:12Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 0,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q630279",
+   "article": "Sanfrecce Hiroshima",
+   "revid": 1361806537,
+   "revision_time": "2026-06-30T05:23:48Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 26
+  },
+  {
+   "club_qid": "Q646204",
+   "article": "JEF United Chiba",
+   "revid": 1359598505,
+   "revision_time": "2026-06-16T04:29:50Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 25
+  },
+  {
+   "club_qid": "Q65089416",
+   "article": "FC Korea",
+   "revid": 1293557345,
+   "revision_time": "2025-06-02T11:05:12Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 20,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q6883104",
+   "article": "Mitsubishi Mizushima FC",
+   "revid": 1328828753,
+   "revision_time": "2025-12-22T01:45:12Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 23,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q692856",
+   "article": "Shonan Bellmare",
+   "revid": 1355082224,
+   "revision_time": "2026-05-19T21:09:56Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 18
+  },
+  {
+   "club_qid": "Q6958990",
+   "article": "Nagoya SC",
+   "revid": 1323394277,
+   "revision_time": "2025-11-21T13:41:31Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 23,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q6965231",
+   "article": "Nara Club",
+   "revid": 1352613900,
+   "revision_time": "2026-05-05T07:00:35Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 33,
+   "players_with_wikidata_item": 10
+  },
+  {
+   "club_qid": "Q7125327",
+   "article": "Paju Frontier FC",
+   "revid": 1358681170,
+   "revision_time": "2026-06-10T07:01:48Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 7
+  },
+  {
+   "club_qid": "Q7313421",
+   "article": "Renofa Yamaguchi FC",
+   "revid": 1355079218,
+   "revision_time": "2026-05-19T20:47:06Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 35,
+   "players_with_wikidata_item": 17
+  },
+  {
+   "club_qid": "Q738423",
+   "article": "Gamba Osaka",
+   "revid": 1358159648,
+   "revision_time": "2026-06-06T23:52:41Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 28
+  },
+  {
+   "club_qid": "Q7385563",
+   "article": "Ryutsu Keizai University FC",
+   "revid": 1357306089,
+   "revision_time": "2026-06-01T22:20:45Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 0,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q7387169",
+   "article": "SC Sagamihara",
+   "revid": 1360632129,
+   "revision_time": "2026-06-22T17:58:52Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 23,
+   "players_with_wikidata_item": 13
+  },
+  {
+   "club_qid": "Q7402543",
+   "article": "Saitama SC",
+   "revid": 1072308836,
+   "revision_time": "2022-02-17T01:45:13Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 0,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q76816708",
+   "article": "Chungnam Asan FC",
+   "revid": 1361674226,
+   "revision_time": "2026-06-29T12:09:26Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 42,
+   "players_with_wikidata_item": 16
+  },
+  {
+   "club_qid": "Q778887",
+   "article": "FC Gifu",
+   "revid": 1355079512,
+   "revision_time": "2026-05-19T20:49:17Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 33,
+   "players_with_wikidata_item": 19
+  },
+  {
+   "club_qid": "Q7811989",
+   "article": "Tochigi City FC",
+   "revid": 1358652396,
+   "revision_time": "2026-06-10T02:27:33Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 34,
+   "players_with_wikidata_item": 21
+  },
+  {
+   "club_qid": "Q7813282",
+   "article": "Toho Titanium SC",
+   "revid": 1337461330,
+   "revision_time": "2026-02-09T16:30:16Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 36,
+   "players_with_wikidata_item": 3
+  },
+  {
+   "club_qid": "Q7813809",
+   "article": "Tokyo 23 FC",
+   "revid": 1321229653,
+   "revision_time": "2025-11-09T12:21:12Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 32,
+   "players_with_wikidata_item": 2
+  },
+  {
+   "club_qid": "Q791164",
+   "article": "Avispa Fukuoka",
+   "revid": 1360079534,
+   "revision_time": "2026-06-19T02:31:04Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 45,
+   "players_with_wikidata_item": 28
+  },
+  {
+   "club_qid": "Q7922785",
+   "article": "Vertfee Yaita",
+   "revid": 1328115728,
+   "revision_time": "2025-12-17T23:44:57Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 28,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q8075651",
+   "article": "Zweigen Kanazawa",
+   "revid": 1356290211,
+   "revision_time": "2026-05-26T21:51:31Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 34,
+   "players_with_wikidata_item": 19
+  },
+  {
+   "club_qid": "Q823384",
+   "article": "Shimizu S-Pulse",
+   "revid": 1361626326,
+   "revision_time": "2026-06-29T03:38:19Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 39,
+   "players_with_wikidata_item": 24
+  },
+  {
+   "club_qid": "Q844271",
+   "article": "Vissel Kobe",
+   "revid": 1360632014,
+   "revision_time": "2026-06-22T17:58:10Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 49,
+   "players_with_wikidata_item": 31
+  },
+  {
+   "club_qid": "Q844931",
+   "article": "Kashiwa Reysol",
+   "revid": 1360129674,
+   "revision_time": "2026-06-19T12:29:12Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 45,
+   "players_with_wikidata_item": 30
+  },
+  {
+   "club_qid": "Q854932",
+   "article": "Yokohama F. Marinos",
+   "revid": 1361715594,
+   "revision_time": "2026-06-29T17:22:35Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 22
+  },
+  {
+   "club_qid": "Q855401",
+   "article": "Júbilo Iwata",
+   "revid": 1359649687,
+   "revision_time": "2026-06-16T12:17:06Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 40,
+   "players_with_wikidata_item": 20
+  },
+  {
+   "club_qid": "Q855809",
+   "article": "Cerezo Osaka",
+   "revid": 1358658328,
+   "revision_time": "2026-06-10T03:15:11Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 23
+  },
+  {
+   "club_qid": "Q856619",
+   "article": "FC Tokyo",
+   "revid": 1358651168,
+   "revision_time": "2026-06-10T02:16:38Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 49,
+   "players_with_wikidata_item": 33
+  },
+  {
+   "club_qid": "Q874016",
+   "article": "Kawasaki Frontale",
+   "revid": 1361651324,
+   "revision_time": "2026-06-29T08:13:44Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 38,
+   "players_with_wikidata_item": 23
+  },
+  {
+   "club_qid": "Q882425",
+   "article": "Blaublitz Akita",
+   "revid": 1355082734,
+   "revision_time": "2026-05-19T21:13:42Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 28,
+   "players_with_wikidata_item": 19
+  },
+  {
+   "club_qid": "Q9208644",
+   "article": "Dezzolla Shimane",
+   "revid": 1361807929,
+   "revision_time": "2026-06-30T05:37:31Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 0,
+   "players_with_wikidata_item": 0
+  },
+  {
+   "club_qid": "Q9212676",
+   "article": "FC Mokpo",
+   "revid": 1355218099,
+   "revision_time": "2026-05-20T15:59:22Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 33,
+   "players_with_wikidata_item": 2
+  },
+  {
+   "club_qid": "Q957420",
+   "article": "Gainare Tottori",
+   "revid": 1355079312,
+   "revision_time": "2026-05-19T20:47:49Z",
+   "as_of": "2026-07-01",
+   "retrieved": "2026-12-03",
+   "players": 34,
+   "players_with_wikidata_item": 7
+  }
+ ]
+}

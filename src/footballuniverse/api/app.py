@@ -262,6 +262,30 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def search(q: str = Query("", max_length=80)):
         return guarded(lambda: Q.search(w(), sess.views, q))
 
+    # ---------------------------------------------------------------- REAL history (separate from the simulation's own history)
+    from ..db.history import History
+    hist = History()
+
+    @app.get("/api/history/summary")
+    def history_summary():
+        return hist.summary()
+
+    @app.get("/api/history/international")
+    def history_international(team: str = "", tournament: str = "", year_from: int = 0, year_to: int = 9999, limit: int = 50, offset: int = 0):
+        return hist.intl_matches(team, tournament, year_from, year_to, limit, offset)
+
+    @app.get("/api/history/international/team")
+    def history_team(team: str = Query(..., max_length=80)):
+        return hist.intl_team(team)
+
+    @app.get("/api/history/tournaments")
+    def history_tournaments():
+        return hist.tournaments()
+
+    @app.get("/api/history/clubs")
+    def history_clubs(country: str = "", season: str = "", competition: str = "", team: str = "", limit: int = 50, offset: int = 0):
+        return hist.club_matches(country, season, competition, team, limit, offset)
+
     # ---------------------------------------------------------------- frontend
     sd = Path(static_dir) if static_dir else Path(__file__).resolve().parents[3] / "web" / "dist"
     if sd.is_dir():
