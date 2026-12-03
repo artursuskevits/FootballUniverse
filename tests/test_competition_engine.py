@@ -135,17 +135,24 @@ def test_thirty_club_league_full_season_and_next_season_on_time():
 
 # ------------------------------------------------------------------------------------------------ B: formats
 def test_format_validation():
+    # points must be [win, draw, loss] with win > draw >= loss (2/1/0 and 3/1/0 valid, 1/1/0 not)
     with pytest.raises(formats.FormatError):
-        formats.normalise({"key": "x", "stages": [{"id": "a", "type": "league", "points": [2, 1, 0]}]})
+        formats.normalise({"key": "x", "stages": [{"id": "a", "type": "league", "points": [1, 1, 0]}]})
+    formats.normalise({"key": "x", "stages": [{"id": "a", "type": "league", "points": [2, 1, 0]}]})
     with pytest.raises(formats.FormatError):
         formats.normalise({"key": "x", "stages": [{"id": "a", "type": "league"}, {"id": "a", "type": "league"}]})
+    with pytest.raises(formats.FormatError):        # tiebreak must start with points and use known criteria
+        formats.normalise({"key": "x", "stages": [{"id": "a", "type": "league", "tiebreak": ["goal_difference"]}]})
     spec = formats.normalise({"key": "x", "stages": [{"id": "a", "type": "league"},
                                                       {"id": "po", "type": "knockout", "entrants": {"from": "a", "pos": [1, 6]}}],
                               "outcome": {"order": [["a", 1, 100]], "champion": "po"}})
-    with pytest.raises(formats.FormatError):
-        formats.sizes(spec, 12)                                              # 6 is not a power of two
+    assert formats.sizes(spec, 12)["po"] == 6                                # 6 entrants: 2 byes in a bracket of 8
+    assert formats.ko_field(6) == (8, 3, 2)
     with pytest.raises(formats.FormatError):
         formats.normalise({"key": "x", "stages": [{"id": "k", "type": "knockout", "penalties": False}]})
+    with pytest.raises(formats.FormatError):        # no head-to-head on a table without matches
+        formats.normalise({"key": "x", "stages": [{"id": "a", "type": "league"}, {"id": "b", "type": "league", "entrants": {"from": "a", "pos": [1, 4]}},
+                                                   {"id": "t", "type": "aggregate", "of": ["a", "b"], "tiebreak": ["points", "h2h_points"]}]})
 
 
 @pytest.mark.parametrize("n,legs,groups,inter", [(10, 3, 1, 0), (25, 1, 1, 0), (16, 2, 2, 1), (17, 2, 3, 0), (29, 2, 2, 1), (12, 4, 1, 0)])
@@ -354,7 +361,8 @@ def test_v4_save_migrates(tmp_path):
     mf["meta.json"] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     (snap / "MANIFEST.json").write_text(json.dumps(mf), encoding="utf-8")
     w2, _ = load_world(tmp_path / "w")
-    assert w2.schema_version == 5
+    from footballuniverse.state import SCHEMA_VERSION
+    assert w2.schema_version == SCHEMA_VERSION
     Simulation(w2).run_days(30)
     assert check_competition_consistency(w2) == []
 

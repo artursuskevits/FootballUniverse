@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from .competitions import RULES
+from .competitions import RULES  # noqa: F401
+from . import tables
 from .state import World
 
 
@@ -26,7 +27,8 @@ def check_competition_consistency(w: World) -> list:
         np.add.at(exp["won"], rr, f > a)
         np.add.at(exp["drawn"], rr, f == a)
         np.add.at(exp["lost"], rr, f < a)
-        np.add.at(exp["pts"], rr, np.where(f > a, RULES.win, np.where(f == a, RULES.draw, 0)))
+        pw, pdw, pl = tables.points_arrays(w, rr)
+        np.add.at(exp["pts"], rr, np.where(f > a, pw, np.where(f == a, pdw, pl)))
     for k, e in exp.items():
         # a stage may start with a record carried over from an earlier stage (c_*); only the rest comes from its matches
         if not np.array_equal(e, sd.col(k).astype(np.int64) - sd.col("c_" + k).astype(np.int64)):
@@ -57,6 +59,12 @@ def check_competition_consistency(w: World) -> list:
         o = np.lexsort((days2, clubs2))
         c2, d2 = clubs2[o], days2[o]
         close = (c2[1:] == c2[:-1]) & (d2[1:] - d2[:-1] < 2)
+        waived = {(int(c), int(d)) for d, cs in w.meta.get("rest_waivers", []) for c in cs}
+        if waived and np.any(close):
+            # documented waivers (Runtime.free_day on a saturated calendar): a one-day gap is allowed, a same-day clash never
+            i = np.nonzero(close)[0]
+            ok = [(d2[j + 1] - d2[j] == 1) and ((int(c2[j]), int(d2[j])) in waived or (int(c2[j]), int(d2[j + 1])) in waived) for j in i.tolist()]
+            close[i[np.array(ok, dtype=bool)]] = False
         if np.any(close):
             v.append(f"rest violation: {int(close.sum())} consecutive-day or same-day matches for a club")
     # no club plays twice on one day
@@ -74,7 +82,9 @@ def check_competition_consistency(w: World) -> list:
         for r in done_ko.tolist():
             spec = _stages.season_spec(w, int(st.cols["comp_id"][r]), int(st.cols["season"][r]))
             si = int(st.cols["stage"][r])
-            if si < len(spec["stages"]) and spec["stages"][si]["type"] == "knockout" and not st.cols["winner"][r]:
+            stg = spec["stages"][si] if si < len(spec["stages"]) else None
+            # a partial knockout ("rounds": k, e.g. a play-in) yields k-round survivors, not one winner
+            if stg and stg["type"] == "knockout" and not stg.get("rounds") and not st.cols["winner"][r]:
                 v.append("finished knockout stage without a winner")
         # a club appears at most once per stage table
         key = np.stack([sd.col("comp_id"), sd.col("season").astype(np.int64), sd.col("stage").astype(np.int64), sd.col("club_id")], axis=1)

@@ -118,6 +118,8 @@ def _ranked_clubs(w, assoc_id: int) -> np.ndarray:
         r = cl.row(int(club))
         if cl.cols["alive"][r] != 1:
             return False
+        if int(cl.cols["team_type"][r]) != 0:
+            return False                     # reserve/B/youth teams never take an international club place (place passes on)
         reg_assoc = int(cl.cols["assoc_id"][r])
         if reg_assoc == assoc_id:
             return True

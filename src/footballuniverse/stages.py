@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import formats, schedule
+from . import formats, schedule, tables
 from .ids import Kind
 
 WAITING, RUNNING, DONE = 0, 1, 2
@@ -55,42 +55,73 @@ def _plan(w, comp_id: int, season: int):
 
 
 # ------------------------------------------------------------------------------------------------------- tables
+def _stage_cfg(w, comp_id: int, season: int, si: int) -> dict:
+    spec = season_spec(w, comp_id, season)
+    st = spec["stages"][si] if si < len(spec["stages"]) else {}
+    return {"tiebreak": st.get("tiebreak", list(formats.DEFAULT_TIEBREAK)), "h2h_reapply": st.get("h2h_reapply", False),
+            "points": st.get("points", [3, 1, 0])}
+
+
 def stage_rows(w, comp_id: int, season: int, si: int, grp: int | None = None) -> np.ndarray:
-    """Standings rows of one stage (optionally one group), ordered: points, goal difference, goals for, club id."""
+    """Standings rows of one stage (optionally one group), ranked by the stage's regulation criteria (tables.py)."""
     sd = w.tables["standings"]
     m = (sd.col("comp_id") == comp_id) & (sd.col("season") == season) & (sd.col("stage") == si)
     if grp is not None:
         m &= sd.col("grp") == grp
     idx = np.nonzero(m)[0]
-    pts, gf, ga = (sd.col(c)[idx].astype(np.int64) for c in ("pts", "gf", "ga"))
-    return idx[np.lexsort((sd.col("club_id")[idx], -gf, -(gf - ga), -pts))]
+    cfg = _stage_cfg(w, comp_id, season, si)
+    crit = cfg["tiebreak"] if grp is not None or len(set(sd.col("grp")[idx].tolist())) <= 1 else tables.without_h2h(cfg["tiebreak"])
+    return tables.order(w, idx, crit, comp_id, season, si, cfg["h2h_reapply"], cfg["points"])
 
 
 def ranking(w, comp_id: int, season: int, si: int) -> list:
-    """[(standings row, group, position in group)] over all groups, ordered by position, then points, gd, gf, club id."""
+    """[(standings row, group, position in group)] over all groups: by position, then (between groups) by the criteria
+    without head-to-head."""
     sd = w.tables["standings"]
-    rows = stage_rows(w, comp_id, season, si)
+    m = (sd.col("comp_id") == comp_id) & (sd.col("season") == season) & (sd.col("stage") == si)
+    idx = np.nonzero(m)[0]
+    groups = sorted(set(sd.cols["grp"][idx].tolist()))
     out = []
-    for g in sorted(set(sd.cols["grp"][rows].tolist())):
+    for g in groups:
         for p, r in enumerate(stage_rows(w, comp_id, season, si, g).tolist(), 1):
             out.append((r, g, p))
-    key = {r: i for i, r in enumerate(rows.tolist())}                 # overall table order breaks ties between groups
-    out.sort(key=lambda t: (t[2], key[t[0]]))
+    if len(groups) > 1:
+        cfg = _stage_cfg(w, comp_id, season, si)
+        cross = tables.order(w, idx, tables.without_h2h(cfg["tiebreak"]), comp_id, season, si, False, cfg["points"])
+        key = {int(r): i for i, r in enumerate(cross.tolist())}
+        out.sort(key=lambda t: (t[2], key[t[0]]))
     return out
 
 
 def _entrants(w, comp_id: int, season: int, spec: dict, st: dict) -> np.ndarray:
-    """Clubs entering stage ``st``, strongest seed first."""
-    e = st["entrants"]
+    """Clubs entering stage ``st``, strongest seed first (parts in the order the regulation lists them)."""
     sd = w.tables["standings"]
-    src = formats.stage_index(spec, e["from"])
-    a, b = e["pos"]
-    rk = ranking(w, comp_id, season, src)
-    if e.get("per_group"):
-        sel = [r for r, g, p in rk if a <= p <= b]
-    else:
-        sel = [r for i, (r, g, p) in enumerate(rk, 1) if a <= i <= b]
-    return sd.cols["club_id"][np.array(sel, dtype=np.int64)].astype(np.int64) if sel else np.zeros(0, dtype=np.int64)
+    out: list = []
+    if st["entrants"] == "members":
+        # the competition's participants in seed order, frozen at its start (season snapshot)
+        snap = w.meta.get("season_formats", {}).get(f"{int(comp_id)}:{int(season)}") or {}
+        return np.array(snap.get("members") or [], dtype=np.int64)
+    for part in st["entrants"]["parts"]:
+        if "from" in part:
+            a, b = part["pos"]
+            rk = ranking(w, comp_id, season, formats.stage_index(spec, part["from"]))
+            if part.get("group"):                          # one group only (e.g. a conference's own play-off bracket)
+                target = sorted({g for _, g, _ in rk})[part["group"] - 1]
+                sel = [r for r, g, p in rk if g == target and a <= p <= b]
+            elif part.get("per_group"):
+                sel = [r for r, g, p in rk if a <= p <= b]
+            else:
+                sel = [r for i, (r, g, p) in enumerate(rk, 1) if a <= i <= b]
+            out += [int(sd.cols["club_id"][r]) for r in sel]
+        elif "seed" in part:
+            a, b = part["seed"]
+            snap = w.meta.get("season_formats", {}).get(f"{int(comp_id)}:{int(season)}") or {}
+            out += [int(c) for c in (snap.get("members") or [])[a - 1:b]]
+        elif "winners_of" in part:
+            out += ko_outcome(w, comp_id, season, spec, formats.stage_index(spec, part["winners_of"]))[0]
+        else:
+            out += ko_outcome(w, comp_id, season, spec, formats.stage_index(spec, part["losers_of"]))[1]
+    return np.array(out, dtype=np.int64)
 
 
 # ------------------------------------------------------------------------------------------------------- start
@@ -119,6 +150,8 @@ def start_competition(w, rt, comp_id: int, season: int, members: np.ndarray, win
                    first_day=int(days[0]) if len(days) else 0, last_day=int(days[-1]) if len(days) else 0, winner=0)
     rep = w.tables["clubs"].cols["reputation"]
     order = members[np.lexsort((members, -rep[[w.tables["clubs"].row(int(c)) for c in members.tolist()]]))]
+    if spec["key"] != formats.DEFAULT_KEY:
+        w.meta["season_formats"][f"{comp_id}:{season}"]["members"] = [int(c) for c in order.tolist()]
     for si, st in enumerate(spec["stages"]):
         if st["phase"] == 0 and st["type"] != "aggregate":
             _start_stage(w, rt, comp_id, season, spec, si, order, plan)
@@ -147,7 +180,8 @@ def reservations(w) -> dict:
             if not plan:
                 continue
             if clubs is None:
-                clubs = set(cl.ids()[cl.col("comp_id") == comp].tolist())
+                snap = w.meta["season_formats"][f"{int(comp)}:{int(stt.cols['season'][r])}"]
+                clubs = set(snap["reserve"]) if "reserve" in snap else set(cl.ids()[cl.col("comp_id") == comp].tolist())
             for d in plan[int(stt.cols["phase"][r])]:
                 out.setdefault(int(d), set()).update(clubs)
     return out
@@ -159,6 +193,71 @@ def _window_limit(w, comp_id, season, plan, phase) -> int:
         return int(plan[phase + 1][0]) - 2
     snap = w.meta.get("season_formats", {}).get(f"{int(comp_id)}:{int(season)}") or {}
     return int(snap.get("window", [0, int(plan[phase][-1])])[1])
+
+
+def _deferred(w, comp_id, season) -> bool:
+    return bool((w.meta.get("season_formats", {}).get(f"{int(comp_id)}:{int(season)}") or {}).get("deferred"))
+
+
+def plan_deferred(w, rt, comp_id: int, season: int, n: int, window: tuple, start_month: int, tier: int, reserve: list) -> int:
+    """Plan a competition whose participants are known only later (inter-division play-offs): reserve its days for every
+    club that may take part, create its stage rows; ``start_deferred`` starts it. Returns the last reserved day."""
+    spec = assigned(w, comp_id)
+    rounds = formats.phase_rounds(spec, n)
+    rs = set(int(c) for c in reserve)
+
+    def usable(d):
+        return not any(rs & rt.busy.get(x, set()) for x in (d - 1, d, d + 1))
+
+    name = w.tables["comps"].str_cols["name"][w.tables["comps"].row(comp_id)]
+    plan = schedule.plan_phases(rounds, window[0], window[1], start_month, tier, usable, what=f"{name} {season} ({n} participants)")
+    sizes = formats.sizes(spec, n)
+    w.meta.setdefault("season_formats", {})[f"{comp_id}:{season}"] = {"key": spec["key"], "plan": [p.tolist() for p in plan],
+                                                                      "window": [int(window[0]), int(window[1])], "deferred": True,
+                                                                      "reserve": sorted(rs), "expected": int(n)}
+    stt = w.tables["stages"]
+    for si, st in enumerate(spec["stages"]):
+        days = plan[min(st["phase"], len(plan) - 1)]
+        stt.append(w.ids.allocate_many(Kind.RECORD, 1), comp_id=comp_id, season=season, stage=si, phase=st["phase"], state=WAITING,
+                   size=sizes[st["id"]], rounds=0, cur_round=0, first_day=int(days[0]) if len(days) else 0,
+                   last_day=int(days[-1]) if len(days) else 0, winner=0)
+    w.meta.setdefault("deferred_pending", {})[f"{comp_id}:{season}"] = True
+    rt.reserved = reservations(w)
+    return int(max(int(p[-1]) for p in plan if len(p)))
+
+
+def start_deferred(w, rt, comp_id: int, season: int, entrants: np.ndarray) -> None:
+    spec = season_spec(w, comp_id, season)
+    snap = w.meta["season_formats"][f"{comp_id}:{season}"]
+    snap["members"] = [int(c) for c in entrants.tolist()]
+    plan = snap["plan"]
+    if len(entrants) != snap["expected"]:
+        w.log_event("PlayoffFieldChanged", {"comp_id": comp_id, "season": season, "expected": snap["expected"], "actual": int(len(entrants))})
+    if len(entrants) < 2:
+        stt = w.tables["stages"]
+        for r in np.nonzero((stt.col("comp_id") == comp_id) & (stt.col("season") == season))[0].tolist():
+            stt.cols["state"][r] = DONE
+        w.log_event("PlayoffCancelled", {"comp_id": comp_id, "season": season, "participants": [int(c) for c in entrants.tolist()]})
+        rt.reserved = reservations(w)
+        return
+    for si, st in enumerate(spec["stages"]):
+        if st["phase"] == 0 and st["type"] != "aggregate" and formats.dependencies(st) == []:
+            _start_stage(w, rt, comp_id, season, spec, si, entrants if st["entrants"] == "members" else _entrants(w, comp_id, season, spec, st), plan)
+    rt.reserved = reservations(w)
+
+
+def champion(w, comp_id: int, season: int) -> int:
+    """Title winner: the outcome.champion stage (knockout winner / table top), else the top of the final order."""
+    spec = season_spec(w, comp_id, season)
+    ch = spec.get("outcome", {}).get("champion")
+    if ch:
+        si = formats.stage_index(spec, ch)
+        if spec["stages"][si]["type"] == "knockout":
+            return int(w.tables["stages"].cols["winner"][_stage_row(w, comp_id, season, si)])
+        rk = ranking(w, comp_id, season, si)
+        return int(w.tables["standings"].cols["club_id"][rk[0][0]]) if rk else 0
+    fo = final_order(w, comp_id, season)
+    return fo[0][0] if fo else 0
 
 
 def _round_base(spec: dict, plan: list, phase: int) -> int:
@@ -198,14 +297,28 @@ def _start_stage(w, rt, comp_id: int, season: int, spec: dict, si: int, entrants
     if st["type"] == "knockout":
         _start_knockout(w, rt, comp_id, season, spec, si, entrants, days, base)
         return
-    order, gs = formats.assign_groups(entrants, st["groups"], st["group_draw"], rng)
+    order = None
+    if st["group_draw"] == "region":
+        # fixed groups by the clubs' region (conferences, regional zones); unknown regions -> labelled snake fallback
+        cl = w.tables["clubs"]
+        reg = [int(cl.cols["region"][cl.row(int(c))]) for c in entrants.tolist()]
+        keys = sorted(set(reg))
+        if 0 not in keys and len(keys) == st["groups"]:
+            o = sorted(range(len(reg)), key=lambda i: (keys.index(reg[i]), i))
+            order = entrants[o]
+            gs = [reg.count(k) for k in keys]
+        else:
+            w.log_event("GroupDrawFallback", {"comp_id": comp_id, "season": season, "stage": st["id"],
+                                              "reason": "club regions unknown or not matching the number of groups"})
+    if order is None:
+        order, gs = formats.assign_groups(entrants, st["groups"], "snake" if st["group_draw"] == "region" else st["group_draw"], rng)
     rounds, grp = formats.league_schedule(len(order), st["legs"], st["groups"], st["inter_group_legs"], gs)
     if len(rounds) > len(days):
         raise schedule.ScheduleInfeasible(f"stage {st['id']}: {len(rounds)} rounds but {len(days)} reserved days")
     n = len(order)
     s0 = sd.n
     sd.append(w.ids.allocate_many(Kind.RECORD, n), comp_id=comp_id, season=season, club_id=order,
-              grp=(grp + 1) if st["groups"] > 1 else 0, stage=si)
+              grp=(grp + 1) if st["groups"] > 1 else 0, stage=si, pscheme=tables.scheme_index(w, st.get("points", [3, 1, 0])))
     c = st["carry"]
     if c["mode"] != "none":
         src = formats.stage_index(spec, c["from"])
@@ -231,7 +344,7 @@ def _start_stage(w, rt, comp_id: int, season: int, spec: dict, si: int, entrants
     prev = -10 ** 9
     for r, pairs in enumerate(rounds):
         cl = order[pairs.ravel()]
-        if st["phase"] > 0:
+        if st["phase"] > 0 or _deferred(w, comp_id, season):
             # a later phase is created when the previous one ends: planned days are re-checked against bookings made since
             d0 = max(days[r], prev + 3, w.calendar.today + 2)
             # a conflict moves the round to the next free day; later rounds follow (prev + 3) but never past the limit
@@ -290,22 +403,80 @@ def _ko_slots(spec, si, n):
     return per, np.concatenate([[0], np.cumsum(per)[:-1]]).astype(int)
 
 
+def _source_group(w, comp_id, season, spec, st) -> dict:
+    """club -> group of the source table it qualified from (for avoid_same_group); clubs from other parts get unique keys."""
+    sd = w.tables["standings"]
+    out = {}
+    for part in st["entrants"]["parts"]:
+        if "from" in part:
+            si = formats.stage_index(spec, part["from"])
+            for r in np.nonzero((sd.col("comp_id") == comp_id) & (sd.col("season") == season) & (sd.col("stage") == si))[0].tolist():
+                out[int(sd.cols["club_id"][r])] = (si, int(sd.cols["grp"][r]))
+    return out
+
+
+def _constrained_pairs(top: list, bottom: list, ok, rng=None) -> list:
+    """Pair every club of ``top`` with one of ``bottom`` such that ok(a, b) holds (backtracking; candidates in seed order,
+    or in random order when ``rng`` is given). Falls back to the unconstrained order only if no valid draw exists."""
+    cand = {a: ([b for b in bottom] if rng is None else [bottom[i] for i in rng.permutation(len(bottom))]) for a in top}
+    res, used = [], set()
+
+    def go(i):
+        if i == len(top):
+            return True
+        for b in cand[top[i]]:
+            if b not in used and ok(top[i], b):
+                used.add(b); res.append((top[i], b))
+                if go(i + 1):
+                    return True
+                used.discard(b); res.pop()
+        return False
+
+    if go(0):
+        return res
+    return list(zip(top, cand[top[0]] if rng is not None else bottom))
+
+
+def first_round(w, comp_id, season, spec, si, entrants: np.ndarray, rng=None) -> tuple:
+    """(ties [(better seed, worse seed)], byes [club]) of round 1. Seeds 1..byes get a bye (field not a power of two)."""
+    st = spec["stages"][si]
+    n = len(entrants)
+    P, k, nbye = formats.ko_field(n)
+    ent = [int(c) for c in entrants.tolist()]
+    seed = {c: i for i, c in enumerate(ent)}
+    grp = _source_group(w, comp_id, season, spec, st) if st["avoid_same_group"] else {}
+    ok = (lambda a, b: grp.get(a, ("x", a)) != grp.get(b, ("y", b))) if grp else (lambda a, b: True)
+    byes = ent[:nbye]
+    rest = ent[nbye:]
+    if st["seeding"] in ("table", "reseed"):
+        # fixed bracket of size P: positions with a seed > n are byes for their opponent
+        slots = bracket(P)
+        pairs = [(slots[i], slots[i + 1]) for i in range(0, P, 2)]
+        ties = [(ent[a - 1], ent[b - 1]) for a, b in pairs if a <= n and b <= n]
+        if grp and not all(ok(a, b) for a, b in ties):
+            tops = [a for a, b in ties]
+            ties = _constrained_pairs(tops, sorted([b for a, b in ties], key=seed.get), ok)
+        return ties, byes
+    r = rng or w.rng.get("schedule")
+    if st["seeding"] == "pots":
+        h = len(rest) // 2
+        return _constrained_pairs(rest[:h], rest[h:], ok, r), byes
+    perm = [rest[i] for i in r.permutation(len(rest))]          # random draw (constraint: re-pair within the draw order)
+    h = len(perm) // 2
+    ties = _constrained_pairs(perm[:h], perm[h:], ok, r)
+    return [tuple(sorted(t, key=seed.get)) for t in ties], byes
+
+
 def _start_knockout(w, rt, comp_id, season, spec, si, entrants, days, base) -> None:
     st = spec["stages"][si]
     n = len(entrants)
-    if st["seeding"] == "random":
-        ent = entrants[w.rng.get("schedule").permutation(n)]
-        pairs = ent.reshape(-1, 2)
-    else:
-        b = bracket(n)
-        seeded = [int(entrants[s - 1]) for s in b]
-        pairs = np.array(seeded, dtype=np.int64).reshape(-1, 2)          # (better seed, worse seed)
+    ties, byes = first_round(w, comp_id, season, spec, si, entrants)
     stt = w.tables["stages"]
     sr = _stage_row(w, comp_id, season, si)
-    stt.cols["rounds"][sr], stt.cols["cur_round"][sr] = int(np.log2(n)), 1
-    _schedule_ko_round(w, rt, comp_id, season, spec, si, 0, pairs, days, base)
+    stt.cols["rounds"][sr], stt.cols["cur_round"][sr] = formats.ko_rounds_played(n, st), 1
+    _schedule_ko_round(w, rt, comp_id, season, spec, si, 0, np.array(ties, dtype=np.int64).reshape(-1, 2), days, base)
     w.log_event("StageStarted", {"comp_id": comp_id, "season": season, "stage": st["id"], "clubs": int(n), "type": "knockout",
-                                 "seeding": st["seeding"]})
+                                 "seeding": st["seeding"], "byes": [int(b) for b in byes]})
 
 
 def _schedule_ko_round(w, rt, comp_id, season, spec, si, r, pairs, days, base) -> None:
@@ -315,17 +486,20 @@ def _schedule_ko_round(w, rt, comp_id, season, spec, si, r, pairs, days, base) -
     st = spec["stages"][si]
     stt, mt = w.tables["stages"], w.tables["matches"]
     sr = _stage_row(w, comp_id, season, si)
+    k_full = formats.ko_field(int(stt.cols["size"][sr]))[1]
     k = int(stt.cols["rounds"][sr])
-    per, start = _ko_slots(spec, si, 2 ** k)
-    legs = st["final_legs"] if r == k - 1 else st["legs"]
+    per, start = _ko_slots(spec, si, int(stt.cols["size"][sr]))
+    is_final = r == k_full - 1
+    legs = st["final_legs"] if is_final else st["legs"]
     slot_days = [max(int(d), w.calendar.today + 2) for d in days[start[r]:start[r] + legs]]
     rnd = base + int(start[r]) + 1
     ordered = pairs if legs == 1 else pairs[:, ::-1]                    # leg 1 at the worse seed when two legs
     m0 = mt.n
-    last = _append_matches(w, rt, comp_id, season, rnd, slot_days, ordered, legs, bool(st["neutral_final"] and r == k - 1))
+    last = _append_matches(w, rt, comp_id, season, rnd, slot_days, ordered, legs, bool(st["neutral_final"] and is_final))
     mt.cols["stage"][m0:mt.n] = si
     stt.cols["last_day"][sr] = last
-    w.log_event("KnockoutRoundDrawn", {"comp_id": comp_id, "season": season, "stage": st["id"], "round": r + 1, "ties": int(len(pairs)), "legs": legs})
+    w.log_event("KnockoutRoundDrawn", {"comp_id": comp_id, "season": season, "stage": st["id"], "round": r + 1, "of": k,
+                                       "ties": int(len(pairs)), "legs": legs})
 
 
 def ko_format(w, comp_id: int, season: int, si: int):
@@ -339,12 +513,12 @@ def ko_format(w, comp_id: int, season: int, si: int):
                           origin=spec["origin"])
 
 
-def _round_result(w, rt, comp_id, season, rnd):
-    """[(winner, loser)] per original tie of a knockout round, or None if replays still have to be scheduled/played.
-    Second element: list of level single-match ties that need a replay."""
+def _round_result(w, rt, comp_id, season, rnd, si):
+    """Per original tie of a knockout round of stage ``si``: (winner, loser) or None while a replay is pending; plus the
+    ties needing one. Parallel knockout stages (e.g. two conference brackets) share round numbers: filter by stage."""
     from .cups import tie_result
     mt = w.tables["matches"]
-    ties = rt.round_ties.get((comp_id, season, rnd), [])
+    ties = [t for t in rt.round_ties.get((comp_id, season, rnd), []) if int(mt.cols["stage"][rt.tie_rows[t][0]]) == si]
     originals = [t for t in ties if mt.cols["replay"][rt.tie_rows[t][0]] == 0]
     replays = {}
     for t in ties:
@@ -355,13 +529,13 @@ def _round_result(w, rt, comp_id, season, rnd):
     for t in originals:
         rows = rt.tie_rows[t]
         last = rows[-1]
-        level = (sum(int(mt.cols["hg"][x]) if mt.cols["home"][x] == mt.cols["home"][rows[0]] else int(mt.cols["ag"][x]) for x in rows) ==
-                 sum(int(mt.cols["ag"][x]) if mt.cols["home"][x] == mt.cols["home"][rows[0]] else int(mt.cols["hg"][x]) for x in rows))
-        if level and not (mt.cols["hpen"][last] or mt.cols["apen"][last]):
+        h0 = mt.cols["home"][rows[0]]
+        g1 = sum(int(mt.cols["hg"][x]) if mt.cols["home"][x] == h0 else int(mt.cols["ag"][x]) for x in rows)
+        g2 = sum(int(mt.cols["ag"][x]) if mt.cols["home"][x] == h0 else int(mt.cols["hg"][x]) for x in rows)
+        if g1 == g2 and not (mt.cols["hpen"][last] or mt.cols["apen"][last]):
             key = frozenset((int(mt.cols["home"][last]), int(mt.cols["away"][last])))
             if key in replays:
-                win, lose = tie_result(w, rt, replays[key])[:2]
-                results.append((win, lose))
+                results.append(tie_result(w, rt, replays[key])[:2])
             else:
                 need.append(t)
                 results.append(None)
@@ -370,18 +544,43 @@ def _round_result(w, rt, comp_id, season, rnd):
     return results, need, originals
 
 
+def _stage_rounds(w, comp_id, season, si) -> list:
+    """Round numbers (matches.round) of a knockout stage's played/scheduled rounds, in order (from match history)."""
+    mt = w.tables["matches"]
+    m = (mt.col("comp_id") == comp_id) & (mt.col("season") == season) & (mt.col("stage") == si) & (mt.col("tie") != 0)
+    return sorted(set(mt.col("round")[m].tolist()))
+
+
+def ko_outcome(w, comp_id: int, season: int, spec: dict, si: int) -> tuple:
+    """(survivors in seed order, losers of the last played round in seed order) of a knockout stage, from match history."""
+    from .competitions import runtime
+    rt = runtime(w)
+    st = spec["stages"][si]
+    ent = [int(c) for c in _entrants(w, comp_id, season, spec, st).tolist()]
+    seed = {c: i for i, c in enumerate(ent)}
+    out_by_round = []
+    for rnd in _stage_rounds(w, comp_id, season, si):
+        res, need, _ = _round_result(w, rt, comp_id, season, rnd, si)
+        out_by_round.append([r[1] for r in res if r is not None])
+    gone = {c for lst in out_by_round for c in lst}
+    surv = sorted([c for c in ent if c not in gone], key=seed.get)
+    last = sorted(out_by_round[-1], key=seed.get) if out_by_round else []
+    return surv, last
+
+
 def _advance_knockout(w, rt, comp_id, season, spec, si) -> bool:
     """Called when the scheduled matches of the current round are played. Returns True when the stage is finished."""
     st = spec["stages"][si]
     stt, mt = w.tables["stages"], w.tables["matches"]
     sr = _stage_row(w, comp_id, season, si)
+    n = int(stt.cols["size"][sr])
     k, cur = int(stt.cols["rounds"][sr]), int(stt.cols["cur_round"][sr])
     plan = _plan(w, comp_id, season)
     days = [int(x) for x in plan[st["phase"]]]
     base = _round_base(spec, plan, st["phase"])
-    per, start = _ko_slots(spec, si, 2 ** k)
+    per, start = _ko_slots(spec, si, n)
     rnd = base + int(start[cur - 1]) + 1
-    results, need, originals = _round_result(w, rt, comp_id, season, rnd)
+    results, need, originals = _round_result(w, rt, comp_id, season, rnd, si)
     if need:
         from .cups import _append_matches
         day = max(days[start[cur - 1] + per[cur - 1] - 1], w.calendar.today + 2)   # the reserved replay slot of this round
@@ -397,13 +596,35 @@ def _advance_knockout(w, rt, comp_id, season, spec, si) -> bool:
         w.log_event("ReplaysScheduled", {"comp_id": comp_id, "season": season, "stage": st["id"], "round": cur, "ties": len(pairs)})
         return False
     winners = [r[0] for r in results]
+    k_full = formats.ko_field(n)[1]
     if cur >= k:
-        stt.cols["winner"][sr] = winners[0]
-        w.log_event("StageWon", {"comp_id": comp_id, "season": season, "stage": st["id"], "winner": int(winners[0]), "runner_up": int(results[0][1])})
+        if k == k_full:
+            stt.cols["winner"][sr] = winners[0]
+            w.log_event("StageWon", {"comp_id": comp_id, "season": season, "stage": st["id"], "winner": int(winners[0]), "runner_up": int(results[0][1])})
         return True
-    # next round: fixed bracket keeps adjacency; reseed orders survivors by their original seed (best v worst)
-    seed_of = _seed_order(w, comp_id, season, spec, si)
-    if st["seeding"] == "reseed":
+    ent = _entrants(w, comp_id, season, spec, st)
+    seed_of = {int(c): i for i, c in enumerate(ent.tolist())}
+    if cur == 1:
+        # merge byes back into bracket order: recompute round 1 (deterministic from the tables) and keep slot positions
+        P, _, nbye = formats.ko_field(n)
+        if nbye:
+            if st["seeding"] in ("table", "reseed"):
+                slots = bracket(P)
+                win_of = {frozenset(t): r[0] for t, r in zip([(int(mt.cols["home"][rt.tie_rows[t][0]]), int(mt.cols["away"][rt.tie_rows[t][0]])) for t in originals], results)}
+                winners = []
+                for i in range(0, P, 2):
+                    a, b = slots[i], slots[i + 1]
+                    ca = int(ent[a - 1]) if a <= n else None
+                    cb = int(ent[b - 1]) if b <= n else None
+                    winners.append(ca if cb is None else cb if ca is None else win_of[frozenset((ca, cb))])
+            else:
+                winners = [int(c) for c in ent[:nbye].tolist()] + winners
+    if st["seeding"] == "random":
+        r = w.rng.get("schedule")
+        drawn = [winners[i] for i in r.permutation(len(winners))]
+        pairs = np.array([sorted((drawn[2 * i], drawn[2 * i + 1]), key=lambda c: seed_of.get(c, 10 ** 6))
+                          for i in range(len(drawn) // 2)], dtype=np.int64)
+    elif st["seeding"] in ("reseed", "pots"):
         surv = sorted(winners, key=lambda c: seed_of.get(c, 10 ** 6))
         pairs = np.array([(surv[i], surv[-1 - i]) for i in range(len(surv) // 2)], dtype=np.int64)
     else:
@@ -412,11 +633,6 @@ def _advance_knockout(w, rt, comp_id, season, spec, si) -> bool:
     stt.cols["cur_round"][sr] = cur + 1
     _schedule_ko_round(w, rt, comp_id, season, spec, si, cur, pairs, days, base)
     return False
-
-
-def _seed_order(w, comp_id, season, spec, si) -> dict:
-    ent = _entrants(w, comp_id, season, spec, spec["stages"][si])
-    return {int(c): i for i, c in enumerate(ent.tolist())}
 
 
 # ------------------------------------------------------------------------------------------------------- daily
@@ -454,8 +670,7 @@ def _start_ready(w, rt, comp, season) -> None:
         for si, st in enumerate(spec["stages"]):
             if state.get(si) != WAITING:
                 continue
-            deps = ([formats.stage_index(spec, o) for o in st["of"]] if st["type"] == "aggregate"
-                    else [formats.stage_index(spec, st["entrants"]["from"])] + ([formats.stage_index(spec, st["carry"]["from"])] if st.get("carry", {}).get("mode", "none") != "none" else []))
+            deps = [formats.stage_index(spec, x) for x in formats.dependencies(st)]
             earlier = [j for j, x in enumerate(spec["stages"]) if x["phase"] < st["phase"] and x["type"] != "aggregate"]
             if all(state.get(j) == DONE for j in set(deps) | set(earlier)):
                 ent = np.zeros(0, dtype=np.int64) if st["type"] == "aggregate" else _entrants(w, comp, season, spec, st)
@@ -496,6 +711,58 @@ def final_order(w, comp_id: int, season: int) -> list:
             i = next((j for j, (c, _) in enumerate(out) if c == win), None)
             if i is not None:
                 out.insert(0, out.pop(i))
+    return out
+
+
+def zone_clubs(w, comp_id: int, season: int, z: dict, order: list | None = None) -> list:
+    """Clubs selected by one zone definition (formats._check_zone), best first."""
+    spec = season_spec(w, comp_id, season)
+    sd = w.tables["standings"]
+    if "winner_of" in z or "runner_up_of" in z:
+        si = formats.stage_index(spec, z.get("winner_of") or z.get("runner_up_of"))
+        r = _stage_row(w, comp_id, season, si)
+        win = int(w.tables["stages"].cols["winner"][r])
+        if not win:
+            return []
+        if "winner_of" in z:
+            return [win]
+        surv, last = ko_outcome(w, comp_id, season, spec, si)
+        return last[:1]
+    if "table" in z:
+        lst = [int(sd.cols["club_id"][r]) for r, g, p in ranking(w, comp_id, season, formats.stage_index(spec, z["table"]))]
+    else:
+        lst = [c for c, _ in (order if order is not None else final_order(w, comp_id, season))]
+    n = len(lst)
+    if "pos" in z:
+        a, b = z["pos"]
+        return lst[a - 1:min(b, n)]
+    a, b = z["from_bottom"]                                     # [1, 2] = the last two, best first
+    lo, hi = max(0, n - b), n - a + 1
+    return lst[lo:hi]
+
+
+def record_zones(w, comp_id: int, season: int, order: list) -> dict:
+    """Store the season's sporting decisions (zones of the regulation + 'champion') in the zones table."""
+    spec = season_spec(w, comp_id, season)
+    ch = champion(w, comp_id, season)
+    zones = {"champion": [ch] if ch else []}
+    for name, z in (spec.get("outcome", {}).get("zones") or {}).items():
+        zones[name] = zone_clubs(w, comp_id, season, z, order)
+    zt = w.tables["zones"]
+    for name, clubs in zones.items():
+        if clubs:
+            zt.append(w.ids.allocate_many(Kind.RECORD, len(clubs)), comp_id=comp_id, season=season,
+                      club_id=np.array(clubs, dtype=np.int64), rank=np.arange(1, len(clubs) + 1), zone=[name] * len(clubs))
+    return zones
+
+
+def season_zones(w, comp_id: int, season: int) -> dict:
+    zt = w.tables["zones"]
+    out: dict = {}
+    if not zt.n:
+        return out
+    for r in np.nonzero((zt.col("comp_id") == comp_id) & (zt.col("season") == season))[0].tolist():
+        out.setdefault(zt.str_cols["zone"][r], []).append(int(zt.cols["club_id"][r]))
     return out
 
 

@@ -19,6 +19,7 @@ from .calendars import has_winter_break, next_start_on_or_after, season_start_da
 from .ids import Kind
 from .formats import league_rounds, round_robin  # noqa: F401  (re-exported for continental/nations)
 from .rng import stable_name_hash
+from . import tables
 from .state import ACTIVE, ROLE_PLAYER, ROLE_STAFF, STAFF_MANAGER, World
 
 KIND_LEAGUE = 0
@@ -124,6 +125,16 @@ class Runtime:
                 continue                                   # international windows / tournaments: no club matches
             if not any(cl & self.busy.get(x, set()) or cl & self.reserved.get(x, set()) for x in (d - 1, d, d + 1)):
                 return d
+        # saturated calendar (e.g. a top flight on Sun+Wed and a second tier on Sat+Wed leave no day with a rest day on
+        # both sides for a cup tie between them): the minimum-rest rule is WAIVED, logged, never a double booking
+        for shift in range(max_shift + 1):
+            d = preferred + shift
+            if nations.is_blackout(d):
+                continue
+            if not (cl & self.busy.get(d, set()) or cl & self.reserved.get(d, set())):
+                self.w.meta.setdefault("rest_waivers", []).append([int(d), sorted(cl)])
+                self.w.log_event("MinimumRestWaived", {"day": int(d), "preferred": int(preferred), "clubs": sorted(cl)})
+                return d
         raise RuntimeError(f"no free day within {max_shift} days of {preferred} for {len(cl)} clubs")
 
     def add_pending(self, rows: np.ndarray, days: np.ndarray) -> None:
@@ -218,7 +229,6 @@ def _select(pools: list, counts) -> tuple:
     return np.array(rows, dtype=np.int64), np.array(eff, dtype=np.float64), np.array(pos, dtype=np.int64)
 
 
-_EMPTY_LINEUP = Lineup(0, np.zeros(0, dtype=np.int64), np.full(11, -1, dtype=np.int64), 0.0, 0.0, np.zeros(11), np.zeros(11), 0.0)   # forfeiting side: no appearances, no goals
 
 
 def build_lineup(rt: Runtime, club_id: int, comp_id: int, season: int):
@@ -298,13 +308,16 @@ def start_season(w: World, assoc_row: int) -> None:
     window = schedule.season_window(season, month, offset, start)
     clubs = w.tables["clubs"]
     last_day, started = start, []
+    from . import pyramid
+    cut = pyramid.league_windows(w, assoc_row, season, window, month)
     for cid in rt.comps_of_assoc.get(aid, []):
         members = clubs.ids()[(clubs.col("comp_id") == cid) & (clubs.col("alive") == 1)]
         if len(members) < 2:
             continue
         tier = int(ct.cols["tier"][ct.row(cid)])
-        last_day = max(last_day, stages.start_competition(w, rt, cid, season, members, window, month, tier))
+        last_day = max(last_day, stages.start_competition(w, rt, cid, season, members, cut.get(cid, window), month, tier))
         started.append(cid)
+    last_day = max(last_day, pyramid.start(w, rt, assoc_row, season, window, month))
     cup_end = cups.start_national_cup(w, rt, assoc_row, season, start)
     sc = cups.start_supercup(w, rt, aid, season, start)
     last_day = max(last_day, cup_end, sc)
@@ -337,21 +350,15 @@ def close_season(w: World, assoc_row: int) -> None:
         base = sr.n - k
         tiers.append((cid, base, k, sd.col("club_id")[order]))
         champs[cid] = int(sd.col("club_id")[order[0]])
-        stages.close_season_formats(w, cid, season)
-    moves = []
-    from . import regulations
-    acode = at.str_cols["code"][assoc_row]
-    for (c1, b1, k1, cl1), (c2, b2, k2, cl2) in zip(tiers, tiers[1:]):
-        k = min(2, k1 // 4, k2 // 4) or (1 if min(k1, k2) >= 2 else 0)
-        if regulations.is_closed(w, acode, int(w.tables["comps"].cols["tier"][w.tables["comps"].row(c1)])):
-            k = 0                                           # closed league: no automatic promotion/relegation
-        for i in range(k):
-            down, up = int(cl1[-1 - i]), int(cl2[i])
-            clubs.cols["comp_id"][clubs.row(down)] = c2
-            clubs.cols["comp_id"][clubs.row(up)] = c1
-            sr.cols["move"][b1 + k1 - 1 - i] = -1
-            sr.cols["move"][b2 + i] = 1
-            moves.append({"up": up, "down": down, "from": c2, "to": c1})
+        stages.record_zones(w, cid, season, [(int(c), int(r)) for c, r in zip(sd.col("club_id")[order], order)])
+    from . import pyramid
+    orders = {cid: [(int(c), -1) for c in cl] for cid, _, _, cl in tiers}
+    moves, denied = pyramid.close(w, assoc_row, season, orders)
+    pos_of = {(cid, int(c)): b + i for cid, b, k, cl in tiers for i, c in enumerate(cl.tolist())}
+    for m in moves:
+        r = pos_of.get((m["from"], m["club"]))
+        if r is not None:
+            sr.cols["move"][r] = m["dir"]
     at.cols["state"][assoc_row] = 0
     nxt, _ = next_start_on_or_after(int(at.cols["season_end"][assoc_row]) + 1, int(at.cols["start_month"][assoc_row]),
                                     int(at.cols["start_offset"][assoc_row]))
@@ -362,7 +369,11 @@ def close_season(w: World, assoc_row: int) -> None:
                                            "last_day": int(at.cols["season_end"][assoc_row])})
     at.cols["next_start"][assoc_row] = nxt
     w.version += 1
-    w.log_event("SeasonEnded", {"assoc_id": aid, "season": season, "champions": champs, "moves": moves})
+    for c in list(w.meta.get("season_formats", {})):
+        cc, ss = c.split(":")
+        if int(ss) == season and w.tables["comps"].has(int(cc)) and int(w.tables["comps"].cols["assoc_id"][w.tables["comps"].row(int(cc))]) == aid:
+            stages.close_season_formats(w, int(cc), season)
+    w.log_event("SeasonEnded", {"assoc_id": aid, "season": season, "champions": champs, "moves": moves, "denied": denied})
 
 
 def play_day(w: World) -> None:
@@ -376,21 +387,20 @@ def play_day(w: World) -> None:
     home, away = mt.cols["home"][rows], mt.cols["away"][rows]
     comp, season = mt.cols["comp_id"][rows], mt.cols["season"][rows]
     lus_h, lus_a = [], []
-    forfeit_h, forfeit_a = np.zeros(n, dtype=bool), np.zeros(n, dtype=bool)
     nteams = w.tables["nteams"]
     for i in range(n):
-        for cid, lst, ff in ((int(home[i]), lus_h, forfeit_h), (int(away[i]), lus_a, forfeit_a)):
+        for cid, lst in ((int(home[i]), lus_h), (int(away[i]), lus_a)):
             lu = rt.lu.get(cid)
             if lu is None or getattr(lu, "key", None) != (int(comp[i]), int(season[i])):
                 lu = build_lineup(rt, cid, int(comp[i]), int(season[i]))
+                if lu is None and nteams.n and nteams.has(cid):
+                    # a national team without a squad for this match: emergency call-up (repair / labelled synthetic
+                    # fill, nations.callup, D-039) instead of the former 0-3 forfeit
+                    nations.callup(w, [cid], w.calendar.today + 7, reset=False)
+                    rt.refresh()
+                    lu = build_lineup(rt, cid, int(comp[i]), int(season[i]))
                 if lu is None:
-                    if not (nteams.n and nteams.has(cid)):
-                        raise RuntimeError(f"club {cid} has no players to field")
-                    # a national team that could not call up a squad (pool taken by teams of dual nationals) forfeits 0-3, as in
-                    # international match regulations; nothing is cached so the next window calls up again
-                    ff[i] = True
-                    lst.append(_EMPTY_LINEUP)
-                    continue
+                    raise RuntimeError(f"team {cid} has no players to field")
                 lu.key = (int(comp[i]), int(season[i]))      # type: ignore[attr-defined]
                 rt.lu[cid] = lu
             lst.append(lu)
@@ -403,13 +413,6 @@ def play_day(w: World) -> None:
     hg = rng.poisson(h_rate)
     ag = rng.poisson(a_rate)
     hg, ag = np.minimum(hg, 12), np.minimum(ag, 12)
-    if forfeit_h.any() or forfeit_a.any():
-        hg = np.where(forfeit_h, 0, np.where(forfeit_a, 3, hg))
-        ag = np.where(forfeit_a, 0, np.where(forfeit_h, 3, ag))
-        both = forfeit_h & forfeit_a
-        hg[both], ag[both] = 0, 0
-        h_rate = np.where(forfeit_h | forfeit_a, 0.0, h_rate); a_rate = np.where(forfeit_h | forfeit_a, 0.0, a_rate)
-        w.log_event("Forfeits", {"matches": [int(mt.ids()[r]) for r in rows[forfeit_h | forfeit_a]], "reason": "no squad could be called up", "score": "0-3"})
     mt.cols["hg"][rows], mt.cols["ag"][rows], mt.cols["status"][rows] = hg, ag, 1
     ko = mt.cols["tie"][rows] != 0
     if ko.any():
@@ -430,7 +433,8 @@ def play_day(w: World) -> None:
         np.add.at(sd.cols["won"], rr, (f > a).astype(np.int16))
         np.add.at(sd.cols["drawn"], rr, (f == a).astype(np.int16))
         np.add.at(sd.cols["lost"], rr, (f < a).astype(np.int16))
-        np.add.at(sd.cols["pts"], rr, np.where(f > a, RULES.win, np.where(f == a, RULES.draw, 0)).astype(np.int16))
+        pw, pdw, pl = tables.points_arrays(w, rr)              # each row's regulation points scheme
+        np.add.at(sd.cols["pts"], rr, np.where(f > a, pw, np.where(f == a, pdw, pl)).astype(np.int16))
     # appearances, goals, assists
     for lus, goals in ((lus_h, hg), (lus_a, ag)):
         prow = np.stack([l.prow for l in lus])
@@ -480,4 +484,6 @@ def sys_competitions(w: World) -> None:
     continental.maybe_start(w, rt)
     play_day(w)
     stages.advance(w, rt)
+    from . import pyramid
+    pyramid.advance(w, rt)
     cups.advance_cups(w, rt)

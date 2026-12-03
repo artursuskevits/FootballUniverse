@@ -59,6 +59,14 @@ DEFAULT = {"key": DEFAULT_KEY, "name": "Double round robin", "origin": "engine d
            "stages": [{"id": "league", "type": "league", "legs": 2}]}
 TYPES = ("league", "knockout", "aggregate")
 CARRY = ("none", "full", "points", "half_points")
+SEEDINGS = ("table", "reseed", "random", "pots")
+# ranking criteria (higher is better after the sign each one implies); h2h_* are computed on a mini-table of the tied clubs
+CRITERIA = {"points", "goal_difference", "goals_for", "fewer_goals_against", "wins", "away_goals_for", "away_wins",
+            "points_per_game", "fewer_losses", "h2h_points", "h2h_goal_difference", "h2h_goals_for", "h2h_away_goals_for",
+            "h2h_wins", "lots", "id_placeholder"}
+H2H = {"h2h_points", "h2h_goal_difference", "h2h_goals_for", "h2h_away_goals_for", "h2h_wins"}
+# engine default = the pre-B order (club id as a stable, labelled placeholder for the unknown final criterion)
+DEFAULT_TIEBREAK = ("points", "goal_difference", "goals_for", "id_placeholder")
 
 
 class FormatError(ValueError):
@@ -98,10 +106,20 @@ def normalise(spec: dict) -> dict:
         elif ent is None:
             raise FormatError(f"stage {sid}: entrants required")
         elif ent != "members":
-            if ent.get("from") not in ids or len(ent.get("pos", [])) != 2 or ent["pos"][0] < 1 or ent["pos"][1] < ent["pos"][0]:
-                raise FormatError(f"stage {sid}: entrants must be 'members' or {{from: earlier stage, pos: [a, b]}}")
-            if stage(s, ent["from"])["type"] == "knockout":
-                raise FormatError(f"stage {sid}: entrants can only be taken from a league or aggregate table")
+            st["entrants"] = ent = {"parts": ent["parts"]} if "parts" in ent else {"parts": [ent]}
+            for part in ent["parts"]:
+                _check_part(s, sid, part, ids)
+        if t in ("league", "aggregate"):
+            pts = st.setdefault("points", [3, 1, 0])
+            if len(pts) != 3 or any(not isinstance(x, int) or x < 0 for x in pts) or not pts[0] > pts[1] >= pts[2]:
+                raise FormatError(f"stage {sid}: points must be [win, draw, loss] integers with win > draw >= loss")
+            tb = st.setdefault("tiebreak", list(DEFAULT_TIEBREAK))
+            bad = [c for c in tb if c not in CRITERIA]
+            if bad or not tb or tb[0] != "points":
+                raise FormatError(f"stage {sid}: tiebreak must start with 'points' and use {sorted(CRITERIA)}; bad: {bad}")
+            st.setdefault("h2h_reapply", False)
+            if t == "aggregate" and set(tb) & H2H:
+                raise FormatError(f"stage {sid}: head-to-head is not available on an aggregate table (no matches of its own)")
         if t == "league":
             st.setdefault("legs", 2)
             st.setdefault("groups", 1)
@@ -115,8 +133,6 @@ def normalise(spec: dict) -> dict:
             if c.get("mode") not in CARRY or (c["mode"] != "none" and c.get("from") not in ids):
                 raise FormatError(f"stage {sid}: carry mode must be one of {CARRY} with 'from' an earlier stage")
             c.setdefault("rounding", "up")
-            if st.get("points", [3, 1, 0]) != [3, 1, 0]:
-                raise FormatError(f"stage {sid}: only 3/1/0 points are supported by the engine at the moment")
         if t == "knockout":
             st.setdefault("legs", 1)
             st.setdefault("final_legs", 1)
@@ -125,8 +141,10 @@ def normalise(spec: dict) -> dict:
             st.setdefault("extra_time", True)
             st.setdefault("penalties", True)
             st.setdefault("neutral_final", False)
-            if st["legs"] not in (1, 2) or st["final_legs"] not in (1, 2) or st["seeding"] not in ("table", "reseed", "random"):
-                raise FormatError(f"stage {sid}: legs/final_legs 1 or 2, seeding table|reseed|random")
+            st.setdefault("rounds", 0)                 # 0 = play to a single winner; k = stop after k rounds (play-in, qualifying)
+            st.setdefault("avoid_same_group", False)   # first-round draw constraint (clubs from one group of the source table)
+            if st["legs"] not in (1, 2) or st["final_legs"] not in (1, 2) or st["seeding"] not in SEEDINGS:
+                raise FormatError(f"stage {sid}: legs/final_legs 1 or 2, seeding one of {SEEDINGS}")
             if st["replay"] and st["legs"] != 1:
                 raise FormatError(f"stage {sid}: replays only for single-match ties")
             if not st["penalties"] and not st["replay"]:
@@ -136,16 +154,56 @@ def normalise(spec: dict) -> dict:
     out = s.setdefault("outcome", {})
     if "order" not in out:
         last_league = [x for x in stages if x["type"] in ("league", "aggregate")]
-        if not last_league:
-            raise FormatError("outcome.order is required when the format has no league stage")
-        out["order"] = [[last_league[-1]["id"], 1, 10 ** 6]]
+        if last_league:
+            out["order"] = [[last_league[-1]["id"], 1, 10 ** 6]]
+        else:                                   # knockout-only (play-offs): the last knockout decides, no table order
+            out["order"] = []
+            out.setdefault("champion", stages[-1]["id"])
     for seg in out["order"]:
         if seg[0] not in ids or stage(s, seg[0])["type"] == "knockout":
             raise FormatError(f"outcome.order must name league/aggregate stages ({seg[0]})")
     if out.get("champion") and out["champion"] not in ids:
         raise FormatError("outcome.champion names an unknown stage")
+    for name, z in (out.get("zones") or {}).items():
+        _check_zone(s, name, z, ids)
     s.setdefault("origin", "unspecified")
     return s
+
+
+def _check_part(s, sid, part, ids) -> None:
+    if "from" in part:
+        if part["from"] not in ids or len(part.get("pos", [])) != 2 or part["pos"][0] < 1 or part["pos"][1] < part["pos"][0]:
+            raise FormatError(f"stage {sid}: entrant part {{from: earlier stage, pos: [a, b]}} expected")
+        if stage(s, part["from"])["type"] == "knockout":
+            raise FormatError(f"stage {sid}: a table part must name a league/aggregate stage; use winners_of/losers_of for knockouts")
+    elif "seed" in part:
+        if len(part["seed"]) != 2 or part["seed"][0] < 1 or part["seed"][1] < part["seed"][0]:
+            raise FormatError(f"stage {sid}: seed part needs [a, b] (positions in the supplied participant list)")
+    elif "winners_of" in part or "losers_of" in part:
+        src = part.get("winners_of") or part.get("losers_of")
+        if src not in ids or stage(s, src)["type"] != "knockout":
+            raise FormatError(f"stage {sid}: winners_of/losers_of must name an earlier knockout stage")
+    else:
+        raise FormatError(f"stage {sid}: unknown entrant part {part}")
+
+
+ZONE_KEYS = ("table", "order", "winner_of", "runner_up_of")
+
+
+def _check_zone(s, name, z, ids) -> None:
+    """A zone names a set of clubs decided by the season: {table: stage, pos|from_bottom: [a, b]}, {order: pos|from_bottom},
+    {winner_of: knockout stage}, {runner_up_of: knockout stage}. Zones are data for promotion, relegation and qualification."""
+    if "table" in z:
+        if z["table"] not in ids or stage(s, z["table"])["type"] == "knockout":
+            raise FormatError(f"zone {name}: table must be a league/aggregate stage")
+    elif "winner_of" in z or "runner_up_of" in z:
+        src = z.get("winner_of") or z.get("runner_up_of")
+        if src not in ids or stage(s, src)["type"] != "knockout":
+            raise FormatError(f"zone {name}: winner_of/runner_up_of must name a knockout stage")
+    elif "order" not in z:
+        raise FormatError(f"zone {name}: needs one of {ZONE_KEYS}")
+    if ("table" in z or "order" in z) and not (("pos" in z) ^ ("from_bottom" in z)):
+        raise FormatError(f"zone {name}: give pos [a, b] or from_bottom [a, b]")
 
 
 def stage(spec: dict, sid: str) -> dict:
@@ -154,6 +212,29 @@ def stage(spec: dict, sid: str) -> dict:
 
 def stage_index(spec: dict, sid: str) -> int:
     return next(i for i, x in enumerate(spec["stages"]) if x["id"] == sid)
+
+
+def ko_field(n: int) -> tuple:
+    """(bracket size P = next power of two, rounds to a single winner, byes) for a knockout field of n."""
+    k = max(1, int(np.ceil(np.log2(max(n, 2)))))
+    return 2 ** k, k, 2 ** k - n
+
+
+def ko_rounds_played(n: int, st: dict) -> int:
+    P, k, _ = ko_field(n)
+    return min(st.get("rounds") or k, k)
+
+
+def ko_survivors(n: int, st: dict) -> int:
+    P, k, _ = ko_field(n)
+    return P >> ko_rounds_played(n, st)
+
+
+def ko_last_round_losers(n: int, st: dict) -> int:
+    P, k, byes = ko_field(n)
+    r = ko_rounds_played(n, st)
+    ties = P >> r
+    return ties - byes if r == 1 else ties
 
 
 def sizes(spec: dict, n_members: int) -> dict:
@@ -166,21 +247,49 @@ def sizes(spec: dict, n_members: int) -> dict:
         elif "union" in e:
             n = max(out[x] for x in e["union"])
         else:
-            src = stage(spec, e["from"])
-            a, b = e["pos"]
-            per = out[e["from"]] if src["type"] != "league" else -(-out[e["from"]] // src["groups"]) if e.get("per_group") else out[e["from"]]
-            if e.get("per_group") and src["type"] != "league":
-                raise FormatError(f"stage {st['id']}: per_group needs a league source")
-            if b > per and b < 10 ** 6:
-                raise FormatError(f"stage {st['id']}: positions {a}-{b} but {e['from']} has only {per} per table")
-            b = min(b, per)
-            n = (b - a + 1) * (src["groups"] if e.get("per_group") else 1)
+            n = 0
+            for part in e["parts"]:
+                if "from" in part:
+                    src = stage(spec, part["from"])
+                    a, b = part["pos"]
+                    if part.get("per_group") and src["type"] != "league":
+                        raise FormatError(f"stage {st['id']}: per_group needs a league source")
+                    if part.get("group") and (src["type"] != "league" or not 1 <= part["group"] <= src["groups"]):
+                        raise FormatError(f"stage {st['id']}: group {part['group']} does not exist in {part['from']}")
+                    grouped = part.get("per_group") or part.get("group")
+                    per = -(-out[part["from"]] // src["groups"]) if grouped else out[part["from"]]
+                    if b > per and b < 10 ** 6:
+                        raise FormatError(f"stage {st['id']}: positions {a}-{b} but {part['from']} has only {per} per table")
+                    b = min(b, per)
+                    n += (b - a + 1) * (src["groups"] if part.get("per_group") else 1)    # "group": k = one group only
+                elif "seed" in part:
+                    a, b = part["seed"]
+                    n += max(0, min(b, n_members) - a + 1)
+                elif "winners_of" in part:
+                    n += ko_survivors(out[part["winners_of"]], stage(spec, part["winners_of"]))
+                else:
+                    n += ko_last_round_losers(out[part["losers_of"]], stage(spec, part["losers_of"]))
         if st["type"] == "league" and n < 2 * st["groups"]:
             raise FormatError(f"stage {st['id']}: {n} clubs cannot form {st['groups']} groups of at least 2")
-        if st["type"] == "knockout" and (n < 2 or n & (n - 1)):
-            raise FormatError(f"stage {st['id']}: knockout field {n} is not a power of two")
+        if st["type"] == "knockout" and n < 2:
+            raise FormatError(f"stage {st['id']}: knockout needs at least 2 entrants")
         out[st["id"]] = n
     return out
+
+
+def dependencies(st: dict) -> list:
+    """Stage ids whose results a stage needs before it can start."""
+    e = st["entrants"]
+    deps = []
+    if st["type"] == "aggregate":
+        deps = list(st["of"])
+    elif e != "members":
+        for part in e["parts"]:
+            if "seed" not in part:
+                deps.append(part.get("from") or part.get("winners_of") or part.get("losers_of"))
+    if (st.get("carry") or {}).get("mode", "none") != "none":
+        deps.append(st["carry"]["from"])
+    return deps
 
 
 # --------------------------------------------------------------------------------------------------------- pairings
@@ -221,9 +330,9 @@ def league_rounds_count(n: int, st: dict) -> int:
 
 def knockout_rounds(n: int, st: dict) -> list:
     """Calendar slots needed per knockout round: legs (+1 reserved slot for a replay when replays are allowed)."""
-    k = int(np.log2(n))
+    _, k, _ = ko_field(n)
     out = []
-    for r in range(k):
+    for r in range(ko_rounds_played(n, st)):
         legs = st["final_legs"] if r == k - 1 else st["legs"]
         out.append(legs + (1 if st["replay"] else 0))
     return out

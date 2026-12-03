@@ -1,0 +1,80 @@
+{
+ "window": [
+  739829,
+  740186
+ ],
+ "capacity_rounds": 72,
+ "max_double_round_robin": 36,
+ "runs": [
+  {
+   "scenario": "typical 20+24",
+   "top": 20,
+   "second": 24,
+   "seasons_closed": 2,
+   "violations": [],
+   "season_start_delayed": 0,
+   "replays": 0,
+   "rest_waived": 0,
+   "matches": 7182,
+   "seconds": 3.6,
+   "reserved_club_days": 264,
+   "used_club_days": 20,
+   "clubs_with_reservations": 44,
+   "reserved_days_per_club": 6.0,
+   "unused_share": 0.924
+  },
+  {
+   "scenario": "saturated top flight",
+   "top": 34,
+   "second": 24,
+   "seasons_closed": 2,
+   "violations": [],
+   "season_start_delayed": 0,
+   "replays": 0,
+   "rest_waived": 1,
+   "matches": 8638,
+   "seconds": 6.6,
+   "reserved_club_days": 348,
+   "used_club_days": 20,
+   "clubs_with_reservations": 58,
+   "reserved_days_per_club": 6.0,
+   "unused_share": 0.943
+  },
+  {
+   "scenario": "top flight at capacity + play-off (must be rejected)",
+   "top": 36,
+   "second": 24,
+   "infeasible": "England League Tier 1 2026 (36 clubs, engine-default:double-round-robin): 70 rounds do not fit the season window (34 weekend + 33 midweek slots available)",
+   "seasons_closed": 0,
+   "violations": [],
+   "season_start_delayed": 0,
+   "replays": 0,
+   "rest_waived": 0,
+   "matches": 18,
+   "seconds": 0.2,
+   "reserved_club_days": 0,
+   "used_club_days": 0,
+   "clubs_with_reservations": 0,
+   "reserved_days_per_club": 0,
+   "unused_share": 0.0
+  },
+  {
+   "scenario": "over capacity (must be rejected)",
+   "top": 38,
+   "second": 24,
+   "infeasible": "England League Tier 1 2026 (38 clubs, engine-default:double-round-robin): 74 rounds do not fit the season window (34 weekend + 33 midweek slots available)",
+   "seasons_closed": 0,
+   "violations": [],
+   "season_start_delayed": 0,
+   "replays": 0,
+   "rest_waived": 0,
+   "matches": 18,
+   "seconds": 0.1,
+   "reserved_club_days": 0,
+   "used_club_days": 0,
+   "clubs_with_reservations": 0,
+   "reserved_days_per_club": 0,
+   "unused_share": 0.0
+  }
+ ]
+}

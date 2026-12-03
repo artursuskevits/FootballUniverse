@@ -68,7 +68,7 @@ def test_vaduz_style_clubs_can_be_promoted_and_relegated_in_the_swiss_pyramid(li
     w, lie, sui, low, _ = lie_world
     sui_comps = set(_league_comps(w, sui))
     ends = [e for e in _events(w, "SeasonEnded") if e["assoc_id"] == sui]
-    moved = {m["up"] for e in ends for m in e["moves"]} | {m["down"] for e in ends for m in e["moves"]}
+    moved = {m["club"] for e in ends for m in e["moves"]}          # one entry per moving club (flows may be unequal)
     cl = w.tables["clubs"]
     assert all(int(cl.cols["comp_id"][cl.row(c)]) in sui_comps for c in low)         # still in Swiss competitions
     sr = w.tables["season_results"]

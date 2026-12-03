@@ -62,7 +62,13 @@ def _v4_to_v5(meta: dict) -> dict:
     return {**meta, "schema_version": 5}
 
 
-MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5}
+def _v5_to_v6(meta: dict) -> dict:
+    # v6 adds standings.pscheme (0 = 3/1/0, the only scheme of v5), the zones table, clubs.org_id/team_type/region (0 = an
+    # independent first team, region unknown): zero defaults are exactly the v5 meaning
+    return {**meta, "schema_version": 6}
+
+
+MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6}
 
 
 def new_world(seed: int, start_day: int) -> World:

@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 class EntityTable:
@@ -166,7 +166,11 @@ def make_tables() -> dict:
                                   # stage of a multi-stage format (0 = first/only stage) and the record carried over from an
                                   # earlier stage (c_*): played..pts include c_*, match history explains (value - c_value)
                                   "stage": "i1", "c_played": "i2", "c_won": "i2", "c_drawn": "i2", "c_lost": "i2",
-                                  "c_gf": "i2", "c_ga": "i2", "c_pts": "i2"}, indexed=False),
+                                  "c_gf": "i2", "c_ga": "i2", "c_pts": "i2",
+                                  "pscheme": "i1"}, indexed=False),   # points scheme (0 = 3/1/0; others in meta point_schemes)
+        # sporting decisions of a competition season by named zone (champion, relegated, promotion_playoff, intl_1, ...)
+        "zones": EntityTable("zones", Kind.RECORD, {"comp_id": "i8", "season": "i2", "club_id": "i8", "rank": "i2"},
+                             str_columns=("zone",), indexed=False),
         # one row per stage of a multi-stage league competition season (formats.py / stages.py)
         "stages": EntityTable("stages", Kind.RECORD,
                               {"comp_id": "i8", "season": "i2", "stage": "i1", "phase": "i1", "state": "i1", "size": "i2",
@@ -179,7 +183,11 @@ def make_tables() -> dict:
                                        "gf": "i2", "ga": "i2", "move": "i1"}, indexed=False),
         "clubs": EntityTable("clubs", Kind.CLUB,
                              {"assoc_id": "i8", "balance": "i8", "reputation": "i2", "founded_day": "i4",
-                              "alive": "i1", "comp_id": "i8", "origin": "i1"}, str_columns=("name",)),
+                              "alive": "i1", "comp_id": "i8", "origin": "i1",
+                              # organisation: org_id = the first team's id for a reserve/B/youth team, 0 = an independent first
+                              # team (its own organisation); team_type 0 first team, see orgs.TEAM_TYPES; region = regional key
+                              # inside the association for regional divisions (0 = unknown)
+                              "org_id": "i8", "team_type": "i1", "region": "i2"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
                                 "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1"},
