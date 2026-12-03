@@ -117,7 +117,8 @@ def test_existing_legacy_cache_is_readable_and_deduplicated():
     cache = realdata.default_legacy_dir() / "raw" / "transfermarkt"
     cov = cache_coverage(cache)
     assert cov["unique_players"] < cov["player_rows"] and cov["unique_players"] > 10000
-    first = next(cache.glob("clubs__*__players__season_id-2025.json"))
+    first = next(f for f in sorted(cache.glob("clubs__*__players__season_id-2025.json"))       # live data may add empty squads
+                 if json.loads(f.read_text(encoding="utf-8")).get("players"))
     club = first.stem.split("__")[1]
     recs = TransfermarktApiProvider(CachedApiTransport(cache)).squad_records(club, 2025)
     assert recs and all(r.refs and r.name for r in recs)

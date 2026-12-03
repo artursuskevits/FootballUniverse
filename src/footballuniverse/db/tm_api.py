@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..calendar import ymd_to_day
+from . import net
 from .model import ExternalRef, PersonRecord, PlayerSeasonStat, Provenance
 from .providers import ProviderInfo, SourceProvider
 
@@ -217,6 +218,9 @@ class ImportQueue:
                 done += 1
             except (CacheMiss, LiveAccessDisabled):
                 skipped += 1
+            except net.AccessRefused as e:    # refusal / cool-down: stop the whole run, the task stays pending (no retry around it)
+                return {"done": done, "failed": failed, "skipped_not_cached": skipped, "stopped": str(e)[:200],
+                        **{f"queue_{k}": v for k, v in self.counts().items()}}
             except Exception as e:             # transient or permanent: retry up to max_attempts, then mark failed
                 st = "failed" if attempts + 1 >= max_attempts else "retry"
                 self.db.execute("UPDATE tasks SET status=?, attempts=attempts+1, error=? WHERE key=?", (st, str(e)[:200], key))

@@ -1,7 +1,7 @@
 # NEXT_SESSION — start here
 
 Football Universe = simulation FOUNDATION, not a finished game. Historical session reports: `docs/DEV_JOURNAL.md`.
-Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-049), `DESIGN.md` (UI).
+Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-050), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
 
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
@@ -18,6 +18,11 @@ E (international regulations) not started. No economy, transfers, personalities 
   season items in Wikidata: growth comes from membership and level chains, not season files.
 - C done on local data: membership used without season files (D-048), chain-root check + no artificial groups (D-047), loanee dedupe.
 - D/E not started: no new squads (TM/Sofascore live access not permitted, terms unconfirmed); Sofascore = design + permitted packs only.
+- Transfermarkt (D-050, priority set by the owner): `python -m footballuniverse.db.tm_global crosswalk|status|discover|queue|run`.
+  Global discovery without a league list (Wikidata TM ids -> club -> league -> clubs), reads BOTH legacy caches, persistent queue
+  (11,924 requests pending: 5,954 club profiles, 24 competition lists, 5,946 squads). Docker `footballgame-transfermarkt-api` (bee4c49)
+  runs on 8002. Live collection only by the owner (`FU_LIVE_ALLOWED` + `--live --tos-acknowledged`); the AI agent does not run it
+  (tmapi robots `Disallow: /`, www license.xml `ai-all` prohibited). Real world: 498 clubs got TM ids; 2 duplicate candidates (GRE).
 - F done: coverage matrix (`db/coverage.py`, `/api/coverage`, Browser "Data coverage", `docs/GLOBAL_COVERAGE.md`).
 - Before/after (real world, `experiments/results/coverage_metrics_before_v3.json` / `_after_v3.json`): associations with a real league
   83 -> 110; real players in own clubs 55 -> 55; divisions 114 -> 161; regional groups 2 -> 4; clubs 1,771 -> 2,520; players 42,693 -> 57,601;
@@ -88,7 +93,8 @@ and the `zones` table. Meta keys of the engine: `format_registry`, `comp_formats
 - Data v3 B: resume `discovery run seasons` after the 429 cool-down (it pauses itself on the next refusal; never loop around it).
 - Data v3: 598 known leagues lack a Wikidata level chain (main gap); 98 associations have no league in the local data; 1,597 clubs
   have labelled synthetic squads. Iceland's lower tiers refused by the chain-root check (0.25 shared clubs, name forms).
-- Data v3 D/E: Transfermarkt discovery parser and live squads only after the owner decides with the terms evidence; Sofascore packs.
+- Data v3 D/E: Transfermarkt discovery is built (D-050); live squads only if the owner runs `tm_global run --live` personally; merge the
+  2 Greek duplicate candidates by TM id; Sofascore packs.
 - Wikidata pilot squads (`wikisquads build ...`) in the order of `docs/DEV_JOURNAL.md` ("Stopped on purpose"), through the limiter.
 
 **Tech debt (recorded, not fixed now; only blockers of import/simulation are fixed):**

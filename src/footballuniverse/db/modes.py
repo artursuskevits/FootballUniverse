@@ -53,6 +53,8 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
         of_rep = openfootball.import_into_catalog(ids_world, cat, registry_names=reg_names)
         placements = of_rep.registry_placed
     wd_rep = wikidata.import_into_catalog(ids_world, cat)               # cached country files only: offline
+    from . import tm_global
+    tm_ids = tm_global.attach_ids(cat, tm_global.load_crosswalk())       # Transfermarkt ids via Wikidata P7223 (cached crosswalk; never by name)
     ws_rep = wikisquads.upgrade_synthetic_squads(ids_world, cat)        # real squads (Wikipedia template @ world start + Wikidata facts) where cached
     xreg = registry.apply_cross_pyramid_registration(cat)
     coverage = registry.add_registered_clubs(ids_world, cat, placements=placements)      # registered clubs absent from the dataset (e.g. Liechtenstein)
@@ -64,6 +66,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     w.meta["openfootball"] = of_rep.as_dict() if of_rep else None
     w.meta["wikidata"] = wd_rep.as_dict()
     w.meta["wikipedia_squads"] = ws_rep
+    w.meta["transfermarkt_ids"] = tm_ids
     w.meta["cross_pyramid_registration"] = xreg
     w.meta["real_data"] = {"source": realdata.SOURCE, "license": realdata.LICENSE, "players": rep.players, "clubs": rep.clubs,
                            "leagues": rep.leagues, "ability": "estimated from market value + competition strength (no match stats)",
