@@ -59,6 +59,6 @@ $env:FU_LIVE_ALLOWED = "wikidata,wikipedia,transfermarkt"
 
 ## Исправление парсера (2026-12-03)
 У клубов без стадиона `bee4c49` отдавал HTTP 500 (`stadium_name: str`, `stadium_seats: int` при пустом значении). В контейнере поля
-сделаны `Optional[...] = None` (оригинал файла: `/app/app/schemas/clubs/profile.py.orig`). Образы: `footballgame-transfermarkt-api:bee4c49-original-backup`
+и все поля `squad` (size, average_age, foreigners, national_team_players) сделаны `Optional[...] = None` (оригинал файла: `/app/app/schemas/clubs/profile.py.orig`). Образы: `footballgame-transfermarkt-api:bee4c49-original-backup`
 (до правки), `:bee4c49-patched` (после), `:latest` не тронут. Полный цикл: `run --live --tos-acknowledged --until-done`
 (очередь → повторное обнаружение по новым профилям → очередь ...). Новые клубы входят в мир отдельным шагом после сбора.
