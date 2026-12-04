@@ -1,0 +1,52 @@
+{
+ "mode": "hybrid",
+ "years": 3,
+ "per_year": [
+  {
+   "year": 1,
+   "seconds": 93.974,
+   "matches": 188307,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 430145,
+   "active_players": 414561,
+   "clubs_alive": 15353,
+   "rss_mb": 948
+  },
+  {
+   "year": 2,
+   "seconds": 110.934,
+   "matches": 274057,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 460662,
+   "active_players": 415717,
+   "clubs_alive": 15353,
+   "rss_mb": 997
+  },
+  {
+   "year": 3,
+   "seconds": 131.917,
+   "matches": 275232,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 491307,
+   "active_players": 429550,
+   "clubs_alive": 15353,
+   "rss_mb": 1037
+  }
+ ],
+ "events": {
+  "MinimumRestWaived": 25,
+  "PromotionDenied": 15,
+  "ReserveTeamForcedDown": 1
+ },
+ "total_invariant_issues": 0,
+ "total_consistency_issues": 0
+}

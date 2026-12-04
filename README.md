@@ -31,6 +31,13 @@ cd web; npm install; npm run build; cd ..          # once (needs Node)
 ```
 Create a world (tiny/small/medium/large + seed) on the first page, advance time, browse, save/load.
 
+## Data sources and attribution
+Data: [Transfermarkt](https://www.transfermarkt.com) (club, squad and player data; non-commercial use with the owner-confirmed permission of
+2026-12-02, attribution required, no redistribution), Wikidata (CC0), Wikipedia (CC BY-SA, squads, not redistributed), OpenFootball (CC0).
+Imported data (Transfermarkt live cache and snapshots, legacy caches, SQLite state) stays local and is never committed; the Browser
+footer and every imported record's provenance carry the attribution. Market values are listed values, never transfer fees; abilities
+derived from them are ESTIMATED; synthetic data is labelled.
+
 ## Layout
 - `src/footballuniverse/` core: `ids`, `rng`, `calendar`, `events`, `commands`, `state`, `systems`, `sim`, `persistence`, `invariants`, `runner`
 - `src/footballuniverse/db/` Phase 1B: `refdata`, `model`, `catalog`, `generator`, `providers`, `matching`, `attributes`, `importers`, `loader`

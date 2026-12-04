@@ -1,0 +1,80 @@
+{
+ "mode": "real",
+ "years": 5,
+ "per_year": [
+  {
+   "year": 1,
+   "seconds": 33.203,
+   "matches": 86443,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 222257,
+   "active_players": 214673,
+   "clubs_alive": 7359,
+   "rss_mb": 800
+  },
+  {
+   "year": 2,
+   "seconds": 38.613,
+   "matches": 109462,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 236845,
+   "active_players": 213463,
+   "clubs_alive": 7359,
+   "rss_mb": 822
+  },
+  {
+   "year": 3,
+   "seconds": 46.911,
+   "matches": 109569,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 251536,
+   "active_players": 220648,
+   "clubs_alive": 7359,
+   "rss_mb": 860
+  },
+  {
+   "year": 4,
+   "seconds": 37.503,
+   "matches": 105598,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 266163,
+   "active_players": 228195,
+   "clubs_alive": 7359,
+   "rss_mb": 867
+  },
+  {
+   "year": 5,
+   "seconds": 44.448,
+   "matches": 105935,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 280893,
+   "active_players": 235217,
+   "clubs_alive": 7359,
+   "rss_mb": 904
+  }
+ ],
+ "events": {
+  "NationalPoolRepaired": 3,
+  "PromotionDenied": 32,
+  "ReserveTeamForcedDown": 2,
+  "SyntheticNationalPoolPlayers": 2,
+  "MinimumRestWaived": 2
+ },
+ "total_invariant_issues": 0,
+ "total_consistency_issues": 0
+}

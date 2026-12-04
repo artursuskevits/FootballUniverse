@@ -118,3 +118,10 @@ the old 24-club "engine limit" is resolved (see Universal Competition Engine abo
   groups 4 → 146), clubs 2,520 → 7,157, unique real players 25,631 → 189,554. Details and per-association table: `docs/OVERNIGHT_DATA_IMPORT_REPORT.md`.
 - Fixes: birth-day spread by id (D-052), one TM id per created club, parser numbers patch, country and generic-term competition search,
   hybrid `covered_codes` root check (El Salvador), honest coverage layers. Tests 323 passed; frontend build OK; screenshots `docs/screenshots/overnight-*`.
+
+## Database stage closing audit 2026-12-04, as recorded at the time
+- Final snapshot (16,285 files) integrated; club audit (4,335 discovered TM clubs not simulated, by reason), pyramid depth, player
+  distributions, load tests (real, hybrid medium), 5-season real and 3-season hybrid runs with 0 invariant / consistency issues, cProfile.
+- Fixed (D-053): season rollover on the creation day (10,820 real players retired on day one = the 189,554 / 178,864 gap), legacy
+  position codes (19,747 players without a position), national team with a match but a shrunken pool (crash, season 3), synthetic
+  tables above 36 clubs (crash, hybrid medium / synthetic large), Wikidata resume loop status check, README attribution.

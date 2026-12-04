@@ -120,3 +120,11 @@ def test_market_values_and_contracts_are_real_provider_data_not_legacy_engine_ou
     assert all(p.mv_source for p in leg.players if p.market_value) and all(not p.mv_source for p in leg.players if not p.market_value)
     assert all(p.contract_source for p in leg.players if p.contract_end)          # never a random legacy year
     assert any(p.mv_computed and p.mv_computed != p.market_value for p in leg.players)   # the computed value is kept for audit only
+
+
+def test_legacy_detailed_position_codes_map_to_the_four_groups():
+    # the legacy engine stores CB / DM / ST ...; unmapped they reached the world as "no position" (19,747 real players, 2026-12-04)
+    for code, group in (("CB", "DEF"), ("RB", "DEF"), ("DM", "MID"), ("CAM", "MID"), ("LM", "MID"), ("ST", "FWD"), ("LW", "FWD"), ("GK", "GK")):
+        p = realdata._merge("1", {"name": "X", "position": code}, None, "club")
+        assert p.position == group and p.position_detail == code
+    assert realdata._merge("2", None, {"name": "Y", "position": "Centre-Back"}, "club").position == "DEF"

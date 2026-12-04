@@ -1,0 +1,883 @@
+{
+ "label": "final",
+ "discovered": 10918,
+ "simulated_with_tm_id": 6583,
+ "simulated_clubs_total": 7359,
+ "discovered_not_simulated": 4335,
+ "by_group": {
+  "no simulated division": 2123,
+  "incomplete data": 1219,
+  "inactive": 661,
+  "youth team": 182,
+  "historical": 118,
+  "other": 22,
+  "reserve / second team": 10
+ },
+ "by_reason": {
+  "no simulated division: Transfermarkt profile names no current league (squad listed)": 2086,
+  "incomplete data (league unknown: seen only in a friendlies / international participant list)": 815,
+  "inactive (Transfermarkt profile: no current league, empty squad)": 661,
+  "incomplete data (known only from a Wikidata Transfermarkt id: no profile, no participant list)": 404,
+  "youth team": 182,
+  "historical (dissolved per Wikidata)": 118,
+  "no simulated division: not a tiered national league per Transfermarkt (tier unknown)": 25,
+  "other (competition known and simulated, club absent)": 22,
+  "reserve / second team": 10,
+  "no simulated division: not a tiered national league per Transfermarkt (Regional Championship)": 9,
+  "no simulated division: not a tiered national league per Transfermarkt (Play-Offs)": 2,
+  "no simulated division: tier 2 already has a division from another source and Transfermarkt lists one league of th": 1
+ },
+ "top_countries": {
+  "FRA": {
+   "no simulated division": 628,
+   "incomplete data": 72,
+   "historical": 14,
+   "inactive": 115,
+   "youth team": 9
+  },
+  "?": {
+   "incomplete data": 743,
+   "no simulated division": 25,
+   "youth team": 16,
+   "other": 15,
+   "inactive": 2
+  },
+  "BRA": {
+   "no simulated division": 135,
+   "inactive": 17,
+   "incomplete data": 6,
+   "youth team": 3
+  },
+  "THA": {
+   "incomplete data": 2,
+   "inactive": 23,
+   "no simulated division": 85,
+   "historical": 2,
+   "youth team": 1
+  },
+  "ITA": {
+   "inactive": 22,
+   "no simulated division": 65,
+   "incomplete data": 6,
+   "historical": 9,
+   "youth team": 10
+  },
+  "UKR": {
+   "incomplete data": 23,
+   "inactive": 63,
+   "no simulated division": 9,
+   "youth team": 7
+  },
+  "RUS": {
+   "historical": 23,
+   "incomplete data": 7,
+   "inactive": 25,
+   "no simulated division": 15,
+   "youth team": 2
+  },
+  "TUN": {
+   "incomplete data": 2,
+   "no simulated division": 52,
+   "inactive": 10
+  },
+  "HRV": {
+   "no simulated division": 45,
+   "historical": 4,
+   "incomplete data": 3,
+   "inactive": 4,
+   "youth team": 2,
+   "reserve / second team": 2
+  },
+  "CHN": {
+   "inactive": 18,
+   "historical": 9,
+   "incomplete data": 12,
+   "no simulated division": 19
+  },
+  "GBR": {
+   "inactive": 6,
+   "no simulated division": 29,
+   "incomplete data": 13,
+   "youth team": 7,
+   "other": 1
+  },
+  "BLR": {
+   "incomplete data": 10,
+   "no simulated division": 34,
+   "inactive": 6,
+   "youth team": 2
+  },
+  "DEU": {
+   "inactive": 4,
+   "no simulated division": 35,
+   "incomplete data": 5,
+   "youth team": 4,
+   "historical": 1
+  },
+  "ESP": {
+   "incomplete data": 12,
+   "youth team": 6,
+   "no simulated division": 18,
+   "historical": 7,
+   "inactive": 3
+  },
+  "GRC": {
+   "no simulated division": 31,
+   "inactive": 11,
+   "incomplete data": 2,
+   "youth team": 1
+  },
+  "TUR": {
+   "incomplete data": 6,
+   "no simulated division": 11,
+   "historical": 2,
+   "inactive": 21
+  },
+  "PRT": {
+   "inactive": 11,
+   "no simulated division": 20,
+   "incomplete data": 1,
+   "youth team": 6
+  },
+  "JPN": {
+   "incomplete data": 13,
+   "no simulated division": 21,
+   "youth team": 1,
+   "inactive": 2,
+   "reserve / second team": 1
+  },
+  "CMR": {
+   "no simulated division": 21,
+   "incomplete data": 1,
+   "inactive": 8,
+   "youth team": 4
+  },
+  "USA": {
+   "incomplete data": 16,
+   "inactive": 7,
+   "historical": 3,
+   "no simulated division": 4,
+   "youth team": 1
+  },
+  "ROU": {
+   "no simulated division": 7,
+   "inactive": 9,
+   "incomplete data": 9,
+   "historical": 3,
+   "reserve / second team": 1,
+   "youth team": 1
+  },
+  "SEN": {
+   "incomplete data": 1,
+   "no simulated division": 10,
+   "inactive": 13,
+   "other": 2,
+   "youth team": 2
+  },
+  "POL": {
+   "incomplete data": 2,
+   "no simulated division": 18,
+   "historical": 1,
+   "youth team": 2,
+   "inactive": 4
+  },
+  "SVN": {
+   "no simulated division": 19,
+   "incomplete data": 1,
+   "historical": 1,
+   "youth team": 2,
+   "inactive": 3
+  },
+  "ARG": {
+   "incomplete data": 3,
+   "youth team": 3,
+   "no simulated division": 15,
+   "inactive": 5
+  }
+ },
+ "examples_tm_ids": {
+  "incomplete data (known only from a Wikidata Transfermarkt id: no profile, no participant list)": [
+   {
+    "tm": "https://www.transfermarkt.it/ettore-mussi/profil/spieler/659665",
+    "competition": null
+   },
+   {
+    "tm": "133",
+    "competition": null
+   },
+   {
+    "tm": "176",
+    "competition": null
+   },
+   {
+    "tm": "192",
+    "competition": null
+   },
+   {
+    "tm": "235",
+    "competition": null
+   },
+   {
+    "tm": "236",
+    "competition": null
+   },
+   {
+    "tm": "339",
+    "competition": null
+   },
+   {
+    "tm": "384",
+    "competition": null
+   }
+  ],
+  "inactive (Transfermarkt profile: no current league, empty squad)": [
+   {
+    "tm": "19",
+    "competition": null
+   },
+   {
+    "tm": "37",
+    "competition": null
+   },
+   {
+    "tm": "59",
+    "competition": null
+   },
+   {
+    "tm": "211",
+    "competition": null
+   },
+   {
+    "tm": "649",
+    "competition": null
+   },
+   {
+    "tm": "779",
+    "competition": null
+   },
+   {
+    "tm": "976",
+    "competition": null
+   },
+   {
+    "tm": "1079",
+    "competition": null
+   }
+  ],
+  "no simulated division: Transfermarkt profile names no current league (squad listed)": [
+   {
+    "tm": "128",
+    "competition": null
+   },
+   {
+    "tm": "213",
+    "competition": null
+   },
+   {
+    "tm": "223",
+    "competition": null
+   },
+   {
+    "tm": "277",
+    "competition": null
+   },
+   {
+    "tm": "291",
+    "competition": null
+   },
+   {
+    "tm": "308",
+    "competition": null
+   },
+   {
+    "tm": "309",
+    "competition": null
+   },
+   {
+    "tm": "310",
+    "competition": null
+   }
+  ],
+  "historical (dissolved per Wikidata)": [
+   {
+    "tm": "155",
+    "competition": null
+   },
+   {
+    "tm": "204",
+    "competition": null
+   },
+   {
+    "tm": "271",
+    "competition": null
+   },
+   {
+    "tm": "498",
+    "competition": null
+   },
+   {
+    "tm": "567",
+    "competition": null
+   },
+   {
+    "tm": "1043",
+    "competition": null
+   },
+   {
+    "tm": "1073",
+    "competition": null
+   },
+   {
+    "tm": "1161",
+    "competition": null
+   }
+  ],
+  "incomplete data (league unknown: seen only in a friendlies / international participant list)": [
+   {
+    "tm": "305",
+    "competition": "LBNO"
+   },
+   {
+    "tm": "481",
+    "competition": "NOAP"
+   },
+   {
+    "tm": "545",
+    "competition": "LBNO"
+   },
+   {
+    "tm": "882",
+    "competition": "LNR2"
+   },
+   {
+    "tm": "1018",
+    "competition": "LBNO"
+   },
+   {
+    "tm": "1168",
+    "competition": "LNR2"
+   },
+   {
+    "tm": "1313",
+    "competition": "LBNO"
+   },
+   {
+    "tm": "1381",
+    "competition": "LBNO"
+   }
+  ],
+  "no simulated division: not a tiered national league per Transfermarkt (tier unknown)": [
+   {
+    "tm": "478",
+    "competition": "NO93"
+   },
+   {
+    "tm": "559",
+    "competition": "SW63"
+   },
+   {
+    "tm": "793",
+    "competition": "SW93"
+   },
+   {
+    "tm": "824",
+    "competition": "NO93"
+   },
+   {
+    "tm": "921",
+    "competition": "SW63"
+   },
+   {
+    "tm": "2261",
+    "competition": "SW93"
+   },
+   {
+    "tm": "3270",
+    "competition": "CMR2"
+   },
+   {
+    "tm": "6854",
+    "competition": "SW63"
+   }
+  ],
+  "youth team": [
+   {
+    "tm": "2470",
+    "competition": null
+   },
+   {
+    "tm": "3817",
+    "competition": "FS"
+   },
+   {
+    "tm": "5709",
+    "competition": "FS"
+   },
+   {
+    "tm": "5710",
+    "competition": "FS"
+   },
+   {
+    "tm": "7658",
+    "competition": "FS"
+   },
+   {
+    "tm": "8771",
+    "competition": "21EU"
+   },
+   {
+    "tm": "8889",
+    "competition": null
+   },
+   {
+    "tm": "8963",
+    "competition": "UA2P"
+   }
+  ],
+  "reserve / second team": [
+   {
+    "tm": "5720",
+    "competition": null
+   },
+   {
+    "tm": "14486",
+    "competition": null
+   },
+   {
+    "tm": "15947",
+    "competition": null
+   },
+   {
+    "tm": "18894",
+    "competition": null
+   },
+   {
+    "tm": "31555",
+    "competition": null
+   },
+   {
+    "tm": "52936",
+    "competition": null
+   },
+   {
+    "tm": "59009",
+    "competition": null
+   },
+   {
+    "tm": "82576",
+    "competition": null
+   }
+  ],
+  "no simulated division: not a tiered national league per Transfermarkt (Play-Offs)": [
+   {
+    "tm": "12777",
+    "competition": "BRQR"
+   },
+   {
+    "tm": "24903",
+    "competition": "BRQR"
+   }
+  ],
+  "no simulated division: not a tiered national league per Transfermarkt (Regional Championship)": [
+   {
+    "tm": "12914",
+    "competition": "BRAL"
+   },
+   {
+    "tm": "17964",
+    "competition": "BRPB"
+   },
+   {
+    "tm": "22013",
+    "competition": "BRES"
+   },
+   {
+    "tm": "25244",
+    "competition": "BRGO"
+   },
+   {
+    "tm": "28026",
+    "competition": "BRPB"
+   },
+   {
+    "tm": "28707",
+    "competition": "BRCB"
+   },
+   {
+    "tm": "66164",
+    "competition": "BCE2"
+   },
+   {
+    "tm": "66813",
+    "competition": "BRCB"
+   }
+  ],
+  "other (competition known and simulated, club absent)": [
+   {
+    "tm": "14188",
+    "competition": "RWA1"
+   },
+   {
+    "tm": "15744",
+    "competition": "SR1L"
+   },
+   {
+    "tm": "15757",
+    "competition": "SR1L"
+   },
+   {
+    "tm": "25059",
+    "competition": "SR1L"
+   },
+   {
+    "tm": "26103",
+    "competition": "PDRL"
+   },
+   {
+    "tm": "28578",
+    "competition": "SEN1"
+   },
+   {
+    "tm": "33200",
+    "competition": "SR1L"
+   },
+   {
+    "tm": "33201",
+    "competition": "SR1L"
+   }
+  ],
+  "no simulated division: tier 2 already has a division from another source and Transfermarkt lists one league of th": [
+   {
+    "tm": "64918",
+    "competition": "BRA2"
+   }
+  ]
+ },
+ "top_competitions_by_reason": {
+  "incomplete data (league unknown: seen only in a friendlies / international participant list)": [
+   [
+    "FS",
+    587,
+    null
+   ],
+   [
+    "AFCQ",
+    31,
+    null
+   ],
+   [
+    "LBNO",
+    18,
+    null
+   ],
+   [
+    "VLHN",
+    17,
+    null
+   ],
+   [
+    "LNR2",
+    15,
+    null
+   ],
+   [
+    "UNLA",
+    15,
+    null
+   ],
+   [
+    "HK3L",
+    15,
+    null
+   ],
+   [
+    "SB17",
+    15,
+    null
+   ],
+   [
+    "NC2A",
+    14,
+    null
+   ],
+   [
+    "UNLB",
+    10,
+    null
+   ],
+   [
+    "UNLC",
+    10,
+    null
+   ],
+   [
+    "A4V",
+    10,
+    null
+   ],
+   [
+    "CNLB",
+    10,
+    null
+   ],
+   [
+    "CNNF",
+    7,
+    null
+   ],
+   [
+    "C2I6",
+    6,
+    null
+   ]
+  ],
+  "no simulated division: not a tiered national league per Transfermarkt (tier unknown)": [
+   [
+    "NO93",
+    4,
+    "DEU"
+   ],
+   [
+    "SW63",
+    4,
+    "DEU"
+   ],
+   [
+    "SW93",
+    3,
+    "DEU"
+   ],
+   [
+    "A2H2",
+    3,
+    "AUT"
+   ],
+   [
+    "E3FD",
+    2,
+    "ESP"
+   ],
+   [
+    "AON1",
+    2,
+    "DEU"
+   ],
+   [
+    "CMR2",
+    1,
+    "BRA"
+   ],
+   [
+    "HK1A",
+    1,
+    "CHN"
+   ],
+   [
+    "AFAC",
+    1,
+    "PRK"
+   ],
+   [
+    "SAC1",
+    1,
+    "BTN"
+   ],
+   [
+    "CFNC",
+    1,
+    "ABW"
+   ],
+   [
+    "BRSE",
+    1,
+    "BRA"
+   ],
+   [
+    "PEP5",
+    1,
+    "PER"
+   ]
+  ],
+  "youth team": [
+   [
+    "FS",
+    105,
+    null
+   ],
+   [
+    "UA2P",
+    16,
+    null
+   ],
+   [
+    "20AC",
+    3,
+    null
+   ],
+   [
+    "21EU",
+    2,
+    null
+   ],
+   [
+    "U19Q",
+    2,
+    null
+   ],
+   [
+    "C220",
+    2,
+    null
+   ],
+   [
+    "SAM2",
+    2,
+    null
+   ],
+   [
+    "UA19",
+    2,
+    "UKR"
+   ],
+   [
+    "SU20",
+    1,
+    "CHE"
+   ],
+   [
+    "SAM7",
+    1,
+    "PER"
+   ],
+   [
+    "OF19",
+    1,
+    "FRA"
+   ],
+   [
+    "AF19",
+    1,
+    "THA"
+   ],
+   [
+    "CO17",
+    1,
+    "BLZ"
+   ],
+   [
+    "LE15",
+    1,
+    "PRY"
+   ]
+  ],
+  "no simulated division: not a tiered national league per Transfermarkt (Play-Offs)": [
+   [
+    "BRQR",
+    2,
+    "BRA"
+   ]
+  ],
+  "no simulated division: not a tiered national league per Transfermarkt (Regional Championship)": [
+   [
+    "BRPB",
+    3,
+    "BRA"
+   ],
+   [
+    "BRCB",
+    2,
+    "BRA"
+   ],
+   [
+    "BRAL",
+    1,
+    "BRA"
+   ],
+   [
+    "BRES",
+    1,
+    "BRA"
+   ],
+   [
+    "BRGO",
+    1,
+    "BRA"
+   ],
+   [
+    "BCE2",
+    1,
+    "BRA"
+   ]
+  ],
+  "other (competition known and simulated, club absent)": [
+   [
+    "SR1L",
+    6,
+    "LKA"
+   ],
+   [
+    "RWA1",
+    4,
+    "RWA"
+   ],
+   [
+    "SEN1",
+    2,
+    "SEN"
+   ],
+   [
+    "IND2",
+    2,
+    "IND"
+   ],
+   [
+    "PDRL",
+    1,
+    "CRI"
+   ],
+   [
+    "E4G2",
+    1,
+    "ESP"
+   ],
+   [
+    "MYA1",
+    1,
+    "MMR"
+   ],
+   [
+    "MLD1",
+    1,
+    "MDV"
+   ],
+   [
+    "E4G1",
+    1,
+    "ESP"
+   ],
+   [
+    "J6T2",
+    1,
+    "JPN"
+   ],
+   [
+    "UAE2",
+    1,
+    "ARE"
+   ],
+   [
+    "EFD1",
+    1,
+    "GBR"
+   ]
+  ],
+  "no simulated division: tier 2 already has a division from another source and Transfermarkt lists one league of th": [
+   [
+    "BRA2",
+    1,
+    "BRA"
+   ]
+  ]
+ },
+ "note": "simulated clubs without a Transfermarkt id (OpenFootball / Wikidata / registry) are not part of this comparison"
+}

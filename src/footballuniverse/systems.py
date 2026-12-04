@@ -161,8 +161,11 @@ def _fill_manager_vacancies(world: World) -> None:
 
 
 def sys_season_rollover(world: World) -> None:
-    """Jul 1: aging retirements and youth intake. Retired persons keep their ids and rows forever."""
-    if not _is_season_rollover(world.calendar.today):
+    """Jul 1: aging retirements and youth intake. Retired persons keep their ids and rows forever.
+    Not on the world's first day: a world created on Jul 1 is a snapshot of squads registered for the season that starts then (real
+    data: the Transfermarkt squads of 2026/27), so the rollover that ENDS a season must not run before any of it is played
+    (2026-12-04: it retired 10,820 real players on day one)."""
+    if not _is_season_rollover(world.calendar.today) or world.calendar.today == world.calendar.start_day:
         return
     world.version += 1
     pt, ct = world.tables["persons"], world.tables["clubs"]

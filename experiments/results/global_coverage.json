@@ -1,7 +1,7 @@
 {
  "mode": "real",
  "generated": "2026-12-04",
- "world_creation_s": 30.2,
+ "world_creation_s": 17.8,
  "summary": {
   "associations": 211,
   "by_status": {
@@ -13,12 +13,12 @@
   },
   "with_simulated_league": 138,
   "with_real_players_in_clubs": 128,
-  "competitions_known": 770,
-  "competitions_simulated": 391,
+  "competitions_known": 779,
+  "competitions_simulated": 400,
   "minor_items_not_counted": 477,
-  "regional_groups": 146,
-  "clubs": 7157,
-  "players_real": 189554,
+  "regional_groups": 155,
+  "clubs": 7359,
+  "players_real": 196033,
   "players_synthetic": 18640,
   "note": "A top division alone is not full coverage. A confirmed absence of a national league is not a gap; a league missing from the local data is a gap, not absence of football."
  },
@@ -654,9 +654,9 @@
    "association": "Germany",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 49,
-   "competitions_simulated": 34,
-   "competitions_real": 34,
+   "competitions_known": 58,
+   "competitions_simulated": 43,
+   "competitions_real": 43,
    "known_not_simulated": [
     {
      "name": "Frauen-Bundesliga",
@@ -737,7 +737,7 @@
    "minor_items_not_counted": 19,
    "pyramid_depth": 6,
    "lowest_tier": 6,
-   "regional_groups": 31,
+   "regional_groups": 40,
    "leagues": [
     {
      "name": "Bundesliga",
@@ -890,9 +890,39 @@
      "real": true
     },
     {
+     "name": "Landesliga Braunschweig",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
      "name": "Landesliga Bremen",
      "tier": 6,
      "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Landesliga Hammonia",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Landesliga Hannover",
+     "tier": 6,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Landesliga Hansa",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Landesliga Mittelrhein Staffel 2",
+     "tier": 6,
+     "clubs": 15,
      "real": true
     },
     {
@@ -902,9 +932,21 @@
      "real": true
     },
     {
+     "name": "Landesliga Schleswig",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
      "name": "Sachsenliga",
      "tier": 6,
      "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Schröder-Liga Saar",
+     "tier": 6,
+     "clubs": 18,
      "real": true
     },
     {
@@ -932,6 +974,18 @@
      "real": true
     },
     {
+     "name": "Verbandsliga Südwest",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Verbandsliga Württemberg",
+     "tier": 6,
+     "clubs": 17,
+     "real": true
+    },
+    {
      "name": "Westfalenliga 1",
      "tier": 6,
      "clubs": 16,
@@ -944,14 +998,14 @@
      "real": true
     }
    ],
-   "clubs": 650,
+   "clubs": 837,
    "registry_clubs": 0,
-   "teams_non_first": 56,
-   "players_real": 20613,
+   "teams_non_first": 71,
+   "players_real": 26687,
    "players_synthetic": 27,
    "squad_completeness": 0.999,
    "squads": {
-    "real": 648,
+    "real": 835,
     "synthetic": 1,
     "partly real": 1
    },
@@ -1312,7 +1366,7 @@
    "clubs": 25,
    "registry_clubs": 0,
    "teams_non_first": 1,
-   "players_real": 800,
+   "players_real": 799,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
@@ -1635,14 +1689,14 @@
      "real": true
     }
    ],
-   "clubs": 172,
+   "clubs": 187,
    "registry_clubs": 0,
    "teams_non_first": 8,
-   "players_real": 5067,
+   "players_real": 5486,
    "players_synthetic": 80,
-   "squad_completeness": 0.984,
+   "squad_completeness": 0.986,
    "squads": {
-    "real": 168,
+    "real": 183,
     "synthetic": 4
    },
    "sources": [
@@ -1751,7 +1805,7 @@
    "clubs": 129,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 4620,
+   "players_real": 4617,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
@@ -1976,7 +2030,7 @@
    "clubs": 74,
    "registry_clubs": 0,
    "teams_non_first": 18,
-   "players_real": 2091,
+   "players_real": 2090,
    "players_synthetic": 8,
    "squad_completeness": 0.996,
    "squads": {
@@ -3633,7 +3687,7 @@
    "clubs": 32,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 945,
+   "players_real": 944,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
@@ -4101,9 +4155,9 @@
    "clubs": 37,
    "registry_clubs": 0,
    "teams_non_first": 5,
-   "players_real": 672,
+   "players_real": 671,
    "players_synthetic": 180,
-   "squad_completeness": 0.789,
+   "squad_completeness": 0.788,
    "squads": {
     "real": 28,
     "synthetic": 9
@@ -4163,7 +4217,7 @@
    "clubs": 27,
    "registry_clubs": 0,
    "teams_non_first": 2,
-   "players_real": 740,
+   "players_real": 739,
    "players_synthetic": 22,
    "squad_completeness": 0.971,
    "squads": {
@@ -4642,7 +4696,7 @@
    "clubs": 248,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 6212,
+   "players_real": 6211,
    "players_synthetic": 700,
    "squad_completeness": 0.899,
    "squads": {
@@ -5305,7 +5359,7 @@
    "clubs": 102,
    "registry_clubs": 0,
    "teams_non_first": 11,
-   "players_real": 2129,
+   "players_real": 2128,
    "players_synthetic": 84,
    "squad_completeness": 0.962,
    "squads": {
@@ -9215,7 +9269,7 @@
    "clubs": 210,
    "registry_clubs": 0,
    "teams_non_first": 2,
-   "players_real": 6388,
+   "players_real": 6385,
    "players_synthetic": 60,
    "squad_completeness": 0.991,
    "squads": {
@@ -10136,7 +10190,7 @@
    "clubs": 99,
    "registry_clubs": 0,
    "teams_non_first": 5,
-   "players_real": 2470,
+   "players_real": 2469,
    "players_synthetic": 360,
    "squad_completeness": 0.873,
    "squads": {

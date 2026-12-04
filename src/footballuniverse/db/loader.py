@@ -11,7 +11,11 @@ from ..state import ACTIVE, ROLE_PLAYER, ROLE_STAFF
 from .catalog import Catalog
 from .structure import populate_structure
 
-_POS = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
+_GROUP_INDEX = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
+# catalogs may hold a detailed position code (legacy engine: CB, DM, ST ...): every importer path maps through the same groups
+# (2026-12-04: unmapped codes left ~19.8k players without a position; invariant 'players without a playing position')
+from .realdata import _CODE_GROUP  # noqa: E402
+_POS = {**{c: _GROUP_INDEX[g] for c, g in _CODE_GROUP.items()}, **_GROUP_INDEX}
 
 
 def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026):

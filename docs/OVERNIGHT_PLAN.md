@@ -1,6 +1,6 @@
 # Overnight Global Football Database Expansion — plan and checkpoint (started 2026-12-03 17:25)
 
-**FINISHED 2026-12-04 07:07: the importer ended by itself (queue exhausted). Nothing is running. To resume later: `tm_runner start --live --tos-acknowledged` (rediscovery re-queues anything new).**
+**FINISHED 2026-12-04 07:07: the importer ended by itself (queue exhausted). Nothing is running. Final snapshot 09:26 (all 16,285 answers) integrated; closing audit in the report. To resume later: `tm_runner start --live --tos-acknowledged` (rediscovery re-queues anything new).**
 
 A new Claude session reads THIS file first, then `NEXT_SESSION.md`. Never start a second importer: check `status` first.
 
@@ -34,7 +34,7 @@ Queue priorities: 0 competition participant lists → 1 club profiles (league, t
       verified / integrated kept apart).
 - Not started on purpose: Sofascore live (API key promised after onboarding; no key yet), economy, transfers, international regulations.
 
-Wikidata seasons discovery resumes at most every 30 min (`data/fds/wd_resume_loop.sh`, log `data/fds/wd_resume.log`); it pauses itself on 429.
+Wikidata seasons discovery resumes at most every 30 min (`experiments/wd_resume_loop.sh`, tracked; `data/fds/wd_resume_loop.sh` now only calls it; log `data/fds/wd_resume.log`; stops on status `completed`, fixed 2026-12-04); it pauses itself on 429.
 
 ## Baseline before the night (real world, 2026-12-03)
 211 associations; 161 simulated real divisions; 2,520 clubs; 25,631 unique real players; 31,970 synthetic players; tests 298 (+ new).

@@ -244,3 +244,15 @@ def test_catalog_version_guard(tmp_path):
     from footballuniverse.db.catalog import CatalogError
     with pytest.raises(CatalogError):
         Catalog(p)
+
+
+def test_generated_tables_never_exceed_what_the_season_window_can_schedule():
+    # 2026-12-04: 'large' made 51-club tables (and hybrid 'medium' a 72-club one) -> ScheduleInfeasible on the first season
+    from collections import Counter
+    from footballuniverse.db.generator import MAX_TABLE, generate_world as gen
+    w, _ = gen("large", seed=1)
+    cl, ct = w.tables["clubs"], w.tables["comps"]
+    sizes = Counter(cl.col("comp_id").tolist())
+    assert max(sizes.values()) <= MAX_TABLE
+    w, _ = gen("medium", seed=1, exclude_assoc_codes={c for c in w.tables["assocs"].str_cols["code"]} - {"ATG", "SMR", "GIB"})
+    assert max(Counter(w.tables["clubs"].col("comp_id").tolist()).values()) <= MAX_TABLE

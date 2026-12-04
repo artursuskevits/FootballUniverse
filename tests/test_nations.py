@@ -217,3 +217,14 @@ def test_match_without_a_squad_triggers_emergency_callup_not_a_forfeit():
     ps = w.tables["pstats"]
     assert ((ps.col("club_id") == victim) & (ps.col("apps") > 0)).sum() >= 11
     assert check_invariants(w) == [] and check_competition_consistency(w) == []
+
+
+def test_team_inactive_after_its_pool_shrank_is_still_completed_when_it_has_a_match():
+    # 2026-12-04 (real world, third season): Turkmenistan entered a competition, its pool then fell below MIN_POOL (flag active
+    # recomputed to 0) and the match-day emergency call-up skipped it -> "team has no players to field". A forced call-up completes it.
+    w, _ = generate_world("tiny", seed=4)
+    a, ta = _team(w, "SMR")
+    _retire_nationals(w, a)
+    w.tables["nteams"].cols["active"][w.tables["nteams"].row(ta)] = 0
+    assert N.callup(w, [ta], w.calendar.today + 7) == []                 # an inactive team without a match is never padded
+    assert N.callup(w, [ta], w.calendar.today + 7, force=True) == [ta]   # with a scheduled match it is (labelled synthetic)

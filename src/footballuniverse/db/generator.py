@@ -42,6 +42,9 @@ def _names(rng, n: int, parts: tuple) -> list:
     return out
 
 
+MAX_TABLE = 36
+
+
 def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", start_year: int = 2026,
                    total_clubs: int | None = None, squad: int | None = None,
                    exclude_assoc_codes: frozenset | set = frozenset()) -> tuple:
@@ -86,7 +89,10 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     # --- competitions
     comp_rows, comp_by_assoc = [], {}
     for i in range(n_a):
-        tiers = int(min(6, max(1, math.ceil(n_clubs[i] / 16)))) if n_clubs[i] else 0
+        # up to 6 tiers of ~16; more tiers only where a table would otherwise exceed MAX_TABLE (the largest double round robin the
+        # season window can schedule: 36 weekend + 36 midweek slots). 2026-12-04: synthetic 'large' made 51-club tables and hybrid
+        # 'medium' (the whole synthetic size in the uncovered countries) a 72-club one -> ScheduleInfeasible on the first season
+        tiers = int(max(min(6, max(1, math.ceil(n_clubs[i] / 16))), math.ceil(n_clubs[i] / MAX_TABLE))) if n_clubs[i] else 0
         ids = []
         for t in range(1, tiers + 1):
             cid = int(w.ids.allocate(Kind.COMPETITION))

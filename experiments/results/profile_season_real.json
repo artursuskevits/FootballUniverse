@@ -1,0 +1,309 @@
+{
+ "mode": "real",
+ "scale": "small",
+ "season_s": 98.5,
+ "top_cumulative": [
+  {
+   "func": "sim.py:17:step_day",
+   "calls": 365,
+   "self_s": 0.03,
+   "cum_s": 98.46
+  },
+  {
+   "func": "sim.py:34:run_days",
+   "calls": 1,
+   "self_s": 0.0,
+   "cum_s": 98.46
+  },
+  {
+   "func": "competitions.py:464:sys_competitions",
+   "calls": 365,
+   "self_s": 0.09,
+   "cum_s": 92.18
+  },
+  {
+   "func": "competitions.py:379:play_day",
+   "calls": 365,
+   "self_s": 1.77,
+   "cum_s": 87.99
+  },
+  {
+   "func": "competitions.py:234:build_lineup",
+   "calls": 144116,
+   "self_s": 17.17,
+   "cum_s": 84.2
+  },
+  {
+   "func": "competitions.py:207:_select",
+   "calls": 1008812,
+   "self_s": 19.53,
+   "cum_s": 36.52
+  },
+  {
+   "func": "competitions.py:261:line",
+   "calls": 576464,
+   "self_s": 2.87,
+   "cum_s": 10.21
+  },
+  {
+   "func": "~:0:<method 'mean' of 'numpy.ndarray' objects>",
+   "calls": 721708,
+   "self_s": 0.77,
+   "cum_s": 9.87
+  },
+  {
+   "func": "_methods.py:117:_mean",
+   "calls": 721714,
+   "self_s": 3.06,
+   "cum_s": 9.1
+  },
+  {
+   "func": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+   "calls": 1900796,
+   "self_s": 7.18,
+   "cum_s": 7.18
+  },
+  {
+   "func": "~:0:<method 'sum' of 'numpy.ndarray' objects>",
+   "calls": 1156984,
+   "self_s": 1.07,
+   "cum_s": 6.33
+  },
+  {
+   "func": "~:0:<built-in method numpy.array>",
+   "calls": 3287101,
+   "self_s": 5.78,
+   "cum_s": 5.78
+  },
+  {
+   "func": "nations.py:714:sys_nations",
+   "calls": 365,
+   "self_s": 0.07,
+   "cum_s": 5.34
+  },
+  {
+   "func": "_methods.py:49:_sum",
+   "calls": 1156984,
+   "self_s": 0.57,
+   "cum_s": 5.26
+  },
+  {
+   "func": "rng.py:13:stable_name_hash",
+   "calls": 1000109,
+   "self_s": 3.3,
+   "cum_s": 4.82
+  },
+  {
+   "func": "~:0:<method 'tolist' of 'numpy.ndarray' objects>",
+   "calls": 12515781,
+   "self_s": 4.39,
+   "cum_s": 4.39
+  },
+  {
+   "func": "competitions.py:176:pstat_rows",
+   "calls": 144116,
+   "self_s": 1.3,
+   "cum_s": 3.67
+  },
+  {
+   "func": "nations.py:250:callup",
+   "calls": 11,
+   "self_s": 1.62,
+   "cum_s": 3.38
+  },
+  {
+   "func": "~:0:<method 'extend' of 'list' objects>",
+   "calls": 12109565,
+   "self_s": 2.89,
+   "cum_s": 2.89
+  },
+  {
+   "func": "_methods.py:75:_count_reduce_items",
+   "calls": 721720,
+   "self_s": 2.31,
+   "cum_s": 2.57
+  },
+  {
+   "func": "competitions.py:298:start_season",
+   "calls": 211,
+   "self_s": 0.02,
+   "cum_s": 2.51
+  },
+  {
+   "func": "stages.py:128:start_competition",
+   "calls": 400,
+   "self_s": 0.04,
+   "cum_s": 2.15
+  },
+  {
+   "func": "~:0:<method 'append' of 'list' objects>",
+   "calls": 9500165,
+   "self_s": 1.86,
+   "cum_s": 1.86
+  },
+  {
+   "func": "~:0:<method 'update' of 'set' objects>",
+   "calls": 4084054,
+   "self_s": 1.69,
+   "cum_s": 1.69
+  },
+  {
+   "func": "~:0:<method 'get' of 'dict' objects>",
+   "calls": 2311588,
+   "self_s": 1.56,
+   "cum_s": 1.56
+  },
+  {
+   "func": "~:0:<built-in method builtins.len>",
+   "calls": 6275447,
+   "self_s": 1.39,
+   "cum_s": 1.39
+  },
+  {
+   "func": "competitions.py:159:refresh",
+   "calls": 530,
+   "self_s": 0.9,
+   "cum_s": 1.38
+  },
+  {
+   "func": "stages.py:284:_start_stage",
+   "calls": 411,
+   "self_s": 0.11,
+   "cum_s": 1.28
+  },
+  {
+   "func": "competitions.py:140:add_pending",
+   "calls": 2135,
+   "self_s": 0.63,
+   "cum_s": 1.27
+  },
+  {
+   "func": "fromnumeric.py:51:_wrapfunc",
+   "calls": 22172,
+   "self_s": 0.03,
+   "cum_s": 0.99
+  }
+ ],
+ "top_self": [
+  {
+   "func": "competitions.py:207:_select",
+   "calls": 1008812,
+   "self_s": 19.53,
+   "cum_s": 36.52
+  },
+  {
+   "func": "competitions.py:234:build_lineup",
+   "calls": 144116,
+   "self_s": 17.17,
+   "cum_s": 84.2
+  },
+  {
+   "func": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+   "calls": 1900796,
+   "self_s": 7.18,
+   "cum_s": 7.18
+  },
+  {
+   "func": "~:0:<built-in method numpy.array>",
+   "calls": 3287101,
+   "self_s": 5.78,
+   "cum_s": 5.78
+  },
+  {
+   "func": "~:0:<method 'tolist' of 'numpy.ndarray' objects>",
+   "calls": 12515781,
+   "self_s": 4.39,
+   "cum_s": 4.39
+  },
+  {
+   "func": "rng.py:13:stable_name_hash",
+   "calls": 1000109,
+   "self_s": 3.3,
+   "cum_s": 4.82
+  },
+  {
+   "func": "_methods.py:117:_mean",
+   "calls": 721714,
+   "self_s": 3.06,
+   "cum_s": 9.1
+  },
+  {
+   "func": "~:0:<method 'extend' of 'list' objects>",
+   "calls": 12109565,
+   "self_s": 2.89,
+   "cum_s": 2.89
+  },
+  {
+   "func": "competitions.py:261:line",
+   "calls": 576464,
+   "self_s": 2.87,
+   "cum_s": 10.21
+  },
+  {
+   "func": "_methods.py:75:_count_reduce_items",
+   "calls": 721720,
+   "self_s": 2.31,
+   "cum_s": 2.57
+  },
+  {
+   "func": "~:0:<method 'append' of 'list' objects>",
+   "calls": 9500165,
+   "self_s": 1.86,
+   "cum_s": 1.86
+  },
+  {
+   "func": "competitions.py:379:play_day",
+   "calls": 365,
+   "self_s": 1.77,
+   "cum_s": 87.99
+  },
+  {
+   "func": "~:0:<method 'update' of 'set' objects>",
+   "calls": 4084054,
+   "self_s": 1.69,
+   "cum_s": 1.69
+  },
+  {
+   "func": "nations.py:250:callup",
+   "calls": 11,
+   "self_s": 1.62,
+   "cum_s": 3.38
+  },
+  {
+   "func": "~:0:<method 'get' of 'dict' objects>",
+   "calls": 2311588,
+   "self_s": 1.56,
+   "cum_s": 1.56
+  },
+  {
+   "func": "~:0:<built-in method builtins.len>",
+   "calls": 6275447,
+   "self_s": 1.39,
+   "cum_s": 1.39
+  },
+  {
+   "func": "competitions.py:176:pstat_rows",
+   "calls": 144116,
+   "self_s": 1.3,
+   "cum_s": 3.67
+  },
+  {
+   "func": "~:0:<method 'sum' of 'numpy.ndarray' objects>",
+   "calls": 1156984,
+   "self_s": 1.07,
+   "cum_s": 6.33
+  },
+  {
+   "func": "competitions.py:159:refresh",
+   "calls": 530,
+   "self_s": 0.9,
+   "cum_s": 1.38
+  },
+  {
+   "func": "~:0:<method 'astype' of 'numpy.ndarray' objects>",
+   "calls": 150912,
+   "self_s": 0.88,
+   "cum_s": 0.88
+  }
+ ]
+}

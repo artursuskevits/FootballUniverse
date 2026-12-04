@@ -326,3 +326,18 @@ def test_long_run_multi_seed_health(seed):
 def test_no_hidden_fields_in_public_columns():
     w = mk()
     assert w.tables["persons"].hidden == {"ability", "potential"}
+
+
+def test_no_season_rollover_on_the_worlds_first_day():
+    # a world created on Jul 1 is the squad state of the season that starts then: its first day must not retire anybody
+    # (2026-12-04: the real world lost 10,820 real players on day one); the next Jul 1 rolls over as before
+    from footballuniverse.calendar import day_to_date
+    w = mk(5)
+    assert (day_to_date(w.calendar.start_day).month, day_to_date(w.calendar.start_day).day) == (7, 1)
+    pt = w.tables["persons"]
+    pt.cols["birth_day"][:pt.n] = w.calendar.today - int(40 * 365.25)        # everybody old enough to retire with certainty
+    sim = Simulation(w)
+    sim.run_days(1)
+    assert not any(e.type in ("PlayerRetired", "YouthIntake") for e in w.events.pending())
+    sim.run_days(365)
+    assert any(e.type == "PlayerRetired" for e in w.events.pending())

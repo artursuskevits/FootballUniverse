@@ -32,6 +32,10 @@ _POS_GROUP = {"goalkeeper": "GK", "centre-back": "DEF", "right-back": "DEF", "le
               "defensive midfield": "MID", "central midfield": "MID", "attacking midfield": "MID", "right midfield": "MID",
               "left midfield": "MID", "midfielder": "MID", "left winger": "FWD", "right winger": "FWD",
               "centre-forward": "FWD", "second striker": "FWD", "striker": "FWD", "attack": "FWD"}
+_CODE_GROUP = {"GK": "GK", "DEF": "DEF", "MID": "MID", "FWD": "FWD",
+               "CB": "DEF", "LB": "DEF", "RB": "DEF", "LWB": "DEF", "RWB": "DEF", "SW": "DEF",
+               "DM": "MID", "CDM": "MID", "CM": "MID", "AM": "MID", "CAM": "MID", "LM": "MID", "RM": "MID",
+               "LW": "FWD", "RW": "FWD", "ST": "FWD", "CF": "FWD", "SS": "FWD"}
 _TIER_NAMES = {"championship": 2, "laliga_2": 2, "serie_b": 2, "bundesliga_2": 2, "ligue_2": 2}
 
 
@@ -219,7 +223,10 @@ def apply_profiles(players: list, d: Path) -> dict:
 def _merge(tid: str, g: dict | None, r: dict | None, club_slug: str) -> LegacyPlayer:
     name = (g or r)["name"]
     pos_detail = (r or {}).get("position", "") or ""
-    pos = (g or {}).get("position") or _POS_GROUP.get(pos_detail.lower(), "MID")
+    # the legacy engine's file stores a DETAILED code (CB, DM, ST ...): the world knows only the four groups (2026-12-04: 19,747 real
+    # players had no position because 'CB' etc. reached the loader unmapped); the detailed role stays in person_extra
+    code = (g or {}).get("position") or ""
+    pos = _CODE_GROUP.get(code.upper()) or _POS_GROUP.get(pos_detail.lower(), "MID")
     nat = (r or {}).get("nationality")
     nats = [x for x in nat] if isinstance(nat, list) else ([nat] if nat else [])
     if not nats and g and g.get("nationality"):
@@ -235,7 +242,7 @@ def _merge(tid: str, g: dict | None, r: dict | None, club_slug: str) -> LegacyPl
     ce, ce_src = 0, ""
     if r and str(r.get("contract") or "")[:4].isdigit():
         ce, ce_src = int(str(r["contract"])[:4]), "raw"
-    return LegacyPlayer(tid, name, pos, pos_detail, club_slug, nats, birth, int((g or r).get("age") or 0),
+    return LegacyPlayer(tid, name, pos, pos_detail or code, club_slug, nats, birth, int((g or r).get("age") or 0),
                         int((r or {}).get("height") or 0), (r or {}).get("foot") or "", mv, ce, raw=r is not None,
                         mv_source="raw:2026-05" if mv else "", mv_computed=float((g or {}).get("market_value") or 0), contract_source=ce_src)
 

@@ -247,8 +247,11 @@ def expire_squads(w) -> None:
     w.version += 1
 
 
-def callup(w, teams: list, until: int, reset: bool = True) -> list:
-    """Select squads for ``teams`` (strongest first). Returns the teams that got a valid squad. A player is in at most one squad."""
+def callup(w, teams: list, until: int, reset: bool = True, force: bool = False) -> list:
+    """Select squads for ``teams`` (strongest first). Returns the teams that got a valid squad. A player is in at most one squad.
+    ``force``: the teams have a match scheduled (emergency call-up from the match day), so a team whose pool fell below the minimum
+    after it entered a competition (flag ``active`` recomputed to 0) is still completed with labelled synthetic players (D-039)
+    instead of leaving the match without a side (2026-12-04: Turkmenistan, real world, third season)."""
     nt, pt, sq = w.tables["nteams"], w.tables["persons"], w.tables["nt_squad"]
     expire_squads(w)
     rng = w.rng.get("nations")
@@ -281,7 +284,7 @@ def callup(w, teams: list, until: int, reset: bool = True) -> list:
         idx = idx[~taken[rows[idx]]] if len(idx) else idx
         if len(idx) < SQUAD_SIZE:
             idx = _repair_pool(w, t, a, idx, rows, assoc, by_assoc, taken, team_of, out_t, out_p, tied, ab)
-        if len(idx) < MIN_POOL and not nt.cols["active"][nt.row(t)]:
+        if len(idx) < MIN_POOL and not nt.cols["active"][nt.row(t)] and not force:
             continue                                   # inactive team (no competitions): never padded
         if len(idx) < MIN_POOL:
             # real coverage is not enough: labelled synthetic players of this association complete the pool (D-039)
@@ -744,7 +747,7 @@ def sys_nations(w) -> None:
         for md in mds:
             playing |= set(rt.busy.get(md, ()))
         competitive = [t for t in playing if nt.has(t)]
-        callup(w, competitive, today + 7, reset=False)            # teams with competitive matches choose first
+        callup(w, competitive, today + 7, reset=False, force=True)  # teams with competitive matches choose first (and are always completed)
         rest = [int(t) for t, a in zip(nt.ids(), nt.col("active")) if a and int(t) not in set(competitive)]
         got = callup(w, rest, today + 7, reset=False)               # then the others; friendlies only for teams with a squad
         schedule_friendlies(w, rt, mds, window_starts(year).index(today) + 1, set(got))

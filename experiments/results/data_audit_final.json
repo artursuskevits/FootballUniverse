@@ -1,0 +1,3291 @@
+{
+ "label": "final",
+ "build_s": 25.5,
+ "integrity": [
+  "duplicate person (name+birth+nation+role): 3"
+ ],
+ "duplicate_groups": [
+  [
+   {
+    "refs": [
+     [
+      "transfermarkt",
+      "914935"
+     ]
+    ],
+    "birth_unknown": true,
+    "birth_estimated": false
+   },
+   {
+    "refs": [
+     [
+      "transfermarkt",
+      "1075535"
+     ]
+    ],
+    "birth_unknown": true,
+    "birth_estimated": false
+   }
+  ],
+  [
+   {
+    "refs": [
+     [
+      "transfermarkt",
+      "1031626"
+     ]
+    ],
+    "birth_unknown": true,
+    "birth_estimated": false
+   },
+   {
+    "refs": [
+     [
+      "transfermarkt",
+      "537051"
+     ]
+    ],
+    "birth_unknown": true,
+    "birth_estimated": false
+   }
+  ],
+  [
+   {
+    "refs": [
+     [
+      "transfermarkt",
+      "334806"
+     ]
+    ],
+    "birth_unknown": true,
+    "birth_estimated": false
+   },
+   {
+    "refs": [
+     [
+      "transfermarkt",
+      "393206"
+     ]
+    ],
+    "birth_unknown": true,
+    "birth_estimated": false
+   }
+  ]
+ ],
+ "real_players_total": 196033,
+ "real_players_accounting": {
+  "in an alive club": 196033
+ },
+ "real_players_by_status": {
+  "0": 196033
+ },
+ "pyramids": {
+  "ESP": {
+   "association": "Spain",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 2,
+    "4": 5
+   },
+   "clubs": 189,
+   "players_real": 5283,
+   "players_synthetic": 40,
+   "known_not_simulated": 4
+  },
+  "FRA": {
+   "association": "France",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 5,
+   "lowest_tier": 5,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 3,
+    "5": 7
+   },
+   "clubs": 252,
+   "players_real": 6986,
+   "players_synthetic": 240,
+   "known_not_simulated": 10
+  },
+  "ENG": {
+   "association": "England",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 6,
+   "lowest_tier": 6,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 2
+   },
+   "clubs": 209,
+   "players_real": 5916,
+   "players_synthetic": 400,
+   "known_not_simulated": 0
+  },
+  "POR": {
+   "association": "Portugal",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 4
+   },
+   "clubs": 136,
+   "players_real": 4028,
+   "players_synthetic": 40,
+   "known_not_simulated": 6
+  },
+  "BEL": {
+   "association": "Belgium",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 5,
+   "lowest_tier": 5,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 2,
+    "4": 2,
+    "5": 1
+   },
+   "clubs": 119,
+   "players_real": 3234,
+   "players_synthetic": 200,
+   "known_not_simulated": 3
+  },
+  "NED": {
+   "association": "Netherlands",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 42,
+   "players_real": 777,
+   "players_synthetic": 320,
+   "known_not_simulated": 0
+  },
+  "GER": {
+   "association": "Germany",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 6,
+   "lowest_tier": 6,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 5,
+    "5": 13,
+    "6": 22
+   },
+   "clubs": 837,
+   "players_real": 26687,
+   "players_synthetic": 27,
+   "known_not_simulated": 15
+  },
+  "SUI": {
+   "association": "Switzerland",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 5,
+   "lowest_tier": 5,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 3,
+    "5": 4
+   },
+   "clubs": 151,
+   "players_real": 4769,
+   "players_synthetic": 60,
+   "known_not_simulated": 3
+  },
+  "ITA": {
+   "association": "Italy",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 3,
+    "4": 9
+   },
+   "clubs": 270,
+   "players_real": 8817,
+   "players_synthetic": 20,
+   "known_not_simulated": 11
+  },
+  "CRO": {
+   "association": "Croatia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 25,
+   "players_real": 799,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "NOR": {
+   "association": "Norway",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 2,
+    "4": 6
+   },
+   "clubs": 145,
+   "players_real": 4171,
+   "players_synthetic": 40,
+   "known_not_simulated": 3
+  },
+  "DEN": {
+   "association": "Denmark",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1
+   },
+   "clubs": 52,
+   "players_real": 1516,
+   "players_synthetic": 80,
+   "known_not_simulated": 5
+  },
+  "AUT": {
+   "association": "Austria",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 4,
+    "4": 5
+   },
+   "clubs": 187,
+   "players_real": 5486,
+   "players_synthetic": 80,
+   "known_not_simulated": 3
+  },
+  "TUR": {
+   "association": "Türkiye",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 2,
+    "4": 3
+   },
+   "clubs": 129,
+   "players_real": 4617,
+   "players_synthetic": 0,
+   "known_not_simulated": 6
+  },
+  "SWE": {
+   "association": "Sweden",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 2
+   },
+   "clubs": 78,
+   "players_real": 1562,
+   "players_synthetic": 280,
+   "known_not_simulated": 4
+  },
+  "RUS": {
+   "association": "Russia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1
+   },
+   "clubs": 113,
+   "players_real": 3099,
+   "players_synthetic": 14,
+   "known_not_simulated": 4
+  },
+  "UKR": {
+   "association": "Ukraine",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 74,
+   "players_real": 2090,
+   "players_synthetic": 8,
+   "known_not_simulated": 0
+  },
+  "HUN": {
+   "association": "Hungary",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 29,
+   "players_real": 886,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "POL": {
+   "association": "Poland",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 4
+   },
+   "clubs": 135,
+   "players_real": 3866,
+   "players_synthetic": 160,
+   "known_not_simulated": 20
+  },
+  "GRE": {
+   "association": "Greece",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 55,
+   "players_real": 1658,
+   "players_synthetic": 80,
+   "known_not_simulated": 2
+  },
+  "WAL": {
+   "association": "Wales",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 2
+   },
+   "clubs": 49,
+   "players_real": 1517,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "SCO": {
+   "association": "Scotland",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 5,
+   "lowest_tier": 5,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1
+   },
+   "clubs": 61,
+   "players_real": 1876,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "SRB": {
+   "association": "Serbia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 52,
+   "players_real": 1562,
+   "players_synthetic": 40,
+   "known_not_simulated": 5
+  },
+  "SVK": {
+   "association": "Slovakia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 42,
+   "players_real": 1258,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "SVN": {
+   "association": "Slovenia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 42,
+   "players_real": 1221,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "CZE": {
+   "association": "Czechia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 2
+   },
+   "clubs": 105,
+   "players_real": 2995,
+   "players_synthetic": 80,
+   "known_not_simulated": 4
+  },
+  "IRL": {
+   "association": "Republic of Ireland",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 41,
+   "players_real": 1010,
+   "players_synthetic": 120,
+   "known_not_simulated": 1
+  },
+  "BIH": {
+   "association": "Bosnia and Herzegovina",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 2
+   },
+   "clubs": 64,
+   "players_real": 1184,
+   "players_synthetic": 460,
+   "known_not_simulated": 2
+  },
+  "ROU": {
+   "association": "Romania",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 38,
+   "players_real": 1233,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "NIR": {
+   "association": "Northern Ireland",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 38,
+   "players_real": 1173,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "ALB": {
+   "association": "Albania",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 22,
+   "players_real": 674,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "ISL": {
+   "association": "Iceland",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 36,
+   "players_real": 880,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "MKD": {
+   "association": "North Macedonia",
+   "confed": "UEFA",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 13,
+   "players_real": 325,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "GEO": {
+   "association": "Georgia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 38,
+   "players_real": 556,
+   "players_synthetic": 320,
+   "known_not_simulated": 0
+  },
+  "FIN": {
+   "association": "Finland",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 5,
+   "lowest_tier": 5,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 2,
+    "5": 1
+   },
+   "clubs": 91,
+   "players_real": 2241,
+   "players_synthetic": 191,
+   "known_not_simulated": 3
+  },
+  "ISR": {
+   "association": "Israel",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 37,
+   "players_real": 972,
+   "players_synthetic": 120,
+   "known_not_simulated": 2
+  },
+  "MNE": {
+   "association": "Montenegro",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 21,
+   "players_real": 612,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "KOS": {
+   "association": "Kosovo",
+   "confed": "UEFA",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 11,
+   "players_real": 303,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "BUL": {
+   "association": "Bulgaria",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 34,
+   "players_real": 972,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "BLR": {
+   "association": "Belarus",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 39,
+   "players_real": 820,
+   "players_synthetic": 100,
+   "known_not_simulated": 1
+  },
+  "LUX": {
+   "association": "Luxembourg",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 32,
+   "players_real": 944,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "ARM": {
+   "association": "Armenia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 28,
+   "players_real": 830,
+   "players_synthetic": 40,
+   "known_not_simulated": 0
+  },
+  "EST": {
+   "association": "Estonia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 30,
+   "players_real": 731,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "KAZ": {
+   "association": "Kazakhstan",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 30,
+   "players_real": 751,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "FRO": {
+   "association": "Faroe Islands",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 20,
+   "players_real": 603,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "AZE": {
+   "association": "Azerbaijan",
+   "confed": "UEFA",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 12,
+   "players_real": 306,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "CYP": {
+   "association": "Cyprus",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1
+   },
+   "clubs": 58,
+   "players_real": 977,
+   "players_synthetic": 480,
+   "known_not_simulated": 0
+  },
+  "LVA": {
+   "association": "Latvia",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 24,
+   "players_real": 674,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "LTU": {
+   "association": "Lithuania",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 37,
+   "players_real": 671,
+   "players_synthetic": 180,
+   "known_not_simulated": 0
+  },
+  "MDA": {
+   "association": "Moldova",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 27,
+   "players_real": 739,
+   "players_synthetic": 22,
+   "known_not_simulated": 2
+  },
+  "MLT": {
+   "association": "Malta",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 42,
+   "players_real": 1399,
+   "players_synthetic": 0,
+   "known_not_simulated": 4
+  },
+  "AND": {
+   "association": "Andorra",
+   "confed": "UEFA",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 20,
+   "players_real": 533,
+   "players_synthetic": 48,
+   "known_not_simulated": 1
+  },
+  "GIB": {
+   "association": "Gibraltar",
+   "confed": "UEFA",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 12,
+   "players_real": 316,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "LIE": {
+   "association": "Liechtenstein",
+   "confed": "UEFA",
+   "status": "no national league (confirmed)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 7,
+   "players_real": 0,
+   "players_synthetic": 140,
+   "known_not_simulated": 0
+  },
+  "SMR": {
+   "association": "San Marino",
+   "confed": "UEFA",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 16,
+   "players_real": 385,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "ARG": {
+   "association": "Argentina",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 3
+   },
+   "clubs": 151,
+   "players_real": 3609,
+   "players_synthetic": 520,
+   "known_not_simulated": 4
+  },
+  "BRA": {
+   "association": "Brazil",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 248,
+   "players_real": 6211,
+   "players_synthetic": 700,
+   "known_not_simulated": 16
+  },
+  "COL": {
+   "association": "Colombia",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 42,
+   "players_real": 1068,
+   "players_synthetic": 120,
+   "known_not_simulated": 3
+  },
+  "URU": {
+   "association": "Uruguay",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 2,
+    "2": 1
+   },
+   "clubs": 47,
+   "players_real": 1023,
+   "players_synthetic": 240,
+   "known_not_simulated": 1
+  },
+  "ECU": {
+   "association": "Ecuador",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 41,
+   "players_real": 773,
+   "players_synthetic": 260,
+   "known_not_simulated": 2
+  },
+  "PAR": {
+   "association": "Paraguay",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 33,
+   "players_real": 871,
+   "players_synthetic": 100,
+   "known_not_simulated": 5
+  },
+  "VEN": {
+   "association": "Venezuela",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 31,
+   "players_real": 928,
+   "players_synthetic": 20,
+   "known_not_simulated": 0
+  },
+  "CHI": {
+   "association": "Chile",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 46,
+   "players_real": 1261,
+   "players_synthetic": 0,
+   "known_not_simulated": 6
+  },
+  "PER": {
+   "association": "Peru",
+   "confed": "CONMEBOL",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 96,
+   "players_real": 1867,
+   "players_synthetic": 480,
+   "known_not_simulated": 1
+  },
+  "BOL": {
+   "association": "Bolivia",
+   "confed": "CONMEBOL",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 28,
+   "players_real": 540,
+   "players_synthetic": 200,
+   "known_not_simulated": 0
+  },
+  "MEX": {
+   "association": "Mexico",
+   "confed": "CONCACAF",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 45,
+   "players_real": 1149,
+   "players_synthetic": 240,
+   "known_not_simulated": 5
+  },
+  "USA": {
+   "association": "USA",
+   "confed": "CONCACAF",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 2
+   },
+   "clubs": 102,
+   "players_real": 2128,
+   "players_synthetic": 84,
+   "known_not_simulated": 0
+  },
+  "CAN": {
+   "association": "Canada",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 10,
+   "players_real": 255,
+   "players_synthetic": 0,
+   "known_not_simulated": 7
+  },
+  "PAN": {
+   "association": "Panama",
+   "confed": "CONCACAF",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 35,
+   "players_real": 431,
+   "players_synthetic": 460,
+   "known_not_simulated": 0
+  },
+  "CRC": {
+   "association": "Costa Rica",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 16,
+   "players_real": 429,
+   "players_synthetic": 80,
+   "known_not_simulated": 1
+  },
+  "JAM": {
+   "association": "Jamaica",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 15,
+   "players_real": 615,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "HON": {
+   "association": "Honduras",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 23,
+   "players_real": 473,
+   "players_synthetic": 200,
+   "known_not_simulated": 1
+  },
+  "CUW": {
+   "association": "Curaçao",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 12,
+   "players_real": 0,
+   "players_synthetic": 240,
+   "known_not_simulated": 0
+  },
+  "HAI": {
+   "association": "Haiti",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "GUA": {
+   "association": "Guatemala",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 13,
+   "players_real": 440,
+   "players_synthetic": 20,
+   "known_not_simulated": 3
+  },
+  "SLV": {
+   "association": "El Salvador",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 13,
+   "players_real": 471,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "TRI": {
+   "association": "Trinidad and Tobago",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "SUR": {
+   "association": "Suriname",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "NCA": {
+   "association": "Nicaragua",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 10,
+   "players_real": 388,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "DOM": {
+   "association": "Dominican Republic",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 8,
+   "players_real": 258,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "GUY": {
+   "association": "Guyana",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "SKN": {
+   "association": "St. Kitts and Nevis",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "PUR": {
+   "association": "Puerto Rico",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 10,
+   "players_real": 407,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "CUB": {
+   "association": "Cuba",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "LCA": {
+   "association": "St. Lucia",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "ATG": {
+   "association": "Antigua and Barbuda",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "VIN": {
+   "association": "St. Vincent / Grenadines",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "GRN": {
+   "association": "Grenada",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "BER": {
+   "association": "Bermuda",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "BRB": {
+   "association": "Barbados",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "MSR": {
+   "association": "Montserrat",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "BLZ": {
+   "association": "Belize",
+   "confed": "CONCACAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 7,
+   "players_real": 179,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "ARU": {
+   "association": "Aruba",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "DMA": {
+   "association": "Dominica",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "CAY": {
+   "association": "Cayman Islands",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "TCA": {
+   "association": "Turks and Caicos Islands",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "VIR": {
+   "association": "US Virgin Islands",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "BAH": {
+   "association": "Bahamas",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "VGB": {
+   "association": "British Virgin Islands",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "AIA": {
+   "association": "Anguilla",
+   "confed": "CONCACAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "MAR": {
+   "association": "Morocco",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 31,
+   "players_real": 589,
+   "players_synthetic": 280,
+   "known_not_simulated": 2
+  },
+  "SEN": {
+   "association": "Senegal",
+   "confed": "CAF",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 35,
+   "players_real": 642,
+   "players_synthetic": 340,
+   "known_not_simulated": 1
+  },
+  "EGY": {
+   "association": "Egypt",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 29,
+   "players_real": 815,
+   "players_synthetic": 160,
+   "known_not_simulated": 3
+  },
+  "CIV": {
+   "association": "Côte d'Ivoire",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 23,
+   "players_real": 89,
+   "players_synthetic": 380,
+   "known_not_simulated": 1
+  },
+  "NGA": {
+   "association": "Nigeria",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 57,
+   "players_real": 823,
+   "players_synthetic": 720,
+   "known_not_simulated": 1
+  },
+  "ALG": {
+   "association": "Algeria",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 19,
+   "players_real": 548,
+   "players_synthetic": 40,
+   "known_not_simulated": 4
+  },
+  "COD": {
+   "association": "Congo DR",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "CMR": {
+   "association": "Cameroon",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "MLI": {
+   "association": "Mali",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "RSA": {
+   "association": "South Africa",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 21,
+   "players_real": 665,
+   "players_synthetic": 80,
+   "known_not_simulated": 2
+  },
+  "BFA": {
+   "association": "Burkina Faso",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "TUN": {
+   "association": "Tunisia",
+   "confed": "CAF",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 42,
+   "players_real": 1133,
+   "players_synthetic": 160,
+   "known_not_simulated": 0
+  },
+  "GHA": {
+   "association": "Ghana",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 24,
+   "players_real": 682,
+   "players_synthetic": 120,
+   "known_not_simulated": 3
+  },
+  "CPV": {
+   "association": "Cabo Verde",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "GUI": {
+   "association": "Guinea",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "ANG": {
+   "association": "Angola",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 18,
+   "players_real": 0,
+   "players_synthetic": 360,
+   "known_not_simulated": 1
+  },
+  "BEN": {
+   "association": "Benin",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "GAB": {
+   "association": "Gabon",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "UGA": {
+   "association": "Uganda",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 22,
+   "players_real": 516,
+   "players_synthetic": 120,
+   "known_not_simulated": 0
+  },
+  "ZAM": {
+   "association": "Zambia",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 18,
+   "players_real": 0,
+   "players_synthetic": 360,
+   "known_not_simulated": 0
+  },
+  "MOZ": {
+   "association": "Mozambique",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "COM": {
+   "association": "Comoros",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 30,
+   "players_real": 922,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "LBY": {
+   "association": "Libya",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 36,
+   "players_real": 1152,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "GAM": {
+   "association": "The Gambia",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "EQG": {
+   "association": "Equatorial Guinea",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "MAD": {
+   "association": "Madagascar",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "TAN": {
+   "association": "Tanzania",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 16,
+   "players_real": 0,
+   "players_synthetic": 320,
+   "known_not_simulated": 2
+  },
+  "TOG": {
+   "association": "Togo",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "NIG": {
+   "association": "Niger",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "KEN": {
+   "association": "Kenya",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 18,
+   "players_real": 0,
+   "players_synthetic": 360,
+   "known_not_simulated": 3
+  },
+  "MTN": {
+   "association": "Mauritania",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "GNB": {
+   "association": "Guinea-Bissau",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "SDN": {
+   "association": "Sudan",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "RWA": {
+   "association": "Rwanda",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 19,
+   "players_real": 98,
+   "players_synthetic": 300,
+   "known_not_simulated": 1
+  },
+  "ZIM": {
+   "association": "Zimbabwe",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 18,
+   "players_real": 0,
+   "players_synthetic": 360,
+   "known_not_simulated": 0
+  },
+  "NAM": {
+   "association": "Namibia",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 2
+  },
+  "MWI": {
+   "association": "Malawi",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 16,
+   "players_real": 0,
+   "players_synthetic": 320,
+   "known_not_simulated": 1
+  },
+  "SLE": {
+   "association": "Sierra Leone",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "CGO": {
+   "association": "Congo",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "BDI": {
+   "association": "Burundi",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "BOT": {
+   "association": "Botswana",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "LBR": {
+   "association": "Liberia",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "ETH": {
+   "association": "Ethiopia",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 20,
+   "players_real": 672,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "LES": {
+   "association": "Lesotho",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "CTA": {
+   "association": "Central African Republic",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "SWZ": {
+   "association": "Eswatini",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "SSD": {
+   "association": "South Sudan",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "MRI": {
+   "association": "Mauritius",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "CHA": {
+   "association": "Chad",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "ERI": {
+   "association": "Eritrea",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "STP": {
+   "association": "São Tomé and Príncipe",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "DJI": {
+   "association": "Djibouti",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "SOM": {
+   "association": "Somalia",
+   "confed": "CAF",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 18,
+   "players_real": 19,
+   "players_synthetic": 340,
+   "known_not_simulated": 0
+  },
+  "SEY": {
+   "association": "Seychelles",
+   "confed": "CAF",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "JPN": {
+   "association": "Japan",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 6,
+   "lowest_tier": 6,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 9,
+    "6": 6
+   },
+   "clubs": 210,
+   "players_real": 6385,
+   "players_synthetic": 60,
+   "known_not_simulated": 6
+  },
+  "IRN": {
+   "association": "IR Iran",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 62,
+   "players_real": 2223,
+   "players_synthetic": 0,
+   "known_not_simulated": 4
+  },
+  "AUS": {
+   "association": "Australia",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 2
+   },
+   "clubs": 41,
+   "players_real": 1338,
+   "players_synthetic": 20,
+   "known_not_simulated": 16
+  },
+  "KOR": {
+   "association": "Korea Republic",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1
+   },
+   "clubs": 60,
+   "players_real": 1608,
+   "players_synthetic": 280,
+   "known_not_simulated": 1
+  },
+  "KSA": {
+   "association": "Saudi Arabia",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 59,
+   "players_real": 1209,
+   "players_synthetic": 400,
+   "known_not_simulated": 0
+  },
+  "UZB": {
+   "association": "Uzbekistan",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 30,
+   "players_real": 830,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "QAT": {
+   "association": "Qatar",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 22,
+   "players_real": 782,
+   "players_synthetic": 40,
+   "known_not_simulated": 1
+  },
+  "IRQ": {
+   "association": "Iraq",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 21,
+   "players_real": 703,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "UAE": {
+   "association": "United Arab Emirates",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 38,
+   "players_real": 918,
+   "players_synthetic": 180,
+   "known_not_simulated": 1
+  },
+  "JOR": {
+   "association": "Jordan",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 24,
+   "players_real": 336,
+   "players_synthetic": 280,
+   "known_not_simulated": 0
+  },
+  "OMA": {
+   "association": "Oman",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 15,
+   "players_real": 539,
+   "players_synthetic": 9,
+   "known_not_simulated": 1
+  },
+  "SYR": {
+   "association": "Syria",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "THA": {
+   "association": "Thailand",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 37,
+   "players_real": 1224,
+   "players_synthetic": 0,
+   "known_not_simulated": 3
+  },
+  "PLE": {
+   "association": "Palestine",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "CHN": {
+   "association": "China PR",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 2,
+    "2": 3,
+    "3": 2
+   },
+   "clubs": 99,
+   "players_real": 2469,
+   "players_synthetic": 360,
+   "known_not_simulated": 7
+  },
+  "BHR": {
+   "association": "Bahrain",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 12,
+   "players_real": 25,
+   "players_synthetic": 220,
+   "known_not_simulated": 0
+  },
+  "VIE": {
+   "association": "Vietnam",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 14,
+   "players_real": 457,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "TJK": {
+   "association": "Tajikistan",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 12,
+   "players_real": 265,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "KGZ": {
+   "association": "Kyrgyz Republic",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 16,
+   "players_real": 405,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "LBN": {
+   "association": "Lebanon",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 19,
+   "players_real": 405,
+   "players_synthetic": 120,
+   "known_not_simulated": 1
+  },
+  "IDN": {
+   "association": "Indonesia",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 3,
+   "lowest_tier": 3,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "clubs": 60,
+   "players_real": 1941,
+   "players_synthetic": 0,
+   "known_not_simulated": 9
+  },
+  "PRK": {
+   "association": "DPR Korea",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "MAS": {
+   "association": "Malaysia",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 37,
+   "players_real": 924,
+   "players_synthetic": 160,
+   "known_not_simulated": 2
+  },
+  "KUW": {
+   "association": "Kuwait",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 15,
+   "players_real": 40,
+   "players_synthetic": 260,
+   "known_not_simulated": 0
+  },
+  "PHI": {
+   "association": "Philippines",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 35,
+   "players_real": 394,
+   "players_synthetic": 460,
+   "known_not_simulated": 1
+  },
+  "IND": {
+   "association": "India",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 4,
+   "lowest_tier": 4,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1
+   },
+   "clubs": 57,
+   "players_real": 1593,
+   "players_synthetic": 127,
+   "known_not_simulated": 2
+  },
+  "TKM": {
+   "association": "Turkmenistan",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "YEM": {
+   "association": "Yemen",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "SGP": {
+   "association": "Singapore",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 16,
+   "players_real": 381,
+   "players_synthetic": 34,
+   "known_not_simulated": 1
+  },
+  "HKG": {
+   "association": "Hong Kong",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "MYA": {
+   "association": "Myanmar",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 20,
+   "players_real": 389,
+   "players_synthetic": 160,
+   "known_not_simulated": 0
+  },
+  "AFG": {
+   "association": "Afghanistan",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "MDV": {
+   "association": "Maldives",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 16,
+   "players_real": 294,
+   "players_synthetic": 140,
+   "known_not_simulated": 0
+  },
+  "CAM": {
+   "association": "Cambodia",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 23,
+   "players_real": 343,
+   "players_synthetic": 220,
+   "known_not_simulated": 0
+  },
+  "TPE": {
+   "association": "Chinese Taipei",
+   "confed": "AFC",
+   "status": "several tiers",
+   "depth": 2,
+   "lowest_tier": 2,
+   "divisions_per_tier": {
+    "1": 1,
+    "2": 1
+   },
+   "clubs": 19,
+   "players_real": 377,
+   "players_synthetic": 89,
+   "known_not_simulated": 0
+  },
+  "NEP": {
+   "association": "Nepal",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 12,
+   "players_real": 0,
+   "players_synthetic": 240,
+   "known_not_simulated": 0
+  },
+  "BAN": {
+   "association": "Bangladesh",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 20,
+   "players_real": 417,
+   "players_synthetic": 160,
+   "known_not_simulated": 1
+  },
+  "SRI": {
+   "association": "Sri Lanka",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 22,
+   "players_real": 0,
+   "players_synthetic": 440,
+   "known_not_simulated": 0
+  },
+  "LAO": {
+   "association": "Laos",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 12,
+   "players_real": 348,
+   "players_synthetic": 27,
+   "known_not_simulated": 1
+  },
+  "MNG": {
+   "association": "Mongolia",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 16,
+   "players_real": 40,
+   "players_synthetic": 280,
+   "known_not_simulated": 0
+  },
+  "BHU": {
+   "association": "Bhutan",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 10,
+   "players_real": 296,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "MAC": {
+   "association": "Macau, China",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "BRU": {
+   "association": "Brunei",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 13,
+   "players_real": 389,
+   "players_synthetic": 20,
+   "known_not_simulated": 0
+  },
+  "PAK": {
+   "association": "Pakistan",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "TLS": {
+   "association": "Timor-Leste",
+   "confed": "AFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 10,
+   "players_real": 244,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "GUM": {
+   "association": "Guam",
+   "confed": "AFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "NZL": {
+   "association": "New Zealand",
+   "confed": "OFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 2
+   },
+   "clubs": 20,
+   "players_real": 518,
+   "players_synthetic": 0,
+   "known_not_simulated": 7
+  },
+  "SOL": {
+   "association": "Solomon Islands",
+   "confed": "OFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "FIJ": {
+   "association": "Fiji",
+   "confed": "OFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 19,
+   "players_real": 355,
+   "players_synthetic": 180,
+   "known_not_simulated": 0
+  },
+  "NCL": {
+   "association": "New Caledonia",
+   "confed": "OFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "TAH": {
+   "association": "Tahiti",
+   "confed": "OFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "VAN": {
+   "association": "Vanuatu",
+   "confed": "OFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "PNG": {
+   "association": "Papua New Guinea",
+   "confed": "OFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 1
+  },
+  "COK": {
+   "association": "Cook Islands",
+   "confed": "OFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "SAM": {
+   "association": "Samoa",
+   "confed": "OFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "ASA": {
+   "association": "American Samoa",
+   "confed": "OFC",
+   "status": "no league in local data (gap)",
+   "depth": 0,
+   "lowest_tier": null,
+   "divisions_per_tier": {},
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "known_not_simulated": 0
+  },
+  "TGA": {
+   "association": "Tonga",
+   "confed": "OFC",
+   "status": "top division only",
+   "depth": 1,
+   "lowest_tier": 1,
+   "divisions_per_tier": {
+    "1": 1
+   },
+   "clubs": 8,
+   "players_real": 0,
+   "players_synthetic": 160,
+   "known_not_simulated": 0
+  }
+ },
+ "depth_histogram": {
+  "0": 73,
+  "1": 61,
+  "2": 41,
+  "3": 16,
+  "4": 12,
+  "5": 5,
+  "6": 3
+ },
+ "age": {
+  "n": 196033,
+  "min": 11.6,
+  "p01": 16.9,
+  "median": 24.4,
+  "p99": 38.4,
+  "max": 73.5,
+  "histogram": {
+   "10-14": 31,
+   "15-19": 31768,
+   "20-24": 88604,
+   "25-29": 44619,
+   "30-34": 23231,
+   "35-39": 6844,
+   "40-44": 804,
+   "45-49": 103,
+   "50-54": 20
+  },
+  "under_15": 31,
+  "over_45": 132
+ },
+ "birth_date_quality": {
+  "dateOfBirth (real)": 170513,
+  "estimated from age or unknown (origin 2)": 25520
+ },
+ "positions": {
+  "GK": 22339,
+  "DEF": 61549,
+  "MID": 64471,
+  "FWD": 47674
+ },
+ "nationality": {
+  "unknown": 0,
+  "distinct": 205,
+  "top20": [
+   [
+    "GER",
+    22546
+   ],
+   [
+    "BRA",
+    8449
+   ],
+   [
+    "ITA",
+    8081
+   ],
+   [
+    "FRA",
+    7167
+   ],
+   [
+    "JPN",
+    6856
+   ],
+   [
+    "ESP",
+    5315
+   ],
+   [
+    "ARG",
+    4903
+   ],
+   [
+    "TUR",
+    4858
+   ],
+   [
+    "ENG",
+    4826
+   ],
+   [
+    "AUT",
+    4357
+   ],
+   [
+    "NOR",
+    3995
+   ],
+   [
+    "POL",
+    3620
+   ],
+   [
+    "POR",
+    3368
+   ],
+   [
+    "RUS",
+    3131
+   ],
+   [
+    "SUI",
+    3049
+   ],
+   [
+    "BEL",
+    2778
+   ],
+   [
+    "UKR",
+    2751
+   ],
+   [
+    "CZE",
+    2596
+   ],
+   [
+    "IRN",
+    2296
+   ],
+   [
+    "NGA",
+    2159
+   ]
+  ]
+ },
+ "foreign_share_top": [
+  [
+   "SMR",
+   0.74
+  ],
+  [
+   "GIB",
+   0.639
+  ],
+  [
+   "LUX",
+   0.596
+  ],
+  [
+   "QAT",
+   0.572
+  ],
+  [
+   "AND",
+   0.555
+  ],
+  [
+   "AZE",
+   0.526
+  ],
+  [
+   "UAE",
+   0.51
+  ],
+  [
+   "USA",
+   0.492
+  ],
+  [
+   "CAN",
+   0.439
+  ],
+  [
+   "CYP",
+   0.436
+  ],
+  [
+   "ALB",
+   0.411
+  ],
+  [
+   "SUI",
+   0.399
+  ],
+  [
+   "KOS",
+   0.396
+  ],
+  [
+   "PHI",
+   0.396
+  ],
+  [
+   "POR",
+   0.386
+  ]
+ ],
+ "foreign_share_bottom": [
+  [
+   "GHA",
+   0.018
+  ],
+  [
+   "IRN",
+   0.02
+  ],
+  [
+   "NGA",
+   0.022
+  ],
+  [
+   "SEN",
+   0.036
+  ],
+  [
+   "UGA",
+   0.043
+  ],
+  [
+   "BRA",
+   0.044
+  ],
+  [
+   "JPN",
+   0.047
+  ],
+  [
+   "COM",
+   0.055
+  ],
+  [
+   "ARG",
+   0.057
+  ],
+  [
+   "COL",
+   0.076
+  ]
+ ],
+ "squad_size": {
+  "clubs": 7359,
+  "min": 11,
+  "median": 29.0,
+  "max": 45,
+  "under_16": 68,
+  "over_45": 0,
+  "empty": 0
+ },
+ "clubs_without_goalkeeper": 17,
+ "real_players_per_tier": {
+  "no division": 32915,
+  "tier 1": 47336,
+  "tier 2": 30322,
+  "tier 3": 24226,
+  "tier 4": 29212,
+  "tier 5": 17249,
+  "tier 6": 14773
+ },
+ "anomalies": [
+  "31 real players younger than 15",
+  "132 real players older than 45",
+  "68 alive clubs with fewer than 16 players",
+  "17 clubs with players but no goalkeeper"
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "mode": "hybrid",
+ "scale": "medium",
+ "rss_mb_start": 38,
+ "create_s": 22.674,
+ "rss_mb_after_create": 866,
+ "persons": 429914,
+ "clubs": 15353,
+ "comps": 1025,
+ "real_persons": 196017,
+ "simulate": {
+  "week": {
+   "days": 7,
+   "seconds": 0.396,
+   "matches": 0,
+   "seconds_per_1000_matches": 396.0,
+   "rss_mb": 871
+  },
+  "month": {
+   "days": 23,
+   "seconds": 0.09,
+   "matches": 374,
+   "seconds_per_1000_matches": 0.241,
+   "rss_mb": 871
+  },
+  "season": {
+   "days": 335,
+   "seconds": 57.406,
+   "matches": 187933,
+   "seconds_per_1000_matches": 0.305,
+   "rss_mb": 948
+  }
+ },
+ "invariants_after_season": [],
+ "save_s": 0.57,
+ "save_mb": 61.4,
+ "load_s": 0.344,
+ "rss_mb_after_load": 1013,
+ "load_roundtrip_same_counts": true,
+ "views_build_s": 0.0,
+ "player_queries": {
+  "name 'silva'": {
+   "seconds": 0.36,
+   "total": 464,
+   "rows": 50
+  },
+  "name 'muller' (accent-insensitive)": {
+   "seconds": 0.042,
+   "total": 7,
+   "rows": 7
+  },
+  "nation BRA": {
+   "seconds": 0.003,
+   "total": 9149,
+   "rows": 50
+  },
+  "position GK, age 18-21": {
+   "seconds": 0.011,
+   "total": 7997,
+   "rows": 50
+  },
+  "sort by perceived desc, page 1": {
+   "seconds": 0.065,
+   "total": 414561,
+   "rows": 50
+  },
+  "sort by name, page 200": {
+   "seconds": 0.07,
+   "total": 414561,
+   "rows": 50
+  },
+  "nation ARG + position FWD, sort age": {
+   "seconds": 0.003,
+   "total": 1460,
+   "rows": 50
+  }
+ },
+ "rss_mb_end": 1022
+}

@@ -56,6 +56,9 @@ def check_invariants(w: World) -> list:
             v.append("persons: staff_role set on non-staff")
         if np.any((role == ROLE_FORMER_PLAYER) & (st != RETIRED)):
             v.append("persons: former player must be retired")
+        nopos = int(((role == ROLE_PLAYER) & (pt.col("position") > 3)).sum())
+        if nopos:                                            # 2026-12-04: unmapped legacy codes (CB, ST ...) left real players without one
+            v.append(f"persons: {nopos} players without a playing position")
         if np.any((role == ROLE_STAFF) & (st == ACTIVE) & (club == 0) & (sr == STAFF_MANAGER)):
             v.append("persons: active manager without club")
         mg = (role == ROLE_STAFF) & (st == ACTIVE) & (sr == STAFF_MANAGER) & (club != 0)

@@ -396,7 +396,7 @@ def play_day(w: World) -> None:
                 if lu is None and nteams.n and nteams.has(cid):
                     # a national team without a squad for this match: emergency call-up (repair / labelled synthetic
                     # fill, nations.callup, D-039) instead of the former 0-3 forfeit
-                    nations.callup(w, [cid], w.calendar.today + 7, reset=False)
+                    nations.callup(w, [cid], w.calendar.today + 7, reset=False, force=True)
                     rt.refresh()
                     lu = build_lineup(rt, cid, int(comp[i]), int(season[i]))
                 if lu is None:

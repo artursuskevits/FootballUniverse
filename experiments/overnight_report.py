@@ -75,6 +75,11 @@ def main(tests_line="(see NEXT_SESSION.md)", build_line="(see NEXT_SESSION.md)")
               f"- equivalent to an existing division (no second table): {len(cyc.get('equivalent_divisions') or [])}; "
               f"clubs matched by association + name (review list in the cycle file): {len(cyc.get('name_matches') or [])}; "
               f"persons skipped as same name + birth date as an existing real player: {len(cyc.get('same_name_birth') or [])}", ""]
+    # hand-written sections ("## Notes ..." and "## Closing audit ...") of the previous report are kept across regenerations
+    out = ROOT / "docs" / "OVERNIGHT_DATA_IMPORT_REPORT.md"
+    if out.exists():
+        old = out.read_text(encoding="utf-8").split("\n## ")
+        L += ["## " + sec.rstrip("\n") + "\n" for sec in old[1:] if sec.startswith(("Notes", "Closing audit"))]
     if b and a:
         keys = ["associations_with_real_league", "associations_with_real_players_in_their_clubs", "associations_with_real_players_by_nationality",
                 "competitions_total", "league_divisions", "parallel_divisions_regional_groups", "max_pyramid_depth", "clubs_alive",
@@ -101,7 +106,6 @@ def main(tests_line="(see NEXT_SESSION.md)", build_line="(see NEXT_SESSION.md)")
             L.append(f"| {code} | {y['status']} | {x.get('competitions_simulated', 0)}→{y['competitions_simulated']} | {x.get('pyramid_depth', 0)}→{y['pyramid_depth']} | "
                      f"{x.get('clubs', 0)}→{y['clubs']} | {x.get('players_real', 0):,}→{y['players_real']:,} | {y['squad_completeness']} |")
     L += ["", "Data: Transfermarkt (transfermarkt.com), Wikidata (CC0), Wikipedia (CC BY-SA), OpenFootball (CC0). Raw data stays out of Git.", ""]
-    out = ROOT / "docs" / "OVERNIGHT_DATA_IMPORT_REPORT.md"
     out.write_text("\n".join(L), encoding="utf-8")
     print(out)
 
