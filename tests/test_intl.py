@@ -371,3 +371,29 @@ def test_autumn_seasons_end_by_the_end_of_may_unless_the_regulation_says_otherwi
     s = schedule.season_start_day(2026, 3, 0)                # calendar-year season: no cap
     _, last = schedule.season_window(2026, 3, 0, s)
     assert dt.date.fromordinal(last).year == 2027
+
+
+def test_a_match_booked_after_todays_matches_keeps_the_minimum_rest_also_after_reload():
+    """Stress finding 2026-12-04 (full real world, 2028): a round drawn after the day's matches booked a club for the next day,
+    because the played day was dropped from the conflict map. Played matches of today/yesterday must still block tomorrow."""
+    w = _world(6)
+    sim = Simulation(w)
+    mt = w.tables["matches"]
+    for _ in range(60):
+        sim.run_days(1)
+        played = np.nonzero((mt.col("status") == 1) & (mt.col("day") == w.calendar.today - 1))[0]
+        played = played if len(played) else np.nonzero((mt.col("status") == 1) & (mt.col("day") == w.calendar.today))[0]
+        if len(played):
+            break
+    assert len(played)
+    last = int(mt.cols["day"][played[0]])
+    club = int(mt.cols["home"][played[0]])
+    rt = runtime(w)
+    assert rt.free_day([club], last + 1) >= last + 2
+    tmp = Path(tempfile.mkdtemp(prefix="fu_intl_rest_"))
+    try:
+        save_world(w, tmp / "s")
+        w2, _ = load_world(tmp / "s")
+        assert runtime(w2).free_day([club], last + 1) >= last + 2
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)

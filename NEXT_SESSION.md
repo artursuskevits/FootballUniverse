@@ -7,8 +7,10 @@ Football Universe = simulation FOUNDATION, not a finished game. Historical sessi
 paused. Next stage not started (owner decides). Known engine bottleneck: lineup selection (85 % of season time).**
 **Competition Engine E1+E2 DONE 2026-12-04 (local commits, NOT pushed): international club competitions as data, UEFA
 UCL/UEL/UECL 2024-27 (all PARTIAL), FIFA windows 2026-2030, per-confederation tournament blocks, May-31 season end (D-054..D-058,
-`docs/COMPETITION_ENGINE.md` section E). Waiting for the owner before E3 (other confederations).**
-Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-058), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
+`docs/COMPETITION_ENGINE.md` section E, D-059 stress findings). Full suite 354 green; stress 4/4 on the real full snapshot.
+Waiting for the owner before E3 (other confederations). Measured open limit: 249 international matches moved off regulation dates
+in 3 seasons of the full world (mostly 2028 qualifiers around the world's Euro block).**
+Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-059), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
 
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).

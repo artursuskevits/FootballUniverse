@@ -169,6 +169,9 @@ dates, windows closed, domestic matches outside their own blocks), coefficients,
 and mid-league-phase, draw determinism, Swiss unit tests, called-up players, season-end cap.
 `tests/test_intl_real.py` (real and hybrid worlds, integration). `tests/test_stress.py::test_real_world_international_editions_over_three_seasons_then_reload_mid_edition`.
 Results: see `docs/DEV_JOURNAL.md` (stage E1/E2 entry).
+Known limit (measured on the full pinned snapshot, 3 seasons): 249 international matches had to leave their regulation dates
+(`IntlMatchMoved`), mostly the 2028 qualifiers of clubs whose calendar-year leagues are compressed around the world's Euro 2028
+block; some second-tier rounds (UECL qualifying) then start a week or more late. Logged, never a double booking or a rest violation.
 
 ## Not done
 E3-E5: CONMEBOL, Concacaf (with regional qualifiers), AFC, CAF, OFC, FIFA Club World Cup and Intercontinental Cup as data.

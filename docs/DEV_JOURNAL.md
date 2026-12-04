@@ -136,3 +136,8 @@ the old 24-club "engine limit" is resolved (see Universal Competition Engine abo
   Asian Cup years -> tournament blocks per confederation (D-057); 400-day real diagnostic: January 2027 domestic matches played in
   UEFA, Concacaf, CONMEBOL and OFC; 0 `MinimumRestWaived`, 0 `SeasonStartDelayed`.
 - Tests: `tests/test_intl.py` 22 passed; `tests/test_intl_real.py` 3 passed (real + hybrid); fast suite passed.
+- Full suite: 354 tests, exit 0 (after every fix below). Stress on the REAL full pinned snapshot (7,359 clubs, ~196k real players;
+  first time the mode really used it, D-059): 4/4 passed — real 2 seasons 235 s, hybrid-medium + save/load 260 s, real 3 UEFA editions
+  + reload in the fourth league phase 171 s, synthetic large 52 s. Found and fixed on the way: stress mode silently on the test world;
+  10 rest violations (played day dropped from the conflict map); ScheduleInfeasible for 33-36-club synthetic tables after the May-31
+  cap; 5 rest waivers of the English cup (cup rounds now spread over days). Remaining measured limit: 249 `IntlMatchMoved` in 3 seasons.

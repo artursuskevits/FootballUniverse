@@ -80,3 +80,10 @@ On the first run (2026-12-04), `test_hybrid_medium_season_then_save_load_equals_
 - Synthetic worlds never showed it, because their formats do not have this key order.
 - Fix: meta keeps its insertion order on save. Regression test: `test_phase1a::test_reload_keeps_the_key_order_of_world_meta` (smoke).
 - Saves written before the fix keep their sorted order, so continuing such a save is deterministic, but not identical to a run that never saved.
+
+Stage E1/E2 (2026-12-04), first run on the REAL full snapshot (D-059): `FU_STRESS_WORLD=full` had silently used the test world
+(snapshot looked up in the temporary FU_NET_STATE directory) — fixed in the fixture, which now fails if the snapshot is missing.
+The full world then found 10 rest violations in 2028 (a round drawn after the day's matches booked a club for the next day) and
+ScheduleInfeasible for 33-36-club synthetic tables after the May-31 season-end cap. Regression test:
+`test_intl::test_a_match_booked_after_todays_matches_keeps_the_minimum_rest_also_after_reload` (fails without the fix).
+

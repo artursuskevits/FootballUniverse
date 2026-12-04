@@ -27,7 +27,17 @@ needs_real = pytest.mark.skipif(not realdata.available(), reason="legacy dataset
 @pytest.fixture(autouse=True)
 def _world_size(monkeypatch):
     if os.environ.get("FU_STRESS_WORLD") == "full":
-        monkeypatch.delenv("FU_TM_SNAPSHOT", raising=False)       # tm_world then uses snapshots/latest.json
+        # conftest points FU_NET_STATE at a temporary file, and the snapshot directory is derived from it: resolve the real
+        # snapshots/latest.json with the default state path and pin it by absolute path (before 2026-12-04 this mode silently
+        # fell back to the test world because the snapshot was looked up in the temporary directory)
+        from footballuniverse.db import tm_world
+        with monkeypatch.context() as m:
+            m.delenv("FU_NET_STATE", raising=False)
+            m.delenv("FU_TM_LIVE_DIR", raising=False)
+            latest = tm_world.snapshot_dir() / "latest.json"
+        if not latest.exists():
+            pytest.fail(f"FU_STRESS_WORLD=full but no pinned snapshot at {latest}")
+        monkeypatch.setenv("FU_TM_SNAPSHOT", str(latest))
 
 
 def _played(w) -> int:

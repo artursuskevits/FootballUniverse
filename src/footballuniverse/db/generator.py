@@ -42,7 +42,23 @@ def _names(rng, n: int, parts: tuple) -> list:
     return out
 
 
-MAX_TABLE = 36
+MAX_TABLE = 36                       # upper bound; the real bound is the association's own calendar (max_table)
+
+
+def max_table(fifa_code: str, confed: str, start_year: int) -> int:
+    """Largest single table whose double round robin fits this association's season window in each of the first four seasons
+    (a whole cycle of national-team tournaments): own start month and offset, FIFA windows and the conservative world-less
+    tournament union (nations._blackouts), season-end cap included. Derived from the calendar, not a constant (D-058)."""
+    from .. import nations, schedule
+    from ..calendars import season_start_month, start_offset_days
+    m, off = season_start_month(fifa_code, confed), start_offset_days(fifa_code)
+    best = MAX_TABLE
+    for y in range(start_year, start_year + 4):
+        start = schedule.season_start_day(y, m, off)
+        first, last = schedule.season_window(y, m, off, start)
+        b = nations._blackouts(y) | nations._blackouts(y + 1)
+        best = min(best, schedule.max_double_round_robin(first, last, m, blocked=b.__contains__))
+    return best
 
 
 def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", start_year: int = 2026,
@@ -90,9 +106,10 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     comp_rows, comp_by_assoc = [], {}
     for i in range(n_a):
         # up to 6 tiers of ~16; more tiers only where a table would otherwise exceed MAX_TABLE (the largest double round robin the
-        # season window can schedule: 36 weekend + 36 midweek slots). 2026-12-04: synthetic 'large' made 51-club tables and hybrid
+        # association's season window can schedule, max_table). 2026-12-04: synthetic 'large' made 51-club tables and hybrid
         # 'medium' (the whole synthetic size in the uncovered countries) a 72-club one -> ScheduleInfeasible on the first season
-        tiers = int(max(min(6, max(1, math.ceil(n_clubs[i] / 16))), math.ceil(n_clubs[i] / MAX_TABLE))) if n_clubs[i] else 0
+        cap = max_table(afull[i][1], afull[i][0], start_year) if n_clubs[i] > 16 else MAX_TABLE
+        tiers = int(max(min(6, max(1, math.ceil(n_clubs[i] / 16))), math.ceil(n_clubs[i] / cap))) if n_clubs[i] else 0
         ids = []
         for t in range(1, tiers + 1):
             cid = int(w.ids.allocate(Kind.COMPETITION))

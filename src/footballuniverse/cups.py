@@ -120,13 +120,25 @@ def _append_matches(w, rt, comp: int, season: int, rnd: int, days: list, pairs: 
         h, a = (pairs[:, 0], pairs[:, 1]) if k % 2 == 0 else (pairs[:, 1], pairs[:, 0])
         m0 = mt.n
         pref = max(days[k], prev + 3)
-        day = rt.free_day(all_clubs, pref)          # conflict resolution: postpone to a free day
+        # conflict resolution: one common day with rest for every club within a week; if the clubs' other commitments leave
+        # none (e.g. 128 clubs, some in continental competitions on different weekdays), each tie gets its own nearest day
+        # with rest, as real cup rounds spread over several days. The rest waiver stays the last resort of a single tie.
+        day = rt.free_day(all_clubs, pref, max_shift=7, waive=False)
+        if day is not None:
+            tdays = np.full(n, day, dtype=np.int64)
+        else:
+            tdays = np.zeros(n, dtype=np.int64)
+            for j in range(n):
+                tdays[j] = rt.free_day([int(h[j]), int(a[j])], pref)
+                rt.busy.setdefault(int(tdays[j]), set()).update((int(h[j]), int(a[j])))   # seen by the next ties
+            w.log_event("CupRoundSpread", {"comp_id": int(comp), "season": int(season), "round": int(rnd), "leg": k + 1,
+                                           "days": sorted({int(x) for x in tdays.tolist()})})
         days = list(days)
-        days[k] = day
-        prev = day
-        mt.append(w.ids.allocate_many(Kind.MATCH, n), comp_id=comp, season=season, round=rnd, day=days[k], home=h, away=a,
+        days[k] = int(tdays.max())
+        prev = days[k]
+        mt.append(w.ids.allocate_many(Kind.MATCH, n), comp_id=comp, season=season, round=rnd, day=tdays, home=h, away=a,
                   hg=0, ag=0, status=0, hrow=-1, arow=-1, tie=ties, leg=k + 1, legs=legs, neutral=1 if neutral else 0)
-        rt.add_pending(np.arange(m0, mt.n), np.full(n, days[k]))
+        rt.add_pending(np.arange(m0, mt.n), tdays)
         rt.register_ties(comp, season, rnd, ties, np.arange(m0, mt.n))
         last = max(last, days[k])
     return last

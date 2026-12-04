@@ -104,8 +104,11 @@ class Runtime:
         idx = np.nonzero(st == 0)[0]
         days = m.col("day")[idx].astype(np.int64)
         self.busy = {}
-        for r, d in zip(idx.tolist(), days.tolist()):
-            s = self.busy.setdefault(d, set())
+        # matches already PLAYED today or yesterday still count for the minimum rest of a match booked for tomorrow (a round
+        # drawn after today's matches); pop_day keeps them the same way, so a reloaded world books exactly like a continuous one
+        recent = np.nonzero((st != 0) & (m.col("day") >= self.w.calendar.today - 1))[0]
+        for r in np.concatenate([recent, idx]).tolist():
+            s = self.busy.setdefault(int(m.cols["day"][r]), set())
             s.add(int(m.cols["home"][r])); s.add(int(m.cols["away"][r]))
         o = np.argsort(days, kind="stable")
         self._pend_days, self._pend_rows = days[o], idx[o]
@@ -157,7 +160,7 @@ class Runtime:
         blocks = [self.confed_blocks(c) for c in sorted(cf)]
         return lambda d: nations.in_window(d) or any(d in b for b in blocks)
 
-    def free_day(self, clubs, preferred: int, max_shift: int = 70) -> int:
+    def free_day(self, clubs, preferred: int, max_shift: int = 70, waive: bool = True):
         """First day >= preferred on which none of ``clubs`` has a match the day before, that day or the day after
         (minimum rest). Scheduling conflicts are resolved by postponing, never by double-booking."""
         cl = set(int(c) for c in clubs)
@@ -168,6 +171,8 @@ class Runtime:
                 continue                                   # international windows / own-confederation tournaments
             if not any(cl & self.busy.get(x, set()) or cl & self.reserved.get(x, set()) for x in (d - 1, d, d + 1)):
                 return d
+        if not waive:
+            return None                                    # caller splits the group instead of waiving the rest rule
         # saturated calendar (e.g. a top flight on Sun+Wed and a second tier on Sat+Wed leave no day with a rest day on
         # both sides for a cup tie between them): the minimum-rest rule is WAIVED, logged, never a double booking
         for shift in range(max_shift + 1):
@@ -224,7 +229,9 @@ class Runtime:
         lo = np.searchsorted(self._pend_days, day, "left")
         hi = np.searchsorted(self._pend_days, day, "right")
         rows = self._pend_rows[lo:hi]
-        self.busy.pop(int(day), None)
+        # keep the day itself (its clubs still need rest before tomorrow); forget days that can no longer constrain a booking
+        for old in [x for x in self.busy if x < int(day) - 1]:
+            del self.busy[old]
         self._pend_days, self._pend_rows = self._pend_days[hi:], self._pend_rows[hi:]
         return rows
 
