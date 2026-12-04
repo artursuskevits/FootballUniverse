@@ -29,3 +29,6 @@ build/
 dist/
 web/tsconfig.tsbuildinfo
 !experiments/phase05/results/legacy_profile.log
+
+# Overnight integration cycles list club and player names from the live Transfermarkt layer (no redistribution): local only
+experiments/results/overnight_cycle_*.json

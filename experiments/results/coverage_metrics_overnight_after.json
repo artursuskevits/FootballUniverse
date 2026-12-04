@@ -1,0 +1,2018 @@
+{
+ "label": "overnight_after",
+ "measured": "2026-12-04 06:54",
+ "associations_with_real_league": 138,
+ "associations_with_real_players_by_nationality": 204,
+ "associations_with_real_players_in_their_clubs": 128,
+ "competitions_total": 422,
+ "league_divisions": 391,
+ "real_league_divisions": 391,
+ "parallel_divisions_regional_groups": 146,
+ "clubs_alive": 7157,
+ "teams_non_first": 412,
+ "organisations": 6745,
+ "players_total": 208194,
+ "real_players_unique": 189554,
+ "squads": {
+  "real": 6212,
+  "partly real": 25,
+  "synthetic": 920
+ },
+ "duplicate_real_players_same_name_and_birth": 2,
+ "catalog_integrity_issues": 1,
+ "sources": {
+  "openfootball": 40,
+  "wikidata_divisions": 64,
+  "wikidata_clubs": 989,
+  "wikipedia_squad_players": null
+ },
+ "world_creation_s": 21.64,
+ "save_size_bytes": 15229429,
+ "local_source_bytes": {
+  "wikidata": 34030240,
+  "wikipedia": 6182101,
+  "openfootball": 50433964
+ },
+ "simulated_days": 30,
+ "matches_played": 257,
+ "matches_scheduled_at_start": 0,
+ "seconds_per_1000_matches": 3.253,
+ "max_pyramid_depth": 6,
+ "per_confederation": {
+  "AFC": {
+   "associations": 46,
+   "with_simulated_league": 36,
+   "with_real_players_in_clubs": 34,
+   "divisions": 80,
+   "clubs": 1204,
+   "players_real": 28271,
+   "players_synthetic": 6926
+  },
+  "CAF": {
+   "associations": 54,
+   "with_simulated_league": 21,
+   "with_real_players_in_clubs": 15,
+   "divisions": 23,
+   "clubs": 530,
+   "players_real": 8806,
+   "players_synthetic": 5958
+  },
+  "CONCACAF": {
+   "associations": 35,
+   "with_simulated_league": 14,
+   "with_real_players_in_clubs": 13,
+   "divisions": 19,
+   "clubs": 319,
+   "players_real": 7215,
+   "players_synthetic": 1898
+  },
+  "CONMEBOL": {
+   "associations": 10,
+   "with_simulated_league": 10,
+   "with_real_players_in_clubs": 10,
+   "divisions": 25,
+   "clubs": 763,
+   "players_real": 16406,
+   "players_synthetic": 4030
+  },
+  "OFC": {
+   "associations": 11,
+   "with_simulated_league": 3,
+   "with_real_players_in_clubs": 2,
+   "divisions": 4,
+   "clubs": 47,
+   "players_real": 820,
+   "players_synthetic": 423
+  },
+  "UEFA": {
+   "associations": 55,
+   "with_simulated_league": 54,
+   "with_real_players_in_clubs": 54,
+   "divisions": 240,
+   "clubs": 4294,
+   "players_real": 117346,
+   "players_synthetic": 12786
+  }
+ },
+ "per_association": {
+  "ESP": {
+   "status": "several tiers",
+   "competitions_simulated": 9,
+   "pyramid_depth": 4,
+   "clubs": 189,
+   "players_real": 4977,
+   "players_synthetic": 423,
+   "squad_completeness": 0.922
+  },
+  "FRA": {
+   "status": "several tiers",
+   "competitions_simulated": 13,
+   "pyramid_depth": 5,
+   "clubs": 252,
+   "players_real": 6570,
+   "players_synthetic": 756,
+   "squad_completeness": 0.897
+  },
+  "ENG": {
+   "status": "several tiers",
+   "competitions_simulated": 7,
+   "pyramid_depth": 6,
+   "clubs": 209,
+   "players_real": 5596,
+   "players_synthetic": 776,
+   "squad_completeness": 0.878
+  },
+  "POR": {
+   "status": "several tiers",
+   "competitions_simulated": 7,
+   "pyramid_depth": 4,
+   "clubs": 136,
+   "players_real": 3836,
+   "players_synthetic": 308,
+   "squad_completeness": 0.926
+  },
+  "BEL": {
+   "status": "several tiers",
+   "competitions_simulated": 7,
+   "pyramid_depth": 5,
+   "clubs": 119,
+   "players_real": 3110,
+   "players_synthetic": 437,
+   "squad_completeness": 0.877
+  },
+  "NED": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 42,
+   "players_real": 742,
+   "players_synthetic": 378,
+   "squad_completeness": 0.662
+  },
+  "GER": {
+   "status": "several tiers",
+   "competitions_simulated": 34,
+   "pyramid_depth": 6,
+   "clubs": 650,
+   "players_real": 20183,
+   "players_synthetic": 1315,
+   "squad_completeness": 0.939
+  },
+  "SUI": {
+   "status": "several tiers",
+   "competitions_simulated": 10,
+   "pyramid_depth": 5,
+   "clubs": 151,
+   "players_real": 4515,
+   "players_synthetic": 367,
+   "squad_completeness": 0.925
+  },
+  "ITA": {
+   "status": "several tiers",
+   "competitions_simulated": 14,
+   "pyramid_depth": 4,
+   "clubs": 270,
+   "players_real": 8342,
+   "players_synthetic": 545,
+   "squad_completeness": 0.939
+  },
+  "CRO": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 25,
+   "players_real": 757,
+   "players_synthetic": 51,
+   "squad_completeness": 0.937
+  },
+  "NOR": {
+   "status": "several tiers",
+   "competitions_simulated": 10,
+   "pyramid_depth": 4,
+   "clubs": 145,
+   "players_real": 4052,
+   "players_synthetic": 318,
+   "squad_completeness": 0.927
+  },
+  "DEN": {
+   "status": "several tiers",
+   "competitions_simulated": 4,
+   "pyramid_depth": 4,
+   "clubs": 52,
+   "players_real": 1471,
+   "players_synthetic": 184,
+   "squad_completeness": 0.889
+  },
+  "AUT": {
+   "status": "several tiers",
+   "competitions_simulated": 11,
+   "pyramid_depth": 4,
+   "clubs": 172,
+   "players_real": 4800,
+   "players_synthetic": 424,
+   "squad_completeness": 0.919
+  },
+  "TUR": {
+   "status": "several tiers",
+   "competitions_simulated": 7,
+   "pyramid_depth": 4,
+   "clubs": 129,
+   "players_real": 4392,
+   "players_synthetic": 274,
+   "squad_completeness": 0.941
+  },
+  "SWE": {
+   "status": "several tiers",
+   "competitions_simulated": 4,
+   "pyramid_depth": 3,
+   "clubs": 78,
+   "players_real": 1506,
+   "players_synthetic": 417,
+   "squad_completeness": 0.783
+  },
+  "RUS": {
+   "status": "several tiers",
+   "competitions_simulated": 4,
+   "pyramid_depth": 4,
+   "clubs": 113,
+   "players_real": 3012,
+   "players_synthetic": 244,
+   "squad_completeness": 0.925
+  },
+  "UKR": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 74,
+   "players_real": 2026,
+   "players_synthetic": 163,
+   "squad_completeness": 0.926
+  },
+  "HUN": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 29,
+   "players_real": 831,
+   "players_synthetic": 54,
+   "squad_completeness": 0.939
+  },
+  "POL": {
+   "status": "several tiers",
+   "competitions_simulated": 7,
+   "pyramid_depth": 4,
+   "clubs": 135,
+   "players_real": 3686,
+   "players_synthetic": 428,
+   "squad_completeness": 0.896
+  },
+  "GRE": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 55,
+   "players_real": 1563,
+   "players_synthetic": 189,
+   "squad_completeness": 0.892
+  },
+  "WAL": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 2,
+   "clubs": 49,
+   "players_real": 1377,
+   "players_synthetic": 92,
+   "squad_completeness": 0.937
+  },
+  "SCO": {
+   "status": "several tiers",
+   "competitions_simulated": 5,
+   "pyramid_depth": 5,
+   "clubs": 61,
+   "players_real": 1745,
+   "players_synthetic": 125,
+   "squad_completeness": 0.933
+  },
+  "SRB": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 52,
+   "players_real": 1487,
+   "players_synthetic": 147,
+   "squad_completeness": 0.91
+  },
+  "SVK": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 42,
+   "players_real": 1215,
+   "players_synthetic": 80,
+   "squad_completeness": 0.938
+  },
+  "SVN": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 42,
+   "players_real": 1204,
+   "players_synthetic": 84,
+   "squad_completeness": 0.935
+  },
+  "CZE": {
+   "status": "several tiers",
+   "competitions_simulated": 4,
+   "pyramid_depth": 3,
+   "clubs": 105,
+   "players_real": 2847,
+   "players_synthetic": 282,
+   "squad_completeness": 0.91
+  },
+  "IRL": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 41,
+   "players_real": 967,
+   "players_synthetic": 191,
+   "squad_completeness": 0.835
+  },
+  "BIH": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 2,
+   "clubs": 64,
+   "players_real": 1121,
+   "players_synthetic": 551,
+   "squad_completeness": 0.67
+  },
+  "ROU": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 38,
+   "players_real": 1152,
+   "players_synthetic": 80,
+   "squad_completeness": 0.935
+  },
+  "NIR": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 38,
+   "players_real": 1066,
+   "players_synthetic": 72,
+   "squad_completeness": 0.937
+  },
+  "ALB": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 22,
+   "players_real": 652,
+   "players_synthetic": 42,
+   "squad_completeness": 0.939
+  },
+  "ISL": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 36,
+   "players_real": 839,
+   "players_synthetic": 64,
+   "squad_completeness": 0.929
+  },
+  "MKD": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 13,
+   "players_real": 297,
+   "players_synthetic": 29,
+   "squad_completeness": 0.911
+  },
+  "GEO": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 38,
+   "players_real": 532,
+   "players_synthetic": 386,
+   "squad_completeness": 0.58
+  },
+  "FIN": {
+   "status": "several tiers",
+   "competitions_simulated": 6,
+   "pyramid_depth": 5,
+   "clubs": 91,
+   "players_real": 2197,
+   "players_synthetic": 355,
+   "squad_completeness": 0.861
+  },
+  "ISR": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 37,
+   "players_real": 920,
+   "players_synthetic": 180,
+   "squad_completeness": 0.836
+  },
+  "MNE": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 21,
+   "players_real": 576,
+   "players_synthetic": 44,
+   "squad_completeness": 0.929
+  },
+  "KOS": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 11,
+   "players_real": 286,
+   "players_synthetic": 25,
+   "squad_completeness": 0.92
+  },
+  "BUL": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 34,
+   "players_real": 907,
+   "players_synthetic": 71,
+   "squad_completeness": 0.927
+  },
+  "BLR": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 39,
+   "players_real": 779,
+   "players_synthetic": 173,
+   "squad_completeness": 0.818
+  },
+  "LUX": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 32,
+   "players_real": 860,
+   "players_synthetic": 68,
+   "squad_completeness": 0.927
+  },
+  "ARM": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 28,
+   "players_real": 812,
+   "players_synthetic": 100,
+   "squad_completeness": 0.89
+  },
+  "EST": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 30,
+   "players_real": 700,
+   "players_synthetic": 51,
+   "squad_completeness": 0.932
+  },
+  "KAZ": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 30,
+   "players_real": 709,
+   "players_synthetic": 60,
+   "squad_completeness": 0.922
+  },
+  "FRO": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 20,
+   "players_real": 553,
+   "players_synthetic": 42,
+   "squad_completeness": 0.929
+  },
+  "AZE": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 12,
+   "players_real": 293,
+   "players_synthetic": 19,
+   "squad_completeness": 0.939
+  },
+  "CYP": {
+   "status": "several tiers",
+   "competitions_simulated": 4,
+   "pyramid_depth": 4,
+   "clubs": 58,
+   "players_real": 922,
+   "players_synthetic": 566,
+   "squad_completeness": 0.62
+  },
+  "LVA": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 24,
+   "players_real": 659,
+   "players_synthetic": 52,
+   "squad_completeness": 0.927
+  },
+  "LTU": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 37,
+   "players_real": 645,
+   "players_synthetic": 244,
+   "squad_completeness": 0.726
+  },
+  "MDA": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 27,
+   "players_real": 685,
+   "players_synthetic": 79,
+   "squad_completeness": 0.897
+  },
+  "MLT": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 42,
+   "players_real": 1291,
+   "players_synthetic": 88,
+   "squad_completeness": 0.936
+  },
+  "AND": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 20,
+   "players_real": 477,
+   "players_synthetic": 88,
+   "squad_completeness": 0.844
+  },
+  "GIB": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 12,
+   "players_real": 276,
+   "players_synthetic": 27,
+   "squad_completeness": 0.911
+  },
+  "LIE": {
+   "status": "no national league (confirmed)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 7,
+   "players_real": 0,
+   "players_synthetic": 147,
+   "squad_completeness": 0.0
+  },
+  "SMR": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 16,
+   "players_real": 331,
+   "players_synthetic": 31,
+   "squad_completeness": 0.914
+  },
+  "ARG": {
+   "status": "several tiers",
+   "competitions_simulated": 5,
+   "pyramid_depth": 3,
+   "clubs": 151,
+   "players_real": 3240,
+   "players_synthetic": 811,
+   "squad_completeness": 0.8
+  },
+  "BRA": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 248,
+   "players_real": 5537,
+   "players_synthetic": 1163,
+   "squad_completeness": 0.826
+  },
+  "COL": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 42,
+   "players_real": 984,
+   "players_synthetic": 206,
+   "squad_completeness": 0.827
+  },
+  "URU": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 2,
+   "clubs": 47,
+   "players_real": 934,
+   "players_synthetic": 319,
+   "squad_completeness": 0.745
+  },
+  "ECU": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 41,
+   "players_real": 727,
+   "players_synthetic": 319,
+   "squad_completeness": 0.695
+  },
+  "PAR": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 33,
+   "players_real": 784,
+   "players_synthetic": 166,
+   "squad_completeness": 0.825
+  },
+  "VEN": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 31,
+   "players_real": 877,
+   "players_synthetic": 82,
+   "squad_completeness": 0.914
+  },
+  "CHI": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 46,
+   "players_real": 1120,
+   "players_synthetic": 88,
+   "squad_completeness": 0.927
+  },
+  "PER": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 96,
+   "players_real": 1730,
+   "players_synthetic": 628,
+   "squad_completeness": 0.734
+  },
+  "BOL": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 28,
+   "players_real": 473,
+   "players_synthetic": 248,
+   "squad_completeness": 0.656
+  },
+  "MEX": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 45,
+   "players_real": 1104,
+   "players_synthetic": 318,
+   "squad_completeness": 0.776
+  },
+  "USA": {
+   "status": "several tiers",
+   "competitions_simulated": 4,
+   "pyramid_depth": 3,
+   "clubs": 102,
+   "players_real": 2055,
+   "players_synthetic": 273,
+   "squad_completeness": 0.883
+  },
+  "CAN": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 10,
+   "players_real": 252,
+   "players_synthetic": 19,
+   "squad_completeness": 0.93
+  },
+  "PAN": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 35,
+   "players_real": 413,
+   "players_synthetic": 516,
+   "squad_completeness": 0.445
+  },
+  "CRC": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 16,
+   "players_real": 397,
+   "players_synthetic": 113,
+   "squad_completeness": 0.778
+  },
+  "JAM": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 15,
+   "players_real": 583,
+   "players_synthetic": 30,
+   "squad_completeness": 0.951
+  },
+  "HON": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 23,
+   "players_real": 422,
+   "players_synthetic": 243,
+   "squad_completeness": 0.635
+  },
+  "CUW": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 12,
+   "players_real": 0,
+   "players_synthetic": 245,
+   "squad_completeness": 0.0
+  },
+  "HAI": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "GUA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 13,
+   "players_real": 378,
+   "players_synthetic": 47,
+   "squad_completeness": 0.889
+  },
+  "SLV": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 13,
+   "players_real": 438,
+   "players_synthetic": 24,
+   "squad_completeness": 0.948
+  },
+  "TRI": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "SUR": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "NCA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 10,
+   "players_real": 367,
+   "players_synthetic": 18,
+   "squad_completeness": 0.953
+  },
+  "DOM": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 8,
+   "players_real": 239,
+   "players_synthetic": 18,
+   "squad_completeness": 0.93
+  },
+  "GUY": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "SKN": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "PUR": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 10,
+   "players_real": 396,
+   "players_synthetic": 17,
+   "squad_completeness": 0.959
+  },
+  "CUB": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "LCA": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "ATG": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "VIN": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "GRN": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "BER": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "BRB": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MSR": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "BLZ": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 7,
+   "players_real": 171,
+   "players_synthetic": 17,
+   "squad_completeness": 0.91
+  },
+  "ARU": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "DMA": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "CAY": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "TCA": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "VIR": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "BAH": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "VGB": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "AIA": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MAR": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 31,
+   "players_real": 539,
+   "players_synthetic": 328,
+   "squad_completeness": 0.622
+  },
+  "SEN": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 35,
+   "players_real": 634,
+   "players_synthetic": 386,
+   "squad_completeness": 0.622
+  },
+  "EGY": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 29,
+   "players_real": 757,
+   "players_synthetic": 218,
+   "squad_completeness": 0.776
+  },
+  "CIV": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 23,
+   "players_real": 85,
+   "players_synthetic": 409,
+   "squad_completeness": 0.172
+  },
+  "NGA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 57,
+   "players_real": 795,
+   "players_synthetic": 801,
+   "squad_completeness": 0.498
+  },
+  "ALG": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 19,
+   "players_real": 512,
+   "players_synthetic": 81,
+   "squad_completeness": 0.863
+  },
+  "COD": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "CMR": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MLI": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "RSA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 21,
+   "players_real": 610,
+   "players_synthetic": 128,
+   "squad_completeness": 0.827
+  },
+  "BFA": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "TUN": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 42,
+   "players_real": 1048,
+   "players_synthetic": 241,
+   "squad_completeness": 0.813
+  },
+  "GHA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 24,
+   "players_real": 671,
+   "players_synthetic": 160,
+   "squad_completeness": 0.807
+  },
+  "CPV": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "GUI": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "ANG": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 18,
+   "players_real": 0,
+   "players_synthetic": 369,
+   "squad_completeness": 0.0
+  },
+  "BEN": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "GAB": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "UGA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 22,
+   "players_real": 495,
+   "players_synthetic": 155,
+   "squad_completeness": 0.762
+  },
+  "ZAM": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 18,
+   "players_real": 0,
+   "players_synthetic": 383,
+   "squad_completeness": 0.0
+  },
+  "MOZ": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "COM": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 30,
+   "players_real": 855,
+   "players_synthetic": 69,
+   "squad_completeness": 0.925
+  },
+  "LBY": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 36,
+   "players_real": 1044,
+   "players_synthetic": 77,
+   "squad_completeness": 0.931
+  },
+  "GAM": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "EQG": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MAD": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "TAN": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 16,
+   "players_real": 0,
+   "players_synthetic": 333,
+   "squad_completeness": 0.0
+  },
+  "TOG": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "NIG": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "KEN": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 18,
+   "players_real": 0,
+   "players_synthetic": 381,
+   "squad_completeness": 0.0
+  },
+  "MTN": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "GNB": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "SDN": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "RWA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 19,
+   "players_real": 90,
+   "players_synthetic": 328,
+   "squad_completeness": 0.215
+  },
+  "ZIM": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 18,
+   "players_real": 0,
+   "players_synthetic": 381,
+   "squad_completeness": 0.0
+  },
+  "NAM": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MWI": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 16,
+   "players_real": 0,
+   "players_synthetic": 333,
+   "squad_completeness": 0.0
+  },
+  "SLE": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "CGO": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "BDI": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "BOT": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "LBR": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "ETH": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 20,
+   "players_real": 653,
+   "players_synthetic": 37,
+   "squad_completeness": 0.946
+  },
+  "LES": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "CTA": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "SWZ": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "SSD": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MRI": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "CHA": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "ERI": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "STP": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "DJI": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "SOM": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 18,
+   "players_real": 18,
+   "players_synthetic": 360,
+   "squad_completeness": 0.048
+  },
+  "SEY": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "JPN": {
+   "status": "several tiers",
+   "competitions_simulated": 19,
+   "pyramid_depth": 6,
+   "clubs": 210,
+   "players_real": 5981,
+   "players_synthetic": 456,
+   "squad_completeness": 0.929
+  },
+  "IRN": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 62,
+   "players_real": 2042,
+   "players_synthetic": 124,
+   "squad_completeness": 0.943
+  },
+  "AUS": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 2,
+   "clubs": 41,
+   "players_real": 1283,
+   "players_synthetic": 99,
+   "squad_completeness": 0.928
+  },
+  "KOR": {
+   "status": "several tiers",
+   "competitions_simulated": 4,
+   "pyramid_depth": 4,
+   "clubs": 60,
+   "players_real": 1515,
+   "players_synthetic": 393,
+   "squad_completeness": 0.794
+  },
+  "KSA": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 59,
+   "players_real": 1092,
+   "players_synthetic": 496,
+   "squad_completeness": 0.688
+  },
+  "UZB": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 30,
+   "players_real": 796,
+   "players_synthetic": 63,
+   "squad_completeness": 0.927
+  },
+  "QAT": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 22,
+   "players_real": 713,
+   "players_synthetic": 89,
+   "squad_completeness": 0.889
+  },
+  "IRQ": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 21,
+   "players_real": 658,
+   "players_synthetic": 41,
+   "squad_completeness": 0.941
+  },
+  "UAE": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 38,
+   "players_real": 839,
+   "players_synthetic": 248,
+   "squad_completeness": 0.772
+  },
+  "JOR": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 24,
+   "players_real": 316,
+   "players_synthetic": 321,
+   "squad_completeness": 0.496
+  },
+  "OMA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 15,
+   "players_real": 486,
+   "players_synthetic": 41,
+   "squad_completeness": 0.922
+  },
+  "SYR": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "THA": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 37,
+   "players_real": 1048,
+   "players_synthetic": 67,
+   "squad_completeness": 0.94
+  },
+  "PLE": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "CHN": {
+   "status": "several tiers",
+   "competitions_simulated": 7,
+   "pyramid_depth": 3,
+   "clubs": 99,
+   "players_real": 2225,
+   "players_synthetic": 532,
+   "squad_completeness": 0.807
+  },
+  "BHR": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 12,
+   "players_real": 19,
+   "players_synthetic": 234,
+   "squad_completeness": 0.075
+  },
+  "VIE": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 14,
+   "players_real": 440,
+   "players_synthetic": 27,
+   "squad_completeness": 0.942
+  },
+  "TJK": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 12,
+   "players_real": 247,
+   "players_synthetic": 27,
+   "squad_completeness": 0.901
+  },
+  "KGZ": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 16,
+   "players_real": 391,
+   "players_synthetic": 26,
+   "squad_completeness": 0.938
+  },
+  "LBN": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 19,
+   "players_real": 373,
+   "players_synthetic": 146,
+   "squad_completeness": 0.719
+  },
+  "IDN": {
+   "status": "several tiers",
+   "competitions_simulated": 3,
+   "pyramid_depth": 3,
+   "clubs": 60,
+   "players_real": 1803,
+   "players_synthetic": 111,
+   "squad_completeness": 0.942
+  },
+  "PRK": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MAS": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 37,
+   "players_real": 861,
+   "players_synthetic": 221,
+   "squad_completeness": 0.796
+  },
+  "KUW": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 15,
+   "players_real": 28,
+   "players_synthetic": 284,
+   "squad_completeness": 0.09
+  },
+  "PHI": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 35,
+   "players_real": 361,
+   "players_synthetic": 501,
+   "squad_completeness": 0.419
+  },
+  "IND": {
+   "status": "several tiers",
+   "competitions_simulated": 4,
+   "pyramid_depth": 4,
+   "clubs": 57,
+   "players_real": 1523,
+   "players_synthetic": 240,
+   "squad_completeness": 0.864
+  },
+  "TKM": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "YEM": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "SGP": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 16,
+   "players_real": 357,
+   "players_synthetic": 60,
+   "squad_completeness": 0.856
+  },
+  "HKG": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MYA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 20,
+   "players_real": 375,
+   "players_synthetic": 187,
+   "squad_completeness": 0.667
+  },
+  "AFG": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "MDV": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 16,
+   "players_real": 241,
+   "players_synthetic": 166,
+   "squad_completeness": 0.592
+  },
+  "CAM": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 23,
+   "players_real": 327,
+   "players_synthetic": 255,
+   "squad_completeness": 0.562
+  },
+  "TPE": {
+   "status": "several tiers",
+   "competitions_simulated": 2,
+   "pyramid_depth": 2,
+   "clubs": 19,
+   "players_real": 351,
+   "players_synthetic": 127,
+   "squad_completeness": 0.734
+  },
+  "NEP": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 12,
+   "players_real": 0,
+   "players_synthetic": 249,
+   "squad_completeness": 0.0
+  },
+  "BAN": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 20,
+   "players_real": 386,
+   "players_synthetic": 187,
+   "squad_completeness": 0.674
+  },
+  "SRI": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 22,
+   "players_real": 0,
+   "players_synthetic": 465,
+   "squad_completeness": 0.0
+  },
+  "LAO": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 12,
+   "players_real": 330,
+   "players_synthetic": 54,
+   "squad_completeness": 0.859
+  },
+  "MNG": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 16,
+   "players_real": 38,
+   "players_synthetic": 303,
+   "squad_completeness": 0.111
+  },
+  "BHU": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 10,
+   "players_real": 286,
+   "players_synthetic": 18,
+   "squad_completeness": 0.941
+  },
+  "MAC": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "BRU": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 13,
+   "players_real": 297,
+   "players_synthetic": 50,
+   "squad_completeness": 0.856
+  },
+  "PAK": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "TLS": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 10,
+   "players_real": 243,
+   "players_synthetic": 18,
+   "squad_completeness": 0.931
+  },
+  "GUM": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "NZL": {
+   "status": "top division only",
+   "competitions_simulated": 2,
+   "pyramid_depth": 1,
+   "clubs": 20,
+   "players_real": 498,
+   "players_synthetic": 41,
+   "squad_completeness": 0.924
+  },
+  "SOL": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "FIJ": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 19,
+   "players_real": 322,
+   "players_synthetic": 214,
+   "squad_completeness": 0.601
+  },
+  "NCL": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "TAH": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "VAN": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "PNG": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "COK": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "SAM": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "ASA": {
+   "status": "no league in local data (gap)",
+   "competitions_simulated": 0,
+   "pyramid_depth": 0,
+   "clubs": 0,
+   "players_real": 0,
+   "players_synthetic": 0,
+   "squad_completeness": null
+  },
+  "TGA": {
+   "status": "top division only",
+   "competitions_simulated": 1,
+   "pyramid_depth": 1,
+   "clubs": 8,
+   "players_real": 0,
+   "players_synthetic": 168,
+   "squad_completeness": 0.0
+  }
+ },
+ "transfermarkt_live": {
+  "snapshot": {
+   "created": "2026-12-04T06:50:37",
+   "files": 15950,
+   "sha256_of_list": "bde16e0867bea0530fadb0e0dc3e429fe5e59e37a92911ff17920dc899c35ae9"
+  },
+  "divisions_created": 229,
+  "regional_groups": 140,
+  "clubs_created": 4624,
+  "clubs_created_without_division": 999,
+  "real_players": 163923,
+  "squads_real": 4592,
+  "squads_synthetic": 32,
+  "synthetic_squads_upgraded": 722,
+  "players_already_in_world_by_tm_id": 16215,
+  "unplaced_leagues": 126,
+  "equivalent_divisions": 130
+ },
+ "tm_live_cache_bytes": 58865993,
+ "rss_mb_after_sim": 751
+}

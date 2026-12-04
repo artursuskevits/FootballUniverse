@@ -1,0 +1,319 @@
+{
+ "years": 1.1,
+ "create_s": 13.9,
+ "simulate_s": 21.2,
+ "matches": 83589,
+ "seconds_per_1000_matches": 0.304,
+ "violations": [],
+ "invariants": [],
+ "events": {
+  "NationalPoolRepaired": 3,
+  "PromotionDenied": 1
+ },
+ "moves": 208,
+ "moves_why": {
+  "down1": 60,
+  "up2": 60,
+  "down2": 18,
+  "up3": 18,
+  "down3": 6,
+  "up4": 6,
+  "l1-down": 4,
+  "pl-down": 3,
+  "ch-down": 3,
+  "l2-up": 3,
+  "j1-down": 3,
+  "j2-down": 3,
+  "ch-up": 2,
+  "l1-up": 2,
+  "down4": 2,
+  "up5": 2,
+  "j2-up": 2,
+  "j3-up": 2,
+  "ssl-down": 1,
+  "scl-up": 1
+ },
+ "competitions": [
+  {
+   "assoc": "ENG",
+   "name": "Premier League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Sunderland AFC",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "ENG",
+   "name": "Championship",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 552,
+     "matches_total": 552,
+     "knockout_matches": 0,
+     "champion": "Wrexham AFC",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "ENG",
+   "name": "League One",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 462,
+     "matches_total": 462,
+     "knockout_matches": 0,
+     "champion": "Derby",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "ENG",
+   "name": "League Two",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 506,
+     "matches_total": 506,
+     "knockout_matches": 0,
+     "champion": "Crewe",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "SCO",
+   "name": "Scottish Premiership",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 228,
+     "matches_total": 228,
+     "knockout_matches": 0,
+     "champion": "Rangers FC",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "BEL",
+   "name": "Belgian Pro League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 240,
+     "matches_total": 240,
+     "knockout_matches": 0,
+     "champion": "Royal Charleroi SC",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "SUI",
+   "name": "Swiss Super League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 228,
+     "matches_total": 228,
+     "knockout_matches": 0,
+     "champion": "Servette FC",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "SUI",
+   "name": "Swiss Challenge League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 180,
+     "matches_total": 180,
+     "knockout_matches": 0,
+     "champion": "FC Thun Berner Oberland",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "EST",
+   "name": "Meistriliiga",
+   "status": "PARTIAL",
+   "seasons": {
+    "2027": {
+     "matches_played": 85,
+     "matches_total": 180,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "ARG",
+   "name": "Argentina Primera Division",
+   "status": "PARTIAL",
+   "seasons": {
+    "2027": {
+     "matches_played": 225,
+     "matches_total": 435,
+     "knockout_matches": 15,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "MEX",
+   "name": "Liga MX",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 334,
+     "matches_total": 334,
+     "knockout_matches": 28,
+     "champion": "Cruz Azul",
+     "finished": true
+    },
+    "2027": {
+     "matches_played": 36,
+     "matches_total": 153,
+     "knockout_matches": 0,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "USA",
+   "name": "Major League Soccer",
+   "status": "PARTIAL",
+   "seasons": {
+    "2027": {
+     "matches_played": 222,
+     "matches_total": 224,
+     "knockout_matches": 14,
+     "champion": null,
+     "finished": false
+    }
+   }
+  },
+  {
+   "assoc": "JPN",
+   "name": "J1 League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Vissel Kobe",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "JPN",
+   "name": "J2 League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "RB Omiya Ardija",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "JPN",
+   "name": "J3 League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Kōchi United SC",
+     "finished": true
+    }
+   }
+  },
+  {
+   "assoc": "NGA",
+   "name": "Nigeria Professional League",
+   "status": "PARTIAL",
+   "seasons": {
+    "2026": {
+     "matches_played": 380,
+     "matches_total": 380,
+     "knockout_matches": 0,
+     "champion": "Bayelsa United FC",
+     "finished": true
+    }
+   }
+  }
+ ],
+ "playoffs": [
+  {
+   "pyramid": "real:ENG:pyramid:2026-27",
+   "playoff": "Championship play-offs",
+   "matches": 7
+  },
+  {
+   "pyramid": "real:ENG:pyramid:2026-27",
+   "playoff": "League One play-offs",
+   "matches": 5
+  },
+  {
+   "pyramid": "real:ENG:pyramid:2026-27",
+   "playoff": "League Two play-offs",
+   "matches": 5
+  },
+  {
+   "pyramid": "real:SUI:pyramid:2026-27",
+   "playoff": "Super League barrage",
+   "matches": 2
+  },
+  {
+   "pyramid": "real:JPN:pyramid:2026-27",
+   "playoff": "J1 promotion play-offs",
+   "matches": 3
+  },
+  {
+   "pyramid": "real:JPN:pyramid:2026-27",
+   "playoff": "J2 promotion play-offs",
+   "matches": 3
+  }
+ ],
+ "calendars": [
+  {
+   "assoc": "JPN",
+   "start_month": 8,
+   "world_had": 2,
+   "status": "VERIFIED",
+   "note": "J.League moves to August-June from 2026-27 (J1 Aug 7 2026 - Jun 6 2027)",
+   "applied": true
+  },
+  {
+   "assoc": "NGA",
+   "start_month": 8,
+   "world_had": 10,
+   "status": "PARTIAL",
+   "note": "2026-27 kick-off 27/28 August 2026 (secondary)",
+   "applied": true
+  }
+ ]
+}

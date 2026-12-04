@@ -110,3 +110,11 @@ the old 24-club "engine limit" is resolved (see Universal Competition Engine abo
 - "No real league has a real format assigned" was superseded by the 10 pilot regulations (D-044).
 - Liechtenstein: consistent. Real/hybrid modes have 7 clubs and no league (D-032); synthetic mode still generates a LIE league
   (documented fiction, unchanged).
+
+## Overnight Global Football Database Expansion 2026-12-03/04, as recorded at the time
+- Live Transfermarkt import (owner-confirmed permission, 1 request / 3 s, Docker tm-api patched reproducibly) ran 17:25 → 07:07 and ended by itself
+  (queue exhausted). 16,285 answers, 0 refusals, 98 failures (404) + 1 network error. 23 integration cycles, each with integrity and invariant checks.
+- Real world before → after: associations with a league 110 → 138, with real players in own clubs 55 → 128, divisions 161 → 391 (regional
+  groups 4 → 146), clubs 2,520 → 7,157, unique real players 25,631 → 189,554. Details and per-association table: `docs/OVERNIGHT_DATA_IMPORT_REPORT.md`.
+- Fixes: birth-day spread by id (D-052), one TM id per created club, parser numbers patch, country and generic-term competition search,
+  hybrid `covered_codes` root check (El Salvador), honest coverage layers. Tests 323 passed; frontend build OK; screenshots `docs/screenshots/overnight-*`.

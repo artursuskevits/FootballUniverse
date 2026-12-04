@@ -235,3 +235,15 @@ def test_import_parallel_regional_groups_get_no_division_and_dated_seasons_beat_
     assert comp["Toho 1"] is not None and comp["Shik 1"] is not None and comp["Toho 1"] != comp["Shik 1"] and comp["Kay 1"] is not None
     assert comp.get("Zed 1") is None
     assert len(set(r.club_regions.values())) == 2
+
+
+def test_covered_codes_refuses_a_chain_whose_root_is_named_as_a_lower_division(tmp_path):
+    # El Salvador 2026-12-04: once a seasons file existed, a chain starting at 'Tercera Division' counted as covered, so hybrid mode
+    # neither imported the country (the import refuses that root) nor filled it synthetically: the association had no clubs at all
+    def chain(top):
+        return ([srow(f"T{i}", top, "S1", "2025-08-01", below="NEXT") for i in range(12)]
+                + [srow(f"N{i}", "NEXT", "S2", "2025-08-01", above=top) for i in range(12)])
+    write_seasons(tmp_path, "SLV", chain("Tercera Division de El Salvador"))
+    assert "SLV" not in wd.covered_codes(tmp_path)
+    write_seasons(tmp_path, "SLV", chain("Primera Division de El Salvador"))          # same data with a top-division name: covered
+    assert "SLV" in wd.covered_codes(tmp_path)

@@ -1,8 +1,11 @@
 # NEXT_SESSION — start here
 
 Football Universe = simulation FOUNDATION, not a finished game. Historical session reports: `docs/DEV_JOURNAL.md`.
-**Overnight run 2026-12-03/04: read `docs/OVERNIGHT_PLAN.md` FIRST (running importer, commands, checkpoint).**
-Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-051), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
+**Overnight run 2026-12-03/04 FINISHED (importer stopped by itself 07:07, queue exhausted, 0 refusals). Results: `docs/OVERNIGHT_DATA_IMPORT_REPORT.md`;
+commands and state: `docs/OVERNIGHT_PLAN.md`. Real world now: 138 associations with a league, 391 divisions, 7,157 clubs, 189,554 real players.
+Open: Wikidata resume loop checks 'done' instead of 'completed'; ~330 live answers after the 06:50 snapshot not yet integrated (run `tm_world snapshot`);
+Sofascore waits for the API key. The hourly scheduled task `football-universe-overnight-import` was paused 2026-12-04 (importer finished).**
+Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-052), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
 
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).

@@ -647,7 +647,13 @@ def covered_codes(cache_dir=None, as_of: str = "2026-07-01") -> set:
         mdata = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else None
         # same data (seasons + membership fallback) and same ranking as import_into_catalog: dated season first, then newest
         cands = []
-        for L in parse(json.loads(f.read_text(encoding="utf-8")), mdata).values():
+        leagues = parse(json.loads(f.read_text(encoding="utf-8")), mdata)
+        # the import refuses a chain whose root is named as a lower division (El Salvador's Tercera Division): such a country is
+        # NOT covered, or hybrid mode would neither import it nor fill it (the club-sharing half of the check needs the other
+        # sources and only matters where they already supply the top division, i.e. where the country is covered anyway)
+        if _unlinked_root(leagues, None):
+            continue
+        for L in leagues.values():
             if L.tier == 1 and not L.excluded:
                 S, stale = L.season_as_of(as_of)
                 if S and not stale:

@@ -1,25 +1,25 @@
 {
  "mode": "real",
- "generated": "2026-12-03",
- "world_creation_s": 9.8,
+ "generated": "2026-12-04",
+ "world_creation_s": 30.2,
  "summary": {
   "associations": 211,
   "by_status": {
-   "several tiers": 37,
-   "top division only": 73,
-   "clubs without a simulated league": 2,
-   "no league in local data (gap)": 98,
+   "several tiers": 77,
+   "top division only": 61,
+   "clubs without a simulated league": 0,
+   "no league in local data (gap)": 72,
    "no national league (confirmed)": 1
   },
-  "with_simulated_league": 110,
-  "with_real_players_in_clubs": 55,
-  "competitions_known": 532,
-  "competitions_simulated": 161,
-  "minor_items_not_counted": 470,
-  "regional_groups": 4,
-  "clubs": 2520,
-  "players_real": 25631,
-  "players_synthetic": 31970,
+  "with_simulated_league": 138,
+  "with_real_players_in_clubs": 128,
+  "competitions_known": 770,
+  "competitions_simulated": 391,
+  "minor_items_not_counted": 477,
+  "regional_groups": 146,
+  "clubs": 7157,
+  "players_real": 189554,
+  "players_synthetic": 18640,
   "note": "A top division alone is not full coverage. A confirmed absence of a national league is not a gap; a league missing from the local data is a gap, not absence of football."
  },
  "rows": [
@@ -29,10 +29,15 @@
    "association": "Spain",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 5,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 13,
+   "competitions_simulated": 9,
+   "competitions_real": 9,
    "known_not_simulated": [
+    {
+     "name": "Divisiones Regionales de Fútbol in Balearic Islands",
+     "clubs": 10,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
     {
      "name": "Tercera División",
      "clubs": 342,
@@ -49,10 +54,10 @@
      "reason": "undated P118 membership is larger than any single season table: stale entries likely, no season data to verify"
     }
    ],
-   "minor_items_not_counted": 3,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "minor_items_not_counted": 4,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
+   "regional_groups": 7,
    "leagues": [
     {
      "name": "LaLiga",
@@ -65,26 +70,71 @@
      "tier": 2,
      "clubs": 22,
      "real": true
+    },
+    {
+     "name": "Primera Federación - Grupo I",
+     "tier": 3,
+     "clubs": 21,
+     "real": true
+    },
+    {
+     "name": "Primera Federación - Grupo II",
+     "tier": 3,
+     "clubs": 20,
+     "real": true
+    },
+    {
+     "name": "Segunda Federación - Grupo I",
+     "tier": 4,
+     "clubs": 22,
+     "real": true
+    },
+    {
+     "name": "Segunda Federación - Grupo II",
+     "tier": 4,
+     "clubs": 13,
+     "real": true
+    },
+    {
+     "name": "Segunda Federación - Grupo III",
+     "tier": 4,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Segunda Federación - Grupo IV",
+     "tier": 4,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Segunda Federación - Grupo V",
+     "tier": 4,
+     "clubs": 15,
+     "real": true
     }
    ],
-   "clubs": 42,
+   "clubs": 189,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 1103,
-   "players_synthetic": 0,
-   "squad_completeness": 1.0,
+   "teams_non_first": 10,
+   "players_real": 5283,
+   "players_synthetic": 40,
+   "squad_completeness": 0.992,
    "squads": {
-    "real": 42
+    "real": 187,
+    "synthetic": 2
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "3 known league(s) not simulated",
+    "4 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
@@ -94,9 +144,9 @@
    "association": "France",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 14,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 23,
+   "competitions_simulated": 13,
+   "competitions_real": 13,
    "known_not_simulated": [
     {
      "name": "Réunion Premier League",
@@ -139,16 +189,6 @@
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
-     "name": "Ligue 2",
-     "clubs": 25,
-     "reason": "undated P118 membership is larger than any single season table: stale entries likely, no season data to verify"
-    },
-    {
-     "name": "Ligue 3",
-     "clubs": 34,
-     "reason": "undated P118 membership is larger than any single season table: stale entries likely, no season data to verify"
-    },
-    {
      "name": "New Caledonia Division Honneur",
      "clubs": 9,
      "reason": "level chain not linked to the national top division (Ligue 1): place in the pyramid unknown (Wikidata lacks P2499/P2500 between them)"
@@ -160,9 +200,9 @@
     }
    ],
    "minor_items_not_counted": 5,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "pyramid_depth": 5,
+   "lowest_tier": 5,
+   "regional_groups": 10,
    "leagues": [
     {
      "name": "Ligue 1",
@@ -175,26 +215,95 @@
      "tier": 2,
      "clubs": 18,
      "real": true
+    },
+    {
+     "name": "Ligue 3",
+     "tier": 3,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Championnat National 1 - Groupe A",
+     "tier": 4,
+     "clubs": 29,
+     "real": true
+    },
+    {
+     "name": "Championnat National 1 - Groupe B",
+     "tier": 4,
+     "clubs": 8,
+     "real": true
+    },
+    {
+     "name": "Championnat National 1 - Groupe C",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Championnat National 2 - Groupe A",
+     "tier": 5,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Championnat National 2 - Groupe B",
+     "tier": 5,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Championnat National 2 - Groupe C",
+     "tier": 5,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Championnat National 2 - Groupe D",
+     "tier": 5,
+     "clubs": 20,
+     "real": true
+    },
+    {
+     "name": "Championnat National 2 - Groupe E",
+     "tier": 5,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Championnat National 2 - Groupe F",
+     "tier": 5,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "Championnat National 2 - Groupe G",
+     "tier": 5,
+     "clubs": 21,
+     "real": true
     }
    ],
-   "clubs": 36,
+   "clubs": 252,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 957,
-   "players_synthetic": 0,
-   "squad_completeness": 1.0,
+   "teams_non_first": 36,
+   "players_real": 6986,
+   "players_synthetic": 240,
+   "squad_completeness": 0.967,
    "squads": {
-    "real": 36
+    "real": 240,
+    "synthetic": 12
    },
    "sources": [
-    "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
-   "data_date": null,
+   "data_date": "2026-12-03",
    "gaps": [
-    "12 known league(s) not simulated",
+    "10 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
@@ -204,14 +313,14 @@
    "association": "England",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 4,
-   "competitions_simulated": 4,
-   "competitions_real": 4,
+   "competitions_known": 7,
+   "competitions_simulated": 7,
+   "competitions_real": 7,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 4,
-   "lowest_tier": 4,
-   "regional_groups": 0,
+   "pyramid_depth": 6,
+   "lowest_tier": 6,
+   "regional_groups": 2,
    "leagues": [
     {
      "name": "Premier League",
@@ -236,21 +345,40 @@
      "tier": 4,
      "clubs": 23,
      "real": true
+    },
+    {
+     "name": "National League",
+     "tier": 5,
+     "clubs": 22,
+     "real": true
+    },
+    {
+     "name": "National League North",
+     "tier": 6,
+     "clubs": 23,
+     "real": true
+    },
+    {
+     "name": "National League South",
+     "tier": 6,
+     "clubs": 24,
+     "real": true
     }
    ],
-   "clubs": 86,
+   "clubs": 209,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 1158,
-   "players_synthetic": 880,
-   "squad_completeness": 0.568,
+   "teams_non_first": 29,
+   "players_real": 5916,
+   "players_synthetic": 400,
+   "squad_completeness": 0.937,
    "squads": {
-    "real": 42,
-    "synthetic": 44
+    "real": 189,
+    "synthetic": 20
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 4,
@@ -265,9 +393,9 @@
    "association": "Portugal",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 8,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 13,
+   "competitions_simulated": 7,
+   "competitions_real": 7,
    "known_not_simulated": [
     {
      "name": "Terceira Divisão",
@@ -300,10 +428,10 @@
      "reason": "undated P118 membership is larger than any single season table: stale entries likely, no season data to verify"
     }
    ],
-   "minor_items_not_counted": 7,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "minor_items_not_counted": 8,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
+   "regional_groups": 4,
    "leagues": [
     {
      "name": "Primeira Liga",
@@ -316,21 +444,52 @@
      "tier": 2,
      "clubs": 14,
      "real": true
+    },
+    {
+     "name": "Liga 3",
+     "tier": 3,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Campeonato de Portugal - Série A",
+     "tier": 4,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "Campeonato de Portugal - Série B",
+     "tier": 4,
+     "clubs": 13,
+     "real": true
+    },
+    {
+     "name": "Campeonato de Portugal - Série C",
+     "tier": 4,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "Campeonato de Portugal - Série D",
+     "tier": 4,
+     "clubs": 15,
+     "real": true
     }
    ],
-   "clubs": 32,
+   "clubs": 136,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 486,
-   "players_synthetic": 280,
-   "squad_completeness": 0.634,
+   "teams_non_first": 21,
+   "players_real": 4028,
+   "players_synthetic": 40,
+   "squad_completeness": 0.99,
    "squads": {
-    "real": 18,
-    "synthetic": 14
+    "real": 134,
+    "synthetic": 2
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -347,9 +506,9 @@
    "association": "Belgium",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 5,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 10,
+   "competitions_simulated": 7,
+   "competitions_real": 7,
    "known_not_simulated": [
     {
      "name": "Belgian Third Division",
@@ -368,9 +527,9 @@
     }
    ],
    "minor_items_not_counted": 5,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "pyramid_depth": 5,
+   "lowest_tier": 5,
+   "regional_groups": 4,
    "leagues": [
     {
      "name": "Belgian Pro League",
@@ -383,21 +542,52 @@
      "tier": 2,
      "clubs": 11,
      "real": true
+    },
+    {
+     "name": "1ste Nationale FFA",
+     "tier": 3,
+     "clubs": 11,
+     "real": true
+    },
+    {
+     "name": "1ste Nationale VV",
+     "tier": 3,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "2de Nationale VV A",
+     "tier": 4,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "2de Nationale VV B",
+     "tier": 4,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "3de Nationale VV A",
+     "tier": 5,
+     "clubs": 16,
+     "real": true
     }
    ],
-   "clubs": 27,
+   "clubs": 119,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 452,
-   "players_synthetic": 220,
-   "squad_completeness": 0.673,
+   "teams_non_first": 4,
+   "players_real": 3234,
+   "players_synthetic": 200,
+   "squad_completeness": 0.942,
    "squads": {
-    "real": 16,
-    "synthetic": 11
+    "real": 109,
+    "synthetic": 10
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 1,
@@ -435,19 +625,20 @@
      "real": true
     }
    ],
-   "clubs": 34,
+   "clubs": 42,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 498,
+   "teams_non_first": 3,
+   "players_real": 777,
    "players_synthetic": 320,
-   "squad_completeness": 0.609,
+   "squad_completeness": 0.708,
    "squads": {
-    "real": 18,
+    "real": 26,
     "synthetic": 16
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -463,10 +654,15 @@
    "association": "Germany",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 18,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 49,
+   "competitions_simulated": 34,
+   "competitions_real": 34,
    "known_not_simulated": [
+    {
+     "name": "Frauen-Bundesliga",
+     "clubs": 7,
+     "reason": "women's / youth / reserve / futsal competition (not modelled as a men's division)"
+    },
     {
      "name": "Fußball-Bayernliga",
      "clubs": 24,
@@ -496,11 +692,6 @@
      "name": "Oberliga Hamburg",
      "clubs": 17,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
-    },
-    {
-     "name": "Frauen-Bundesliga",
-     "clubs": 14,
-     "reason": "women's / youth / reserve / futsal competition (not modelled as a men's division)"
     },
     {
      "name": "Verbandsliga Württemberg",
@@ -533,11 +724,6 @@
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
-     "name": "3. Liga",
-     "clubs": 30,
-     "reason": "undated P118 membership is larger than any single season table: stale entries likely, no season data to verify"
-    },
-    {
      "name": "Landesliga Wuerttemberg",
      "clubs": 12,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
@@ -549,9 +735,9 @@
     }
    ],
    "minor_items_not_counted": 19,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "pyramid_depth": 6,
+   "lowest_tier": 6,
+   "regional_groups": 31,
    "leagues": [
     {
      "name": "Bundesliga",
@@ -564,26 +750,222 @@
      "tier": 2,
      "clubs": 18,
      "real": true
+    },
+    {
+     "name": "3. Liga",
+     "tier": 3,
+     "clubs": 20,
+     "real": true
+    },
+    {
+     "name": "Regionalliga Bayern",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Regionalliga Nord",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Regionalliga Northeast",
+     "tier": 4,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Regionalliga Südwest",
+     "tier": 4,
+     "clubs": 20,
+     "real": true
+    },
+    {
+     "name": "Regionalliga West",
+     "tier": 4,
+     "clubs": 20,
+     "real": true
+    },
+    {
+     "name": "Bayernliga Nord",
+     "tier": 5,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Bayernliga Süd",
+     "tier": 5,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Bremenliga",
+     "tier": 5,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Hessenliga",
+     "tier": 5,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Mittelrheinliga",
+     "tier": 5,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "NOFV-Oberliga Nord",
+     "tier": 5,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "NOFV-Oberliga Süd",
+     "tier": 5,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Oberliga Hamburg",
+     "tier": 5,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Oberliga Niederrhein",
+     "tier": 5,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Oberliga Niedersachsen",
+     "tier": 5,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Oberliga Rheinland-Pfalz/Saar",
+     "tier": 5,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Oberliga Schleswig-Holstein",
+     "tier": 5,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Oberliga Westfalen",
+     "tier": 5,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Berlin-Liga",
+     "tier": 6,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Landesliga Bayern Nordwest",
+     "tier": 6,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Landesliga Bayern Südost",
+     "tier": 6,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Landesliga Bayern Südwest",
+     "tier": 6,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Landesliga Bremen",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Landesliga Niederrhein - Gruppe 1",
+     "tier": 6,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Sachsenliga",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Verbandsliga Baden",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Verbandsliga Hessen-Mitte",
+     "tier": 6,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Verbandsliga Mecklenburg-Vorpommern",
+     "tier": 6,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "Verbandsliga Sachsen-Anhalt",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Westfalenliga 1",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Westfalenliga 2",
+     "tier": 6,
+     "clubs": 16,
+     "real": true
     }
    ],
-   "clubs": 36,
+   "clubs": 650,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 1048,
-   "players_synthetic": 0,
-   "squad_completeness": 1.0,
+   "teams_non_first": 56,
+   "players_real": 20613,
+   "players_synthetic": 27,
+   "squad_completeness": 0.999,
    "squads": {
-    "real": 36
+    "real": 648,
+    "synthetic": 1,
+    "partly real": 1
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "16 known league(s) not simulated",
+    "15 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
@@ -593,9 +975,9 @@
    "association": "Switzerland",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 6,
-   "competitions_simulated": 3,
-   "competitions_real": 3,
+   "competitions_known": 13,
+   "competitions_simulated": 10,
+   "competitions_real": 10,
    "known_not_simulated": [
     {
      "name": "2. Liga",
@@ -614,9 +996,9 @@
     }
    ],
    "minor_items_not_counted": 3,
-   "pyramid_depth": 3,
-   "lowest_tier": 3,
-   "regional_groups": 0,
+   "pyramid_depth": 5,
+   "lowest_tier": 5,
+   "regional_groups": 7,
    "leagues": [
     {
      "name": "Swiss Super League",
@@ -635,22 +1017,65 @@
      "tier": 3,
      "clubs": 6,
      "real": true
+    },
+    {
+     "name": "1. Liga Classic group 1",
+     "tier": 4,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "1. Liga Classic group 2",
+     "tier": 4,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "1. Liga Classic group 3",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "2. Liga interregional - Gruppe 1",
+     "tier": 5,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "2. Liga interregional - Gruppe 3",
+     "tier": 5,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "2. Liga interregional - Gruppe 4",
+     "tier": 5,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "2. Liga interregional - Gruppe 5",
+     "tier": 5,
+     "clubs": 15,
+     "real": true
     }
    ],
-   "clubs": 27,
+   "clubs": 151,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 344,
-   "players_synthetic": 300,
-   "squad_completeness": 0.534,
+   "teams_non_first": 16,
+   "players_real": 4769,
+   "players_synthetic": 60,
+   "squad_completeness": 0.988,
    "squads": {
-    "real": 12,
-    "synthetic": 15
+    "real": 148,
+    "synthetic": 3
    },
    "sources": [
     "OpenFootball (CC0)",
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 2,
@@ -666,9 +1091,9 @@
    "association": "Italy",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 13,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 25,
+   "competitions_simulated": 14,
+   "competitions_real": 14,
    "known_not_simulated": [
     {
      "name": "Promozione",
@@ -726,10 +1151,10 @@
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     }
    ],
-   "minor_items_not_counted": 19,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "minor_items_not_counted": 20,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
+   "regional_groups": 12,
    "leagues": [
     {
      "name": "Serie A",
@@ -742,26 +1167,101 @@
      "tier": 2,
      "clubs": 20,
      "real": true
+    },
+    {
+     "name": "Serie C - Girone A",
+     "tier": 3,
+     "clubs": 23,
+     "real": true
+    },
+    {
+     "name": "Serie C - Girone B",
+     "tier": 3,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Serie C - Girone C",
+     "tier": 3,
+     "clubs": 20,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone A",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone B",
+     "tier": 4,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone C",
+     "tier": 4,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone D",
+     "tier": 4,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone E",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone F",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone G",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone H",
+     "tier": 4,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Serie D - Girone I",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
     }
    ],
-   "clubs": 40,
+   "clubs": 270,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 1112,
-   "players_synthetic": 0,
-   "squad_completeness": 1.0,
+   "players_real": 8817,
+   "players_synthetic": 20,
+   "squad_completeness": 0.998,
    "squads": {
-    "real": 40
+    "real": 269,
+    "synthetic": 1
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
     "11 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
@@ -770,10 +1270,10 @@
    "code": "CRO",
    "association": "Croatia",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 4,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Treća HNL",
@@ -792,8 +1292,8 @@
     }
    ],
    "minor_items_not_counted": 4,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -801,26 +1301,32 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "Prva Nogometna Liga",
+     "tier": 2,
+     "clubs": 14,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 25,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 300,
+   "teams_non_first": 1,
+   "players_real": 800,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 10
+    "real": 25
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "3 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -831,9 +1337,9 @@
    "association": "Norway",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 5,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 13,
+   "competitions_simulated": 10,
+   "competitions_real": 10,
    "known_not_simulated": [
     {
      "name": "Norwegian Third Division",
@@ -852,9 +1358,9 @@
     }
    ],
    "minor_items_not_counted": 9,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
+   "regional_groups": 8,
    "leagues": [
     {
      "name": "Eliteserien",
@@ -867,21 +1373,70 @@
      "tier": 2,
      "clubs": 15,
      "real": true
+    },
+    {
+     "name": "PostNord-ligaen Avd. 1",
+     "tier": 3,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "PostNord-ligaen Avd. 2",
+     "tier": 3,
+     "clubs": 13,
+     "real": true
+    },
+    {
+     "name": "Norsk Tipping-Ligaen avdeling 1",
+     "tier": 4,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "Norsk Tipping-Ligaen avdeling 2",
+     "tier": 4,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "Norsk Tipping-Ligaen avdeling 3",
+     "tier": 4,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "Norsk Tipping-Ligaen avdeling 4",
+     "tier": 4,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "Norsk Tipping-Ligaen avdeling 5",
+     "tier": 4,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "Norsk Tipping-Ligaen avdeling 6",
+     "tier": 4,
+     "clubs": 14,
+     "real": true
     }
    ],
-   "clubs": 31,
+   "clubs": 145,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 416,
-   "players_synthetic": 300,
-   "squad_completeness": 0.581,
+   "teams_non_first": 15,
+   "players_real": 4171,
+   "players_synthetic": 40,
+   "squad_completeness": 0.991,
    "squads": {
-    "real": 16,
-    "synthetic": 15
+    "real": 143,
+    "synthetic": 2
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -898,9 +1453,9 @@
    "association": "Denmark",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 7,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 9,
+   "competitions_simulated": 4,
+   "competitions_real": 4,
    "known_not_simulated": [
     {
      "name": "Danish 2nd Division",
@@ -929,8 +1484,8 @@
     }
    ],
    "minor_items_not_counted": 5,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
    "regional_groups": 0,
    "leagues": [
     {
@@ -944,21 +1499,34 @@
      "tier": 2,
      "clubs": 11,
      "real": true
+    },
+    {
+     "name": "2.Division",
+     "tier": 3,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "3.Division",
+     "tier": 4,
+     "clubs": 11,
+     "real": true
     }
    ],
-   "clubs": 23,
+   "clubs": 52,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 323,
-   "players_synthetic": 220,
-   "squad_completeness": 0.595,
+   "players_real": 1516,
+   "players_synthetic": 80,
+   "squad_completeness": 0.95,
    "squads": {
-    "real": 12,
-    "synthetic": 11
+    "real": 48,
+    "synthetic": 4
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -975,9 +1543,9 @@
    "association": "Austria",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 5,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 14,
+   "competitions_simulated": 11,
+   "competitions_real": 11,
    "known_not_simulated": [
     {
      "name": "Austrian Regional League",
@@ -996,9 +1564,9 @@
     }
    ],
    "minor_items_not_counted": 11,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
+   "regional_groups": 9,
    "leagues": [
     {
      "name": "Austrian Bundesliga",
@@ -1011,21 +1579,76 @@
      "tier": 2,
      "clubs": 15,
      "real": true
+    },
+    {
+     "name": "Regional League East",
+     "tier": 3,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Regionalliga Nord",
+     "tier": 3,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "Regionalliga Süd",
+     "tier": 3,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "Regionalliga West",
+     "tier": 3,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "1. Landesliga Niederösterreich",
+     "tier": 4,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Burgenlandliga",
+     "tier": 4,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Kärntner Liga",
+     "tier": 4,
+     "clubs": 13,
+     "real": true
+    },
+    {
+     "name": "Landesliga Steiermark",
+     "tier": 4,
+     "clubs": 13,
+     "real": true
+    },
+    {
+     "name": "Wiener Stadtliga",
+     "tier": 4,
+     "clubs": 16,
+     "real": true
     }
    ],
-   "clubs": 27,
+   "clubs": 172,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 345,
-   "players_synthetic": 300,
-   "squad_completeness": 0.535,
+   "teams_non_first": 8,
+   "players_real": 5067,
+   "players_synthetic": 80,
+   "squad_completeness": 0.984,
    "squads": {
-    "real": 12,
-    "synthetic": 15
+    "real": 168,
+    "synthetic": 4
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -1041,10 +1664,10 @@
    "code": "TUR",
    "association": "Türkiye",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 7,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 13,
+   "competitions_simulated": 7,
+   "competitions_real": 7,
    "known_not_simulated": [
     {
      "name": "Turkish Women's First Football League",
@@ -1078,35 +1701,71 @@
     }
    ],
    "minor_items_not_counted": 2,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
-   "regional_groups": 0,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
+   "regional_groups": 5,
    "leagues": [
     {
      "name": "Super Lig",
      "tier": 1,
      "clubs": 18,
      "real": true
+    },
+    {
+     "name": "1.Lig",
+     "tier": 2,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "2.Lig Beyaz",
+     "tier": 3,
+     "clubs": 21,
+     "real": true
+    },
+    {
+     "name": "2.Lig Kirmizi",
+     "tier": 3,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "3.Lig Grup 1",
+     "tier": 4,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "3.Lig Grup 2",
+     "tier": 4,
+     "clubs": 21,
+     "real": true
+    },
+    {
+     "name": "3.Lig Grup 3",
+     "tier": 4,
+     "clubs": 16,
+     "real": true
     }
    ],
-   "clubs": 18,
+   "clubs": 129,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 515,
+   "players_real": 4620,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 18
+    "real": 129
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "6 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -1117,10 +1776,20 @@
    "association": "Sweden",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 6,
-   "competitions_simulated": 3,
-   "competitions_real": 3,
+   "competitions_known": 8,
+   "competitions_simulated": 4,
+   "competitions_real": 4,
    "known_not_simulated": [
+    {
+     "name": "Damallsvenskan",
+     "clubs": 9,
+     "reason": "level chain not linked to the national top division (Allsvenskan): place in the pyramid unknown (Wikidata lacks P2499/P2500 between them)"
+    },
+    {
+     "name": "Elitettan",
+     "clubs": 7,
+     "reason": "level chain not linked to the national top division (Allsvenskan): place in the pyramid unknown (Wikidata lacks P2499/P2500 between them)"
+    },
     {
      "name": "Swedish Football Division 2",
      "clubs": 117,
@@ -1130,17 +1799,12 @@
      "name": "Swedish Football Division 3",
      "clubs": 121,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
-    },
-    {
-     "name": "Damallsvenskan",
-     "clubs": 10,
-     "reason": "level chain not linked to the national top division (Allsvenskan): place in the pyramid unknown (Wikidata lacks P2499/P2500 between them)"
     }
    ],
-   "minor_items_not_counted": 4,
+   "minor_items_not_counted": 5,
    "pyramid_depth": 3,
    "lowest_tier": 3,
-   "regional_groups": 0,
+   "regional_groups": 2,
    "leagues": [
     {
      "name": "Allsvenskan",
@@ -1151,35 +1815,42 @@
     {
      "name": "Superettan",
      "tier": 2,
-     "clubs": 17,
+     "clubs": 16,
      "real": true
     },
     {
      "name": "Ettan Fotboll",
      "tier": 3,
-     "clubs": 20,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Ettan Norra",
+     "tier": 3,
+     "clubs": 14,
      "real": true
     }
    ],
-   "clubs": 53,
+   "clubs": 78,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 426,
-   "players_synthetic": 740,
-   "squad_completeness": 0.365,
+   "players_real": 1562,
+   "players_synthetic": 280,
+   "squad_completeness": 0.848,
    "squads": {
-    "real": 16,
-    "synthetic": 37
+    "real": 64,
+    "synthetic": 14
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": "2026-12-03",
    "gaps": [
-    "3 known league(s) not simulated",
+    "4 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -1189,10 +1860,10 @@
    "code": "RUS",
    "association": "Russia",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 5,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 8,
+   "competitions_simulated": 4,
+   "competitions_real": 4,
    "known_not_simulated": [
     {
      "name": "Russian Amateur Football League Competition",
@@ -1216,8 +1887,8 @@
     }
    ],
    "minor_items_not_counted": 10,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
    "regional_groups": 0,
    "leagues": [
     {
@@ -1225,27 +1896,47 @@
      "tier": 1,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "1.Division",
+     "tier": 2,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "2. Division A (Phase 1)",
+     "tier": 3,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "2. Division B",
+     "tier": 4,
+     "clubs": 55,
+     "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 113,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 449,
-   "players_synthetic": 0,
-   "squad_completeness": 1.0,
+   "teams_non_first": 6,
+   "players_real": 3099,
+   "players_synthetic": 14,
+   "squad_completeness": 0.996,
    "squads": {
-    "real": 16
+    "real": 112,
+    "partly real": 1
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
-    "4 known league(s) not simulated"
+    "4 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)"
    ]
   },
   {
@@ -1253,14 +1944,14 @@
    "code": "UKR",
    "association": "Ukraine",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 1,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 3,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
    "leagues": [
     {
@@ -1268,26 +1959,40 @@
      "tier": 1,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "Persha Liga",
+     "tier": 2,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Druga Liga",
+     "tier": 3,
+     "clubs": 22,
+     "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 74,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 421,
-   "players_synthetic": 0,
-   "squad_completeness": 1.0,
+   "teams_non_first": 18,
+   "players_real": 2091,
+   "players_synthetic": 8,
+   "squad_completeness": 0.996,
    "squads": {
-    "real": 16
+    "real": 73,
+    "partly real": 1
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
+    "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
@@ -1296,10 +2001,10 @@
    "code": "HUN",
    "association": "Hungary",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 4,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Nemzeti Bajnokság III",
@@ -1313,8 +2018,8 @@
     }
    ],
    "minor_items_not_counted": 5,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -1322,26 +2027,32 @@
      "tier": 1,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "Nemzeti Bajnokság II.",
+     "tier": 2,
+     "clubs": 15,
+     "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 29,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 357,
+   "players_real": 886,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 12
+    "real": 29
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -1352,28 +2063,23 @@
    "association": "Poland",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 13,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 27,
+   "competitions_simulated": 7,
+   "competitions_real": 7,
    "known_not_simulated": [
     {
      "name": "II liga",
-     "clubs": 21,
+     "clubs": 17,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
-     "name": "IV liga Silesia",
-     "clubs": 16,
+     "name": "IV liga Lublin",
+     "clubs": 14,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
      "name": "IV liga Warmia-Masuria",
-     "clubs": 13,
-     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
-    },
-    {
-     "name": "Q11710567",
-     "clubs": 8,
+     "clubs": 12,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
@@ -1387,8 +2093,13 @@
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
-     "name": "Liga Okręgowa",
-     "clubs": 60,
+     "name": "IV liga Silesia",
+     "clubs": 15,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "Q11710567",
+     "clubs": 8,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
@@ -1397,8 +2108,53 @@
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
+     "name": "Q11739660",
+     "clubs": 16,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "Q11739656",
+     "clubs": 12,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "Q11739666",
+     "clubs": 16,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
      "name": "IV liga Greater Poland",
      "clubs": 14,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "Q56337570",
+     "clubs": 13,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "Q56337565",
+     "clubs": 14,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "IV liga Lesser Poland",
+     "clubs": 17,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "III liga, group IV",
+     "clubs": 16,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "Q56337566",
+     "clubs": 16,
+     "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
+    },
+    {
+     "name": "Liga Okręgowa",
+     "clubs": 60,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     },
     {
@@ -1412,10 +2168,10 @@
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     }
    ],
-   "minor_items_not_counted": 10,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "minor_items_not_counted": 11,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
+   "regional_groups": 4,
    "leagues": [
     {
      "name": "Polish Ekstraklasa",
@@ -1428,27 +2184,58 @@
      "tier": 2,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "Betclic 2 Liga",
+     "tier": 3,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Betclic 3 Liga - Group I",
+     "tier": 4,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Betclic 3 Liga - Group II",
+     "tier": 4,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "Betclic 3 Liga - Group III",
+     "tier": 4,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Betclic 3 Liga - Group IV",
+     "tier": 4,
+     "clubs": 17,
+     "real": true
     }
    ],
-   "clubs": 34,
+   "clubs": 135,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 518,
-   "players_synthetic": 320,
-   "squad_completeness": 0.618,
+   "teams_non_first": 13,
+   "players_real": 3866,
+   "players_synthetic": 160,
+   "squad_completeness": 0.96,
    "squads": {
-    "real": 18,
-    "synthetic": 16
+    "real": 127,
+    "synthetic": 8
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "11 known league(s) not simulated",
+    "20 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -1488,23 +2275,24 @@
     {
      "name": "Super League Greece 2",
      "tier": 2,
-     "clubs": 13,
+     "clubs": 11,
      "real": true
     }
    ],
-   "clubs": 27,
+   "clubs": 55,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 437,
-   "players_synthetic": 260,
-   "squad_completeness": 0.627,
+   "teams_non_first": 17,
+   "players_real": 1658,
+   "players_synthetic": 80,
+   "squad_completeness": 0.954,
    "squads": {
-    "real": 14,
-    "synthetic": 13
+    "real": 51,
+    "synthetic": 4
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -1520,58 +2308,67 @@
    "code": "WAL",
    "association": "Wales",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 1,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 3,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
-   "regional_groups": 0,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
+   "regional_groups": 2,
    "leagues": [
     {
      "name": "Cymru Premier",
      "tier": 1,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "Cymru North",
+     "tier": 2,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Cymru South",
+     "tier": 2,
+     "clubs": 13,
+     "real": true
     }
    ],
-   "clubs": 15,
+   "clubs": 49,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 315,
-   "players_synthetic": 20,
-   "squad_completeness": 0.94,
+   "players_real": 1517,
+   "players_synthetic": 0,
+   "squad_completeness": 1.0,
    "squads": {
-    "real": 14,
-    "synthetic": 1
+    "real": 49
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 0,
    "data_date": null,
-   "gaps": [
-    "lower tiers not in the local data",
-    "squads partly or wholly synthetic (labelled)"
-   ]
+   "gaps": []
   },
   {
    "id": 562949953421334,
    "code": "SCO",
    "association": "Scotland",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 1,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 5,
+   "competitions_real": 5,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 5,
+   "lowest_tier": 5,
    "regional_groups": 0,
    "leagues": [
     {
@@ -1579,37 +2376,60 @@
      "tier": 1,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "Scottish Championship",
+     "tier": 2,
+     "clubs": 11,
+     "real": true
+    },
+    {
+     "name": "Scottish League One",
+     "tier": 3,
+     "clubs": 8,
+     "real": true
+    },
+    {
+     "name": "Scottish League Two",
+     "tier": 4,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "Scottish Lowland Football League",
+     "tier": 5,
+     "clubs": 19,
+     "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 61,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 324,
+   "teams_non_first": 2,
+   "players_real": 1876,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 12
+    "real": 61
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 1,
    "data_date": null,
-   "gaps": [
-    "lower tiers not in the local data"
-   ]
+   "gaps": []
   },
   {
    "id": 562949953421335,
    "code": "SRB",
    "association": "Serbia",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 6,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 7,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Serbian First League",
@@ -1638,8 +2458,8 @@
     }
    ],
    "minor_items_not_counted": 9,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -1647,27 +2467,35 @@
      "tier": 1,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "Prva liga Srbije",
+     "tier": 2,
+     "clubs": 18,
+     "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 52,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 456,
-   "players_synthetic": 0,
-   "squad_completeness": 1.0,
+   "teams_non_first": 16,
+   "players_real": 1562,
+   "players_synthetic": 40,
+   "squad_completeness": 0.975,
    "squads": {
-    "real": 16
+    "real": 50,
+    "synthetic": 2
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "5 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
@@ -1676,10 +2504,10 @@
    "code": "SVK",
    "association": "Slovakia",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 4,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Slovak Second Football League",
@@ -1693,8 +2521,8 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -1702,26 +2530,32 @@
      "tier": 1,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "MONACObet Liga",
+     "tier": 2,
+     "clubs": 16,
+     "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 42,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 329,
+   "teams_non_first": 15,
+   "players_real": 1258,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 12
+    "real": 42
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -1731,10 +2565,10 @@
    "code": "SVN",
    "association": "Slovenia",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 4,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Slovenian Second League",
@@ -1748,8 +2582,8 @@
     }
    ],
    "minor_items_not_counted": 2,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -1757,26 +2591,32 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "Druga Liga",
+     "tier": 2,
+     "clubs": 15,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 42,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 259,
+   "teams_non_first": 14,
+   "players_real": 1221,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 10
+    "real": 42
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -1787,9 +2627,9 @@
    "association": "Czechia",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 6,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 8,
+   "competitions_simulated": 4,
+   "competitions_real": 4,
    "known_not_simulated": [
     {
      "name": "Czech FNL",
@@ -1813,9 +2653,9 @@
     }
    ],
    "minor_items_not_counted": 12,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
+   "regional_groups": 2,
    "leagues": [
     {
      "name": "Czech First League",
@@ -1828,21 +2668,34 @@
      "tier": 2,
      "clubs": 11,
      "real": true
+    },
+    {
+     "name": "Ceska fotbalova liga",
+     "tier": 3,
+     "clubs": 33,
+     "real": true
+    },
+    {
+     "name": "Moravskoslezska fotbalova liga",
+     "tier": 3,
+     "clubs": 17,
+     "real": true
     }
    ],
-   "clubs": 27,
+   "clubs": 105,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 466,
-   "players_synthetic": 220,
-   "squad_completeness": 0.679,
+   "teams_non_first": 37,
+   "players_real": 2995,
+   "players_synthetic": 80,
+   "squad_completeness": 0.974,
    "squads": {
-    "real": 16,
-    "synthetic": 11
+    "real": 101,
+    "synthetic": 4
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -1859,9 +2712,9 @@
    "association": "Republic of Ireland",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 3,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 4,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "League of Ireland",
@@ -1870,8 +2723,8 @@
     }
    ],
    "minor_items_not_counted": 10,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
    "leagues": [
     {
@@ -1885,21 +2738,28 @@
      "tier": 2,
      "clubs": 14,
      "real": true
+    },
+    {
+     "name": "FAI National League",
+     "tier": 3,
+     "clubs": 15,
+     "real": true
     }
    ],
-   "clubs": 24,
+   "clubs": 41,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 312,
-   "players_synthetic": 280,
-   "squad_completeness": 0.527,
+   "players_real": 1010,
+   "players_synthetic": 120,
+   "squad_completeness": 0.894,
    "squads": {
-    "real": 10,
-    "synthetic": 14
+    "real": 35,
+    "synthetic": 6
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -1955,19 +2815,20 @@
      "real": true
     }
    ],
-   "clubs": 52,
+   "clubs": 64,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 295,
-   "players_synthetic": 840,
-   "squad_completeness": 0.26,
+   "players_real": 1184,
+   "players_synthetic": 460,
+   "squad_completeness": 0.72,
    "squads": {
-    "real": 10,
-    "synthetic": 42
+    "real": 41,
+    "synthetic": 23
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -1983,10 +2844,10 @@
    "code": "ROU",
    "association": "Romania",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 4,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Liga III",
@@ -2000,8 +2861,8 @@
     }
    ],
    "minor_items_not_counted": 24,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2009,26 +2870,32 @@
      "tier": 1,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "Liga 2",
+     "tier": 2,
+     "clubs": 20,
+     "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 38,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 464,
+   "players_real": 1233,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 16
+    "real": 38
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2038,14 +2905,14 @@
    "code": "NIR",
    "association": "Northern Ireland",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 1,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 3,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2053,26 +2920,38 @@
      "tier": 1,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "NIFL Championship",
+     "tier": 2,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "National Conference League",
+     "tier": 3,
+     "clubs": 10,
+     "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 38,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 311,
+   "players_real": 1173,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 12
+    "real": 38
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
@@ -2081,10 +2960,10 @@
    "code": "ALB",
    "association": "Albania",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 4,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Albanian First Division",
@@ -2103,8 +2982,8 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2112,26 +2991,32 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "Kategoria e Parë",
+     "tier": 2,
+     "clubs": 10,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 22,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 268,
+   "players_real": 674,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 10
+    "real": 22
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "3 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2141,10 +3026,10 @@
    "code": "ISL",
    "association": "Iceland",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "1. deild karla",
@@ -2158,8 +3043,8 @@
     }
    ],
    "minor_items_not_counted": 3,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2167,26 +3052,38 @@
      "tier": 1,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "Lengjudeild",
+     "tier": 2,
+     "clubs": 12,
+     "real": true
+    },
+    {
+     "name": "2. deild",
+     "tier": 3,
+     "clubs": 12,
+     "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 36,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 285,
+   "players_real": 880,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 12
+    "real": 36
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2229,18 +3126,19 @@
      "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 13,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 291,
+   "players_real": 325,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 12
+    "real": 13
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -2279,19 +3177,20 @@
      "real": true
     }
    ],
-   "clubs": 33,
+   "clubs": 38,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 257,
-   "players_synthetic": 460,
-   "squad_completeness": 0.358,
+   "players_real": 556,
+   "players_synthetic": 320,
+   "squad_completeness": 0.635,
    "squads": {
-    "real": 10,
-    "synthetic": 23
+    "real": 22,
+    "synthetic": 16
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -2307,9 +3206,9 @@
    "association": "Finland",
    "confed": "UEFA",
    "status": "several tiers",
-   "competitions_known": 5,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 9,
+   "competitions_simulated": 6,
+   "competitions_real": 6,
    "known_not_simulated": [
     {
      "name": "Kansallinen Liiga",
@@ -2328,9 +3227,9 @@
     }
    ],
    "minor_items_not_counted": 5,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "pyramid_depth": 5,
+   "lowest_tier": 5,
+   "regional_groups": 2,
    "leagues": [
     {
      "name": "Veikkausliiga",
@@ -2343,21 +3242,47 @@
      "tier": 2,
      "clubs": 14,
      "real": true
+    },
+    {
+     "name": "Ykkönen",
+     "tier": 3,
+     "clubs": 11,
+     "real": true
+    },
+    {
+     "name": "Kakkonen - Group A",
+     "tier": 4,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "Kakkonen - Group B",
+     "tier": 4,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "Kolmonen Itäinen",
+     "tier": 5,
+     "clubs": 28,
+     "real": true
     }
    ],
-   "clubs": 26,
+   "clubs": 91,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 311,
-   "players_synthetic": 280,
-   "squad_completeness": 0.526,
+   "teams_non_first": 9,
+   "players_real": 2241,
+   "players_synthetic": 191,
+   "squad_completeness": 0.921,
    "squads": {
-    "real": 12,
-    "synthetic": 14
+    "real": 81,
+    "synthetic": 9,
+    "partly real": 1
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -2407,19 +3332,20 @@
      "real": true
     }
    ],
-   "clubs": 29,
+   "clubs": 37,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 375,
-   "players_synthetic": 300,
-   "squad_completeness": 0.556,
+   "players_real": 972,
+   "players_synthetic": 120,
+   "squad_completeness": 0.89,
    "squads": {
-    "real": 14,
-    "synthetic": 15
+    "real": 31,
+    "synthetic": 6
    },
    "sources": [
     "OpenFootball (CC0)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -2435,10 +3361,10 @@
    "code": "MNE",
    "association": "Montenegro",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 4,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Montenegrin Third League",
@@ -2457,8 +3383,8 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2466,26 +3392,32 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "2. CFL",
+     "tier": 2,
+     "clubs": 10,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 21,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 250,
+   "players_real": 612,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 10
+    "real": 21
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "3 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2512,18 +3444,19 @@
      "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 11,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 277,
+   "players_real": 303,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 10
+    "real": 11
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -2538,10 +3471,10 @@
    "code": "BUL",
    "association": "Bulgaria",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 4,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Bulgarian B Professional Football Group",
@@ -2555,8 +3488,8 @@
     }
    ],
    "minor_items_not_counted": 3,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2564,26 +3497,32 @@
      "tier": 1,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "Vtora Liga",
+     "tier": 2,
+     "clubs": 17,
+     "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 34,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 402,
+   "teams_non_first": 2,
+   "players_real": 972,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 16
+    "real": 34
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2622,18 +3561,21 @@
      "real": true
     }
    ],
-   "clubs": 29,
+   "clubs": 39,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 580,
-   "squad_completeness": 0.0,
+   "players_real": 820,
+   "players_synthetic": 100,
+   "squad_completeness": 0.891,
    "squads": {
-    "synthetic": 29
+    "real": 34,
+    "synthetic": 5
    },
    "sources": [
     "OpenFootball (CC0)",
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -2649,10 +3591,10 @@
    "code": "LUX",
    "association": "Luxembourg",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 4,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Luxembourg Division of Honour",
@@ -2671,8 +3613,8 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2680,26 +3622,32 @@
      "tier": 1,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "Ehrenpromotion",
+     "tier": 2,
+     "clubs": 13,
+     "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 32,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 438,
+   "players_real": 945,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 16
+    "real": 32
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "3 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2709,14 +3657,14 @@
    "code": "ARM",
    "association": "Armenia",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 1,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 2,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2724,27 +3672,33 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "Armenian First League",
+     "tier": 2,
+     "clubs": 13,
+     "real": true
     }
    ],
-   "clubs": 15,
+   "clubs": 28,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 264,
-   "players_synthetic": 100,
-   "squad_completeness": 0.725,
+   "teams_non_first": 4,
+   "players_real": 830,
+   "players_synthetic": 40,
+   "squad_completeness": 0.954,
    "squads": {
-    "real": 10,
-    "synthetic": 5
+    "real": 26,
+    "synthetic": 2
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": "2026-12-03",
    "gaps": [
-    "lower tiers not in the local data",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2754,10 +3708,10 @@
    "code": "EST",
    "association": "Estonia",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 4,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 6,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "II liiga",
@@ -2776,8 +3730,8 @@
     }
    ],
    "minor_items_not_counted": 2,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2785,26 +3739,38 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "Esiliiga",
+     "tier": 2,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "Esiliiga B",
+     "tier": 3,
+     "clubs": 10,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 30,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 260,
+   "teams_non_first": 8,
+   "players_real": 731,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 10
+    "real": 30
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 1,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "3 known league(s) not simulated"
    ]
   },
@@ -2813,10 +3779,10 @@
    "code": "KAZ",
    "association": "Kazakhstan",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 2,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 3,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Kazakhstan First League",
@@ -2825,8 +3791,8 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2834,26 +3800,32 @@
      "tier": 1,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "Pervaya Liga",
+     "tier": 2,
+     "clubs": 14,
+     "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 30,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 378,
+   "teams_non_first": 1,
+   "players_real": 751,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 16
+    "real": 30
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "1 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2863,10 +3835,10 @@
    "code": "FRO",
    "association": "Faroe Islands",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 2,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 3,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "1. deild",
@@ -2875,8 +3847,8 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -2884,26 +3856,32 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "1. deild",
+     "tier": 2,
+     "clubs": 10,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 20,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 298,
+   "teams_non_first": 4,
+   "players_real": 603,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 10
+    "real": 20
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "1 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -2952,7 +3930,7 @@
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -3003,19 +3981,20 @@
      "real": true
     }
    ],
-   "clubs": 49,
+   "clubs": 58,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 397,
-   "players_synthetic": 700,
-   "squad_completeness": 0.362,
+   "players_real": 977,
+   "players_synthetic": 480,
+   "squad_completeness": 0.671,
    "squads": {
-    "real": 14,
-    "synthetic": 35
+    "real": 34,
+    "synthetic": 24
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -3030,10 +4009,10 @@
    "code": "LVA",
    "association": "Latvia",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 4,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Latvian Second League",
@@ -3052,8 +4031,8 @@
     }
    ],
    "minor_items_not_counted": 3,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -3061,26 +4040,32 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "Futbola Pirmā līga",
+     "tier": 2,
+     "clubs": 14,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 24,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 270,
+   "teams_non_first": 4,
+   "players_real": 674,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 10
+    "real": 24
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "3 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -3113,19 +4098,20 @@
      "real": true
     }
    ],
-   "clubs": 23,
+   "clubs": 37,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 248,
-   "players_synthetic": 260,
-   "squad_completeness": 0.488,
+   "teams_non_first": 5,
+   "players_real": 672,
+   "players_synthetic": 180,
+   "squad_completeness": 0.789,
    "squads": {
-    "real": 10,
-    "synthetic": 13
+    "real": 28,
+    "synthetic": 9
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -3140,10 +4126,10 @@
    "code": "MDA",
    "association": "Moldova",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 4,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Moldovan Liga 1",
@@ -3157,8 +4143,8 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -3166,27 +4152,33 @@
      "tier": 1,
      "clubs": 11,
      "real": true
+    },
+    {
+     "name": "Liga 1",
+     "tier": 2,
+     "clubs": 12,
+     "real": true
     }
    ],
-   "clubs": 11,
+   "clubs": 27,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 208,
+   "teams_non_first": 2,
+   "players_real": 740,
    "players_synthetic": 22,
-   "squad_completeness": 0.904,
+   "squad_completeness": 0.971,
    "squads": {
-    "real": 8,
+    "real": 24,
     "partly real": 3
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
@@ -3197,10 +4189,10 @@
    "code": "MLT",
    "association": "Malta",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 5,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 7,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "Maltese Third Division",
@@ -3224,8 +4216,8 @@
     }
    ],
    "minor_items_not_counted": 5,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
    "leagues": [
     {
@@ -3233,26 +4225,38 @@
      "tier": 1,
      "clubs": 14,
      "real": true
+    },
+    {
+     "name": "Challenge League",
+     "tier": 2,
+     "clubs": 13,
+     "real": true
+    },
+    {
+     "name": "National Amateur League I",
+     "tier": 3,
+     "clubs": 13,
+     "real": true
     }
    ],
-   "clubs": 14,
+   "clubs": 42,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 348,
+   "players_real": 1399,
    "players_synthetic": 0,
    "squad_completeness": 1.0,
    "squads": {
-    "real": 14
+    "real": 42
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "4 known league(s) not simulated",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -3262,10 +4266,10 @@
    "code": "AND",
    "association": "Andorra",
    "confed": "UEFA",
-   "status": "top division only",
-   "competitions_known": 2,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 3,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Segona Divisió",
@@ -3274,8 +4278,8 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -3283,27 +4287,34 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "Segona Divisió",
+     "tier": 2,
+     "clubs": 8,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 20,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 238,
-   "players_synthetic": 8,
-   "squad_completeness": 0.967,
+   "teams_non_first": 2,
+   "players_real": 533,
+   "players_synthetic": 48,
+   "squad_completeness": 0.917,
    "squads": {
-    "real": 9,
-    "partly real": 1
+    "real": 17,
+    "partly real": 1,
+    "synthetic": 2
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "1 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
@@ -3342,7 +4353,7 @@
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -3419,7 +4430,7 @@
    },
    "sources": [
     "legacy Transfermarkt cache (2026-05, private, local only)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -3434,10 +4445,10 @@
    "code": "ARG",
    "association": "Argentina",
    "confed": "CONMEBOL",
-   "status": "top division only",
-   "competitions_known": 5,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 9,
+   "competitions_simulated": 5,
+   "competitions_real": 5,
    "known_not_simulated": [
     {
      "name": "Argentine Primera División",
@@ -3461,34 +4472,60 @@
     }
    ],
    "minor_items_not_counted": 22,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
-   "regional_groups": 0,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
+   "regional_groups": 3,
    "leagues": [
     {
      "name": "Argentina Primera Division",
      "tier": 1,
      "clubs": 30,
      "real": true
+    },
+    {
+     "name": "Primera Nacional",
+     "tier": 2,
+     "clubs": 36,
+     "real": true
+    },
+    {
+     "name": "Federal A - Fase Campeonato",
+     "tier": 3,
+     "clubs": 18,
+     "real": true
+    },
+    {
+     "name": "Federal A - Fase Reválida",
+     "tier": 3,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Primera B Metropolitana",
+     "tier": 3,
+     "clubs": 22,
+     "real": true
     }
    ],
-   "clubs": 30,
+   "clubs": 151,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 600,
-   "squad_completeness": 0.0,
+   "players_real": 3609,
+   "players_synthetic": 520,
+   "squad_completeness": 0.874,
    "squads": {
-    "synthetic": 30
+    "synthetic": 26,
+    "real": 125
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 1,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "4 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)"
    ]
@@ -3602,17 +4639,20 @@
      "real": true
     }
    ],
-   "clubs": 39,
+   "clubs": 248,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 780,
-   "squad_completeness": 0.0,
+   "players_real": 6212,
+   "players_synthetic": 700,
+   "squad_completeness": 0.899,
    "squads": {
-    "synthetic": 39
+    "real": 213,
+    "synthetic": 35
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -3628,10 +4668,10 @@
    "code": "COL",
    "association": "Colombia",
    "confed": "CONMEBOL",
-   "status": "top division only",
-   "competitions_known": 4,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Categoría Primera A",
@@ -3649,9 +4689,9 @@
      "reason": "women's / youth / reserve / futsal competition (not modelled as a men's division)"
     }
    ],
-   "minor_items_not_counted": 3,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "minor_items_not_counted": 4,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -3659,25 +4699,33 @@
      "tier": 1,
      "clubs": 20,
      "real": true
+    },
+    {
+     "name": "Torneo DIMAYOR II",
+     "tier": 2,
+     "clubs": 14,
+     "real": true
     }
    ],
-   "clubs": 20,
+   "clubs": 42,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 400,
-   "squad_completeness": 0.0,
+   "players_real": 1068,
+   "players_synthetic": 120,
+   "squad_completeness": 0.899,
    "squads": {
-    "synthetic": 20
+    "real": 36,
+    "synthetic": 6
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "3 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
@@ -3689,9 +4737,9 @@
    "association": "Uruguay",
    "confed": "CONMEBOL",
    "status": "several tiers",
-   "competitions_known": 3,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 4,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "Primera División Amateur de Uruguay",
@@ -3702,8 +4750,14 @@
    "minor_items_not_counted": 6,
    "pyramid_depth": 2,
    "lowest_tier": 2,
-   "regional_groups": 0,
+   "regional_groups": 2,
    "leagues": [
+    {
+     "name": "Segunda División - Torneo Competencia",
+     "tier": 1,
+     "clubs": 7,
+     "real": true
+    },
     {
      "name": "Uruguayan Primera División",
      "tier": 1,
@@ -3717,17 +4771,20 @@
      "real": true
     }
    ],
-   "clubs": 37,
+   "clubs": 47,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 740,
-   "squad_completeness": 0.0,
+   "players_real": 1023,
+   "players_synthetic": 240,
+   "squad_completeness": 0.81,
    "squads": {
-    "synthetic": 37
+    "real": 35,
+    "synthetic": 12
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -3777,18 +4834,21 @@
      "real": true
     }
    ],
-   "clubs": 27,
+   "clubs": 41,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 540,
-   "squad_completeness": 0.0,
+   "players_real": 773,
+   "players_synthetic": 260,
+   "squad_completeness": 0.748,
    "squads": {
-    "synthetic": 27
+    "synthetic": 13,
+    "real": 28
    },
    "sources": [
     "OpenFootball (CC0)",
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -3804,10 +4864,10 @@
    "code": "PAR",
    "association": "Paraguay",
    "confed": "CONMEBOL",
-   "status": "top division only",
-   "competitions_known": 6,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 7,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Paraguayan División Intermedia",
@@ -3836,8 +4896,8 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -3845,25 +4905,33 @@
      "tier": 1,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "División Intermedia",
+     "tier": 2,
+     "clubs": 15,
+     "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 33,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 240,
-   "squad_completeness": 0.0,
+   "players_real": 871,
+   "players_synthetic": 100,
+   "squad_completeness": 0.897,
    "squads": {
-    "synthetic": 12
+    "synthetic": 5,
+    "real": 28
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "5 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
@@ -3874,29 +4942,50 @@
    "code": "VEN",
    "association": "Venezuela",
    "confed": "CONMEBOL",
-   "status": "no league in local data (gap)",
-   "competitions_known": 0,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "several tiers",
+   "competitions_known": 2,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Liga FUTVE Clausura",
+     "tier": 1,
+     "clubs": 14,
+     "real": true
+    },
+    {
+     "name": "Liga FUTVE 2",
+     "tier": 2,
+     "clubs": 17,
+     "real": true
+    }
+   ],
+   "clubs": 31,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "teams_non_first": 3,
+   "players_real": 928,
+   "players_synthetic": 20,
+   "squad_completeness": 0.979,
+   "squads": {
+    "real": 30,
+    "synthetic": 1
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources"
+    "squads partly or wholly synthetic (labelled)",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -3904,10 +4993,10 @@
    "code": "CHI",
    "association": "Chile",
    "confed": "CONMEBOL",
-   "status": "no league in local data (gap)",
-   "competitions_known": 6,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "several tiers",
+   "competitions_known": 9,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "Chilean Primera División",
@@ -3941,24 +5030,49 @@
     }
    ],
    "minor_items_not_counted": 2,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Liga de Primera",
+     "tier": 1,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Liga de Ascenso",
+     "tier": 2,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "Segunda División - Fase 2",
+     "tier": 3,
+     "clubs": 14,
+     "real": true
+    }
+   ],
+   "clubs": 46,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 1261,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 46
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "6 known league(s) not simulated"
+    "6 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -3967,9 +5081,9 @@
    "association": "Peru",
    "confed": "CONMEBOL",
    "status": "several tiers",
-   "competitions_known": 3,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 4,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "Copa Perú",
@@ -3977,9 +5091,9 @@
      "reason": "undated P118 membership is larger than any single season table: stale entries likely, no season data to verify"
     }
    ],
-   "minor_items_not_counted": 3,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
+   "minor_items_not_counted": 4,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
    "leagues": [
     {
@@ -3993,19 +5107,28 @@
      "tier": 2,
      "clubs": 20,
      "real": true
+    },
+    {
+     "name": "Liga 3",
+     "tier": 3,
+     "clubs": 36,
+     "real": true
     }
    ],
-   "clubs": 40,
+   "clubs": 96,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 800,
-   "squad_completeness": 0.0,
+   "teams_non_first": 9,
+   "players_real": 1867,
+   "players_synthetic": 480,
+   "squad_completeness": 0.795,
    "squads": {
-    "synthetic": 40
+    "real": 72,
+    "synthetic": 24
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -4038,17 +5161,20 @@
      "real": true
     }
    ],
-   "clubs": 21,
+   "clubs": 28,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 420,
-   "squad_completeness": 0.0,
+   "players_real": 540,
+   "players_synthetic": 200,
+   "squad_completeness": 0.73,
    "squads": {
-    "synthetic": 21
+    "real": 18,
+    "synthetic": 10
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -4113,17 +5239,20 @@
      "real": true
     }
    ],
-   "clubs": 33,
+   "clubs": 45,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 660,
-   "squad_completeness": 0.0,
+   "players_real": 1149,
+   "players_synthetic": 240,
+   "squad_completeness": 0.827,
    "squads": {
-    "synthetic": 33
+    "real": 33,
+    "synthetic": 12
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 1,
@@ -4138,40 +5267,61 @@
    "code": "USA",
    "association": "USA",
    "confed": "CONCACAF",
-   "status": "top division only",
-   "competitions_known": 1,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 4,
+   "competitions_simulated": 4,
+   "competitions_real": 4,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
-   "regional_groups": 0,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
+   "regional_groups": 2,
    "leagues": [
     {
      "name": "Major League Soccer",
      "tier": 1,
      "clubs": 30,
      "real": true
+    },
+    {
+     "name": "USL Championship",
+     "tier": 2,
+     "clubs": 25,
+     "real": true
+    },
+    {
+     "name": "MLS Next Pro",
+     "tier": 3,
+     "clubs": 30,
+     "real": true
+    },
+    {
+     "name": "USL League One",
+     "tier": 3,
+     "clubs": 17,
+     "real": true
     }
    ],
-   "clubs": 27,
+   "clubs": 102,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 540,
-   "squad_completeness": 0.0,
+   "teams_non_first": 11,
+   "players_real": 2129,
+   "players_synthetic": 84,
+   "squad_completeness": 0.962,
    "squads": {
-    "synthetic": 27
+    "real": 95,
+    "synthetic": 2,
+    "partly real": 5
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 1,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "squads partly or wholly synthetic (labelled)"
    ]
   },
@@ -4180,10 +5330,10 @@
    "code": "CAN",
    "association": "Canada",
    "confed": "CONCACAF",
-   "status": "clubs without a simulated league",
-   "competitions_known": 7,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 8,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Canadian Championship",
@@ -4222,26 +5372,37 @@
     }
    ],
    "minor_items_not_counted": 17,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 3,
+   "leagues": [
+    {
+     "name": "Canadian Premier League",
+     "tier": 1,
+     "clubs": 8,
+     "real": true
+    }
+   ],
+   "clubs": 10,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 60,
-   "squad_completeness": 0.0,
+   "players_real": 255,
+   "players_synthetic": 0,
+   "squad_completeness": 1.0,
    "squads": {
-    "synthetic": 3
+    "real": 10
    },
-   "sources": [],
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "7 known league(s) not simulated",
-    "squads partly or wholly synthetic (labelled)"
+    "lower tiers not in the local data",
+    "7 known league(s) not simulated"
    ]
   },
   {
@@ -4272,17 +5433,20 @@
      "real": true
     }
    ],
-   "clubs": 27,
+   "clubs": 35,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 540,
-   "squad_completeness": 0.0,
+   "players_real": 431,
+   "players_synthetic": 460,
+   "squad_completeness": 0.484,
    "squads": {
-    "synthetic": 27
+    "real": 12,
+    "synthetic": 23
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -4320,17 +5484,20 @@
      "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 16,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 240,
-   "squad_completeness": 0.0,
+   "players_real": 429,
+   "players_synthetic": 80,
+   "squad_completeness": 0.843,
    "squads": {
-    "synthetic": 12
+    "real": 12,
+    "synthetic": 4
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -4347,10 +5514,10 @@
    "code": "JAM",
    "association": "Jamaica",
    "confed": "CONCACAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 2,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 3,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "National Premier League",
@@ -4364,24 +5531,38 @@
     }
    ],
    "minor_items_not_counted": 2,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Jamaica Premier League",
+     "tier": 1,
+     "clubs": 15,
+     "real": true
+    }
+   ],
+   "clubs": 15,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 615,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 15
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "2 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "2 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -4412,17 +5593,20 @@
      "real": true
     }
    ],
-   "clubs": 18,
+   "clubs": 23,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 360,
-   "squad_completeness": 0.0,
+   "players_real": 473,
+   "players_synthetic": 200,
+   "squad_completeness": 0.703,
    "squads": {
-    "synthetic": 18
+    "synthetic": 10,
+    "real": 13
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -4519,10 +5703,10 @@
    "code": "GUA",
    "association": "Guatemala",
    "confed": "CONCACAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 3,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 4,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Primera División de Guatemala",
@@ -4541,24 +5725,40 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "National League Apertura",
+     "tier": 1,
+     "clubs": 13,
+     "real": true
+    }
+   ],
+   "clubs": 13,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "players_real": 440,
+   "players_synthetic": 20,
+   "squad_completeness": 0.957,
+   "squads": {
+    "real": 12,
+    "synthetic": 1
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "3 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "3 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -4566,10 +5766,10 @@
    "code": "SLV",
    "association": "El Salvador",
    "confed": "CONCACAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 2,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 3,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Tercera División de El Salvador",
@@ -4583,24 +5783,38 @@
     }
    ],
    "minor_items_not_counted": 3,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Primera División Apertura",
+     "tier": 1,
+     "clubs": 13,
+     "real": true
+    }
+   ],
+   "clubs": 13,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 471,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 13
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "2 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "2 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -4682,10 +5896,10 @@
    "code": "NCA",
    "association": "Nicaragua",
    "confed": "CONCACAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Liga Primera",
@@ -4694,24 +5908,38 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Liga Primera de Nicaragua Apertura",
+     "tier": 1,
+     "clubs": 10,
+     "real": true
+    }
+   ],
+   "clubs": 10,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 388,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 10
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -4719,10 +5947,10 @@
    "code": "DOM",
    "association": "Dominican Republic",
    "confed": "CONCACAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Primera División de Republica Dominicana",
@@ -4731,24 +5959,38 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Liga Dominicana de Fútbol Apertura",
+     "tier": 1,
+     "clubs": 8,
+     "real": true
+    }
+   ],
+   "clubs": 8,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 258,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 8
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -4830,10 +6072,10 @@
    "code": "PUR",
    "association": "Puerto Rico",
    "confed": "CONCACAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "North American Soccer League",
@@ -4842,24 +6084,38 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Liga Puerto Rico Apertura",
+     "tier": 1,
+     "clubs": 10,
+     "real": true
+    }
+   ],
+   "clubs": 10,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 407,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 10
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -5135,10 +6391,10 @@
    "code": "BLZ",
    "association": "Belize",
    "confed": "CONCACAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 2,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 3,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Premier League of Belize",
@@ -5152,24 +6408,38 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Liga Premier de Belice Apertura",
+     "tier": 1,
+     "clubs": 7,
+     "real": true
+    }
+   ],
+   "clubs": 7,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 179,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 7
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "2 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "2 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -5459,17 +6729,20 @@
      "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 31,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 320,
-   "squad_completeness": 0.0,
+   "players_real": 589,
+   "players_synthetic": 280,
+   "squad_completeness": 0.678,
    "squads": {
-    "synthetic": 16
+    "synthetic": 14,
+    "real": 17
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -5486,10 +6759,10 @@
    "code": "SEN",
    "association": "Senegal",
    "confed": "CAF",
-   "status": "top division only",
-   "competitions_known": 2,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 3,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Senegal Premier League",
@@ -5498,8 +6771,8 @@
     }
    ],
    "minor_items_not_counted": 2,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -5507,25 +6780,34 @@
      "tier": 1,
      "clubs": 16,
      "real": true
+    },
+    {
+     "name": "Ligue 2",
+     "tier": 2,
+     "clubs": 14,
+     "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 35,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 320,
-   "squad_completeness": 0.0,
+   "players_real": 642,
+   "players_synthetic": 340,
+   "squad_completeness": 0.654,
    "squads": {
-    "synthetic": 16
+    "real": 17,
+    "synthetic": 15,
+    "partly real": 3
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "1 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
@@ -5569,17 +6851,20 @@
      "real": true
     }
    ],
-   "clubs": 18,
+   "clubs": 29,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 360,
-   "squad_completeness": 0.0,
+   "players_real": 815,
+   "players_synthetic": 160,
+   "squad_completeness": 0.836,
    "squads": {
-    "synthetic": 18
+    "real": 21,
+    "synthetic": 8
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -5622,14 +6907,17 @@
    "clubs": 23,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 460,
-   "squad_completeness": 0.0,
+   "players_real": 89,
+   "players_synthetic": 380,
+   "squad_completeness": 0.19,
    "squads": {
-    "synthetic": 23
+    "synthetic": 19,
+    "real": 4
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -5669,17 +6957,20 @@
      "real": true
     }
    ],
-   "clubs": 54,
+   "clubs": 57,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 1080,
-   "squad_completeness": 0.0,
+   "players_real": 823,
+   "players_synthetic": 720,
+   "squad_completeness": 0.533,
    "squads": {
-    "synthetic": 54
+    "real": 21,
+    "synthetic": 36
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 1,
@@ -5733,17 +7024,20 @@
      "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 19,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 320,
-   "squad_completeness": 0.0,
+   "players_real": 548,
+   "players_synthetic": 40,
+   "squad_completeness": 0.932,
    "squads": {
-    "synthetic": 16
+    "synthetic": 2,
+    "real": 17
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -5899,17 +7193,20 @@
      "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 21,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 320,
-   "squad_completeness": 0.0,
+   "players_real": 665,
+   "players_synthetic": 80,
+   "squad_completeness": 0.893,
    "squads": {
-    "synthetic": 16
+    "real": 17,
+    "synthetic": 4
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -5986,17 +7283,20 @@
      "real": true
     }
    ],
-   "clubs": 39,
+   "clubs": 42,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 780,
-   "squad_completeness": 0.0,
+   "players_real": 1133,
+   "players_synthetic": 160,
+   "squad_completeness": 0.876,
    "squads": {
-    "synthetic": 39
+    "real": 34,
+    "synthetic": 8
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -6044,17 +7344,20 @@
      "real": true
     }
    ],
-   "clubs": 18,
+   "clubs": 24,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 360,
-   "squad_completeness": 0.0,
+   "players_real": 682,
+   "players_synthetic": 120,
+   "squad_completeness": 0.85,
    "squads": {
-    "synthetic": 18
+    "real": 18,
+    "synthetic": 6
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -6291,17 +7594,20 @@
      "real": true
     }
    ],
-   "clubs": 16,
+   "clubs": 22,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 320,
-   "squad_completeness": 0.0,
+   "players_real": 516,
+   "players_synthetic": 120,
+   "squad_completeness": 0.811,
    "squads": {
-    "synthetic": 16
+    "real": 16,
+    "synthetic": 6
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -6397,10 +7703,10 @@
    "code": "COM",
    "association": "Comoros",
    "confed": "CAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Comoros Premier League",
@@ -6409,24 +7715,38 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Championnat des Comores de D1",
+     "tier": 1,
+     "clubs": 30,
+     "real": true
+    }
+   ],
+   "clubs": 30,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 922,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 30
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -6434,10 +7754,10 @@
    "code": "LBY",
    "association": "Libya",
    "confed": "CAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Libyan Premier League",
@@ -6446,24 +7766,38 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Libyan Premier League",
+     "tier": 1,
+     "clubs": 36,
+     "real": true
+    }
+   ],
+   "clubs": 36,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 1152,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 36
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -6889,7 +8223,7 @@
    "known_not_simulated": [
     {
      "name": "Rwanda Premier League",
-     "clubs": 23,
+     "clubs": 16,
      "reason": "league without a level chain (P2499/P2500) in Wikidata: place in the pyramid unknown"
     }
    ],
@@ -6905,17 +8239,20 @@
      "real": true
     }
    ],
-   "clubs": 18,
+   "clubs": 19,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 360,
-   "squad_completeness": 0.0,
+   "players_real": 98,
+   "players_synthetic": 300,
+   "squad_completeness": 0.246,
    "squads": {
-    "synthetic": 18
+    "real": 4,
+    "synthetic": 15
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -7252,10 +8589,10 @@
    "code": "ETH",
    "association": "Ethiopia",
    "confed": "CAF",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Ethiopian Premier League",
@@ -7264,24 +8601,38 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Ethiopian Premier League",
+     "tier": 1,
+     "clubs": 20,
+     "real": true
+    }
+   ],
+   "clubs": 20,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 672,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 20
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -7642,14 +8993,17 @@
    "clubs": 18,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 360,
-   "squad_completeness": 0.0,
+   "players_real": 19,
+   "players_synthetic": 340,
+   "squad_completeness": 0.053,
    "squads": {
-    "synthetic": 18
+    "synthetic": 17,
+    "real": 1
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -7703,9 +9057,9 @@
    "association": "Japan",
    "confed": "AFC",
    "status": "several tiers",
-   "competitions_known": 12,
-   "competitions_simulated": 6,
-   "competitions_real": 6,
+   "competitions_known": 25,
+   "competitions_simulated": 19,
+   "competitions_real": 19,
    "known_not_simulated": [
     {
      "name": "Japanese Regional Football League Competition",
@@ -7739,9 +9093,9 @@
     }
    ],
    "minor_items_not_counted": 13,
-   "pyramid_depth": 5,
-   "lowest_tier": 5,
-   "regional_groups": 2,
+   "pyramid_depth": 6,
+   "lowest_tier": 6,
+   "regional_groups": 15,
    "leagues": [
     {
      "name": "J1 League",
@@ -7768,6 +9122,42 @@
      "real": true
     },
     {
+     "name": "Chugoku Soccer League",
+     "tier": 5,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "Hokkaido Soccer League",
+     "tier": 5,
+     "clubs": 8,
+     "real": true
+    },
+    {
+     "name": "Hokushin'etsu Football League (Div.1)",
+     "tier": 5,
+     "clubs": 8,
+     "real": true
+    },
+    {
+     "name": "Kansai Soccer League (Div.1)",
+     "tier": 5,
+     "clubs": 7,
+     "real": true
+    },
+    {
+     "name": "Kanto Soccer League (Div.1)",
+     "tier": 5,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "Kyushu Soccer League",
+     "tier": 5,
+     "clubs": 10,
+     "real": true
+    },
+    {
      "name": "Shikoku Soccer League",
      "tier": 5,
      "clubs": 6,
@@ -7778,22 +9168,65 @@
      "tier": 5,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "Tokai Soccer League (Div.1)",
+     "tier": 5,
+     "clubs": 8,
+     "real": true
+    },
+    {
+     "name": "Hokushin'etsu Football League (Div.2)",
+     "tier": 6,
+     "clubs": 8,
+     "real": true
+    },
+    {
+     "name": "Kansai Soccer League (Div.2)",
+     "tier": 6,
+     "clubs": 8,
+     "real": true
+    },
+    {
+     "name": "Kanto Soccer League (Div.2)",
+     "tier": 6,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "Tohoku Soccer League (Div.2 North)",
+     "tier": 6,
+     "clubs": 6,
+     "real": true
+    },
+    {
+     "name": "Tohoku Soccer League (Div.2 South)",
+     "tier": 6,
+     "clubs": 6,
+     "real": true
+    },
+    {
+     "name": "Tokai Soccer League (Div.2)",
+     "tier": 6,
+     "clubs": 7,
+     "real": true
     }
    ],
-   "clubs": 94,
+   "clubs": 210,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 2019,
-   "players_synthetic": 680,
-   "squad_completeness": 0.748,
+   "teams_non_first": 2,
+   "players_real": 6388,
+   "players_synthetic": 60,
+   "squad_completeness": 0.991,
    "squads": {
-    "real": 60,
-    "synthetic": 34
+    "real": 207,
+    "synthetic": 3
    },
    "sources": [
     "OpenFootball (CC0)",
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 3,
@@ -7808,10 +9241,10 @@
    "code": "IRN",
    "association": "IR Iran",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 4,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "several tiers",
+   "competitions_known": 7,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "Iran Football's 2nd Division",
@@ -7835,24 +9268,49 @@
     }
    ],
    "minor_items_not_counted": 4,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Persian Gulf Pro League",
+     "tier": 1,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Azadegan League",
+     "tier": 2,
+     "clubs": 17,
+     "real": true
+    },
+    {
+     "name": "League 2",
+     "tier": 3,
+     "clubs": 26,
+     "real": true
+    }
+   ],
+   "clubs": 62,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 2223,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 62
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "4 known league(s) not simulated"
+    "4 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -7860,10 +9318,10 @@
    "code": "AUS",
    "association": "Australia",
    "confed": "AFC",
-   "status": "top division only",
-   "competitions_known": 17,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 19,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "A-League Men",
@@ -7947,34 +9405,48 @@
     }
    ],
    "minor_items_not_counted": 10,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
-   "regional_groups": 0,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
+   "regional_groups": 2,
    "leagues": [
     {
      "name": "A-League",
      "tier": 1,
      "clubs": 13,
      "real": true
+    },
+    {
+     "name": "National Premier League - New South Wales",
+     "tier": 2,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "National Premier League - Victoria",
+     "tier": 2,
+     "clubs": 14,
+     "real": true
     }
    ],
-   "clubs": 11,
+   "clubs": 41,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 220,
-   "squad_completeness": 0.0,
+   "teams_non_first": 2,
+   "players_real": 1338,
+   "players_synthetic": 20,
+   "squad_completeness": 0.985,
    "squads": {
-    "synthetic": 11
+    "real": 40,
+    "synthetic": 1
    },
    "sources": [
-    "OpenFootball (CC0)"
+    "OpenFootball (CC0)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "lower tiers not in the local data",
     "16 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)"
    ]
@@ -8025,19 +9497,20 @@
      "real": true
     }
    ],
-   "clubs": 56,
+   "clubs": 60,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 1346,
-   "players_synthetic": 360,
-   "squad_completeness": 0.789,
+   "players_real": 1608,
+   "players_synthetic": 280,
+   "squad_completeness": 0.852,
    "squads": {
-    "real": 38,
-    "synthetic": 18
+    "real": 46,
+    "synthetic": 14
    },
    "sources": [
     "Wikidata (CC0, retrieved 2026-12-03)",
-    "real squads: legacy Transfermarkt cache (2026-05) and/or Wikipedia squads"
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -8082,18 +9555,21 @@
      "real": true
     }
    ],
-   "clubs": 47,
+   "clubs": 59,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 940,
-   "squad_completeness": 0.0,
+   "players_real": 1209,
+   "players_synthetic": 400,
+   "squad_completeness": 0.751,
    "squads": {
-    "synthetic": 47
+    "real": 39,
+    "synthetic": 20
    },
    "sources": [
     "OpenFootball (CC0)",
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -8108,29 +9584,48 @@
    "code": "UZB",
    "association": "Uzbekistan",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 0,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "several tiers",
+   "competitions_known": 2,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "O'zbekiston Superligasi",
+     "tier": 1,
+     "clubs": 16,
+     "real": true
+    },
+    {
+     "name": "O'zbekiston Pro Liga",
+     "tier": 2,
+     "clubs": 14,
+     "real": true
+    }
+   ],
+   "clubs": 30,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 830,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 30
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources"
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -8161,17 +9656,20 @@
      "real": true
     }
    ],
-   "clubs": 18,
+   "clubs": 22,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 360,
-   "squad_completeness": 0.0,
+   "players_real": 782,
+   "players_synthetic": 40,
+   "squad_completeness": 0.951,
    "squads": {
-    "synthetic": 18
+    "real": 20,
+    "synthetic": 2
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -8188,10 +9686,10 @@
    "code": "IRQ",
    "association": "Iraq",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 3,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 4,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Iraq Stars League",
@@ -8210,24 +9708,38 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Iraq Stars League",
+     "tier": 1,
+     "clubs": 21,
+     "real": true
+    }
+   ],
+   "clubs": 21,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 703,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 21
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "3 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "3 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -8264,17 +9776,20 @@
      "real": true
     }
    ],
-   "clubs": 29,
+   "clubs": 38,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 580,
-   "squad_completeness": 0.0,
+   "players_real": 918,
+   "players_synthetic": 180,
+   "squad_completeness": 0.836,
    "squads": {
-    "synthetic": 29
+    "real": 29,
+    "synthetic": 9
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -8307,17 +9822,20 @@
      "real": true
     }
    ],
-   "clubs": 23,
+   "clubs": 24,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 460,
-   "squad_completeness": 0.0,
+   "players_real": 336,
+   "players_synthetic": 280,
+   "squad_completeness": 0.545,
    "squads": {
-    "synthetic": 23
+    "real": 10,
+    "synthetic": 14
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -8333,10 +9851,10 @@
    "code": "OMA",
    "association": "Oman",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Oman Professional League",
@@ -8345,24 +9863,40 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Oman Jindal League",
+     "tier": 1,
+     "clubs": 15,
+     "real": true
+    }
+   ],
+   "clubs": 15,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "players_real": 539,
+   "players_synthetic": 9,
+   "squad_completeness": 0.984,
+   "squads": {
+    "real": 14,
+    "partly real": 1
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -8407,10 +9941,10 @@
    "code": "THA",
    "association": "Thailand",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 3,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "several tiers",
+   "competitions_known": 5,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Thai League 1",
@@ -8429,24 +9963,43 @@
     }
    ],
    "minor_items_not_counted": 3,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Thai League",
+     "tier": 1,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Thai League 2",
+     "tier": 2,
+     "clubs": 18,
+     "real": true
+    }
+   ],
+   "clubs": 37,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 1224,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 37
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "3 known league(s) not simulated"
+    "3 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -8492,9 +10045,9 @@
    "association": "China PR",
    "confed": "AFC",
    "status": "several tiers",
-   "competitions_known": 9,
-   "competitions_simulated": 2,
-   "competitions_real": 2,
+   "competitions_known": 14,
+   "competitions_simulated": 7,
+   "competitions_real": 7,
    "known_not_simulated": [
     {
      "name": "Hong Kong Second Division League",
@@ -8533,10 +10086,16 @@
     }
    ],
    "minor_items_not_counted": 7,
-   "pyramid_depth": 2,
-   "lowest_tier": 2,
-   "regional_groups": 0,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
+   "regional_groups": 7,
    "leagues": [
+    {
+     "name": "Hong Kong Premier League",
+     "tier": 1,
+     "clubs": 10,
+     "real": true
+    },
     {
      "name": "Super League",
      "tier": 1,
@@ -8548,20 +10107,47 @@
      "tier": 2,
      "clubs": 18,
      "real": true
+    },
+    {
+     "name": "China League One",
+     "tier": 2,
+     "clubs": 13,
+     "real": true
+    },
+    {
+     "name": "Hong Kong First Division",
+     "tier": 2,
+     "clubs": 15,
+     "real": true
+    },
+    {
+     "name": "China League Two A",
+     "tier": 3,
+     "clubs": 12,
+     "real": true
+    },
+    {
+     "name": "China League Two B",
+     "tier": 3,
+     "clubs": 12,
+     "real": true
     }
    ],
-   "clubs": 34,
+   "clubs": 99,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 680,
-   "squad_completeness": 0.0,
+   "teams_non_first": 5,
+   "players_real": 2470,
+   "players_synthetic": 360,
+   "squad_completeness": 0.873,
    "squads": {
-    "synthetic": 34
+    "real": 81,
+    "synthetic": 18
    },
    "sources": [
     "OpenFootball (CC0)",
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -8597,14 +10183,17 @@
    "clubs": 12,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 240,
-   "squad_completeness": 0.0,
+   "players_real": 25,
+   "players_synthetic": 220,
+   "squad_completeness": 0.102,
    "squads": {
-    "synthetic": 12
+    "synthetic": 11,
+    "real": 1
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -8620,29 +10209,43 @@
    "code": "VIE",
    "association": "Vietnam",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 0,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 1,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "V.League 1",
+     "tier": 1,
+     "clubs": 14,
+     "real": true
+    }
+   ],
+   "clubs": 14,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 457,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 14
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources"
+    "lower tiers not in the local data",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -8650,10 +10253,10 @@
    "code": "TJK",
    "association": "Tajikistan",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Tajik League",
@@ -8662,24 +10265,38 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Vysshaya Liga",
+     "tier": 1,
+     "clubs": 12,
+     "real": true
+    }
+   ],
+   "clubs": 12,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 265,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 12
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -8687,10 +10304,10 @@
    "code": "KGZ",
    "association": "Kyrgyz Republic",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Kyrgyzstan League",
@@ -8699,24 +10316,38 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Jogorku Liga",
+     "tier": 1,
+     "clubs": 16,
+     "real": true
+    }
+   ],
+   "clubs": 16,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 405,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 16
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -8747,17 +10378,20 @@
      "real": true
     }
    ],
-   "clubs": 14,
+   "clubs": 19,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 280,
-   "squad_completeness": 0.0,
+   "players_real": 405,
+   "players_synthetic": 120,
+   "squad_completeness": 0.771,
    "squads": {
-    "synthetic": 14
+    "real": 13,
+    "synthetic": 6
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -8774,10 +10408,10 @@
    "code": "IDN",
    "association": "Indonesia",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 9,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "several tiers",
+   "competitions_known": 12,
+   "competitions_simulated": 3,
+   "competitions_real": 3,
    "known_not_simulated": [
     {
      "name": "Indonesian Premier League",
@@ -8826,24 +10460,49 @@
     }
    ],
    "minor_items_not_counted": 3,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 3,
+   "lowest_tier": 3,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Super League",
+     "tier": 1,
+     "clubs": 19,
+     "real": true
+    },
+    {
+     "name": "Championship Indonesia",
+     "tier": 2,
+     "clubs": 20,
+     "real": true
+    },
+    {
+     "name": "Liga Nusantara",
+     "tier": 3,
+     "clubs": 21,
+     "real": true
+    }
+   ],
+   "clubs": 60,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 1941,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 60
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "9 known league(s) not simulated"
+    "9 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -8888,10 +10547,10 @@
    "code": "MAS",
    "association": "Malaysia",
    "confed": "AFC",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 4,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "Malaysia FAM League",
@@ -8905,8 +10564,8 @@
     }
    ],
    "minor_items_not_counted": 6,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -8914,25 +10573,33 @@
      "tier": 1,
      "clubs": 14,
      "real": true
+    },
+    {
+     "name": "Malaysia A1 Semi-Pro League",
+     "tier": 2,
+     "clubs": 15,
+     "real": true
     }
    ],
-   "clubs": 14,
+   "clubs": 37,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 280,
-   "squad_completeness": 0.0,
+   "teams_non_first": 1,
+   "players_real": 924,
+   "players_synthetic": 160,
+   "squad_completeness": 0.852,
    "squads": {
-    "synthetic": 14
+    "real": 29,
+    "synthetic": 8
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": "2026-12-03",
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
@@ -8963,14 +10630,17 @@
    "clubs": 15,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 300,
-   "squad_completeness": 0.0,
+   "players_real": 40,
+   "players_synthetic": 260,
+   "squad_completeness": 0.133,
    "squads": {
-    "synthetic": 15
+    "synthetic": 13,
+    "real": 2
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -9015,17 +10685,20 @@
      "real": true
     }
    ],
-   "clubs": 26,
+   "clubs": 35,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 520,
-   "squad_completeness": 0.0,
+   "players_real": 394,
+   "players_synthetic": 460,
+   "squad_completeness": 0.461,
    "squads": {
-    "synthetic": 26
+    "synthetic": 23,
+    "real": 12
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -9041,10 +10714,10 @@
    "code": "IND",
    "association": "India",
    "confed": "AFC",
-   "status": "top division only",
-   "competitions_known": 3,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 6,
+   "competitions_simulated": 4,
+   "competitions_real": 4,
    "known_not_simulated": [
     {
      "name": "National Football League",
@@ -9058,8 +10731,8 @@
     }
    ],
    "minor_items_not_counted": 17,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 4,
+   "lowest_tier": 4,
    "regional_groups": 0,
    "leagues": [
     {
@@ -9067,25 +10740,46 @@
      "tier": 1,
      "clubs": 12,
      "real": true
+    },
+    {
+     "name": "Indian Football League",
+     "tier": 2,
+     "clubs": 10,
+     "real": true
+    },
+    {
+     "name": "I-League 2",
+     "tier": 3,
+     "clubs": 7,
+     "real": true
+    },
+    {
+     "name": "I-League 3",
+     "tier": 4,
+     "clubs": 19,
+     "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 57,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 240,
-   "squad_completeness": 0.0,
+   "players_real": 1593,
+   "players_synthetic": 127,
+   "squad_completeness": 0.926,
    "squads": {
-    "synthetic": 12
+    "real": 50,
+    "synthetic": 5,
+    "partly real": 2
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 0,
    "data_date": "2026-12-03",
    "gaps": [
-    "lower tiers not in the local data",
     "2 known league(s) not simulated",
     "squads partly or wholly synthetic (labelled)"
    ]
@@ -9162,10 +10856,10 @@
    "code": "SGP",
    "association": "Singapore",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Singapore Premier League",
@@ -9174,24 +10868,40 @@
     }
    ],
    "minor_items_not_counted": 4,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Singapore Premier League",
+     "tier": 1,
+     "clubs": 8,
+     "real": true
+    }
+   ],
+   "clubs": 16,
    "registry_clubs": 0,
-   "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "teams_non_first": 1,
+   "players_real": 381,
+   "players_synthetic": 34,
+   "squad_completeness": 0.918,
+   "squads": {
+    "real": 12,
+    "partly real": 4
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -9246,17 +10956,20 @@
      "real": true
     }
    ],
-   "clubs": 15,
+   "clubs": 20,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 300,
-   "squad_completeness": 0.0,
+   "players_real": 389,
+   "players_synthetic": 160,
+   "squad_completeness": 0.709,
    "squads": {
-    "synthetic": 15
+    "real": 12,
+    "synthetic": 8
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -9326,17 +11039,20 @@
      "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 16,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 200,
-   "squad_completeness": 0.0,
+   "players_real": 294,
+   "players_synthetic": 140,
+   "squad_completeness": 0.677,
    "squads": {
-    "synthetic": 10
+    "synthetic": 7,
+    "real": 9
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -9369,17 +11085,20 @@
      "real": true
     }
    ],
-   "clubs": 22,
+   "clubs": 23,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 440,
-   "squad_completeness": 0.0,
+   "players_real": 343,
+   "players_synthetic": 220,
+   "squad_completeness": 0.609,
    "squads": {
-    "synthetic": 22
+    "real": 12,
+    "synthetic": 11
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -9395,14 +11114,14 @@
    "code": "TPE",
    "association": "Chinese Taipei",
    "confed": "AFC",
-   "status": "top division only",
-   "competitions_known": 1,
-   "competitions_simulated": 1,
-   "competitions_real": 1,
+   "status": "several tiers",
+   "competitions_known": 2,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 1,
-   "lowest_tier": 1,
+   "pyramid_depth": 2,
+   "lowest_tier": 2,
    "regional_groups": 0,
    "leagues": [
     {
@@ -9410,25 +11129,34 @@
      "tier": 1,
      "clubs": 10,
      "real": true
+    },
+    {
+     "name": "Taiwan Football League Div.2",
+     "tier": 2,
+     "clubs": 7,
+     "real": true
     }
    ],
-   "clubs": 10,
+   "clubs": 19,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 200,
-   "squad_completeness": 0.0,
+   "players_real": 377,
+   "players_synthetic": 89,
+   "squad_completeness": 0.809,
    "squads": {
-    "synthetic": 10
+    "real": 14,
+    "synthetic": 4,
+    "partly real": 1
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": "2026-12-03",
    "gaps": [
-    "lower tiers not in the local data",
     "squads partly or wholly synthetic (labelled)",
     "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
@@ -9504,17 +11232,20 @@
      "real": true
     }
    ],
-   "clubs": 15,
+   "clubs": 20,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 300,
-   "squad_completeness": 0.0,
+   "players_real": 417,
+   "players_synthetic": 160,
+   "squad_completeness": 0.723,
    "squads": {
-    "synthetic": 15
+    "real": 12,
+    "synthetic": 8
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -9574,10 +11305,10 @@
    "code": "LAO",
    "association": "Laos",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Lao League 1",
@@ -9586,24 +11317,41 @@
     }
    ],
    "minor_items_not_counted": 0,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Lao League 1",
+     "tier": 1,
+     "clubs": 12,
+     "real": true
+    }
+   ],
+   "clubs": 12,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "players_real": 348,
+   "players_synthetic": 27,
+   "squad_completeness": 0.928,
+   "squads": {
+    "real": 10,
+    "synthetic": 1,
+    "partly real": 1
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "squads partly or wholly synthetic (labelled)",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -9631,14 +11379,17 @@
    "clubs": 16,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 320,
-   "squad_completeness": 0.0,
+   "players_real": 40,
+   "players_synthetic": 280,
+   "squad_completeness": 0.125,
    "squads": {
-    "synthetic": 16
+    "synthetic": 14,
+    "real": 2
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
@@ -9654,10 +11405,10 @@
    "code": "BHU",
    "association": "Bhutan",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "A-Division",
@@ -9666,24 +11417,38 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Bhutan Premier League",
+     "tier": 1,
+     "clubs": 10,
+     "real": true
+    }
+   ],
+   "clubs": 10,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 296,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 10
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -9721,29 +11486,45 @@
    "code": "BRU",
    "association": "Brunei",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 0,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 1,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Brunei Super League",
+     "tier": 1,
+     "clubs": 13,
+     "real": true
+    }
+   ],
+   "clubs": 13,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "players_real": 389,
+   "players_synthetic": 20,
+   "squad_completeness": 0.951,
+   "squads": {
+    "real": 12,
+    "synthetic": 1
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources"
+    "lower tiers not in the local data",
+    "squads partly or wholly synthetic (labelled)",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -9788,10 +11569,10 @@
    "code": "TLS",
    "association": "Timor-Leste",
    "confed": "AFC",
-   "status": "no league in local data (gap)",
-   "competitions_known": 1,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 2,
+   "competitions_simulated": 1,
+   "competitions_real": 1,
    "known_not_simulated": [
     {
      "name": "Super Liga Timorense",
@@ -9800,24 +11581,38 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
    "regional_groups": 0,
-   "leagues": [],
-   "clubs": 0,
+   "leagues": [
+    {
+     "name": "Liga Timorense - Primeira Divisão",
+     "tier": 1,
+     "clubs": 10,
+     "real": true
+    }
+   ],
+   "clubs": 10,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
+   "players_real": 244,
    "players_synthetic": 0,
-   "squad_completeness": null,
-   "squads": {},
-   "sources": [],
+   "squad_completeness": 1.0,
+   "squads": {
+    "real": 10
+   },
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "no league found in the local sources",
-    "1 known league(s) not simulated"
+    "lower tiers not in the local data",
+    "1 known league(s) not simulated",
+    "regulation not audited (engine default format, labelled SYNTHETIC)"
    ]
   },
   {
@@ -9855,10 +11650,10 @@
    "code": "NZL",
    "association": "New Zealand",
    "confed": "OFC",
-   "status": "clubs without a simulated league",
-   "competitions_known": 7,
-   "competitions_simulated": 0,
-   "competitions_real": 0,
+   "status": "top division only",
+   "competitions_known": 9,
+   "competitions_simulated": 2,
+   "competitions_real": 2,
    "known_not_simulated": [
     {
      "name": "A-League Men",
@@ -9897,26 +11692,43 @@
     }
    ],
    "minor_items_not_counted": 1,
-   "pyramid_depth": 0,
-   "lowest_tier": null,
-   "regional_groups": 0,
-   "leagues": [],
-   "clubs": 2,
+   "pyramid_depth": 1,
+   "lowest_tier": 1,
+   "regional_groups": 2,
+   "leagues": [
+    {
+     "name": "National League Championship",
+     "tier": 1,
+     "clubs": 6,
+     "real": true
+    },
+    {
+     "name": "Northern League",
+     "tier": 1,
+     "clubs": 12,
+     "real": true
+    }
+   ],
+   "clubs": 20,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 40,
-   "squad_completeness": 0.0,
+   "players_real": 518,
+   "players_synthetic": 0,
+   "squad_completeness": 1.0,
    "squads": {
-    "synthetic": 2
+    "real": 20
    },
-   "sources": [],
+   "sources": [
+    "legacy Transfermarkt cache (2026-05, private, local only)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
+   ],
    "regulation_status": "PARTIAL",
    "pilot_regulations": 0,
    "data_date": null,
    "gaps": [
-    "7 known league(s) not simulated",
-    "squads partly or wholly synthetic (labelled)"
+    "lower tiers not in the local data",
+    "7 known league(s) not simulated"
    ]
   },
   {
@@ -9978,17 +11790,20 @@
      "real": true
     }
    ],
-   "clubs": 12,
+   "clubs": 19,
    "registry_clubs": 0,
    "teams_non_first": 0,
-   "players_real": 0,
-   "players_synthetic": 240,
-   "squad_completeness": 0.0,
+   "players_real": 355,
+   "players_synthetic": 180,
+   "squad_completeness": 0.664,
    "squads": {
-    "synthetic": 12
+    "synthetic": 9,
+    "real": 10
    },
    "sources": [
-    "Wikidata (CC0, retrieved 2026-12-03)"
+    "Wikidata (CC0, retrieved 2026-12-03)",
+    "real squads: Transfermarkt (legacy 2026-05 cache and/or live snapshot) and/or Wikipedia squads",
+    "Transfermarkt (live snapshot 2026-12-04; Data: Transfermarkt)"
    ],
    "regulation_status": "UNKNOWN",
    "pilot_regulations": 0,

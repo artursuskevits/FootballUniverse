@@ -31,9 +31,10 @@ print(json.dumps({"clubs": int(cl.n), "leagues": int((ct.col("kind") == 0).sum()
                   "wikidata_divisions": (rep.get("wikidata") or {}).get("divisions", 0)}))
 """
 
-LAYERS = [("open, redistributable (OpenFootball + Wikidata, CC0)", {"FU_LEGACY_DATA": "__none__", "FU_WIKIPEDIA": "__none__"}),
-          ("open, local cache (+ Wikipedia squads, CC BY-SA, not redistributed)", {"FU_LEGACY_DATA": "__none__"}),
-          ("extended local (+ private Transfermarkt legacy cache)", {})]
+LAYERS = [("open, redistributable (OpenFootball + Wikidata, CC0)", {"FU_LEGACY_DATA": "__none__", "FU_WIKIPEDIA": "__none__", "FU_TM_SNAPSHOT": "off"}),
+          ("open, local cache (+ Wikipedia squads, CC BY-SA, not redistributed)", {"FU_LEGACY_DATA": "__none__", "FU_TM_SNAPSHOT": "off"}),
+          ("extended local (+ private Transfermarkt legacy cache)", {"FU_TM_SNAPSHOT": "off"}),
+          ("+ live Transfermarkt snapshot (owner-confirmed permission, not redistributed)", {})]
 
 
 def layer_counts() -> list:
