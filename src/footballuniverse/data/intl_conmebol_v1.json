@@ -1,0 +1,933 @@
+{
+ "version": "intl_conmebol_v1",
+ "confed": "CONMEBOL",
+ "checked_on": "2026-12-04",
+ "regulation": "CONMEBOL Libertadores 2026, CONMEBOL Sudamericana 2026, CONMEBOL Recopa 2026 (as applied)",
+ "sources": [
+  "Wikipedia: 2026 Copa Libertadores (format, berths per association, qualifying stages, group stage, dates), read 2026-12-04",
+  "Wikipedia: 2026 Copa Sudamericana (first stage, group stage, knockout round play-offs, dates), read 2026-12-04",
+  "Wikipedia: 2026 Recopa Sudamericana; 2025 and 2026 finals (title holders), read 2026-12-04",
+  "Official CONMEBOL regulations (PDF) and conmebol.com: HTTP 403 for automated reading, not bypassed -> PARTIAL statuses"
+ ],
+ "valid_seasons": [
+  2026,
+  2026
+ ],
+ "carry_forward": "Editions from 2027 reuse the 2026 rules and projected dates (the 2027 regulation is not in the data): status PARTIAL (rules carried forward), dates SYNTHETIC.",
+ "dates_season": 2026,
+ "access": "fixed",
+ "status": {
+  "access_list": "PARTIAL",
+  "access_list_note": "Fixed quotas per association as applied in 2026 (BRA 7, ARG 6, others 4 in the Libertadores; ARG/BRA 6 and 4 per other association in the Sudamericana) plus the two title holders. Each berth's basis (champion, cup winner, table) follows the 2026 allocation in principle; national details (which tournament champion takes which berth, playoffs for berths) are simplified to: league decision of the world's format if it has one, else the table (labelled per entry).",
+  "dates": "PARTIAL",
+  "dates_note": "2026 dates (Wikipedia). The world's first edition (2027) and later ones are projected by whole weeks (SYNTHETIC).",
+  "format": "PARTIAL",
+  "format_note": "Libertadores: three qualifying stages (two legs), 8 groups of 4 (double round robin), winners v runners-up in the round of 16 (drawn, no association restriction), bracket QF/SF, single final at a neutral venue. Qualifying stage 3 losers enter the Sudamericana group stage; group thirds enter the Sudamericana knockout play-offs. Sudamericana: first stage single same-association ties, 8 groups of 4, runners-up v Libertadores thirds (ranked, no draw), round of 16 v group winners.",
+  "knockout": "PARTIAL",
+  "knockout_note": "Two-legged ties: no away goals, level aggregate -> penalties WITHOUT extra time (CONMEBOL rule); finals: extra time and penalties. Recopa: two legs, the Libertadores winner hosts the second leg, extra time and penalties. Qualifying stage 3 pairings are drawn by seeding (the real fixed path C1 v C8 ... not modelled).",
+  "draw": "PARTIAL",
+  "draw_note": "Group-stage pots by the club ranking (the engine's own SYNTHETIC club ranking, see coefficients), title holder in group A, qualifying-stage winners in the last pot; no two clubs of one association in a group (relaxed only if impossible, logged).",
+  "tiebreak": "PARTIAL",
+  "tiebreak_note": "Points, goal difference, goals for, (fair play not modelled), lots.",
+  "coefficients": "SYNTHETIC",
+  "coefficients_note": "CONMEBOL Ranking de Clubes: formula not readable (PDF refused). The engine uses its own club ranking of the same kind (3/1 points per CONMEBOL match over 10 seasons + round bonuses) from the world's own history; initial values 0 -> reputation tie-break (ESTIMATED). No UEFA coefficient is used.",
+  "licensing": "UNKNOWN",
+  "licensing_note": "CONMEBOL club licensing is not in the data: every club is assumed licensed unless meta intl_licences says otherwise."
+ },
+ "prohibited_pairs": [],
+ "initial": {
+  "season": 2027,
+  "previous_finalists": {},
+  "title_holders": {
+   "LIB": {
+    "club": "SE Palmeiras",
+    "transfermarkt": "1023",
+    "won": "2026 Copa Libertadores (final v Estudiantes)",
+    "status": "PARTIAL"
+   },
+   "SUD": {
+    "club": "CA Boca Juniors",
+    "transfermarkt": "189",
+    "won": "2026 Copa Sudamericana (final v Atletico Mineiro)",
+    "status": "PARTIAL"
+   },
+   "REC": {
+    "club": "CA Lanus",
+    "transfermarkt": "333",
+    "won": "2026 Recopa Sudamericana",
+    "status": "PARTIAL"
+   }
+  },
+  "title_holders_note": "Transfermarkt ids checked in the local pinned catalog (club profile name and country), never matched by name in the engine.",
+  "league_order": "ESTIMATED: the world has no 2026 South American final tables (it starts in July 2026); every association's order is estimated from club reputation (labelled estimated_initial)."
+ },
+ "competitions": {
+  "LIB": {
+   "name": "CONMEBOL Libertadores",
+   "tier": 1,
+   "group": "conmebol"
+  },
+  "SUD": {
+   "name": "CONMEBOL Sudamericana",
+   "tier": 2,
+   "group": "conmebol"
+  },
+  "REC": {
+   "name": "CONMEBOL Recopa",
+   "tier": 3,
+   "group": "recopa"
+  }
+ },
+ "tiebreak": [
+  "points",
+  "goal_difference",
+  "goals_for",
+  "lots"
+ ],
+ "allocation": [
+  {
+   "id": "main",
+   "date": "-12-15",
+   "note": "domestic seasons are calendar years: berths are known in December"
+  }
+ ],
+ "title_holder_rule": "extra",
+ "rounds": [
+  {
+   "id": "REC-F",
+   "comp": "REC",
+   "type": "ties",
+   "phase": "final",
+   "pairing": "fixed",
+   "legs": [
+    [
+     "02-19"
+    ],
+    [
+     "02-26"
+    ]
+   ],
+   "entry": [
+    {
+     "title_holder": "LIB",
+     "rule": "extra"
+    },
+    {
+     "title_holder": "SUD",
+     "rule": "extra"
+    }
+   ],
+   "final": true
+  },
+  {
+   "id": "LIB-Q1",
+   "comp": "LIB",
+   "type": "ties",
+   "phase": "qualifying",
+   "legs": [
+    [
+     "02-03",
+     "02-04",
+     "02-05"
+    ],
+    [
+     "02-10",
+     "02-11",
+     "02-12"
+    ]
+   ],
+   "extra_time": false,
+   "entry": [
+    {
+     "assoc": "BOL",
+     "basis": {
+      "next": true
+     },
+     "label": "BOL 4",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "ECU",
+     "basis": {
+      "next": true
+     },
+     "label": "ECU 4",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "PAR",
+     "basis": {
+      "next": true
+     },
+     "label": "PAR 4",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "PER",
+     "basis": {
+      "next": true
+     },
+     "label": "PER 4",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "URU",
+     "basis": {
+      "next": true
+     },
+     "label": "URU 4",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "VEN",
+     "basis": {
+      "next": true
+     },
+     "label": "VEN 4",
+     "real": "aggregate table, next club without a place"
+    }
+   ],
+   "winners": "LIB-Q2"
+  },
+  {
+   "id": "LIB-Q2",
+   "comp": "LIB",
+   "type": "ties",
+   "phase": "qualifying",
+   "legs": [
+    [
+     "02-17",
+     "02-18",
+     "02-19"
+    ],
+    [
+     "02-24",
+     "02-25",
+     "02-26"
+    ]
+   ],
+   "extra_time": false,
+   "entry": [
+    {
+     "assoc": "BRA",
+     "basis": {
+      "next": true
+     },
+     "label": "BRA 6-7",
+     "real": "Serie A table, next clubs without a place",
+     "count": 2
+    },
+    {
+     "assoc": "ARG",
+     "basis": {
+      "next": true
+     },
+     "label": "ARG 6",
+     "real": "annual table, next club without a place"
+    },
+    {
+     "assoc": "CHI",
+     "basis": {
+      "next": true
+     },
+     "label": "CHI 3-4",
+     "real": "aggregate table, next clubs without a place",
+     "count": 2
+    },
+    {
+     "assoc": "COL",
+     "basis": {
+      "next": true
+     },
+     "label": "COL 3-4",
+     "real": "aggregate table, next clubs without a place",
+     "count": 2
+    },
+    {
+     "assoc": "BOL",
+     "basis": {
+      "next": true
+     },
+     "label": "BOL 3",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "ECU",
+     "basis": {
+      "next": true
+     },
+     "label": "ECU 3",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "PAR",
+     "basis": {
+      "next": true
+     },
+     "label": "PAR 3",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "PER",
+     "basis": {
+      "next": true
+     },
+     "label": "PER 3",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "URU",
+     "basis": {
+      "next": true
+     },
+     "label": "URU 3",
+     "real": "aggregate table, next club without a place"
+    },
+    {
+     "assoc": "VEN",
+     "basis": {
+      "next": true
+     },
+     "label": "VEN 3",
+     "real": "aggregate table, next club without a place"
+    }
+   ],
+   "winners": "LIB-Q3"
+  },
+  {
+   "id": "LIB-Q3",
+   "comp": "LIB",
+   "type": "ties",
+   "phase": "qualifying",
+   "legs": [
+    [
+     "03-03",
+     "03-04",
+     "03-05"
+    ],
+    [
+     "03-10",
+     "03-11",
+     "03-12"
+    ]
+   ],
+   "extra_time": false,
+   "entry": [],
+   "winners": "LIB-GS",
+   "losers": "SUD-GS"
+  },
+  {
+   "id": "LIB-GS",
+   "comp": "LIB",
+   "type": "groups",
+   "phase": "group",
+   "groups": 8,
+   "legs_per_pair": 2,
+   "flow_entrants_last": true,
+   "matchdays": [
+    [
+     "04-07",
+     "04-08",
+     "04-09"
+    ],
+    [
+     "04-14",
+     "04-15",
+     "04-16"
+    ],
+    [
+     "04-28",
+     "04-29",
+     "04-30"
+    ],
+    [
+     "05-05",
+     "05-06",
+     "05-07"
+    ],
+    [
+     "05-19",
+     "05-20",
+     "05-21"
+    ],
+    [
+     "05-26",
+     "05-27",
+     "05-28"
+    ]
+   ],
+   "entry": [
+    {
+     "title_holder": "LIB",
+     "rule": "extra"
+    },
+    {
+     "title_holder": "SUD",
+     "rule": "extra"
+    },
+    {
+     "assoc": "ARG",
+     "basis": {
+      "zone": "clausura_champion"
+     },
+     "label": "ARG 1",
+     "real": "Torneo Clausura champion (2026: champions of the Apertura and Clausura, Copa Argentina winner, then the annual table)"
+    },
+    {
+     "assoc": "ARG",
+     "basis": {
+      "zone": "apertura_champion"
+     },
+     "label": "ARG 2",
+     "real": "Torneo Apertura champion"
+    },
+    {
+     "assoc": "ARG",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "ARG 3",
+     "real": "Copa Argentina winner"
+    },
+    {
+     "assoc": "ARG",
+     "basis": {
+      "next": true
+     },
+     "label": "ARG 4-5",
+     "real": "annual table, best clubs without a place",
+     "count": 2
+    },
+    {
+     "assoc": "BRA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "BRA 1",
+     "real": "Copa do Brasil winner"
+    },
+    {
+     "assoc": "BRA",
+     "basis": {
+      "next": true
+     },
+     "label": "BRA 2-5",
+     "real": "Serie A table, best clubs without a place (Serie A 1-4/5)",
+     "count": 4
+    },
+    {
+     "assoc": "CHI",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "CHI 1",
+     "real": "national champion (or the champion of the first/annual tournament)"
+    },
+    {
+     "assoc": "CHI",
+     "basis": {
+      "next": true
+     },
+     "label": "CHI 2",
+     "real": "second berth: other tournament champion / best-placed club of the aggregate table"
+    },
+    {
+     "assoc": "COL",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "COL 1",
+     "real": "national champion (or the champion of the first/annual tournament)"
+    },
+    {
+     "assoc": "COL",
+     "basis": {
+      "next": true
+     },
+     "label": "COL 2",
+     "real": "second berth: other tournament champion / best-placed club of the aggregate table"
+    },
+    {
+     "assoc": "BOL",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "BOL 1",
+     "real": "national champion (or the champion of the first/annual tournament)"
+    },
+    {
+     "assoc": "BOL",
+     "basis": {
+      "next": true
+     },
+     "label": "BOL 2",
+     "real": "second berth: other tournament champion / best-placed club of the aggregate table"
+    },
+    {
+     "assoc": "ECU",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "ECU 1",
+     "real": "national champion (or the champion of the first/annual tournament)"
+    },
+    {
+     "assoc": "ECU",
+     "basis": {
+      "next": true
+     },
+     "label": "ECU 2",
+     "real": "second berth: other tournament champion / best-placed club of the aggregate table"
+    },
+    {
+     "assoc": "PAR",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "PAR 1",
+     "real": "national champion (or the champion of the first/annual tournament)"
+    },
+    {
+     "assoc": "PAR",
+     "basis": {
+      "next": true
+     },
+     "label": "PAR 2",
+     "real": "second berth: other tournament champion / best-placed club of the aggregate table"
+    },
+    {
+     "assoc": "PER",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "PER 1",
+     "real": "national champion (or the champion of the first/annual tournament)"
+    },
+    {
+     "assoc": "PER",
+     "basis": {
+      "next": true
+     },
+     "label": "PER 2",
+     "real": "second berth: other tournament champion / best-placed club of the aggregate table"
+    },
+    {
+     "assoc": "URU",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "URU 1",
+     "real": "national champion (or the champion of the first/annual tournament)"
+    },
+    {
+     "assoc": "URU",
+     "basis": {
+      "next": true
+     },
+     "label": "URU 2",
+     "real": "second berth: other tournament champion / best-placed club of the aggregate table"
+    },
+    {
+     "assoc": "VEN",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "VEN 1",
+     "real": "national champion (or the champion of the first/annual tournament)"
+    },
+    {
+     "assoc": "VEN",
+     "basis": {
+      "next": true
+     },
+     "label": "VEN 2",
+     "real": "second berth: other tournament champion / best-placed club of the aggregate table"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "LIB-R16",
+     "seeds"
+    ],
+    [
+     2,
+     "LIB-R16",
+     "in"
+    ],
+    [
+     3,
+     "SUD-KPO",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "LIB-R16",
+   "comp": "LIB",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeds_vs_rest",
+   "country_protection": false,
+   "extra_time": false,
+   "legs": [
+    [
+     "08-11",
+     "08-12",
+     "08-13"
+    ],
+    [
+     "08-18",
+     "08-19",
+     "08-20"
+    ]
+   ],
+   "winners": "LIB-QF"
+  },
+  {
+   "id": "LIB-QF",
+   "comp": "LIB",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "extra_time": false,
+   "legs": [
+    [
+     "09-08",
+     "09-09",
+     "09-10"
+    ],
+    [
+     "09-15",
+     "09-16",
+     "09-17"
+    ]
+   ],
+   "winners": "LIB-SF"
+  },
+  {
+   "id": "LIB-SF",
+   "comp": "LIB",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "extra_time": false,
+   "legs": [
+    [
+     "10-14",
+     "10-15"
+    ],
+    [
+     "10-21",
+     "10-22"
+    ]
+   ],
+   "winners": "LIB-F"
+  },
+  {
+   "id": "LIB-F",
+   "comp": "LIB",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "11-28"
+    ]
+   ],
+   "final": true
+  },
+  {
+   "id": "SUD-Q1",
+   "comp": "SUD",
+   "type": "ties",
+   "phase": "qualifying",
+   "pairing": "same_assoc",
+   "extra_time": false,
+   "legs": [
+    [
+     "03-03",
+     "03-04",
+     "03-05"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "BOL",
+     "basis": {
+      "next": true
+     },
+     "label": "BOL Sud 1-4",
+     "real": "best-placed clubs of the table not qualified for the Libertadores",
+     "count": 4
+    },
+    {
+     "assoc": "CHI",
+     "basis": {
+      "next": true
+     },
+     "label": "CHI Sud 1-4",
+     "real": "best-placed clubs of the table not qualified for the Libertadores",
+     "count": 4
+    },
+    {
+     "assoc": "COL",
+     "basis": {
+      "next": true
+     },
+     "label": "COL Sud 1-4",
+     "real": "best-placed clubs of the table not qualified for the Libertadores",
+     "count": 4
+    },
+    {
+     "assoc": "ECU",
+     "basis": {
+      "next": true
+     },
+     "label": "ECU Sud 1-4",
+     "real": "best-placed clubs of the table not qualified for the Libertadores",
+     "count": 4
+    },
+    {
+     "assoc": "PAR",
+     "basis": {
+      "next": true
+     },
+     "label": "PAR Sud 1-4",
+     "real": "best-placed clubs of the table not qualified for the Libertadores",
+     "count": 4
+    },
+    {
+     "assoc": "PER",
+     "basis": {
+      "next": true
+     },
+     "label": "PER Sud 1-4",
+     "real": "best-placed clubs of the table not qualified for the Libertadores",
+     "count": 4
+    },
+    {
+     "assoc": "URU",
+     "basis": {
+      "next": true
+     },
+     "label": "URU Sud 1-4",
+     "real": "best-placed clubs of the table not qualified for the Libertadores",
+     "count": 4
+    },
+    {
+     "assoc": "VEN",
+     "basis": {
+      "next": true
+     },
+     "label": "VEN Sud 1-4",
+     "real": "best-placed clubs of the table not qualified for the Libertadores",
+     "count": 4
+    }
+   ],
+   "winners": "SUD-GS"
+  },
+  {
+   "id": "SUD-GS",
+   "comp": "SUD",
+   "type": "groups",
+   "phase": "group",
+   "groups": 8,
+   "legs_per_pair": 2,
+   "flow_entrants_last": true,
+   "matchdays": [
+    [
+     "04-07",
+     "04-08",
+     "04-09"
+    ],
+    [
+     "04-14",
+     "04-15",
+     "04-16"
+    ],
+    [
+     "04-28",
+     "04-29",
+     "04-30"
+    ],
+    [
+     "05-05",
+     "05-06",
+     "05-07"
+    ],
+    [
+     "05-19",
+     "05-20",
+     "05-21"
+    ],
+    [
+     "05-26",
+     "05-27",
+     "05-28"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "ARG",
+     "basis": {
+      "next": true
+     },
+     "label": "ARG Sud 1-6",
+     "real": "best-placed clubs not qualified for the Libertadores (ARG: annual table; BRA: Serie A)",
+     "count": 6
+    },
+    {
+     "assoc": "BRA",
+     "basis": {
+      "next": true
+     },
+     "label": "BRA Sud 1-6",
+     "real": "best-placed clubs not qualified for the Libertadores (ARG: annual table; BRA: Serie A)",
+     "count": 6
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "SUD-R16",
+     "seeds"
+    ],
+    [
+     2,
+     "SUD-KPO",
+     "seeds"
+    ]
+   ]
+  },
+  {
+   "id": "SUD-KPO",
+   "comp": "SUD",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "ranked",
+   "extra_time": false,
+   "legs": [
+    [
+     "07-21",
+     "07-22",
+     "07-23"
+    ],
+    [
+     "07-28",
+     "07-29",
+     "07-30"
+    ]
+   ],
+   "winners": "SUD-R16",
+   "note": "group runners-up (host the second leg) v Libertadores group thirds, best v worst by group-stage record (no draw)"
+  },
+  {
+   "id": "SUD-R16",
+   "comp": "SUD",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeds_vs_rest",
+   "country_protection": false,
+   "extra_time": false,
+   "legs": [
+    [
+     "08-11",
+     "08-12",
+     "08-13"
+    ],
+    [
+     "08-18",
+     "08-19",
+     "08-20"
+    ]
+   ],
+   "winners": "SUD-QF"
+  },
+  {
+   "id": "SUD-QF",
+   "comp": "SUD",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "extra_time": false,
+   "legs": [
+    [
+     "09-08",
+     "09-09",
+     "09-10"
+    ],
+    [
+     "09-15",
+     "09-16",
+     "09-17"
+    ]
+   ],
+   "winners": "SUD-SF"
+  },
+  {
+   "id": "SUD-SF",
+   "comp": "SUD",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "extra_time": false,
+   "legs": [
+    [
+     "10-14",
+     "10-15"
+    ],
+    [
+     "10-21",
+     "10-22"
+    ]
+   ],
+   "winners": "SUD-F"
+  },
+  {
+   "id": "SUD-F",
+   "comp": "SUD",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "11-21"
+    ]
+   ],
+   "final": true,
+   "dates_status": "SYNTHETIC: 2026 Sudamericana final date not confirmed in the sources read (one week before the Libertadores final)"
+  }
+ ],
+ "vacancy_chains": {
+  "title_holder:LIB": [
+   "LIB-Q2"
+  ],
+  "title_holder:SUD": [
+   "LIB-Q2"
+  ]
+ },
+ "coefficients": {
+  "type": "club_points",
+  "window": 10,
+  "match_points": [
+   3.0,
+   1.0
+  ],
+  "round_bonus": {
+   "LIB-GS": 2.0,
+   "LIB-R16": 2.0,
+   "LIB-QF": 2.0,
+   "LIB-SF": 2.0,
+   "LIB-F": 2.0,
+   "SUD-GS": 1.0,
+   "SUD-R16": 1.0,
+   "SUD-QF": 1.0,
+   "SUD-SF": 1.0,
+   "SUD-F": 1.0
+  },
+  "notes": "SYNTHETIC club ranking (see status.coefficients_note)."
+ }
+}

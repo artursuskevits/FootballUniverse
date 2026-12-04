@@ -35,6 +35,8 @@ INTEGRATION_TESTS = {
 SLOW_TESTS = {
     "test_intl.py::test_save_load_mid_qualification_and_mid_league_phase_resumes_identically",
     "test_intl.py::test_draws_are_deterministic",
+    "test_intl_e3.py::test_save_load_mid_qualification_and_mid_group_stage_resumes_identically",
+    "test_intl_e3.py::test_three_confederation_draws_are_deterministic",
     "test_api.py::test_hybrid_and_real_modes_if_real_data_present",
     "test_regulations.py::test_unplaced_liechtenstein_clubs_play_their_cup_and_never_take_swiss_places",
     "test_realdata.py::test_real_world_save_reload_equals_continuous",

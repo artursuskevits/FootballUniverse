@@ -1,4 +1,4 @@
-"""International club competitions in the real and hybrid worlds (stage E1/E2): the regulation is attached by world
+"""International club competitions in the real and hybrid worlds (stages E1-E3): the regulation is attached by world
 creation, real title holders are resolved by Transfermarkt id (never by name), every entrant is unique, the calendar keeps
 FIFA windows closed and the competitions run to their league phase with consistent state."""
 import collections
@@ -42,13 +42,16 @@ def real():
 
 def test_real_world_attaches_the_regulation_and_resolves_title_holders(real):
     w, rep = real
-    th = rep["international"]["UEFA"]["title_holders"]
-    assert set(th) == {"UCL", "UEL", "UECL"}
-    for code, t in th.items():
-        assert t["club"] == 0 and t["basis"] == "UNKNOWN" or "Transfermarkt id" in t["basis"], (code, t)
+    assert set(rep["international"]) == {"UEFA", "CONMEBOL", "CONCACAF"}
+    assert set(rep["international"]["UEFA"]["title_holders"]) == {"UCL", "UEL", "UECL"}
+    assert set(rep["international"]["CONMEBOL"]["title_holders"]) == {"LIB", "SUD", "REC"}
+    for confed, r in rep["international"].items():
+        for code, t in r["title_holders"].items():
+            assert t["club"] == 0 and t["basis"] == "UNKNOWN" or "Transfermarkt id" in t["basis"], (confed, code, t)
     ct = w.tables["comps"]
     names = {ct.str_cols["name"][ct.row(int(c))] for c in w.meta["intl"]["comp_index"]}
-    assert names == {"UEFA Champions League", "UEFA Europa League", "UEFA Conference League"}
+    expected = {c["name"] for f in intl.CONFED_DATA.values() for c in intl.load(f)["competitions"].values()}
+    assert names == expected and "UEFA Champions League" in names and "CONMEBOL Libertadores" in names
 
 
 def test_real_world_runs_qualifying_into_three_full_league_phases(real):

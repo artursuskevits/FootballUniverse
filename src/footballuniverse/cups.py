@@ -260,7 +260,6 @@ def play_knockout_extras(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray
     fcache: dict = {}
     from . import intl
     intl_comps = {int(c) for c in w.meta.get("intl", {}).get("comp_index", {})}
-    intl_fmt = intl.ko_format() if intl_comps else None
     for i in range(n):
         r = int(rows[i])
         tie = int(mt.cols["tie"][r])
@@ -268,7 +267,7 @@ def play_knockout_extras(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray
             continue
         key = (int(mt.cols["comp_id"][r]), int(mt.cols["season"][r]), int(mt.cols["stage"][r]))
         if key not in fcache and key[0] in intl_comps:
-            fcache[key] = intl_fmt
+            fcache[key] = intl.ko_format(w, key[0], key[2])     # per round: extra time, or straight to penalties
         if key not in fcache:
             ci = cup_row(w, key[0], key[1])
             fm = fmt_of(w, ci) if ci >= 0 else None

@@ -71,17 +71,17 @@ def test_regulation_data_is_consistent_and_labelled():
 def test_default_access_list_fills_every_league_phase_with_36():
     """With every association present and every berth filled, the flows give exactly 36 clubs per league phase."""
     ranking = [(c, v) for c, v in REG["initial"]["ranking"]]
-    berths = qualification._berths(REG, ranking)
+    berths = qualification.berths(REG, ranking, REG["rounds"])
     direct = {r["id"]: [] for r in REG["rounds"]}
     n = 0
     for code, lst in berths.items():
         if code in REG["suspended_associations"]:
             continue
-        for _k, rid, kind, k in lst:
-            if code == "LIE" and kind == "league":
+        for b in lst:
+            if code == "LIE" and "order" in b["basis"]:
                 continue                                   # no national league
             n += 1
-            direct[rid].append(n)
+            direct[b["round"]].append(n)
     for r in REG["rounds"]:
         for e in r.get("entry", []):
             for _ in range(int(e.get("eps", 0)) + (1 if e.get("title_holder") else 0)):
@@ -235,19 +235,20 @@ def test_international_dates_have_priority_and_windows_stay_closed(season):
     rt = runtime(w)
     comps = {int(c) for c in w.meta["intl"]["comp_index"]}
     on_reg, total = 0, 0
-    cand = {}
-    for r in REG["rounds"]:
-        cid = w.meta["intl"]["confeds"]["UEFA"]["comps"][r["comp"]]
-        cand[(cid, intl.stage_index(REG, r["id"]))] = {d for leg in intl.round_days(REG, r["id"], 2026) for d in leg}
+    cand = {}                                       # every confederation's regulation dates of every edition in the world
+    for ed in w.meta["intl"]["editions"].values():
+        reg = intl.regulation(w, ed["confed"])
+        for r in reg["rounds"]:
+            cid = w.meta["intl"]["confeds"][ed["confed"]]["comps"][r["comp"]]
+            cand[(cid, intl.stage_index(reg, r["id"]), ed["season"])] = {d for leg in intl.round_days(reg, r["id"], ed["season"]) for d in leg}
     for r in range(mt.n):
         d = int(mt.cols["day"][r])
         comp = int(mt.cols["comp_id"][r])
         kind = int(ct.cols["kind"][ct.row(comp)])
         if comp in comps:
             assert not nations.in_window(d)
-            if int(mt.cols["season"][r]) == 2026:
-                total += 1
-                on_reg += d in cand[(comp, int(mt.cols["stage"][r]))]
+            total += 1
+            on_reg += d in cand[(comp, int(mt.cols["stage"][r]), int(mt.cols["season"][r]))]
         elif kind in (0, 1):
             assert not nations.in_window(d)
             for c in (int(mt.cols["home"][r]), int(mt.cols["away"][r])):

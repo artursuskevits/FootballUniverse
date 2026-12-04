@@ -47,8 +47,12 @@ def check_competition_consistency(w: World) -> list:
         v.append("minutes inconsistent with 90 per appearance + 30 per extra-time starter (substitutions are not modelled)")
     # knockout rules
     pen = (mt.col("hpen")[allp] != 0) | (mt.col("apen")[allp] != 0)
-    if np.any(pen & (mt.col("et")[allp] == 0)):
-        v.append("penalties without extra time")
+    bad_pen = pen & (mt.col("et")[allp] == 0)
+    if np.any(bad_pen):
+        from . import intl
+        sel = allp[bad_pen]
+        if not np.all(intl.no_extra_time_rows(w, sel)):      # only rounds whose regulation goes straight to penalties
+            v.append("penalties without extra time")
     ko_pen_level = pen & (mt.col("hpen")[allp] == mt.col("apen")[allp])
     if np.any(ko_pen_level):
         v.append("shoot-out without a winner")

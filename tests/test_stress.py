@@ -77,14 +77,38 @@ def test_hybrid_medium_season_then_save_load_equals_continuous():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _describe(w, rep, capsys, title):
+    """Print what world the stress test really ran on (snapshot, clubs, real players, confederations with regulations)."""
+    from footballuniverse.db import tm_world
+    snap = os.environ.get("FU_TM_SNAPSHOT") or "off (test world: open data + legacy cache)"
+    meta = tm_world.load_snapshot() if os.environ.get("FU_TM_SNAPSHOT") else None
+    cl = w.tables["clubs"]
+    st = w.meta.get("intl", {})
+    with capsys.disabled():
+        print()
+        print(f"[{title}] snapshot: {snap}" + (f" (created {meta['created']}, {len(meta['files'])} files)" if meta else ""))
+        print(f"[{title}] clubs: {int((cl.col('alive') == 1).sum())}, real persons: {rep.get('persons_real')}, "
+              f"synthetic persons: {rep.get('persons_synthetic')}")
+        print(f"[{title}] confederations with real regulations: " +
+              ", ".join(f"{c} ({st['confeds'][c]['data']})" for c in st.get("confeds", {})))
+
+
 @needs_real
-def test_real_world_international_editions_over_three_seasons_then_reload_mid_edition():
-    """Stage E: three UEFA editions in a row (simulated title holders, coefficient-driven access lists), every season clean,
-    no club twice in an edition, no rest waivers; then save/load in the middle of the fourth edition's league phase."""
-    from footballuniverse import coefficients, nations
-    w, _cat, _rep = create_world("real")
+def test_real_world_international_editions_over_three_seasons_then_reload_mid_edition(capsys):
+    """Stages E1-E3: UEFA, CONMEBOL and Concacaf in ONE real world for three seasons (consecutive editions, simulated title
+    holders, history), every season clean, at most one place per club and exclusive competition group, no rest waivers, no
+    match in a FIFA window; then save/load in the middle of the next editions."""
+    import collections
+    import time
+    from footballuniverse import coefficients, intl, nations
+    t0 = time.time()
+    w, _cat, rep = create_world("real")
+    t1 = time.time()
+    _describe(w, rep, capsys, "intl stress")
     _seasons_clean(w, 3)
+    t2 = time.time()
     eds = w.meta["intl"]["editions"]
+    assert set(w.meta["intl"]["confeds"]) == {"UEFA", "CONMEBOL", "CONCACAF"}
     for s in (2026, 2027, 2028):
         ed = eds[f"UEFA:{s}"]
         assert ed["finished"], s
@@ -94,16 +118,39 @@ def test_real_world_international_editions_over_three_seasons_then_reload_mid_ed
         assert len(lps) == len(set(lps)) == 108
     for code in ("UCL", "UEL", "UECL"):
         assert [h[0] for h in w.meta["intl"]["history"][f"UEFA:{code}"]] == [2026, 2027, 2028]
+    for key in ("CONMEBOL:2027", "CONMEBOL:2028", "CONCACAF:2026", "CONCACAF:2027", "CONCACAF:2028"):
+        assert eds[key]["finished"], key
+    h = w.meta["intl"]["history"]
+    assert [x[0] for x in h["CONMEBOL:LIB"]] == [2027, 2028] and [x[0] for x in h["CONCACAF:CC"]] == [2026, 2027, 2028]
+    assert {x[0] for x in h["CONMEBOL:REC"]} >= {2027, 2028, 2029}
+    rec28 = eds["CONMEBOL:2028"]["rounds"]["REC-F"]["entrants"]
+    assert set(rec28) == {h["CONMEBOL:LIB"][0][1], h["CONMEBOL:SUD"][0][1]}         # results feed the next edition
+    for key, ed in eds.items():
+        reg = intl.regulation(w, ed["confed"])
+        per_group = collections.defaultdict(list)
+        for e in ed["entries"]:
+            if e["club"]:
+                per_group[reg["competitions"][intl.round_def(reg, e["round"])["comp"]].get("group", "main")].append(e["club"])
+        for g, lst in per_group.items():
+            assert len(lst) == len(set(lst)), (key, g)
     _r, status = coefficients.access_ranking(w, "UEFA", 2029)
     assert status.startswith("mixed")
-    ev = [e.type for e in w.events.pending()]
-    assert ev.count("MinimumRestWaived") == 0
+    ev = collections.Counter(e.type for e in w.events.pending())
+    assert ev["MinimumRestWaived"] == 0
     mt = w.tables["matches"]
     comps = [int(c) for c in w.meta["intl"]["comp_index"]]
     for r in range(mt.n):
         if int(mt.cols["comp_id"][r]) in comps:
             assert not nations.in_window(int(mt.cols["day"][r]))
-    Simulation(w).run_days(110)
+    moved = collections.Counter(e.payload["what"].split("-")[0] for e in w.events.pending() if e.type == "IntlMatchMoved")
+    with capsys.disabled():
+        print(f"[intl stress] build {t1 - t0:.0f} s, three seasons {t2 - t1:.0f} s")
+        print(f"[intl stress] IntlMatchMoved by competition prefix: {dict(moved)}; MatchRescheduled: {ev['MatchRescheduled']}; "
+              f"IntlDrawConstraintRelaxed: {ev['IntlDrawConstraintRelaxed']}; IntlPotAdjusted: {ev['IntlPotAdjusted']}; "
+              f"IntlProhibitedPairByResults: {ev['IntlProhibitedPairByResults']}; IntlDoubleQualification: {ev['IntlDoubleQualification']}")
+        for k, v in sorted(intl.date_deviation(w).items()):
+            print(f"[intl stress] date deviation {k}: {v}")
+    Simulation(w).run_days(110)                     # UEFA league phase, Libertadores quarter-finals, Concacaf group stages
     tmp = Path(tempfile.mkdtemp(prefix="fu_stress_intl_"))
     try:
         save_world(w, tmp / "save")

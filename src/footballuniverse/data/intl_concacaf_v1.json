@@ -1,0 +1,1246 @@
+{
+ "version": "intl_concacaf_v1",
+ "confed": "CONCACAF",
+ "checked_on": "2026-12-04",
+ "regulation": "Concacaf club competitions 2026 cycle: Club Shield, Caribbean Cup, Central American Cup, Leagues Cup 2026 -> Champions Cup 2027 (as applied)",
+ "sources": [
+  "Wikipedia: 2026 Concacaf Champions Cup (27 clubs, byes, qualification paths, dates), read 2026-12-04",
+  "Wikipedia: 2025 and 2026 Concacaf Central American Cup (quota per association, previous-finalist extra berth, format, dates), read 2026-12-04",
+  "Wikipedia: 2025 and 2026 Concacaf Caribbean Cup, 2025 CFU Club Shield, read 2026-12-04",
+  "Wikipedia: 2025 and 2026 Leagues Cup (18 + 18 clubs, cross-league phase one, knockout), read 2026-12-04",
+  "concacaf.com regulation pages: HTTP 404 for the pages tried, not read -> PARTIAL statuses"
+ ],
+ "valid_seasons": [
+  2026,
+  2026
+ ],
+ "carry_forward": "Cycles from 2027 reuse these rules and projected dates: status PARTIAL (rules carried forward), dates SYNTHETIC.",
+ "dates_season": 2026,
+ "access": "fixed",
+ "cycle_note": "Edition S = the regional cups and the Leagues Cup played in S (July-December) plus the Champions Cup S+1 (February-May) that they feed. Berths are allocated in two stages: regional cups and Leagues Cup on 1 July, the Champions Cup's domestic berths on 10 December (after the domestic seasons and the regional finals), so a club qualifying twice passes its domestic berth down.",
+ "status": {
+  "access_list": "PARTIAL",
+  "access_list_note": "27 Champions Cup places: 5 byes to the round of 16 (Caribbean Cup, Central American Cup and Leagues Cup champions, one Liga MX champion, MLS Cup champion), 22 in round one. Central American Cup: CRC/SLV/GUA/HON/PAN 3, NCA 2, BLZ 1, +1 per association of a previous finalist. Caribbean Cup: DOM/JAM/TRI 2, HAI/SUR 1 + Club Shield finalists. Club Shield: one champion per listed association (the real field has 23 associations; non-FIFA members are not in the world). National details (playoffs between champions, licence-based replacements) are simplified and labelled on every entry.",
+  "dates": "PARTIAL",
+  "dates_note": "Ranges and stage dates of 2026 where the sources give them; matchdays inside a known range and the Champions Cup 2027 dates are SYNTHETIC (per round dates_status).",
+  "format": "PARTIAL",
+  "format_note": "Club Shield: groups at one venue, semi-finals, final. Caribbean Cup: 2 groups of 5 (home and away), semi-finals, final and third place (two legs). Central American Cup: 4 groups of 5 (single round robin), quarter-finals, semi-finals, play-in of the quarter-final losers, final. Leagues Cup: every club plays 3 clubs of the other league, one table per league, top 4 per league to single-leg quarter-finals, semi-finals, third place, final. Champions Cup: two-legged rounds, single final.",
+  "knockout": "PARTIAL",
+  "knockout_note": "No away goals; level aggregate -> extra time and penalties. Champions Cup final hosted by the better seed (real rule: the better record in the competition).",
+  "points": "PARTIAL",
+  "points_note": "Leagues Cup phase one awards 3 points for a win, 2 for a shoot-out win after a draw and 1 for a shoot-out loss: the engine has no shoot-out in a league match, so 3/1/0 is used (approximation).",
+  "draw": "PARTIAL",
+  "draw_note": "Pots by the engine's SYNTHETIC club ranking; at most one club per association in a group (relaxed only if impossible, logged). Real Champions Cup bracket by the Concacaf Club Ranking: approximated by a seeded draw with country protection.",
+  "tiebreak": "PARTIAL",
+  "coefficients": "SYNTHETIC",
+  "coefficients_note": "Concacaf Club Ranking formula not read: the engine's own club ranking of the same kind (3/1 points per Concacaf match over 10 seasons + round bonuses) from the world's own history. No UEFA coefficient is used.",
+  "licensing": "UNKNOWN",
+  "licensing_note": "Club licensing / stadium requirements are not in the data."
+ },
+ "prohibited_pairs": [],
+ "initial": {
+  "season": 2026,
+  "previous_finalists": {
+   "CAC": [
+    "CRC",
+    "GUA"
+   ]
+  },
+  "previous_finalists_note": "2025 Central American Cup final: Alajuelense (CRC) v Xelaju (GUA) -> CRC and GUA have 4 berths in 2026.",
+  "title_holders": {
+   "CC": {
+    "club": "Deportivo Toluca",
+    "transfermarkt": "1804",
+    "won": "2026 Concacaf Champions Cup (final v Tigres)",
+    "status": "PARTIAL"
+   },
+   "CAC": {
+    "club": "LD Alajuelense",
+    "transfermarkt": "6478",
+    "won": "2025 Concacaf Central American Cup",
+    "status": "PARTIAL"
+   },
+   "CARIB": {
+    "club": "Mount Pleasant FA",
+    "transfermarkt": "68653",
+    "won": "2025 Concacaf Caribbean Cup",
+    "status": "PARTIAL"
+   }
+  },
+  "title_holders_note": "Recorded for history only: no Concacaf competition gives its holder a berth. Transfermarkt ids checked in the local pinned catalog (name and country).",
+  "league_order": "ESTIMATED: domestic seasons before the world are estimated from club reputation (labelled estimated_initial)."
+ },
+ "competitions": {
+  "CC": {
+   "name": "Concacaf Champions Cup",
+   "tier": 1,
+   "group": "cc"
+  },
+  "LC": {
+   "name": "Leagues Cup",
+   "tier": 2,
+   "group": "lc",
+   "assocs": [
+    "MEX",
+    "USA",
+    "CAN"
+   ]
+  },
+  "CAC": {
+   "name": "Concacaf Central American Cup",
+   "tier": 3,
+   "group": "cac",
+   "assocs": [
+    "CRC",
+    "SLV",
+    "GUA",
+    "HON",
+    "PAN",
+    "NCA",
+    "BLZ"
+   ]
+  },
+  "CARIB": {
+   "name": "Concacaf Caribbean Cup",
+   "tier": 4,
+   "group": "carib",
+   "assocs": [
+    "DOM",
+    "JAM",
+    "TRI",
+    "HAI",
+    "SUR",
+    "CUW",
+    "GUY",
+    "SKN",
+    "PUR",
+    "CUB",
+    "LCA",
+    "ATG",
+    "VIN",
+    "GRN",
+    "BER",
+    "BRB",
+    "MSR",
+    "ARU",
+    "DMA",
+    "CAY",
+    "TCA",
+    "VIR",
+    "BAH",
+    "VGB",
+    "AIA"
+   ]
+  },
+  "SHIELD": {
+   "name": "CFU Club Shield",
+   "tier": 5,
+   "group": "carib",
+   "assocs": [
+    "CUW",
+    "GUY",
+    "SKN",
+    "PUR",
+    "CUB",
+    "LCA",
+    "ATG",
+    "VIN",
+    "GRN",
+    "BER",
+    "BRB",
+    "MSR",
+    "ARU",
+    "DMA",
+    "CAY",
+    "TCA",
+    "VIR",
+    "BAH",
+    "VGB",
+    "AIA"
+   ]
+  }
+ },
+ "tiebreak": [
+  "points",
+  "goal_difference",
+  "goals_for",
+  "h2h_points",
+  "lots"
+ ],
+ "allocation": [
+  {
+   "id": "summer",
+   "date": "07-01"
+  },
+  {
+   "id": "december",
+   "date": "12-10"
+  }
+ ],
+ "rounds": [
+  {
+   "id": "SH-GS",
+   "comp": "SHIELD",
+   "type": "groups",
+   "phase": "group",
+   "groups": 4,
+   "legs_per_pair": 1,
+   "neutral": true,
+   "matchdays": [
+    [
+     "07-17"
+    ],
+    [
+     "07-19"
+    ],
+    [
+     "07-21"
+    ],
+    [
+     "07-23"
+    ],
+    [
+     "07-25"
+    ]
+   ],
+   "dates_status": "SYNTHETIC: late July at one venue (exact days not in the sources)",
+   "entry": [
+    {
+     "assoc": "CUW",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "CUW 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "GUY",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "GUY 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "SKN",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "SKN 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "PUR",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "PUR 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "CUB",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "CUB 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "LCA",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "LCA 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "ATG",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "ATG 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "VIN",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "VIN 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "GRN",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "GRN 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "BER",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "BER 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "BRB",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "BRB 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "MSR",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "MSR 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "ARU",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "ARU 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "DMA",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "DMA 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "CAY",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "CAY 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "TCA",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "TCA 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "VIR",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "VIR 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "BAH",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "BAH 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "VGB",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "VGB 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    },
+    {
+     "assoc": "AIA",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "AIA 1",
+     "real": "national champion (Club Shield: associations without a professional league)"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "SH-SF",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "SH-SF",
+   "comp": "SHIELD",
+   "type": "ties",
+   "phase": "knockout",
+   "neutral": true,
+   "legs": [
+    [
+     "07-28"
+    ]
+   ],
+   "winners": "SH-F",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "SH-F",
+   "comp": "SHIELD",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "07-31"
+    ]
+   ],
+   "final": true,
+   "winners": "CARIB-GS",
+   "losers": "CARIB-GS",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "CARIB-GS",
+   "comp": "CARIB",
+   "type": "groups",
+   "phase": "group",
+   "groups": 2,
+   "legs_per_pair": 2,
+   "matchdays": [
+    [
+     "08-04",
+     "08-05"
+    ],
+    [
+     "08-11",
+     "08-12"
+    ],
+    [
+     "08-18",
+     "08-19"
+    ],
+    [
+     "08-25",
+     "08-26"
+    ],
+    [
+     "09-01",
+     "09-02"
+    ],
+    [
+     "09-08",
+     "09-09"
+    ],
+    [
+     "09-15",
+     "09-16"
+    ],
+    [
+     "10-13",
+     "10-14"
+    ],
+    [
+     "10-20",
+     "10-21"
+    ],
+    [
+     "10-27",
+     "10-28"
+    ]
+   ],
+   "dates_status": "SYNTHETIC: matchdays inside the 2026 range (4 August - 5 December)",
+   "entry": [
+    {
+     "assoc": "DOM",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "DOM 1",
+     "real": "national champion"
+    },
+    {
+     "assoc": "DOM",
+     "basis": {
+      "next": true
+     },
+     "label": "DOM 2",
+     "real": "runner-up / best-placed club without a place"
+    },
+    {
+     "assoc": "JAM",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "JAM 1",
+     "real": "national champion"
+    },
+    {
+     "assoc": "JAM",
+     "basis": {
+      "next": true
+     },
+     "label": "JAM 2",
+     "real": "runner-up / best-placed club without a place"
+    },
+    {
+     "assoc": "TRI",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "TRI 1",
+     "real": "national champion"
+    },
+    {
+     "assoc": "TRI",
+     "basis": {
+      "next": true
+     },
+     "label": "TRI 2",
+     "real": "runner-up / best-placed club without a place"
+    },
+    {
+     "assoc": "HAI",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "HAI 1",
+     "real": "national champion"
+    },
+    {
+     "assoc": "SUR",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "SUR 1",
+     "real": "national champion"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "CARIB-SF",
+     "in"
+    ],
+    [
+     2,
+     "CARIB-SF",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "CARIB-SF",
+   "comp": "CARIB",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "slots",
+   "slot_source": "CARIB-GS",
+   "slots": [
+    [
+     "A1",
+     "B2"
+    ],
+    [
+     "B1",
+     "A2"
+    ]
+   ],
+   "legs": [
+    [
+     "11-03",
+     "11-04"
+    ],
+    [
+     "11-18",
+     "11-19"
+    ]
+   ],
+   "winners": "CARIB-F",
+   "losers": "CARIB-3P",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "CARIB-3P",
+   "comp": "CARIB",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "11-27"
+    ],
+    [
+     "12-04"
+    ]
+   ],
+   "winners": "CC-R1",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "CARIB-F",
+   "comp": "CARIB",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "11-28"
+    ],
+    [
+     "12-05"
+    ]
+   ],
+   "final": true,
+   "winners": "CC-R16",
+   "losers": "CC-R1"
+  },
+  {
+   "id": "CAC-GS",
+   "comp": "CAC",
+   "type": "groups",
+   "phase": "group",
+   "groups": 4,
+   "legs_per_pair": 1,
+   "matchdays": [
+    [
+     "07-28",
+     "07-29",
+     "07-30"
+    ],
+    [
+     "08-04",
+     "08-05",
+     "08-06"
+    ],
+    [
+     "08-11",
+     "08-12",
+     "08-13"
+    ],
+    [
+     "08-18",
+     "08-19",
+     "08-20"
+    ],
+    [
+     "08-25",
+     "08-26",
+     "08-27"
+    ]
+   ],
+   "dates_status": "SYNTHETIC: matchdays from the 2026 start (28 July) weekly",
+   "entry": [
+    {
+     "assoc": "CRC",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "CRC 1",
+     "real": "national champion (Apertura/Clausura champion of the previous season)"
+    },
+    {
+     "assoc": "CRC",
+     "basis": {
+      "next": true
+     },
+     "label": "CRC 2-3",
+     "real": "other tournament champion / best-placed clubs of the aggregate table",
+     "count": 2
+    },
+    {
+     "assoc": "SLV",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "SLV 1",
+     "real": "national champion (Apertura/Clausura champion of the previous season)"
+    },
+    {
+     "assoc": "SLV",
+     "basis": {
+      "next": true
+     },
+     "label": "SLV 2-3",
+     "real": "other tournament champion / best-placed clubs of the aggregate table",
+     "count": 2
+    },
+    {
+     "assoc": "GUA",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "GUA 1",
+     "real": "national champion (Apertura/Clausura champion of the previous season)"
+    },
+    {
+     "assoc": "GUA",
+     "basis": {
+      "next": true
+     },
+     "label": "GUA 2-3",
+     "real": "other tournament champion / best-placed clubs of the aggregate table",
+     "count": 2
+    },
+    {
+     "assoc": "HON",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "HON 1",
+     "real": "national champion (Apertura/Clausura champion of the previous season)"
+    },
+    {
+     "assoc": "HON",
+     "basis": {
+      "next": true
+     },
+     "label": "HON 2-3",
+     "real": "other tournament champion / best-placed clubs of the aggregate table",
+     "count": 2
+    },
+    {
+     "assoc": "PAN",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "PAN 1",
+     "real": "national champion (Apertura/Clausura champion of the previous season)"
+    },
+    {
+     "assoc": "PAN",
+     "basis": {
+      "next": true
+     },
+     "label": "PAN 2-3",
+     "real": "other tournament champion / best-placed clubs of the aggregate table",
+     "count": 2
+    },
+    {
+     "assoc": "NCA",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "NCA 1",
+     "real": "national champion (Apertura/Clausura champion of the previous season)"
+    },
+    {
+     "assoc": "NCA",
+     "basis": {
+      "next": true
+     },
+     "label": "NCA 2-2",
+     "real": "other tournament champion / best-placed clubs of the aggregate table"
+    },
+    {
+     "assoc": "BLZ",
+     "basis": {
+      "zone": "champion"
+     },
+     "label": "BLZ 1",
+     "real": "national champion (Apertura/Clausura champion of the previous season)"
+    },
+    {
+     "previous_finalists": "CAC"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "CAC-QF",
+     "in"
+    ],
+    [
+     2,
+     "CAC-QF",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "CAC-QF",
+   "comp": "CAC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "slots",
+   "slot_source": "CAC-GS",
+   "slots": [
+    [
+     "A1",
+     "B2"
+    ],
+    [
+     "B1",
+     "A2"
+    ],
+    [
+     "C1",
+     "D2"
+    ],
+    [
+     "D1",
+     "C2"
+    ]
+   ],
+   "legs": [
+    [
+     "09-08",
+     "09-09",
+     "09-10"
+    ],
+    [
+     "09-15",
+     "09-16",
+     "09-17"
+    ]
+   ],
+   "winners": "CAC-SF",
+   "losers": "CAC-PI"
+  },
+  {
+   "id": "CAC-SF",
+   "comp": "CAC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "10-20",
+     "10-21",
+     "10-22"
+    ],
+    [
+     "10-27",
+     "10-28",
+     "10-29"
+    ]
+   ],
+   "winners": "CAC-F",
+   "losers": "CC-R1"
+  },
+  {
+   "id": "CAC-PI",
+   "comp": "CAC",
+   "type": "ties",
+   "phase": "knockout",
+   "legs": [
+    [
+     "10-20",
+     "10-21",
+     "10-22"
+    ],
+    [
+     "10-27",
+     "10-28",
+     "10-29"
+    ]
+   ],
+   "winners": "CC-R1",
+   "note": "play-in of the quarter-final losers for two Champions Cup places"
+  },
+  {
+   "id": "CAC-F",
+   "comp": "CAC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "12-02"
+    ],
+    [
+     "12-06"
+    ]
+   ],
+   "final": true,
+   "winners": "CC-R16",
+   "losers": "CC-R1"
+  },
+  {
+   "id": "LC-P1",
+   "comp": "LC",
+   "type": "cross_league",
+   "phase": "group",
+   "sides": [
+    [
+     "MEX"
+    ],
+    [
+     "USA",
+     "CAN"
+    ]
+   ],
+   "games": 3,
+   "matchdays": [
+    [
+     "08-04",
+     "08-05"
+    ],
+    [
+     "08-08",
+     "08-09"
+    ],
+    [
+     "08-12",
+     "08-13"
+    ]
+   ],
+   "dates_status": "SYNTHETIC: inside the 2026 range (4 August - 6 September)",
+   "entry": [
+    {
+     "assoc": "MEX",
+     "basis": {
+      "next": true,
+      "season": 0
+     },
+     "label": "MEX 1-18",
+     "real": "all 18 Liga MX clubs",
+     "count": 18
+    },
+    {
+     "assoc": "USA",
+     "basis": {
+      "next": true,
+      "season": -1
+     },
+     "label": "MLS 1-18",
+     "real": "18 MLS clubs by the previous MLS season (US and Canadian clubs of MLS)",
+     "count": 18
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "LC-QF",
+     "in"
+    ],
+    [
+     2,
+     "LC-QF",
+     "in"
+    ],
+    [
+     3,
+     "LC-QF",
+     "in"
+    ],
+    [
+     4,
+     "LC-QF",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "LC-QF",
+   "comp": "LC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "slots",
+   "slot_source": "LC-P1",
+   "slots": [
+    [
+     "B1",
+     "A4"
+    ],
+    [
+     "B2",
+     "A3"
+    ],
+    [
+     "B3",
+     "A2"
+    ],
+    [
+     "B4",
+     "A1"
+    ]
+   ],
+   "legs": [
+    [
+     "08-22",
+     "08-23"
+    ]
+   ],
+   "winners": "LC-SF",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "LC-SF",
+   "comp": "LC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "08-29",
+     "08-30"
+    ]
+   ],
+   "winners": "LC-F",
+   "losers": "LC-3P",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "LC-3P",
+   "comp": "LC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "09-05"
+    ]
+   ],
+   "winners": "CC-R1",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "LC-F",
+   "comp": "LC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "09-06"
+    ]
+   ],
+   "final": true,
+   "winners": "CC-R16",
+   "losers": "CC-R1"
+  },
+  {
+   "id": "CC-R1",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "knockout",
+   "alloc": "december",
+   "legs": [
+    [
+     "+02-02",
+     "+02-03",
+     "+02-04"
+    ],
+    [
+     "+02-09",
+     "+02-10",
+     "+02-11"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "MEX",
+     "basis": {
+      "zone": "apertura_champion",
+      "season": -1
+     },
+     "label": "MEX other champion",
+     "real": "the other Liga MX champion"
+    },
+    {
+     "assoc": "MEX",
+     "basis": {
+      "zone_def": {
+       "runner_up_of": "liguilla_clausura"
+      },
+      "season": -1
+     },
+     "label": "MEX Clausura runner-up",
+     "real": "Clausura runner-up"
+    },
+    {
+     "assoc": "MEX",
+     "basis": {
+      "zone_def": {
+       "runner_up_of": "liguilla_apertura"
+      },
+      "season": -1
+     },
+     "label": "MEX Apertura runner-up",
+     "real": "Apertura runner-up"
+    },
+    {
+     "assoc": "MEX",
+     "basis": {
+      "next": true,
+      "season": -1
+     },
+     "label": "MEX aggregate",
+     "real": "next two clubs of the aggregate table without a place",
+     "count": 2
+    },
+    {
+     "assoc": "USA",
+     "basis": {
+      "cup": "winner",
+      "season": 0
+     },
+     "label": "US Open Cup",
+     "real": "Lamar Hunt U.S. Open Cup winner"
+    },
+    {
+     "assoc": "USA",
+     "basis": {
+      "next": true,
+      "season": 0
+     },
+     "label": "MLS table",
+     "real": "Supporters' Shield winner, other conference leader, next two of the overall table (approx.: best-placed clubs without a place)",
+     "count": 4
+    },
+    {
+     "assoc": "CAN",
+     "basis": {
+      "cup": "winner",
+      "season": 0
+     },
+     "label": "Canadian Championship",
+     "real": "Canadian Championship winner (may be an MLS club registered in Canada)"
+    },
+    {
+     "assoc": "CAN",
+     "basis": {
+      "zone": "champion",
+      "season": 0
+     },
+     "label": "CPL champion",
+     "real": "Canadian Premier League play-off champion"
+    },
+    {
+     "assoc": "CAN",
+     "basis": {
+      "next": true,
+      "season": 0
+     },
+     "label": "CPL regular season",
+     "real": "CPL regular-season winner (approx.: best-placed club without a place)"
+    }
+   ],
+   "winners": "CC-R16",
+   "dates_status": "SYNTHETIC: 2026 Champions Cup weekdays one year later"
+  },
+  {
+   "id": "CC-R16",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "knockout",
+   "alloc": "december",
+   "legs": [
+    [
+     "+03-09",
+     "+03-10",
+     "+03-11"
+    ],
+    [
+     "+03-16",
+     "+03-17",
+     "+03-18"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "MEX",
+     "basis": {
+      "zone": "clausura_champion",
+      "season": -1
+     },
+     "label": "MEX champion",
+     "real": "Liga MX champion with the better aggregate record (approx.: Clausura champion)"
+    },
+    {
+     "assoc": "USA",
+     "basis": {
+      "zone": "champion",
+      "season": 0
+     },
+     "label": "MLS Cup champion",
+     "real": "MLS Cup champion"
+    }
+   ],
+   "winners": "CC-QF",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "CC-QF",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "+04-06",
+     "+04-07",
+     "+04-08"
+    ],
+    [
+     "+04-13",
+     "+04-14",
+     "+04-15"
+    ]
+   ],
+   "winners": "CC-SF",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "CC-SF",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "+04-27",
+     "+04-28",
+     "+04-29"
+    ],
+    [
+     "+05-04",
+     "+05-05",
+     "+05-06"
+    ]
+   ],
+   "winners": "CC-F",
+   "dates_status": "SYNTHETIC"
+  },
+  {
+   "id": "CC-F",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "host": "higher_seed",
+   "legs": [
+    [
+     "+05-29"
+    ]
+   ],
+   "final": true,
+   "dates_status": "SYNTHETIC"
+  }
+ ],
+ "vacancy_chains": {},
+ "coefficients": {
+  "type": "club_points",
+  "window": 10,
+  "match_points": [
+   3.0,
+   1.0
+  ],
+  "round_bonus": {
+   "CC-R16": 2.0,
+   "CC-QF": 2.0,
+   "CC-SF": 2.0,
+   "CC-F": 2.0,
+   "CAC-QF": 0.5,
+   "CARIB-SF": 0.5,
+   "LC-QF": 0.5
+  },
+  "notes": "SYNTHETIC club ranking (see status.coefficients_note)."
+ }
+}

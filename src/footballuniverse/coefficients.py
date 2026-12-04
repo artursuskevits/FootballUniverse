@@ -205,3 +205,56 @@ def club_coefficients(w, confed: str, end_season: int, clubs) -> dict:
         code = code_of.get(int(cl.cols["assoc_id"][cl.row(c)])) if cl.has(c) else None
         out[c] = _trunc(max(own.get(c, 0.0), share * ac.get(code, 0.0)), nd)
     return out
+
+
+# ------------------------------------------------------------------------------------------------ generic (stage E3)
+def ranking_type(reg: dict) -> str:
+    return reg.get("coefficients", {}).get("type", "uefa")
+
+
+def club_points_ranking(w, confed: str, end_season: int, clubs) -> dict:
+    """{club: points} of a confederation's OWN club ranking (type ``club_points``): per match points (data) in the
+    confederation's competitions over ``window`` seasons, plus a per-round bonus for reaching a round (data), from the
+    world's own history. The real rankings (CONMEBOL Ranking de Clubes, Concacaf Club Ranking) also count pre-world history
+    and domestic titles; their formulas were not readable (official PDFs refused): SYNTHETIC approximation of the same
+    idea, labelled. Clubs with no history get 0; the seeding tie-break is then reputation (labelled ESTIMATED)."""
+    from . import intl
+    reg = intl.regulation(w, confed)
+    rules = reg["coefficients"]
+    win = int(rules.get("window", 10))
+    wp, dp = rules.get("match_points", [3.0, 1.0])
+    st = w.meta.get("intl", {})
+    comps = {int(c) for c in st.get("confeds", {}).get(confed, {}).get("comps", {}).values()}
+    mt = w.tables["matches"]
+    want = set(int(c) for c in clubs)
+    pts = {c: 0.0 for c in want}
+    if mt.n and comps:
+        sel = np.isin(mt.col("comp_id"), list(comps)) & (mt.col("status") == 1) & (mt.col("season") > end_season - win) & \
+            (mt.col("season") <= end_season)
+        for i in np.nonzero(sel)[0].tolist():
+            h, a = int(mt.cols["home"][i]), int(mt.cols["away"][i])
+            hg, ag = int(mt.cols["hg"][i]), int(mt.cols["ag"][i])
+            if h in want:
+                pts[h] += wp if hg > ag else dp if hg == ag else 0.0
+            if a in want:
+                pts[a] += wp if ag > hg else dp if hg == ag else 0.0
+    bonus = rules.get("round_bonus", {})
+    for s in range(end_season - win + 1, end_season + 1):
+        ed = st.get("editions", {}).get(f"{confed}:{s}")
+        if not ed:
+            continue
+        for rid, b in bonus.items():
+            for c in ed["rounds"].get(rid, {}).get("entrants", []):
+                if int(c) in want:
+                    pts[int(c)] += float(b)
+    return {c: round(v, 3) for c, v in pts.items()}
+
+
+def seed_values(w, confed: str, season: int, clubs) -> dict:
+    """Seeding value of each club for an edition: UEFA club coefficient (end of the previous season) or the confederation's
+    own club ranking. Never the UEFA system outside UEFA."""
+    from . import intl
+    reg = intl.regulation(w, confed)
+    if ranking_type(reg) == "uefa":
+        return club_coefficients(w, confed, season - 1, clubs)
+    return club_points_ranking(w, confed, season - 1, clubs)
