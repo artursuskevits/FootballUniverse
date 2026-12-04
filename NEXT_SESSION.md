@@ -5,7 +5,10 @@ Football Universe = simulation FOUNDATION, not a finished game. Historical sessi
 (section 'Closing audit'); commands/state: `docs/OVERNIGHT_PLAN.md`. Real world: 138 associations with a league, 400 divisions
 (155 regional groups), 7,359 clubs, 196,033 real players (all 16,285 live answers integrated). Importer finished, NOT running; hourly task
 paused. Next stage not started (owner decides). Known engine bottleneck: lineup selection (85 % of season time).**
-Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-053), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
+**Competition Engine E1+E2 DONE 2026-12-04 (local commits, NOT pushed): international club competitions as data, UEFA
+UCL/UEL/UECL 2024-27 (all PARTIAL), FIFA windows 2026-2030, per-confederation tournament blocks, May-31 season end (D-054..D-058,
+`docs/COMPETITION_ENGINE.md` section E). Waiting for the owner before E3 (other confederations).**
+Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-058), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
 
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
@@ -13,7 +16,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_S
 
 ## 2. Status (2026-12-03)
 Stage 1 "Foundation", Universal Competition Engine: **A, B, C, D (10 pilots, all PARTIAL), Browser pages for formats done**;
-E (international regulations) not started. No economy, transfers, personalities or career gameplay (out of scope until stage 2+).
+E1+E2 done (UEFA as data, calendar priority); E3-E7 not started. No economy, transfers, personalities or career gameplay (out of scope until stage 2+).
 
 **Temporary main priority: Global Football Data Service v3** (`docs/DATA_SERVICE_AUDIT_2026-12.md`, D-046..D-049):
 - A done: Docker/FDS/upstream/terms audit. Core network = `db/net.py` over the FDS shared limiter (no direct curl/urllib anywhere).
@@ -39,7 +42,8 @@ E (international regulations) not started. No economy, transfers, personalities 
 ## 3. Save schema
 `state.SCHEMA_VERSION = 6` (v4 and v5 saves migrate on load). v6 added `standings.pscheme`, `clubs.org_id / team_type / region`
 and the `zones` table. Meta keys of the engine: `format_registry`, `comp_formats`, `season_formats`, `pyramid_registry`,
-`assoc_pyramids`, `season_pyramids`, `licences`, `rest_waivers`, `nt_pool_fill`, `real_formats`.
+`assoc_pyramids`, `season_pyramids`, `licences`, `rest_waivers`, `nt_pool_fill`, `real_formats`, `season_end` (per-association
+season end from data), `intl` (international editions, history, comp index), `intl_sanctions`, `intl_licences`.
 
 ## 4. Mechanics (implemented and tested)
 - Core: SoA world, deterministic RNG streams, event log, snapshots (reload = continuous run, state hash), invariants.
@@ -84,9 +88,9 @@ and the `zones` table. Meta keys of the engine: `format_registry`, `comp_formats
 - Every pilot competition is PARTIAL; no competition is fully VERIFIED. All other real championships use the labelled engine default.
 - World data differs from the pilot seasons (recorded per competition): ENG League One 22/24 and League Two 23/24 clubs, BEL 16/18,
   SUI Promotion League 6/18, JPN calendar Feb -> Aug and NGA Oct -> Aug in the world data, no lower tiers for EST/SCO/ARG/NGA.
-- England's simulated season runs later than the real one (league ends around June, play-offs in July): slot calendar, not the real
-  fixture list.
-- National-team blackouts are global (January in AFCON / Asian Cup years closes every association).
+- Domestic dates are a slot calendar, not the real fixture list (England now ends by 31 May, play-offs 19-30 May: D-058).
+- International club competitions: only UEFA is data; the other confederations still run the SYNTHETIC continental cup (E3-E5).
+  Real AFCON / Gold Cup / Asian Cup dates are not world tournaments yet (E6); tournament blocks come from the world's own editions.
 - Japanese regional leagues (tier 5) are simulated but outside the J.League pyramid (no promotion to the JFL).
 - Ability/potential in real mode are estimates from market value (labelled). Synthetic mode gives Liechtenstein a league (documented
   fiction); real/hybrid modes have 7 LIE clubs and no league (D-032).
@@ -102,8 +106,6 @@ and the `zones` table. Meta keys of the engine: `format_registry`, `comp_formats
 - Wikidata pilot squads (`wikisquads build ...`) in the order of `docs/DEV_JOURNAL.md` ("Stopped on purpose"), through the limiter.
 
 **Tech debt (recorded, not fixed now; only blockers of import/simulation are fixed):**
-- England's simulated season ends around June and its play-offs fall in July (slot calendar, not the real fixture list).
-- National-team blackouts are global: January in AFCON / Asian Cup years closes every association.
 - Japanese regional leagues (tier 5) are not linked to the JFL (no regional promotion play-off).
 - Calendars changed to fit formats must be confirmed per season against real fixture lists.
 - FDS Docker image `footballuniverse-data-service:0.1` predates D-046 (rebuild before using it for jobs); Docker and host keep
@@ -111,9 +113,10 @@ and the `zones` table. Meta keys of the engine: `format_registry`, `comp_formats
 - `All Japan Senior Football Championship` is classified as women/youth by the name filter ("senior"); it is a cup (unplaced either way).
 
 ## 8. Next tasks (priority order)
-1. E: real international regulations (UEFA league phase, CONMEBOL, Concacaf, CAF, AFC, OFC, Club World Cup) as per-edition data.
+1. E3-E5 (after the owner's go-ahead): CONMEBOL, Concacaf (+ regional qualifiers), AFC, CAF, OFC, Club World Cup, Intercontinental
+   Cup as data files for the same engine; then E6 national teams, E7 Browser pages for international competitions.
 2. More real national regulations beyond the 10 pilots; verify the PARTIAL sections from official documents that were not read.
-3. Per-association national-team windows instead of global blackouts; real fixture-date calendars where known.
+3. Real fixture-date calendars where known.
 4. Japanese regional leagues -> JFL promotion (needs the regional play-off format); Nigeria lower tiers (no local data yet).
 5. Historical archive (active vs history tables), medium 30y / large 10y runs.
 

@@ -67,6 +67,45 @@ def test_hybrid_medium_season_then_save_load_equals_continuous():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+@needs_real
+def test_real_world_international_editions_over_three_seasons_then_reload_mid_edition():
+    """Stage E: three UEFA editions in a row (simulated title holders, coefficient-driven access lists), every season clean,
+    no club twice in an edition, no rest waivers; then save/load in the middle of the fourth edition's league phase."""
+    from footballuniverse import coefficients, nations
+    w, _cat, _rep = create_world("real")
+    _seasons_clean(w, 3)
+    eds = w.meta["intl"]["editions"]
+    for s in (2026, 2027, 2028):
+        ed = eds[f"UEFA:{s}"]
+        assert ed["finished"], s
+        clubs = [e["club"] for e in ed["entries"] if e["club"]]
+        assert len(clubs) == len(set(clubs)) > 150
+        lps = [c for k in ("UCL-LP", "UEL-LP", "UECL-LP") for c in ed["rounds"][k]["entrants"]]
+        assert len(lps) == len(set(lps)) == 108
+    for code in ("UCL", "UEL", "UECL"):
+        assert [h[0] for h in w.meta["intl"]["history"][f"UEFA:{code}"]] == [2026, 2027, 2028]
+    _r, status = coefficients.access_ranking(w, "UEFA", 2029)
+    assert status.startswith("mixed")
+    ev = [e.type for e in w.events.pending()]
+    assert ev.count("MinimumRestWaived") == 0
+    mt = w.tables["matches"]
+    comps = [int(c) for c in w.meta["intl"]["comp_index"]]
+    for r in range(mt.n):
+        if int(mt.cols["comp_id"][r]) in comps:
+            assert not nations.in_window(int(mt.cols["day"][r]))
+    Simulation(w).run_days(110)
+    tmp = Path(tempfile.mkdtemp(prefix="fu_stress_intl_"))
+    try:
+        save_world(w, tmp / "save")
+        w2, _v = load_world(tmp / "save")
+        assert w2.state_hash() == w.state_hash()
+        Simulation(w).run_days(40)
+        Simulation(w2).run_days(40)
+        assert w2.state_hash() == w.state_hash()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def test_synthetic_large_world_season_holds_invariants():
     w, cat, _rep = create_world("synthetic", "large")
     assert cat.integrity_check() == []

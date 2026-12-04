@@ -66,7 +66,7 @@ def test_liechtenstein_has_its_seven_clubs_and_no_league(real):
     cl, ct = w.tables["clubs"], w.tables["comps"]
     lie = [i for i in range(cl.n) if code[int(cl.cols["assoc_id"][i])] == "LIE"]
     assert len(lie) == 7
-    assert not any(code[int(ct.cols["assoc_id"][i])] == "LIE" and int(ct.cols["kind"][i]) == 0 for i in range(ct.n))
+    assert not any(code.get(int(ct.cols["assoc_id"][i])) == "LIE" and int(ct.cols["kind"][i]) == 0 for i in range(ct.n))
 
 
 def test_reserve_teams_from_open_sources_are_not_clubs(real):

@@ -125,3 +125,14 @@ the old 24-club "engine limit" is resolved (see Universal Competition Engine abo
 - Fixed (D-053): season rollover on the creation day (10,820 real players retired on day one = the 189,554 / 178,864 gap), legacy
   position codes (19,747 players without a position), national team with a match but a shrunken pool (crash, season 3), synthetic
   tables above 36 clubs (crash, hybrid medium / synthetic large), Wikidata resume loop status check, README attribution.
+
+## Competition Engine E1+E2 2026-12-04, as recorded at the time
+- Local commit 38e60ee (+ docs), NOT pushed. One generic international engine; UEFA UCL/UEL/UECL 2024-27 as data (all PARTIAL).
+- Bugs found on the way: (1) a 2028 diagnostic moved 102 international matches: the world's Euro 2028 block stopped July
+  qualifiers and projected finals fell into FIFA windows -> international club matches respect windows only, projected dates are
+  moved out of windows by whole weeks (0 moves after). (2) The real-world league-phase draw needed same-association pairs (estimated
+  coefficients put 6 English clubs in pot 1) -> pot adjustment (`IntlPotAdjusted`). (3) English Championship ran to 7 July with
+  play-offs to 24 July -> season-end cap 31 May (D-058): league to 15 May, play-offs 19-30 May. (4) Global January stop in AFCON /
+  Asian Cup years -> tournament blocks per confederation (D-057); 400-day real diagnostic: January 2027 domestic matches played in
+  UEFA, Concacaf, CONMEBOL and OFC; 0 `MinimumRestWaived`, 0 `SeasonStartDelayed`.
+- Tests: `tests/test_intl.py` 22 passed; `tests/test_intl_real.py` 3 passed (real + hybrid); fast suite passed.

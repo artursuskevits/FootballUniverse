@@ -110,6 +110,68 @@ table), the real tie-break and points; stage selector, group tables, knockout st
 inter-division play-off pages, a format panel (status per section, sources, mismatches) and the association pyramid
 (`/api/associations/{id}/pyramid`). Screenshots: `docs/screenshots/formats-*.jpg`.
 
+## E. International club competitions (D-054..D-058)
+One generic engine for every confederation (`intl.py`, `qualification.py`, `swiss.py`, `coefficients.py`); a confederation is a data
+file `data/intl_<confed>_v1.json` (`CONFED_DATA`). There is no per-confederation code path: rounds, flows, pairings, seeding, dates,
+coefficients and statuses are data. A confederation without a data file keeps the old SYNTHETIC continental cup (`continental.py`)
+and is labelled so; that does NOT mean its real competitions do not exist ("unknown is not absent").
+
+### E1. Regulations as data
+* Versioned per regulation cycle: `valid_seasons` [2024, 2026] = the UEFA 2024-27 cycle; seasons after 2026/27 reuse the rules
+  (`carry_forward`, status PARTIAL) with projected dates (SYNTHETIC, whole weeks, moved out of FIFA windows).
+* A round: id, competition, phase, type (`ties` / `league_phase`), legs and candidate dates, entry rules (association rank band,
+  league place, cup winner, title holder, EPS), flows (`winners`, `losers`, `top`, `middle` to other rounds or competitions),
+  pairing (`seeded`, `lp_kpo`, `r16`, bracket), path (champions / league).
+* Allocation at the cutoff (`allocation_cutoff` 06-20; the first season of a world on day 1): ranking by the access-list
+  coefficient -> berths -> pass 1 -> title holders and EPS -> pass 2 -> vacancy cascade (`vacancy_chains`; the direct entrant with
+  the highest club coefficient of the lower rounds moves up, cascading; an odd round gives its top seed a bye). Every entry
+  carries route, reason and basis; `excluded` lists who was passed over and why; a club never holds two places (asserted).
+* Eligibility (`qualification.eligibility`): alive club, first team, not sanctioned (`meta.intl_sanctions`), licensed
+  (`meta.intl_licences`, default licensed: licensing UNKNOWN), registered with the association or a stated cross-pyramid route.
+  A suspended association (RUS) keeps its berths vacant; prohibited pairs (data) are never drawn together.
+* Initial edition: real access ranking (55 associations, VERIFIED), real title holders by Transfermarkt id (PSG, Aston Villa,
+  Crystal Palace; never by name; unresolvable -> UNKNOWN, berth rebalanced), real EPS (ENG, ESP). The league order of the season
+  before the world is not in the data: ESTIMATED from the world's own strength order (`estimated_initial` in every basis).
+
+### E2. Formats, draws, coefficients, calendar
+* League phase (Swiss): 36 clubs; UCL/UEL 4 pots x 9, two opponents per pot (one home, one away), 8 matches; UECL 6 pots x 6,
+  one per pot, 3 home + 3 away (Euler orientation). Country protection (no own association, at most 2 per association) and
+  prohibited pairs; pots are adjusted when one association would hold more than half a pot (`IntlPotAdjusted`); a relaxation is
+  logged (`IntlDrawConstraintRelaxed`). Matchdays by peeling perfect matchings. Order by the regulation tiebreak.
+* Knockout: 1-8 to the round of 16, 9-24 to the play-offs (9/10 v 23/24 ...), 25-36 out; two legs, no away goals, extra time and
+  penalties (`intl.ko_format`), single final at a neutral venue. Qualifying ties: seeded draw with country protection.
+* Coefficients (`coefficients.py`): association = sum of season values over 5 seasons (season value = points / clubs entered,
+  truncated to 3 decimals), club = max(own 5-season points, 20 % of the association coefficient); access ranking for season S =
+  end of S-2; EPS = two best season values of S-1. Seasons before the world: real five-season totals split evenly (ESTIMATED).
+  Coefficient, strength, reputation, seeding and national-team Elo stay separate; no bonuses beyond the regulation's.
+* Calendar: real FIFA windows 2026-2030 (`data/intl_calendar_v1.json`; 2026 Mar/Jun PARTIAL, the rest VERIFIED; later years
+  projected SYNTHETIC) close every club calendar; a national-team finals tournament of the world blocks only its own
+  confederation (World Cup: all); international club matches use regulation dates (windows only as a constraint, so summer
+  qualifiers run during continental tournaments, as in reality); tier-1 leagues avoid international dates +-1; when a domestic
+  match sits on an international date it is moved (`MatchRescheduled`); otherwise the international match moves (`IntlMatchMoved`).
+  Autumn-start seasons end by 31 May unless the data says otherwise (JPN 06-06).
+
+### Per-competition record
+| Competition | Season | Source | Confirmed | Approximations | Status |
+|---|---|---|---|---|---|
+| UEFA Champions League | 2026/27 (rules 2024-27) | UEFA regulations 2024-27; Wikipedia 2026-27 UCL (access list as applied, dates), read 2026-12-04 | 36-club league phase, 8 matches, KO play-offs 9-24, final; access ranking 2026/27; title holder PSG; EPS ENG/ESP | Default access list reconstructed; vacancy moves by one generic rule; R16 bracket tree not verified; disciplinary tiebreak skipped; fixed points for clubs out in qualifying not modelled; matchday broadcast/same-city rules not modelled | PARTIAL |
+| UEFA Europa League | 2026/27 | as above | 36-club league phase, 8 matches, KO structure; title holder Aston Villa | qualifying/LP dates partly reconstructed (Thursdays of UCL weeks); as above | PARTIAL |
+| UEFA Conference League | 2026/27 | as above | 36 clubs, 6 matches (6 pots of 6); title holder Crystal Palace | as above | PARTIAL |
+| Later editions (2027/28+) | projected | carried forward | — | rules carried forward, dates projected | PARTIAL / dates SYNTHETIC |
+| CONMEBOL Libertadores / Sudamericana, Concacaf Champions Cup and regional qualifiers (Central American Cup, Caribbean Cup, Leagues Cup), AFC Champions League Elite / Two / Challenge, CAF Champions League / Confederation Cup, OFC Champions League, FIFA Club World Cup, FIFA Intercontinental Cup | — | not in the data yet (stage E3-E5) | — | the old synthetic continental cup runs for CONMEBOL/Concacaf/AFC/CAF/OFC | UNKNOWN (real) / SYNTHETIC (simulated stand-in) |
+
+### Tests (stage E1/E2)
+`tests/test_intl.py` (synthetic world with the UEFA regulation): data consistency, 36 per league phase from the access list,
+projected dates, allocation reasons / no double places / RUS vacant / title-holder vacancy, sanctions and cross-border eligibility,
+full edition with three winners, league-phase format per competition (matches, home/away, no repeat, country protection, order),
+qualifying country protection, flows between rounds and competitions, knockout rules, calendar priority (>97 % on regulation
+dates, windows closed, domestic matches outside their own blocks), coefficients, simulated title holders, save/load mid-qualification
+and mid-league-phase, draw determinism, Swiss unit tests, called-up players, season-end cap.
+`tests/test_intl_real.py` (real and hybrid worlds, integration). `tests/test_stress.py::test_real_world_international_editions_over_three_seasons_then_reload_mid_edition`.
+Results: see `docs/DEV_JOURNAL.md` (stage E1/E2 entry).
+
 ## Not done
-E real international regulations (UEFA, CONMEBOL, Concacaf, CAF, AFC, OFC, Club World Cup); per-association national-team
-windows (blackouts are still global); real fixture-date calendars; further national regulations beyond the pilots.
+E3-E5: CONMEBOL, Concacaf (with regional qualifiers), AFC, CAF, OFC, FIFA Club World Cup and Intercontinental Cup as data.
+E6 national-team competitions (real AFCON/Gold Cup/Asian Cup dates as world tournaments, double windows). E7 Browser pages.
+Japan: the regional leagues (tier 5) are not linked to the JFL (Regional Champions League format and 7 of 9 regional leagues are
+missing from the world). Real fixture-date calendars for domestic leagues; further national regulations beyond the pilots.
