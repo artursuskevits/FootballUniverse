@@ -26,13 +26,15 @@ os.environ.setdefault("FU_NET_STATE", str(Path(tempfile.mkdtemp(prefix="fu_test_
 # modules whose tests (or module fixtures) build the real / hybrid world, the full global synthetic world or a served world
 INTEGRATION_MODULES = {
     "test_api.py", "test_realdata.py", "test_regulations.py", "test_openfootball.py", "test_special_cases_real.py",
-    "test_nations.py", "test_continental.py", "test_cups.py", "test_competitions.py",
+    "test_nations.py", "test_continental.py", "test_cups.py", "test_competitions.py", "test_intl_real.py",
 }
 INTEGRATION_TESTS = {
     "test_wikidata.py::test_real_world_with_wikidata_is_offline_labelled_consistent_and_free_of_reserve_clubs",
 }
 # measured >= 5 s (call + setup), 2026-12-04, slowest first
 SLOW_TESTS = {
+    "test_intl.py::test_save_load_mid_qualification_and_mid_league_phase_resumes_identically",
+    "test_intl.py::test_draws_are_deterministic",
     "test_api.py::test_hybrid_and_real_modes_if_real_data_present",
     "test_regulations.py::test_unplaced_liechtenstein_clubs_play_their_cup_and_never_take_swiss_places",
     "test_realdata.py::test_real_world_save_reload_equals_continuous",

@@ -63,7 +63,9 @@ SEEDINGS = ("table", "reseed", "random", "pots")
 # ranking criteria (higher is better after the sign each one implies); h2h_* are computed on a mini-table of the tied clubs
 CRITERIA = {"points", "goal_difference", "goals_for", "fewer_goals_against", "wins", "away_goals_for", "away_wins",
             "points_per_game", "fewer_losses", "h2h_points", "h2h_goal_difference", "h2h_goals_for", "h2h_away_goals_for",
-            "h2h_wins", "lots", "id_placeholder"}
+            "h2h_wins", "lots", "id_placeholder",
+            # league phase of a Swiss model (UEFA 2024-): the record of the opponents met, and the club coefficient
+            "opp_points", "opp_goal_difference", "opp_goals_for", "club_coefficient"}
 H2H = {"h2h_points", "h2h_goal_difference", "h2h_goals_for", "h2h_away_goals_for", "h2h_wins"}
 # engine default = the pre-B order (club id as a stable, labelled placeholder for the unknown final criterion)
 DEFAULT_TIEBREAK = ("points", "goal_difference", "goals_for", "id_placeholder")

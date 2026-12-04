@@ -61,6 +61,8 @@ class Runtime:
         self.reserved = {}            # day -> clubs whose later competition stage holds that day (stages.reservations)
         self._pend_days = np.zeros(0, dtype=np.int64)
         self._pend_rows = np.zeros(0, dtype=np.int64)
+        self._confed = {}             # club id -> confederation id (None = a national team)
+        self._blk_key, self._blk = None, {}
         self.rebuild()
 
     def rebuild(self) -> None:
@@ -115,21 +117,62 @@ class Runtime:
             if t not in lst:
                 lst.append(t)
 
+    # --- international calendar: which days are closed to which teams
+    def confed_of(self, team: int):
+        """Confederation id of a club; None for a national team (windows and tournament blocks are its own days)."""
+        c = self._confed.get(team, -1)
+        if c == -1:
+            cl = self.w.tables["clubs"]
+            if cl.n and cl.has(team):
+                at = self.w.tables["assocs"]
+                c = int(at.cols["confed_id"][at.row(int(cl.cols["assoc_id"][cl.row(team)]))])
+            else:
+                c = None
+            self._confed[team] = c
+        return c
+
+    def confed_blocks(self, confed_id: int) -> frozenset:
+        key = self.w.tables["nt_edition"].n
+        if key != self._blk_key:
+            self._blk_key, self._blk = key, {}
+        b = self._blk.get(confed_id)
+        if b is None:
+            b = self._blk[confed_id] = nations.blocked_days(self.w, confed_id)
+        return b
+
+    def blocker(self, teams=None, confeds=None, windows_only: bool = False):
+        """day -> True if the day is closed to any of ``teams`` (or to clubs of ``confeds``): an international window for
+        clubs, or a finals tournament of the club's own confederation (the World Cup: all). ``windows_only``: international
+        club competitions, whose qualifiers are played during a summer tournament as in reality (called-up players are
+        away from their clubs, ``nations.overlay_squads``)."""
+        cf = set(confeds or ())
+        for t in (teams if teams is not None else ()):
+            c = self.confed_of(int(t))
+            if c is not None:
+                cf.add(c)
+        if not cf:
+            return lambda d: False
+        if windows_only:
+            return nations.in_window
+        blocks = [self.confed_blocks(c) for c in sorted(cf)]
+        return lambda d: nations.in_window(d) or any(d in b for b in blocks)
+
     def free_day(self, clubs, preferred: int, max_shift: int = 70) -> int:
         """First day >= preferred on which none of ``clubs`` has a match the day before, that day or the day after
         (minimum rest). Scheduling conflicts are resolved by postponing, never by double-booking."""
         cl = set(int(c) for c in clubs)
+        closed = self.blocker(cl)
         for shift in range(max_shift + 1):
             d = preferred + shift
-            if nations.is_blackout(d):
-                continue                                   # international windows / tournaments: no club matches
+            if closed(d):
+                continue                                   # international windows / own-confederation tournaments
             if not any(cl & self.busy.get(x, set()) or cl & self.reserved.get(x, set()) for x in (d - 1, d, d + 1)):
                 return d
         # saturated calendar (e.g. a top flight on Sun+Wed and a second tier on Sat+Wed leave no day with a rest day on
         # both sides for a cup tie between them): the minimum-rest rule is WAIVED, logged, never a double booking
         for shift in range(max_shift + 1):
             d = preferred + shift
-            if nations.is_blackout(d):
+            if closed(d):
                 continue
             if not (cl & self.busy.get(d, set()) or cl & self.reserved.get(d, set())):
                 self.w.meta.setdefault("rest_waivers", []).append([int(d), sorted(cl)])
@@ -146,6 +189,36 @@ class Runtime:
         r = np.concatenate([self._pend_rows, rows.astype(np.int64)])
         o = np.argsort(d, kind="stable")
         self._pend_days, self._pend_rows = d[o], r[o]
+
+    def unbook(self, row: int) -> None:
+        """Take one pending match out of the calendar structures (before it is moved)."""
+        m = self.w.tables["matches"]
+        d = int(m.cols["day"][row])
+        keep = self._pend_rows != row
+        self._pend_rows, self._pend_days = self._pend_rows[keep], self._pend_days[keep]
+        s = self.busy.get(d)
+        if s is not None:
+            s.discard(int(m.cols["home"][row])); s.discard(int(m.cols["away"][row]))
+
+    def move_match(self, row: int, day: int) -> None:
+        """Re-date a pending (already unbooked) match; the stage window and the association's season end follow it."""
+        w = self.w
+        m = w.tables["matches"]
+        m.cols["day"][row] = day
+        self.add_pending(np.array([row]), np.array([day]))
+        comp, season, si = int(m.cols["comp_id"][row]), int(m.cols["season"][row]), int(m.cols["stage"][row])
+        stt = w.tables["stages"]
+        if stt.n:
+            r = np.nonzero((stt.col("comp_id") == comp) & (stt.col("season") == season) & (stt.col("stage") == si))[0]
+            for x in r.tolist():
+                if int(stt.cols["last_day"][x]) < day:
+                    stt.cols["last_day"][x] = day
+        ct, at = w.tables["comps"], w.tables["assocs"]
+        aid = int(ct.cols["assoc_id"][ct.row(comp)])
+        if aid and at.has(aid):
+            ar = at.row(aid)
+            if int(at.cols["season_end"][ar]) < day:
+                at.cols["season_end"][ar] = day
 
     def pop_day(self, day: int) -> np.ndarray:
         lo = np.searchsorted(self._pend_days, day, "left")
@@ -305,7 +378,7 @@ def start_season(w: World, assoc_row: int) -> None:
     start = int(at.cols["next_start"][assoc_row])
     season = int(day_to_date(start).year)
     month, offset = int(at.cols["start_month"][assoc_row]), int(at.cols["start_offset"][assoc_row])
-    window = schedule.season_window(season, month, offset, start)
+    window = schedule.season_window(season, month, offset, start, season_end=w.meta.get("season_end", {}).get(at.str_cols["code"][assoc_row]))
     clubs = w.tables["clubs"]
     last_day, started = start, []
     from . import pyramid
@@ -483,6 +556,8 @@ def sys_competitions(w: World) -> None:
     from . import continental
     continental.maybe_start(w, rt)
     play_day(w)
+    from . import intl
+    intl.daily(w, rt)                     # international club competitions (regulation data; only worlds that attached one)
     stages.advance(w, rt)
     from . import pyramid
     pyramid.advance(w, rt)

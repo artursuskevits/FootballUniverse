@@ -1,4 +1,6 @@
 import numpy as np
+
+from footballuniverse.competitions import runtime
 import pytest
 
 from footballuniverse import cups as C
@@ -60,7 +62,15 @@ def test_no_club_match_inside_international_windows_and_no_double_booking(world)
     kind = np.array([int(ct.cols["kind"][ct.row(int(c))]) for c in np.unique(mt.col("comp_id"))])
     k3 = set(np.unique(mt.col("comp_id"))[kind == 3].tolist())
     club_rows = np.nonzero(~np.isin(mt.col("comp_id"), list(k3)))[0]
-    assert not any(N.is_blackout(int(d)) for d in np.unique(mt.col("day")[club_rows]))
+    # windows close every club calendar; a finals tournament closes its own confederation's clubs (the World Cup: all)
+    rt = runtime(world)
+    assert not any(N.in_window(int(d)) for d in np.unique(mt.col("day")[club_rows]))
+    for r in club_rows.tolist():
+        d = int(mt.cols["day"][r])
+        for c in (int(mt.cols["home"][r]), int(mt.cols["away"][r])):
+            assert d not in rt.confed_blocks(rt.confed_of(c)), "club match inside its own confederation's tournament block"
+    blocks = N.tournament_blocks(world)
+    assert blocks and all(a < b for _, a, b, _, _ in blocks)
     assert check_competition_consistency(world) == [] and check_invariants(world) == []
 
 

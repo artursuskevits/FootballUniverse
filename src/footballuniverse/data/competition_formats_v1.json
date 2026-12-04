@@ -196,7 +196,7 @@
   },
   {
    "code": "JPN", "season": "2026-27",
-   "calendar": {"start_month": 8, "status": "VERIFIED", "source": "jleague-j1", "note": "J.League moves to August-June from 2026-27 (J1 Aug 7 2026 - Jun 6 2027)"},
+   "calendar": {"start_month": 8, "season_end": "06-06", "status": "VERIFIED", "source": "jleague-j1", "note": "J.League moves to August-June from 2026-27 (J1 Aug 7 2026 - Jun 6 2027)"},
    "competitions": [
     {"name": "J1 League", "tier": 1, "participants": 20,
      "sections": {"participants": "PARTIAL", "stages": "VERIFIED", "ranking": "VERIFIED", "points": "VERIFIED", "movement": "VERIFIED", "qualification": "UNKNOWN", "restrictions": "PARTIAL"},

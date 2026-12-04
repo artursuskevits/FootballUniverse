@@ -231,6 +231,27 @@ def competition_profile(w: World, cid: int) -> dict:
         if not seasons:
             out["note"] = "Not played yet: an inter-division play-off starts when the divisions it draws from have finished."
         return out
+    from .. import intl
+    if kind == 2 and intl.is_intl_comp(w, cid):
+        # international club competition (stage E): data-driven regulation; its dedicated page arrives with E7
+        confed, code = w.meta["intl"]["comp_index"][str(cid)]
+        reg = intl.regulation(w, confed)
+        mt = w.tables["matches"]
+        seasons = sorted({int(x) for x in mt.col("season")[mt.col("comp_id") == cid].tolist()}) if mt.n else []
+        out["seasons"] = [{"season": x, "label": f"{x}/{(x + 1) % 100:02d}"} for x in seasons]
+        out["champions"] = [{"season": int(s), "label": f"{s}/{(s + 1) % 100:02d}", "champion_id": int(wn),
+                             "champion": _club_name(w, int(wn)), "runner_up": _club_name(w, int(ru)) if ru else None,
+                             "points": None}
+                            for s, wn, ru in sorted(w.meta["intl"]["history"].get(f"{confed}:{code}", []), reverse=True)]
+        out["existence"] = "exists in reality"
+        st = reg["status"]
+        out["format_reliability"] = (f"{reg['regulation']}: data-driven regulation; access list {st['access_list']}, league "
+                                     f"phase {st['league_phase']}, knockout {st['knockout']}, coefficients {st['coefficients']}. "
+                                     "Not a complete reproduction of the real regulation (see COMPETITION_ENGINE.md).")
+        out["format_note"] = out["format_reliability"]
+        out["layout"] = "matches"
+        out["has_groups"] = False
+        return out
     if kind in (1, 2):
         cu = w.tables["cups"]
         sel = np.nonzero(cu.col("comp_id") == cid)[0] if cu.n else []

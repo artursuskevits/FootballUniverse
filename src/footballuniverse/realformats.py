@@ -74,6 +74,9 @@ def apply(w, data: dict | None = None) -> dict:
                 entry["applied"] = True
             else:
                 entry["applied"] = old == cal["start_month"]
+            if cal.get("season_end"):                  # last day of the season (play-offs included), "MM-DD" of the next year
+                w.meta.setdefault("season_end", {})[a["code"]] = cal["season_end"]
+                entry["season_end"] = cal["season_end"]
             report["calendars"].append(entry)
         for c in a["competitions"]:
             rec = {"assoc": a["code"], "name": c["name"], "season": a["season"], "tier": c["tier"],

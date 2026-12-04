@@ -179,7 +179,10 @@ def start_continental_season(w, rt, year: int) -> int:
     rng = w.rng.get("schedule")
     started = 0
     fmt = C.FORMATS[C.CUP_CONT]
+    real = {int(c["confed_id"]) for c in w.meta.get("intl", {}).get("confeds", {}).values()}
     for conf_id in cf.ids().tolist():
+        if int(conf_id) in real:
+            continue                                       # this confederation runs its real regulation (intl.py)
         done = set()
         if cups.n:
             c1, c2 = _comp_for(w, conf_id, 1), _comp_for(w, conf_id, 2)

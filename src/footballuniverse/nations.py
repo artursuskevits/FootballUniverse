@@ -17,7 +17,9 @@ Design
 from __future__ import annotations
 
 import datetime as _dt
+import json
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -26,6 +28,7 @@ from .state import ACTIVE, ROLE_PLAYER, ROLE_STAFF, STAFF_NT_COACH
 
 FORMAT_ORIGIN = "synthetic approximation, not a verified regulation"
 FRIENDLY_NAME = "International Friendlies"
+MIN_CLUB_SQUAD = 14                # a club keeps its called-up players only if it would otherwise drop below this
 MIN_POOL = 14                      # fewer eligible players -> the team does not enter competitions ("inactive")
 SQUAD = (3, 7, 7, 6)               # GK, DEF, MID, FWD
 WINDOW_STARTS = ((3, 20), (6, 1), (9, 3), (10, 8), (11, 12))
@@ -40,16 +43,66 @@ HORIZON_YEARS = 4
 
 
 # ---------------------------------------------------------------------------------------------------------- calendar
+# FIFA windows are data (data/intl_calendar_v1.json: the real 2026-2030 calendar, projected after it, SYNTHETIC before it).
+# A window blocks every CLUB match in the world. A finals tournament blocks only the clubs of its own confederation (the World
+# Cup: all), and only when the world actually holds that edition (``blocked_days``). ``is_blackout`` without a world is the
+# conservative union of every possible block (used by world-less planning helpers and tests).
+_CAL = Path(__file__).parent / "data" / "intl_calendar_v1.json"
+
+
+@lru_cache(maxsize=None)
+def calendar_data() -> dict:
+    return json.loads(_CAL.read_text(encoding="utf-8"))
+
+
+def _monday_on_or_after(dt: _dt.date) -> _dt.date:
+    return dt + _dt.timedelta(days=(7 - dt.weekday()) % 7)
+
+
+@lru_cache(maxsize=None)
+def fifa_windows(year: int) -> tuple:
+    """((first day, last day, status), ...) of the international windows starting in ``year``."""
+    lst = calendar_data()["fifa_windows"]["windows"]
+    parsed = [(_dt.date.fromisoformat(x["start"]), _dt.date.fromisoformat(x["end"]), x["status"]) for x in lst]
+    years = sorted({s.year for s, _, _ in parsed})
+    if years[0] <= year <= years[-1]:
+        return tuple((s.toordinal(), e.toordinal(), st) for s, e, st in parsed if s.year == year)
+    if year > years[-1]:
+        out = []
+        for s, e, _ in parsed:
+            if s.year != years[-1]:
+                continue
+            t = _dt.date(year, s.month, s.day)
+            t -= _dt.timedelta(days=t.weekday())                 # Monday of that week
+            out.append((t.toordinal(), t.toordinal() + (e - s).days, "SYNTHETIC"))
+        return tuple(out)
+    out = []
+    for month, dmin in WINDOW_STARTS:                             # before the data: the older synthetic rule
+        if month == 6 and year % 4 != 1:
+            continue
+        st = _monday_on_or_after(_dt.date(year, month, dmin)).toordinal()
+        out.append((st, st + 6, "SYNTHETIC"))
+    return tuple(out)
+
+
+@lru_cache(maxsize=None)
+def window_days(year: int) -> frozenset:
+    s: set = set()
+    for a, b, _ in fifa_windows(year):
+        s.update(range(a, b + 1))
+    return frozenset(s)
+
+
+def in_window(day: int) -> bool:
+    y = _dt.date.fromordinal(int(day)).year
+    return day in window_days(y) or day in window_days(y - 1)       # a window may run over New Year
+
+
 @lru_cache(maxsize=None)
 def _blackouts(year: int) -> frozenset:
-    s: set = set()
+    """World-less conservative union: windows + every tournament block the world's calendar could hold (all confederations)."""
+    s: set = set(window_days(year))
     d = _dt.date
-    for month, dmin in WINDOW_STARTS:
-        if month == 6 and year % 4 != 1:
-            continue                                         # June is a tournament month in 3 of 4 years
-        st = d(year, month, dmin)
-        st += _dt.timedelta(days=(7 - st.weekday()) % 7)      # Monday on/after
-        s.update(range(st.toordinal(), st.toordinal() + 7))
     if year % 4 == 2:
         s.update(range(d(year, 6, 8).toordinal(), d(year, 7, 14).toordinal()))
     if year % 4 in (0, 3):
@@ -63,16 +116,32 @@ def is_blackout(day: int) -> bool:
     return day in _blackouts(_dt.date.fromordinal(int(day)).year)
 
 
+def tournament_blocks(w) -> list:
+    """[(confed_id (0 = all), first day, last day, comp_id, season)] of the finals tournaments the world holds."""
+    ed = w.tables["nt_edition"]
+    cfg = calendar_data()["tournament_blocks"]
+    spans = {int(k): v for k, v in cfg["span_days_by_field"].items()}
+    out = []
+    for i in np.nonzero(ed.col("etype") == 0)[0].tolist() if ed.n else []:
+        field = int(ed.cols["field"][i])
+        span = spans.get(field) or spans[min(spans, key=lambda k: abs(k - field))]
+        s = int(ed.cols["start_day"][i])
+        out.append((int(ed.cols["confed_id"][i]), s - int(cfg["lead_days"]), s + span, int(ed.cols["comp_id"][i]), int(ed.cols["season"][i])))
+    return out
+
+
+def blocked_days(w, confed_id: int) -> frozenset:
+    """Tournament-block days for the clubs of one confederation (windows are separate: ``in_window``)."""
+    out: set = set()
+    for conf, a, b, _, _ in tournament_blocks(w):
+        if conf in (0, confed_id):
+            out.update(range(a, b + 1))
+    return frozenset(out)
+
+
 @lru_cache(maxsize=None)
 def window_starts(year: int) -> tuple:
-    out = []
-    for month, dmin in WINDOW_STARTS:
-        if month == 6 and year % 4 != 1:
-            continue
-        st = _dt.date(year, month, dmin)
-        st += _dt.timedelta(days=(7 - st.weekday()) % 7)
-        out.append(st.toordinal())
-    return tuple(out)
+    return tuple(a for a, _, _ in fifa_windows(year))
 
 
 def matchdays(from_day: int, years: int = 3) -> list:
@@ -230,6 +299,19 @@ def overlay_squads(rt) -> None:
     ok = rows >= 0
     for t in np.unique(teams[ok]).tolist():
         rt.grp[int(t)] = rows[ok & (teams == t)]
+    # a called-up player is away from his club for the whole call-up: windows close every club calendar anyway, but a finals
+    # tournament closes only its own confederation's clubs (a club elsewhere keeps playing without him). A club left with
+    # fewer than MIN_CLUB_SQUAD players keeps its squad (labelled limitation: no emergency registrations yet).
+    away = set(rows[ok].tolist())
+    if away:
+        clubs = pt.cols["club_id"][rows[ok]]
+        for c in np.unique(clubs).tolist():
+            g = rt.grp.get(int(c))
+            if g is None:
+                continue
+            keep = g[~np.isin(g, rows[ok])]
+            if len(keep) >= MIN_CLUB_SQUAD:
+                rt.grp[int(c)] = keep
 
 
 def expire_squads(w) -> None:

@@ -5,6 +5,7 @@ import pytest
 
 from footballuniverse import orgs, pyramid, stages
 from footballuniverse.competition_checks import check_competition_consistency
+from footballuniverse.competitions import runtime
 from footballuniverse.db.generator import generate_world
 from footballuniverse.ids import Kind
 from footballuniverse.invariants import check_invariants
@@ -360,7 +361,12 @@ def test_league_at_capacity_plus_playoff_is_rejected_explicitly():
     from footballuniverse import schedule
     s = schedule.season_start_day(2026, 8, 0)
     first, last = schedule.season_window(2026, 8, 0, s)
-    n = schedule.max_double_round_robin(first, last, 8, 1)
+    # capacity on the world's own calendar (FIFA windows + the tournaments it holds for this confederation)
+    w0, _ = generate_world("tiny", seed=5)
+    Simulation(w0).run_days(1)
+    at0 = w0.tables["assocs"]
+    conf = int(at0.cols["confed_id"][list(at0.str_cols["code"]).index("ENG")])
+    n = schedule.max_double_round_robin(first, last, 8, 1, blocked=runtime(w0).blocker(confeds=[conf]))
     w, arow, comps = pyramid_world({"P": (1, n, 0), "C": (2, 8, 0)})
     aid = int(w.tables["assocs"].id[arow])
     pyramid.assign(w, aid, with_comps(PLAYOFF, comps))

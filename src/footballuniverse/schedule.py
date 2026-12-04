@@ -40,15 +40,25 @@ class CalendarPolicy:
     offseason_days: int = 14           # the last league slot is at least this many days before the next regular start
     winter_break: tuple = ((12, 22), (1, 11))  # inclusive (month, day) range, autumn-start associations only
     midweek: bool = True               # allow Wednesday rounds when the weekends are not enough
+    # autumn-start (August-May) seasons end by this (month, day) of the next year, play-offs included: without it a long
+    # division filled consecutive weekends into July (English Championship play-offs in late July, audit 2026-12-04).
+    # SYNTHETIC policy until per-association season end dates are data.
+    season_end: tuple = (5, 31)
 
 
 POLICY = CalendarPolicy()
 
 
-def season_window(season_year: int, start_month: int, offset: int, start_day: int, policy: CalendarPolicy = POLICY) -> tuple:
-    """(first day, last day) available to the league competitions of one season."""
+def season_window(season_year: int, start_month: int, offset: int, start_day: int, policy: CalendarPolicy = POLICY,
+                  season_end: str | None = None) -> tuple:
+    """(first day, last day) available to the league competitions of one season. ``season_end`` ("MM-DD" of the next year,
+    from regulation data) overrides the policy's default end of an autumn-start season."""
     nxt = season_start_day(season_year + 1, start_month, offset)
-    return int(start_day), int(nxt - policy.offseason_days)
+    last = int(nxt - policy.offseason_days)
+    end = tuple(int(x) for x in season_end.split("-")) if season_end else policy.season_end
+    if has_winter_break(start_month) and end:
+        last = min(last, _dt.date(season_year + 1, *end).toordinal())
+    return int(start_day), last
 
 
 def _in_winter_break(day: int, policy: CalendarPolicy) -> bool:
@@ -58,22 +68,24 @@ def _in_winter_break(day: int, policy: CalendarPolicy) -> bool:
     return md >= (m1, d1) or md <= (m2, d2)
 
 
-def slots(first: int, last: int, start_month: int, tier: int = 1, policy: CalendarPolicy = POLICY) -> tuple:
-    """(weekend slots, midweek slots) as sorted int arrays of days within [first, last]."""
+def slots(first: int, last: int, start_month: int, tier: int = 1, policy: CalendarPolicy = POLICY, blocked=None) -> tuple:
+    """(weekend slots, midweek slots) as sorted int arrays of days within [first, last]. ``blocked(day)``: days closed to the
+    competition (default: the world-less union of every window/tournament block, ``nations.is_blackout``)."""
     winter = has_winter_break(start_month)
+    blocked = blocked or nations.is_blackout
     base = first - (_dt.date.fromordinal(first).weekday() - 5) % 7          # the Saturday on or before ``first``
     wk, mw = [], []
     d = base
     while d <= last:
         for day, out in ((d + (tier % 2), wk), (d + 4, mw)):
-            if first <= day <= last and not nations.is_blackout(day) and not (winter and _in_winter_break(day, policy)):
+            if first <= day <= last and not blocked(day) and not (winter and _in_winter_break(day, policy)):
                 out.append(day)
         d += 7
     return np.array(wk, dtype=np.int64), np.array(mw if policy.midweek else [], dtype=np.int64)
 
 
-def capacity(first: int, last: int, start_month: int, tier: int = 1, policy: CalendarPolicy = POLICY) -> int:
-    wk, mw = slots(first, last, start_month, tier, policy)
+def capacity(first: int, last: int, start_month: int, tier: int = 1, policy: CalendarPolicy = POLICY, blocked=None) -> int:
+    wk, mw = slots(first, last, start_month, tier, policy, blocked)
     return len(wk) + len(mw)
 
 
@@ -96,10 +108,10 @@ def choose(n_rounds: int, weekend: np.ndarray, midweek: np.ndarray, what: str = 
 
 
 def plan_phases(rounds_per_phase: list, first: int, last: int, start_month: int, tier: int = 1, usable=None,
-                what: str = "competition", policy: CalendarPolicy = POLICY) -> list:
+                what: str = "competition", policy: CalendarPolicy = POLICY, blocked=None) -> list:
     """Days for every phase, in order: ``[array(days of phase 1), array(days of phase 2), ...]``. ``usable(day)`` may
     reject slots (e.g. clubs already busy in another competition); rejected slots are simply not offered."""
-    wk, mw = slots(first, last, start_month, tier, policy)
+    wk, mw = slots(first, last, start_month, tier, policy, blocked)
     if usable is not None:
         wk = np.array([d for d in wk.tolist() if usable(d)], dtype=np.int64)
         mw = np.array([d for d in mw.tolist() if usable(d)], dtype=np.int64)
@@ -111,9 +123,10 @@ def plan_phases(rounds_per_phase: list, first: int, last: int, start_month: int,
     return out
 
 
-def max_double_round_robin(first: int, last: int, start_month: int, tier: int = 1, policy: CalendarPolicy = POLICY) -> int:
+def max_double_round_robin(first: int, last: int, start_month: int, tier: int = 1, policy: CalendarPolicy = POLICY,
+                           blocked=None) -> int:
     """Largest club count whose double round robin fits the window (derived from the calendar, not a constant)."""
-    cap = capacity(first, last, start_month, tier, policy)
+    cap = capacity(first, last, start_month, tier, policy, blocked)
     n = 2
     while 2 * (n + 1 - 1 + ((n + 1) & 1)) <= cap:
         n += 1

@@ -86,10 +86,27 @@ class _Ctx:
             return sum(y for h, a, x, y in self.m if a == r)
         if c == "away_wins":
             return sum(1 for h, a, x, y in self.m if a == r and y > x)
+        if c.startswith("opp_"):
+            return self._opponents(c, r)
+        if c == "club_coefficient":
+            from . import intl
+            return intl.table_coefficient(self.w, self.comp, self.season, self.club[r])
         if c == "lots":
             return stable_name_hash(f"lots:{self.w.seed}:{self.comp}:{self.season}:{self.club[r]}") % 1_000_003
         if c == "id_placeholder":
             return -self.club[r]
+        raise KeyError(c)
+
+    def _opponents(self, c: str, r: int) -> float:
+        """Sum over the opponents met in this stage of their points / goal difference / goals for (Swiss-model criteria)."""
+        sd = self.w.tables["standings"]
+        opp = [a for h, a, x, y in self.m if h == r] + [h for h, a, x, y in self.m if a == r]
+        if c == "opp_points":
+            return float(sum(int(sd.cols["pts"][o]) for o in opp))
+        if c == "opp_goal_difference":
+            return float(sum(int(sd.cols["gf"][o]) - int(sd.cols["ga"][o]) for o in opp))
+        if c == "opp_goals_for":
+            return float(sum(int(sd.cols["gf"][o]) for o in opp))
         raise KeyError(c)
 
     def mini(self, group: list) -> dict:

@@ -137,7 +137,9 @@ def start_competition(w, rt, comp_id: int, season: int, members: np.ndarray, win
         return not any(mset & rt.busy.get(x, set()) for x in (d - 1, d, d + 1))
 
     name = w.tables["comps"].str_cols["name"][w.tables["comps"].row(comp_id)]
-    plan = schedule.plan_phases(rounds, window[0], window[1], start_month, tier, usable, what=f"{name} {season} ({n} clubs, {spec['key']})")
+    closed = rt.blocker(members.tolist())
+    plan = _plan_avoiding_intl(w, rt, rounds, window, start_month, tier, usable, closed, members.tolist(),
+                               f"{name} {season} ({n} clubs, {spec['key']})")
     sizes = formats.sizes(spec, n)
     if spec["key"] != formats.DEFAULT_KEY:
         w.meta.setdefault("season_formats", {})[f"{comp_id}:{season}"] = {"key": spec["key"], "plan": [p.tolist() for p in plan],
@@ -159,6 +161,21 @@ def start_competition(w, rt, comp_id: int, season: int, members: np.ndarray, win
     return int(max(int(p[-1]) for p in plan if len(p)))
 
 
+def _plan_avoiding_intl(w, rt, rounds, window, start_month, tier, usable, closed, clubs, what):
+    """Plan the season's days. Top divisions (tier <= 2) keep clear of their confederation's continental club-competition
+    match days (+-1 day) when the window allows it; otherwise they are planned without that preference (logged) and a clash
+    is resolved when the continental tie is drawn (the domestic match is moved, ``intl.make_room``)."""
+    from . import intl
+    avoid = intl.league_avoid_days(w, rt, clubs, tier, window)
+    if avoid:
+        try:
+            return schedule.plan_phases(rounds, window[0], window[1], start_month, tier,
+                                        lambda d: d not in avoid and (usable is None or usable(d)), what=what, blocked=closed)
+        except schedule.ScheduleInfeasible:
+            w.log_event("LeagueUsesContinentalDates", {"what": what, "note": "the window is too short to avoid every continental date"})
+    return schedule.plan_phases(rounds, window[0], window[1], start_month, tier, usable, what=what, blocked=closed)
+
+
 def _stage_row(w, comp_id, season, si) -> int:
     stt = w.tables["stages"]
     r = np.nonzero((stt.col("comp_id") == comp_id) & (stt.col("season") == season) & (stt.col("stage") == si))[0]
@@ -171,7 +188,8 @@ def reservations(w) -> dict:
     stt = w.tables["stages"]
     out: dict = {}
     if not stt.n:
-        return out
+        from . import intl
+        return intl.reservations(w)
     cl = w.tables["clubs"]
     for comp in np.unique(stt.col("comp_id")[stt.col("state") == WAITING]).tolist():
         clubs = None
@@ -184,6 +202,9 @@ def reservations(w) -> dict:
                 clubs = set(snap["reserve"]) if "reserve" in snap else set(cl.ids()[cl.col("comp_id") == comp].tolist())
             for d in plan[int(stt.cols["phase"][r])]:
                 out.setdefault(int(d), set()).update(clubs)
+    from . import intl
+    for d, clubs in intl.reservations(w).items():           # international rounds not drawn yet
+        out.setdefault(d, set()).update(clubs)
     return out
 
 
@@ -210,7 +231,8 @@ def plan_deferred(w, rt, comp_id: int, season: int, n: int, window: tuple, start
         return not any(rs & rt.busy.get(x, set()) for x in (d - 1, d, d + 1))
 
     name = w.tables["comps"].str_cols["name"][w.tables["comps"].row(comp_id)]
-    plan = schedule.plan_phases(rounds, window[0], window[1], start_month, tier, usable, what=f"{name} {season} ({n} participants)")
+    plan = _plan_avoiding_intl(w, rt, rounds, window, start_month, tier, usable, rt.blocker(sorted(rs)), sorted(rs),
+                               f"{name} {season} ({n} participants)")
     sizes = formats.sizes(spec, n)
     w.meta.setdefault("season_formats", {})[f"{comp_id}:{season}"] = {"key": spec["key"], "plan": [p.tolist() for p in plan],
                                                                       "window": [int(window[0]), int(window[1])], "deferred": True,
@@ -274,9 +296,9 @@ def _resolve_day(rt, clubs, d: int, limit: int, what: str) -> int:
     day before ``limit``; if there is none the competition cannot be played as planned -> ScheduleInfeasible."""
     if _day_ok(rt, clubs, d):
         return d
-    from . import nations
+    closed = rt.blocker([int(c) for c in clubs])
     for x in range(d + 1, limit):
-        if not nations.is_blackout(x) and _day_ok(rt, clubs, x):
+        if not closed(x) and _day_ok(rt, clubs, x):
             return x
     raise schedule.ScheduleInfeasible(f"{what}: no free day between {d} and {limit} for a planned round")
 
