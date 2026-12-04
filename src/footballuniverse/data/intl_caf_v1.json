@@ -1,0 +1,1443 @@
+{
+ "version": "intl_caf_v1",
+ "confed": "CAF",
+ "checked_on": "2026-12-04",
+ "regulation": "CAF Champions League 2026-27, CAF Confederation Cup 2026-27, CAF Super Cup 2026 (as applied)",
+ "sources": [
+  "Wikipedia: 2026-27 CAF Champions League (entrants per association, CAF 5-year ranking 2021-2026, rounds, dates), read 2026-12-04",
+  "Wikipedia: 2026-27 CAF Confederation Cup (entrants, qualification methods, group draw), read 2026-12-04",
+  "Wikipedia: 2026 CAF Super Cup (format, participants, result), read 2026-12-04",
+  "Official CAF regulations: not read -> PARTIAL statuses; flows between the two competitions are not described in the sources (none modelled)"
+ ],
+ "valid_seasons": [
+  2026,
+  2026
+ ],
+ "carry_forward": "Editions from 2027 reuse the 2026-27 rules and projected dates: PARTIAL (rules carried forward), dates SYNTHETIC.",
+ "dates_season": 2026,
+ "access": "fixed",
+ "non_fifa_members": {
+  "ZAN": "Zanzibar: CAF associate member, not a FIFA member; entered both competitions in 2026-27 (its berths stay vacant: no Zanzibar clubs in the world, unknown is not absent)",
+  "REU": "Reunion: CAF associate member, not a FIFA member; did not enter in 2026-27"
+ },
+ "associations_without_berths": {
+  "note": "did not enter the 2026-27 competitions (real; kept in the architecture, no berth invented)",
+  "CL": [
+   "CPV",
+   "CTA",
+   "CGO",
+   "ERI",
+   "LBR",
+   "STP"
+  ],
+  "CC": [
+   "CPV",
+   "CTA",
+   "CGO",
+   "ERI",
+   "GAB",
+   "GAM",
+   "LES",
+   "LBR",
+   "MWI",
+   "STP",
+   "ZIM"
+  ]
+ },
+ "status": {
+  "access_list": "PARTIAL",
+  "access_list_note": "The 12 best associations of the CAF 5-year ranking 2021-2026 (EGY, MAR, ALG, RSA, TAN, TUN, ANG, COD, SDN, MLI, CIV, NGA) enter 2 clubs in each competition, the other entering associations 1. Champions League: champion and runner-up; Confederation Cup: league third and cup winner (1-club associations: cup winner). The title holders count in their association's quota (at most 2 per association). Which clubs received byes to the second round is not in the sources read: ESTIMATED (title holder + best-ranked associations). Federation entrants and replacement clubs are simplified to the world's tables (labelled).",
+  "dates": "PARTIAL",
+  "dates_note": "Champions League 2026-27 dates from the source (quarter-finals to the final TBC); Confederation Cup dates mirrored from the Champions League (SYNTHETIC, per round). Later editions: SYNTHETIC.",
+  "format": "PARTIAL",
+  "format_note": "Both: first and second qualifying rounds (two legs), 4 groups of 4 (home and away), quarter-finals group winners v runners-up (drawn), semi-finals and final over two legs. Super Cup: single match hosted by the Champions League winner. No transfer between the competitions is described in the sources (none modelled).",
+  "knockout": "PARTIAL",
+  "knockout_note": "Away goals after the second leg; still level -> penalties WITHOUT extra time (qualifying rounds per source; assumed for the knockout stage and the final). Super Cup: no extra time, penalties.",
+  "draw": "PARTIAL",
+  "draw_note": "Pots by the engine's own club ranking (SYNTHETIC); at most one club per association in a group (relaxed only if impossible, logged).",
+  "tiebreak": "PARTIAL",
+  "tiebreak_note": "Points, goal difference, goals for, lots (head-to-head first in the real rules: not modelled).",
+  "coefficients": "SYNTHETIC",
+  "coefficients_note": "The CAF 5-year ranking (6/5/4/3/2/1 points, season weights 1-5) is not computed: fixed quotas are data. Club seeding uses the engine's own club ranking (3/1 per CAF match over 5 seasons + round bonuses); initial values 0 -> reputation tie-break (ESTIMATED).",
+  "licensing": "UNKNOWN",
+  "licensing_note": "CAF club licensing is not in the data."
+ },
+ "prohibited_pairs": [],
+ "initial": {
+  "season": 2026,
+  "previous_finalists": {},
+  "title_holders": {
+   "CL": {
+    "club": "Mamelodi Sundowns FC",
+    "transfermarkt": "6356",
+    "won": "2025-26 CAF Champions League (final v AS FAR)",
+    "status": "PARTIAL"
+   },
+   "CC": {
+    "club": "USM Alger",
+    "transfermarkt": "6772",
+    "won": "2025-26 CAF Confederation Cup",
+    "status": "PARTIAL"
+   }
+  },
+  "title_holders_note": "Transfermarkt ids checked in the local catalog (club profile name and country). The 2026 Super Cup (Sundowns v USM Alger) is inside the world's first season and is simulated (its real result is not imposed).",
+  "league_order": "ESTIMATED: no 2025-26 African final tables in the world; order estimated from club reputation (estimated_initial)."
+ },
+ "competitions": {
+  "CL": {
+   "name": "CAF Champions League",
+   "tier": 1,
+   "group": "caf"
+  },
+  "CC": {
+   "name": "CAF Confederation Cup",
+   "tier": 2,
+   "group": "caf"
+  },
+  "SC": {
+   "name": "CAF Super Cup",
+   "tier": 3,
+   "group": "supercup"
+  }
+ },
+ "tiebreak": [
+  "points",
+  "goal_difference",
+  "goals_for",
+  "lots"
+ ],
+ "allocation": [
+  {
+   "id": "main",
+   "date": "08-01",
+   "note": "before the first round (early September); tables of the previous season"
+  }
+ ],
+ "title_holder_rule": "in_quota",
+ "rounds": [
+  {
+   "id": "SC-F",
+   "comp": "SC",
+   "type": "ties",
+   "phase": "final",
+   "pairing": "fixed",
+   "extra_time": false,
+   "legs": [
+    [
+     "11-08"
+    ]
+   ],
+   "entry": [
+    {
+     "title_holder": "CL",
+     "rule": "extra"
+    },
+    {
+     "title_holder": "CC",
+     "rule": "extra"
+    }
+   ],
+   "final": true
+  },
+  {
+   "id": "CL-R1",
+   "comp": "CL",
+   "type": "ties",
+   "phase": "qualifying",
+   "extra_time": false,
+   "away_goals": true,
+   "legs": [
+    [
+     "09-04",
+     "09-05",
+     "09-06"
+    ],
+    [
+     "09-11",
+     "09-12",
+     "09-13"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "ALG",
+     "basis": {
+      "order": 1
+     },
+     "label": "ALG 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "RSA",
+     "basis": {
+      "order": 1
+     },
+     "label": "RSA 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "TAN",
+     "basis": {
+      "order": 1
+     },
+     "label": "TAN 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "TUN",
+     "basis": {
+      "order": 1
+     },
+     "label": "TUN 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "ANG",
+     "basis": {
+      "order": 1
+     },
+     "label": "ANG 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "COD",
+     "basis": {
+      "order": 1
+     },
+     "label": "COD 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "SDN",
+     "basis": {
+      "order": 1
+     },
+     "label": "SDN 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "MLI",
+     "basis": {
+      "order": 1
+     },
+     "label": "MLI 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "CIV",
+     "basis": {
+      "order": 1
+     },
+     "label": "CIV 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "NGA",
+     "basis": {
+      "order": 1
+     },
+     "label": "NGA 1",
+     "real": "league champion"
+    },
+    {
+     "assoc": "EGY",
+     "basis": {
+      "order": 2
+     },
+     "label": "EGY 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "MAR",
+     "basis": {
+      "order": 2
+     },
+     "label": "MAR 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "ALG",
+     "basis": {
+      "order": 2
+     },
+     "label": "ALG 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "RSA",
+     "basis": {
+      "order": 2
+     },
+     "label": "RSA 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "TAN",
+     "basis": {
+      "order": 2
+     },
+     "label": "TAN 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "TUN",
+     "basis": {
+      "order": 2
+     },
+     "label": "TUN 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "ANG",
+     "basis": {
+      "order": 2
+     },
+     "label": "ANG 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "COD",
+     "basis": {
+      "order": 2
+     },
+     "label": "COD 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "SDN",
+     "basis": {
+      "order": 2
+     },
+     "label": "SDN 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "MLI",
+     "basis": {
+      "order": 2
+     },
+     "label": "MLI 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "CIV",
+     "basis": {
+      "order": 2
+     },
+     "label": "CIV 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "NGA",
+     "basis": {
+      "order": 2
+     },
+     "label": "NGA 2",
+     "real": "league runner-up"
+    },
+    {
+     "assoc": "LBY",
+     "basis": {
+      "order": 1
+     },
+     "label": "LBY 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "ZAM",
+     "basis": {
+      "order": 1
+     },
+     "label": "ZAM 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "GHA",
+     "basis": {
+      "order": 1
+     },
+     "label": "GHA 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "GUI",
+     "basis": {
+      "order": 1
+     },
+     "label": "GUI 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "BOT",
+     "basis": {
+      "order": 1
+     },
+     "label": "BOT 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "MTN",
+     "basis": {
+      "order": 1
+     },
+     "label": "MTN 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "SEN",
+     "basis": {
+      "order": 1
+     },
+     "label": "SEN 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "KEN",
+     "basis": {
+      "order": 1
+     },
+     "label": "KEN 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "CMR",
+     "basis": {
+      "order": 1
+     },
+     "label": "CMR 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "MOZ",
+     "basis": {
+      "order": 1
+     },
+     "label": "MOZ 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "TOG",
+     "basis": {
+      "order": 1
+     },
+     "label": "TOG 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "UGA",
+     "basis": {
+      "order": 1
+     },
+     "label": "UGA 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "SWZ",
+     "basis": {
+      "order": 1
+     },
+     "label": "SWZ 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "NIG",
+     "basis": {
+      "order": 1
+     },
+     "label": "NIG 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "BEN",
+     "basis": {
+      "order": 1
+     },
+     "label": "BEN 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "BDI",
+     "basis": {
+      "order": 1
+     },
+     "label": "BDI 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "BFA",
+     "basis": {
+      "order": 1
+     },
+     "label": "BFA 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "CHA",
+     "basis": {
+      "order": 1
+     },
+     "label": "CHA 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "COM",
+     "basis": {
+      "order": 1
+     },
+     "label": "COM 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "DJI",
+     "basis": {
+      "order": 1
+     },
+     "label": "DJI 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "EQG",
+     "basis": {
+      "order": 1
+     },
+     "label": "EQG 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "ETH",
+     "basis": {
+      "order": 1
+     },
+     "label": "ETH 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "GAB",
+     "basis": {
+      "order": 1
+     },
+     "label": "GAB 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "GAM",
+     "basis": {
+      "order": 1
+     },
+     "label": "GAM 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "GNB",
+     "basis": {
+      "order": 1
+     },
+     "label": "GNB 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "LES",
+     "basis": {
+      "order": 1
+     },
+     "label": "LES 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "MAD",
+     "basis": {
+      "order": 1
+     },
+     "label": "MAD 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "MWI",
+     "basis": {
+      "order": 1
+     },
+     "label": "MWI 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "MRI",
+     "basis": {
+      "order": 1
+     },
+     "label": "MRI 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "NAM",
+     "basis": {
+      "order": 1
+     },
+     "label": "NAM 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "RWA",
+     "basis": {
+      "order": 1
+     },
+     "label": "RWA 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "SEY",
+     "basis": {
+      "order": 1
+     },
+     "label": "SEY 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "SLE",
+     "basis": {
+      "order": 1
+     },
+     "label": "SLE 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "SOM",
+     "basis": {
+      "order": 1
+     },
+     "label": "SOM 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "SSD",
+     "basis": {
+      "order": 1
+     },
+     "label": "SSD 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "ZAN",
+     "basis": {
+      "order": 1
+     },
+     "label": "ZAN 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    },
+    {
+     "assoc": "ZIM",
+     "basis": {
+      "order": 1
+     },
+     "label": "ZIM 1",
+     "real": "league champion (federation entrant where the league did not finish: simplified)"
+    }
+   ],
+   "winners": "CL-R2"
+  },
+  {
+   "id": "CL-R2",
+   "comp": "CL",
+   "type": "ties",
+   "phase": "qualifying",
+   "extra_time": false,
+   "away_goals": true,
+   "legs": [
+    [
+     "10-16",
+     "10-17",
+     "10-18"
+    ],
+    [
+     "10-23",
+     "10-24",
+     "10-25"
+    ]
+   ],
+   "entry": [
+    {
+     "title_holder": "CL",
+     "rule": "in_quota"
+    },
+    {
+     "assoc": "EGY",
+     "basis": {
+      "order": 1
+     },
+     "label": "EGY 1",
+     "real": "league champion (bye to the second round: ESTIMATED, the real byes are not listed in the source read)"
+    },
+    {
+     "assoc": "MAR",
+     "basis": {
+      "order": 1
+     },
+     "label": "MAR 1",
+     "real": "league champion (bye to the second round: ESTIMATED, the real byes are not listed in the source read)"
+    }
+   ],
+   "winners": "CL-GS"
+  },
+  {
+   "id": "CL-GS",
+   "comp": "CL",
+   "type": "groups",
+   "phase": "group",
+   "groups": 4,
+   "legs_per_pair": 2,
+   "matchdays": [
+    [
+     "11-27",
+     "11-28",
+     "11-29"
+    ],
+    [
+     "12-04",
+     "12-05",
+     "12-06"
+    ],
+    [
+     "12-18",
+     "12-19",
+     "12-20"
+    ],
+    [
+     "+01-08",
+     "+01-09",
+     "+01-10"
+    ],
+    [
+     "+01-15",
+     "+01-16",
+     "+01-17"
+    ],
+    [
+     "+01-22",
+     "+01-23",
+     "+01-24"
+    ]
+   ],
+   "group_places": [
+    [
+     1,
+     "CL-QF",
+     "seeds"
+    ],
+    [
+     2,
+     "CL-QF",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "CL-QF",
+   "comp": "CL",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeds_vs_rest",
+   "extra_time": false,
+   "away_goals": true,
+   "legs": [
+    [
+     "+02-26",
+     "+02-27",
+     "+02-28"
+    ],
+    [
+     "+03-05",
+     "+03-06",
+     "+03-07"
+    ]
+   ],
+   "winners": "CL-SF",
+   "dates_status": "PARTIAL: TBC in the source"
+  },
+  {
+   "id": "CL-SF",
+   "comp": "CL",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "extra_time": false,
+   "away_goals": true,
+   "legs": [
+    [
+     "+04-09",
+     "+04-10",
+     "+04-11"
+    ],
+    [
+     "+04-16",
+     "+04-17",
+     "+04-18"
+    ]
+   ],
+   "winners": "CL-F"
+  },
+  {
+   "id": "CL-F",
+   "comp": "CL",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "extra_time": false,
+   "away_goals": true,
+   "legs": [
+    [
+     "+05-14",
+     "+05-15",
+     "+05-16"
+    ],
+    [
+     "+05-21",
+     "+05-22",
+     "+05-23"
+    ]
+   ],
+   "final": true,
+   "dates_status": "SYNTHETIC: final 9-31 May 2027 (TBC in the source); two legs as in 2025-26"
+  },
+  {
+   "id": "CC-R1",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "qualifying",
+   "extra_time": false,
+   "away_goals": true,
+   "dates_status": "SYNTHETIC: Confederation Cup dates not in the source read; the Champions League weekends are used",
+   "legs": [
+    [
+     "09-04",
+     "09-05",
+     "09-06"
+    ],
+    [
+     "09-11",
+     "09-12",
+     "09-13"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "ALG",
+     "basis": {
+      "next": true
+     },
+     "label": "ALG CC 1",
+     "real": "league third (next club not qualified for the Champions League)"
+    },
+    {
+     "assoc": "SDN",
+     "basis": {
+      "next": true
+     },
+     "label": "SDN CC 1",
+     "real": "league third (next club not qualified for the Champions League)"
+    },
+    {
+     "assoc": "MLI",
+     "basis": {
+      "next": true
+     },
+     "label": "MLI CC 1",
+     "real": "league third (next club not qualified for the Champions League)"
+    },
+    {
+     "assoc": "CIV",
+     "basis": {
+      "next": true
+     },
+     "label": "CIV CC 1",
+     "real": "league third (next club not qualified for the Champions League)"
+    },
+    {
+     "assoc": "NGA",
+     "basis": {
+      "next": true
+     },
+     "label": "NGA CC 1",
+     "real": "league third (next club not qualified for the Champions League)"
+    },
+    {
+     "assoc": "EGY",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "EGY CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "MAR",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "MAR CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "ALG",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "ALG CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "RSA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "RSA CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "TAN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "TAN CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "TUN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "TUN CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "ANG",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "ANG CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "COD",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "COD CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "SDN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "SDN CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "MLI",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "MLI CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "CIV",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "CIV CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "NGA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "NGA CC 2",
+     "real": "national cup winner (else next club of the table)"
+    },
+    {
+     "assoc": "LBY",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "LBY CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "ZAM",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "ZAM CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "GHA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "GHA CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "GUI",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "GUI CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "BOT",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "BOT CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "MTN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "MTN CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "SEN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "SEN CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "KEN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "KEN CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "CMR",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "CMR CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "MOZ",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "MOZ CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "TOG",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "TOG CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "UGA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "UGA CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "SWZ",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "SWZ CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "NIG",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "NIG CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "BDI",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "BDI CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "BFA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "BFA CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "BEN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "BEN CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "CHA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "CHA CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "COM",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "COM CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "DJI",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "DJI CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "EQG",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "EQG CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "ETH",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "ETH CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "GNB",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "GNB CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "MAD",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "MAD CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "MRI",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "MRI CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "NAM",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "NAM CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "RWA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "RWA CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "SEY",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "SEY CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "SLE",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "SLE CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "SOM",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "SOM CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "SSD",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "SSD CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    },
+    {
+     "assoc": "ZAN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "ZAN CC",
+     "real": "national cup winner (2026-27 some associations sent the cup runner-up or league runner-up: simplified)"
+    }
+   ],
+   "winners": "CC-R2"
+  },
+  {
+   "id": "CC-R2",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "qualifying",
+   "extra_time": false,
+   "away_goals": true,
+   "dates_status": "SYNTHETIC: Confederation Cup dates not in the source read; the Champions League weekends are used",
+   "legs": [
+    [
+     "10-16",
+     "10-17",
+     "10-18"
+    ],
+    [
+     "10-23",
+     "10-24",
+     "10-25"
+    ]
+   ],
+   "entry": [
+    {
+     "title_holder": "CC",
+     "rule": "in_quota"
+    },
+    {
+     "assoc": "EGY",
+     "basis": {
+      "next": true
+     },
+     "label": "EGY CC 1",
+     "real": "league third (next club; bye to the second round: ESTIMATED)"
+    },
+    {
+     "assoc": "MAR",
+     "basis": {
+      "next": true
+     },
+     "label": "MAR CC 1",
+     "real": "league third (next club; bye to the second round: ESTIMATED)"
+    },
+    {
+     "assoc": "RSA",
+     "basis": {
+      "next": true
+     },
+     "label": "RSA CC 1",
+     "real": "league third (next club; bye to the second round: ESTIMATED)"
+    },
+    {
+     "assoc": "TAN",
+     "basis": {
+      "next": true
+     },
+     "label": "TAN CC 1",
+     "real": "league third (next club; bye to the second round: ESTIMATED)"
+    },
+    {
+     "assoc": "TUN",
+     "basis": {
+      "next": true
+     },
+     "label": "TUN CC 1",
+     "real": "league third (next club; bye to the second round: ESTIMATED)"
+    },
+    {
+     "assoc": "ANG",
+     "basis": {
+      "next": true
+     },
+     "label": "ANG CC 1",
+     "real": "league third (next club; bye to the second round: ESTIMATED)"
+    },
+    {
+     "assoc": "COD",
+     "basis": {
+      "next": true
+     },
+     "label": "COD CC 1",
+     "real": "league third (next club; bye to the second round: ESTIMATED)"
+    }
+   ],
+   "winners": "CC-GS"
+  },
+  {
+   "id": "CC-GS",
+   "comp": "CC",
+   "type": "groups",
+   "phase": "group",
+   "groups": 4,
+   "legs_per_pair": 2,
+   "matchdays": [
+    [
+     "11-27",
+     "11-28",
+     "11-29"
+    ],
+    [
+     "12-04",
+     "12-05",
+     "12-06"
+    ],
+    [
+     "12-18",
+     "12-19",
+     "12-20"
+    ],
+    [
+     "+01-08",
+     "+01-09",
+     "+01-10"
+    ],
+    [
+     "+01-15",
+     "+01-16",
+     "+01-17"
+    ],
+    [
+     "+01-22",
+     "+01-23",
+     "+01-24"
+    ]
+   ],
+   "dates_status": "SYNTHETIC: Confederation Cup dates not in the source read; the Champions League weekends are used",
+   "group_places": [
+    [
+     1,
+     "CC-QF",
+     "seeds"
+    ],
+    [
+     2,
+     "CC-QF",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "CC-QF",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeds_vs_rest",
+   "extra_time": false,
+   "away_goals": true,
+   "dates_status": "SYNTHETIC: Confederation Cup dates not in the source read; the Champions League weekends are used",
+   "legs": [
+    [
+     "+02-26",
+     "+02-27",
+     "+02-28"
+    ],
+    [
+     "+03-05",
+     "+03-06",
+     "+03-07"
+    ]
+   ],
+   "winners": "CC-SF"
+  },
+  {
+   "id": "CC-SF",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "extra_time": false,
+   "away_goals": true,
+   "dates_status": "SYNTHETIC: Confederation Cup dates not in the source read; the Champions League weekends are used",
+   "legs": [
+    [
+     "+04-09",
+     "+04-10",
+     "+04-11"
+    ],
+    [
+     "+04-16",
+     "+04-17",
+     "+04-18"
+    ]
+   ],
+   "winners": "CC-F"
+  },
+  {
+   "id": "CC-F",
+   "comp": "CC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "extra_time": false,
+   "away_goals": true,
+   "dates_status": "SYNTHETIC: Confederation Cup dates not in the source read; the Champions League weekends are used",
+   "legs": [
+    [
+     "+05-14",
+     "+05-15",
+     "+05-16"
+    ],
+    [
+     "+05-21",
+     "+05-22",
+     "+05-23"
+    ]
+   ],
+   "final": true
+  }
+ ],
+ "vacancy_chains": {},
+ "coefficients": {
+  "type": "club_points",
+  "window": 5,
+  "match_points": [
+   3.0,
+   1.0
+  ],
+  "round_bonus": {
+   "CL-GS": 2.0,
+   "CL-QF": 2.0,
+   "CL-SF": 2.0,
+   "CL-F": 2.0,
+   "CC-GS": 1.0,
+   "CC-QF": 1.0,
+   "CC-SF": 1.0,
+   "CC-F": 1.0
+  },
+  "notes": "SYNTHETIC club ranking (see status.coefficients_note)."
+ }
+}

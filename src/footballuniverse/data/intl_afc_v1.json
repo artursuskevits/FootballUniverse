@@ -1,0 +1,1695 @@
+{
+ "version": "intl_afc_v1",
+ "confed": "AFC",
+ "checked_on": "2026-12-04",
+ "regulation": "AFC Champions League Elite 2026-27, AFC Champions League Two 2026-27, AFC Challenge League 2026-27 (as applied)",
+ "sources": [
+  "Wikipedia: 2026-27 AFC Champions League Elite (association slots, play-off round, league stage West/East, dates), read 2026-12-04",
+  "Wikipedia: 2026-27 AFC Champions League Two (slots, preliminary stage, groups A-H, knockout dates), read 2026-12-04",
+  "Wikipedia: 2026-27 AFC Challenge League (slots, preliminary stage, groups A-E, knockout), read 2026-12-04",
+  "Official AFC entry manuals / competition regulations: not read (no automated access attempted beyond Wikipedia) -> PARTIAL statuses"
+ ],
+ "valid_seasons": [
+  2026,
+  2026
+ ],
+ "carry_forward": "Editions from 2027 reuse the 2026-27 rules and projected dates: status PARTIAL (rules carried forward), dates SYNTHETIC.",
+ "dates_season": 2026,
+ "access": "fixed",
+ "zones": {
+  "W": [
+   "KSA",
+   "UAE",
+   "QAT",
+   "IRN",
+   "UZB",
+   "IRQ",
+   "JOR",
+   "BHR",
+   "OMA",
+   "KUW",
+   "IND",
+   "TKM",
+   "LBN",
+   "TJK",
+   "KGZ",
+   "BAN",
+   "SYR",
+   "MDV",
+   "BHU",
+   "AFG",
+   "PLE",
+   "NEP",
+   "PAK",
+   "SRI",
+   "YEM"
+  ],
+  "E": [
+   "JPN",
+   "KOR",
+   "THA",
+   "CHN",
+   "AUS",
+   "MAS",
+   "VIE",
+   "SGP",
+   "HKG",
+   "CAM",
+   "IDN",
+   "PHI",
+   "MYA",
+   "TPE",
+   "MNG",
+   "LAO",
+   "BRU",
+   "TLS",
+   "MAC",
+   "GUM",
+   "PRK",
+   "NMI"
+  ]
+ },
+ "non_fifa_members": {
+  "NMI": "Northern Mariana Islands: AFC member, not a FIFA member; no club berth in 2026-27 (source: 0 slots)"
+ },
+ "associations_without_berths": {
+  "note": "Real 2026-27: no slot (source lists 0/0) or not mentioned (UNKNOWN); kept in the architecture, never invented",
+  "zero_slots": [
+   "PLE",
+   "NEP",
+   "PAK",
+   "MAC",
+   "GUM",
+   "PRK",
+   "NMI"
+  ],
+  "unknown": [
+   "SRI",
+   "YEM"
+  ]
+ },
+ "status": {
+  "access_list": "PARTIAL",
+  "access_list_note": "Fixed slots per association as applied in 2026-27 (Elite: West 14 + 4 play-off, East 14 + 4 play-off; Two: West 12 + 4 preliminary, East 13 + 2 preliminary, plus Elite play-off losers; Challenge League: West 5 + 10 preliminary, East 3 + 8 preliminary, plus ACL Two preliminary losers). The real slots follow the AFC Club Competitions Ranking published after 2024-25; national details (licence-based reallocations, the Japanese 2026 transition season, Gimcheon's ineligibility) are simplified to the world's tables and cups (labelled per entry). The title holder of the Elite counts in its association's quota; the ACL Two winner takes its association's play-off place in the Elite (2026-27: Gamba Osaka); the Challenge League winner enters the ACL Two group stage (extra).",
+  "dates": "PARTIAL",
+  "dates_note": "2026-27 dates from the sources (Wikipedia, partly from the pages' later sections); knockout days inside the published windows are estimated (per round dates_status). Later editions: SYNTHETIC (projected by whole weeks).",
+  "format": "PARTIAL",
+  "format_note": "Elite: single-match play-offs per zone (losers to the ACL Two group stage), league stage per zone (16 clubs, 4 pots, 8 matches, no opponent from the own association where possible), round of 16 per zone 1v8 2v7 3v6 4v5 by league-stage record (two legs), centralised quarter-finals, semi-finals and final at a neutral venue (single matches). Two: single-match preliminaries (losers to the Challenge League group stage), 8 groups of 4 (4 per zone, home and away), round of 16 per zone winners v runners-up (A1-B2, B1-A2 ...; the real round is drawn with same-group ties excluded), quarter- and semi-finals per zone (two legs), single final West v East. Challenge League: single-match preliminaries, groups at one venue (single round robin; West 3 groups, East 2), quarter-finals (West: 3 winners + best runner-up, drawn; East: D1-E2, E1-D2), semi-finals per zone (two legs), single final.",
+  "knockout": "PARTIAL",
+  "knockout_note": "No away goals; level ties -> extra time and penalties (the sources do not state the rule for every round: UNKNOWN where not stated, extra time assumed).",
+  "draw": "PARTIAL",
+  "draw_note": "Pots by the engine's own club ranking (SYNTHETIC); title holder heads pot 1 of its zone; at most one club per association in a group (relaxed only if impossible, logged).",
+  "tiebreak": "PARTIAL",
+  "tiebreak_note": "Points, goal difference, goals for, lots (head-to-head and fair play not modelled).",
+  "coefficients": "SYNTHETIC",
+  "coefficients_note": "AFC Club Competitions Ranking formula not in the data: the engine's own club ranking (3/1 per AFC match over 5 seasons + round bonuses) from the world's history; initial values 0 -> reputation tie-break (ESTIMATED).",
+  "licensing": "UNKNOWN",
+  "licensing_note": "AFC club licensing is not in the data: clubs are assumed licensed unless meta intl_licences says otherwise."
+ },
+ "prohibited_pairs": [],
+ "initial": {
+  "season": 2026,
+  "previous_finalists": {},
+  "title_holders": {
+   "ACLE": {
+    "club": "Al-Ahli SFC",
+    "transfermarkt": "18487",
+    "won": "2025-26 AFC Champions League Elite",
+    "status": "PARTIAL"
+   },
+   "ACL2": {
+    "club": "Gamba Osaka",
+    "transfermarkt": "596",
+    "won": "2025-26 AFC Champions League Two",
+    "status": "PARTIAL"
+   },
+   "ACGL": {
+    "club": "Kuwait SC",
+    "transfermarkt": "15482",
+    "won": "2025-26 AFC Challenge League",
+    "status": "PARTIAL"
+   }
+  },
+  "title_holders_note": "Transfermarkt ids checked in the local catalog (club profile name and country); never matched by name in the engine.",
+  "league_order": "ESTIMATED: the world has no 2025-26 Asian final tables; every association's order is estimated from club reputation (estimated_initial)."
+ },
+ "competitions": {
+  "ACLE": {
+   "name": "AFC Champions League Elite",
+   "tier": 1,
+   "group": "afc"
+  },
+  "ACL2": {
+   "name": "AFC Champions League Two",
+   "tier": 2,
+   "group": "afc"
+  },
+  "ACGL": {
+   "name": "AFC Challenge League",
+   "tier": 3,
+   "group": "afc"
+  }
+ },
+ "tiebreak": [
+  "points",
+  "goal_difference",
+  "goals_for",
+  "lots"
+ ],
+ "allocation": [
+  {
+   "id": "main",
+   "date": "07-20",
+   "note": "before the first play-off round (11 August); tables of the previous season"
+  }
+ ],
+ "title_holder_rule": "in_quota",
+ "rounds": [
+  {
+   "id": "ACLE-POW",
+   "comp": "ACLE",
+   "zone": "W",
+   "type": "ties",
+   "phase": "qualifying",
+   "host": "higher_seed",
+   "legs": [
+    [
+     "08-11"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "KSA",
+     "basis": {
+      "next": true
+     },
+     "label": "KSA PO",
+     "real": "SPL fifth (next club)"
+    },
+    {
+     "assoc": "UAE",
+     "basis": {
+      "next": true
+     },
+     "label": "UAE PO",
+     "real": "Pro League fourth (next club)"
+    },
+    {
+     "assoc": "UZB",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "UZB PO",
+     "real": "Uzbekistan Cup winner"
+    },
+    {
+     "assoc": "JOR",
+     "basis": {
+      "order": 1
+     },
+     "label": "JOR PO",
+     "real": "Jordanian Pro League champion"
+    }
+   ],
+   "winners": "ACLE-LPW",
+   "losers": "ACL2-GW"
+  },
+  {
+   "id": "ACLE-POE",
+   "comp": "ACLE",
+   "zone": "E",
+   "type": "ties",
+   "phase": "qualifying",
+   "host": "higher_seed",
+   "legs": [
+    [
+     "08-11"
+    ]
+   ],
+   "entry": [
+    {
+     "title_holder": "ACL2",
+     "rule": "in_quota",
+     "zone_rounds": {
+      "W": "ACLE-POW",
+      "E": "ACLE-POE"
+     }
+    },
+    {
+     "assoc": "JPN",
+     "basis": {
+      "next": true
+     },
+     "label": "JPN PO",
+     "real": "next J1 club (2026-27: taken by Gamba Osaka as ACL Two winner)"
+    },
+    {
+     "assoc": "KOR",
+     "basis": {
+      "next": true
+     },
+     "label": "KOR PO",
+     "real": "K League 1 next club"
+    },
+    {
+     "assoc": "AUS",
+     "basis": {
+      "next": true
+     },
+     "label": "AUS PO",
+     "real": "A-League Men next club"
+    },
+    {
+     "assoc": "VIE",
+     "basis": {
+      "order": 1
+     },
+     "label": "VIE PO",
+     "real": "V.League 1 champion"
+    }
+   ],
+   "winners": "ACLE-LPE",
+   "losers": "ACL2-GE"
+  },
+  {
+   "id": "ACLE-LPW",
+   "comp": "ACLE",
+   "zone": "W",
+   "type": "league_phase",
+   "phase": "league",
+   "size": 16,
+   "pots": 4,
+   "per_pot": 2,
+   "matchdays": [
+    [
+     "09-14",
+     "09-15"
+    ],
+    [
+     "10-12",
+     "10-13"
+    ],
+    [
+     "10-26",
+     "10-27"
+    ],
+    [
+     "11-02",
+     "11-03"
+    ],
+    [
+     "11-23",
+     "11-24"
+    ],
+    [
+     "12-07",
+     "12-08"
+    ],
+    [
+     "+02-08",
+     "+02-09"
+    ],
+    [
+     "+02-15",
+     "+02-16"
+    ]
+   ],
+   "entry": [
+    {
+     "title_holder": "ACLE",
+     "rule": "in_quota",
+     "zone_rounds": {
+      "W": "ACLE-LPW",
+      "E": "ACLE-LPE"
+     }
+    },
+    {
+     "assoc": "KSA",
+     "basis": {
+      "order": 1
+     },
+     "label": "KSA 1",
+     "real": "Saudi Pro League champion"
+    },
+    {
+     "assoc": "KSA",
+     "basis": {
+      "order": 2
+     },
+     "label": "KSA 2",
+     "real": "SPL runner-up"
+    },
+    {
+     "assoc": "KSA",
+     "basis": {
+      "order": 3
+     },
+     "label": "KSA 3",
+     "real": "SPL third"
+    },
+    {
+     "assoc": "KSA",
+     "basis": {
+      "order": 4
+     },
+     "label": "KSA 4",
+     "real": "SPL fourth"
+    },
+    {
+     "assoc": "UAE",
+     "basis": {
+      "order": 1
+     },
+     "label": "UAE 1",
+     "real": "UAE Pro League champion"
+    },
+    {
+     "assoc": "UAE",
+     "basis": {
+      "order": 2
+     },
+     "label": "UAE 2",
+     "real": "Pro League runner-up"
+    },
+    {
+     "assoc": "UAE",
+     "basis": {
+      "order": 3
+     },
+     "label": "UAE 3",
+     "real": "Pro League third"
+    },
+    {
+     "assoc": "QAT",
+     "basis": {
+      "order": 1
+     },
+     "label": "QAT 1",
+     "real": "Qatar Stars League champion"
+    },
+    {
+     "assoc": "QAT",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "QAT 2",
+     "real": "Amir Cup winner"
+    },
+    {
+     "assoc": "QAT",
+     "basis": {
+      "next": true
+     },
+     "label": "QAT 3",
+     "real": "QSL runner-up / next club"
+    },
+    {
+     "assoc": "IRN",
+     "basis": {
+      "order": 1
+     },
+     "label": "IRN 1",
+     "real": "Persian Gulf Pro League champion"
+    },
+    {
+     "assoc": "IRN",
+     "basis": {
+      "order": 2
+     },
+     "label": "IRN 2",
+     "real": "PGPL runner-up"
+    },
+    {
+     "assoc": "UZB",
+     "basis": {
+      "order": 1
+     },
+     "label": "UZB 1",
+     "real": "Uzbekistan Super League champion"
+    },
+    {
+     "assoc": "IRQ",
+     "basis": {
+      "order": 1
+     },
+     "label": "IRQ 1",
+     "real": "Iraq Stars League champion"
+    }
+   ],
+   "places": [
+    [
+     1,
+     4,
+     "ACLE-R16W",
+     "seeds"
+    ],
+    [
+     5,
+     8,
+     "ACLE-R16W",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "ACLE-LPE",
+   "comp": "ACLE",
+   "zone": "E",
+   "type": "league_phase",
+   "phase": "league",
+   "size": 16,
+   "pots": 4,
+   "per_pot": 2,
+   "matchdays": [
+    [
+     "09-15",
+     "09-16"
+    ],
+    [
+     "10-13",
+     "10-14"
+    ],
+    [
+     "10-27",
+     "10-28"
+    ],
+    [
+     "11-03",
+     "11-04"
+    ],
+    [
+     "11-24",
+     "11-25"
+    ],
+    [
+     "12-01",
+     "12-02"
+    ],
+    [
+     "+02-09",
+     "+02-10"
+    ],
+    [
+     "+02-16",
+     "+02-17"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "JPN",
+     "basis": {
+      "order": 1
+     },
+     "label": "JPN 1",
+     "real": "J1 League champion"
+    },
+    {
+     "assoc": "JPN",
+     "basis": {
+      "order": 2
+     },
+     "label": "JPN 2",
+     "real": "J1 runner-up (2026-27: the J1 100 Year Vision League champion; simplified)"
+    },
+    {
+     "assoc": "JPN",
+     "basis": {
+      "order": 3
+     },
+     "label": "JPN 3",
+     "real": "J1 next club"
+    },
+    {
+     "assoc": "JPN",
+     "basis": {
+      "order": 4
+     },
+     "label": "JPN 4",
+     "real": "J1 next club"
+    },
+    {
+     "assoc": "KOR",
+     "basis": {
+      "order": 1
+     },
+     "label": "KOR 1",
+     "real": "K League 1 champion"
+    },
+    {
+     "assoc": "KOR",
+     "basis": {
+      "order": 2
+     },
+     "label": "KOR 2",
+     "real": "K League 1 runner-up"
+    },
+    {
+     "assoc": "KOR",
+     "basis": {
+      "next": true
+     },
+     "label": "KOR 3",
+     "real": "K League 1 next club (cup winner path simplified)"
+    },
+    {
+     "assoc": "THA",
+     "basis": {
+      "order": 1
+     },
+     "label": "THA 1",
+     "real": "Thai League 1 champion"
+    },
+    {
+     "assoc": "THA",
+     "basis": {
+      "order": 2
+     },
+     "label": "THA 2",
+     "real": "runner-up"
+    },
+    {
+     "assoc": "THA",
+     "basis": {
+      "order": 3
+     },
+     "label": "THA 3",
+     "real": "third"
+    },
+    {
+     "assoc": "CHN",
+     "basis": {
+      "order": 1
+     },
+     "label": "CHN 1",
+     "real": "Chinese Super League champion"
+    },
+    {
+     "assoc": "CHN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "CHN 2",
+     "real": "Chinese FA Cup winner"
+    },
+    {
+     "assoc": "AUS",
+     "basis": {
+      "order": 1
+     },
+     "label": "AUS 1",
+     "real": "A-League Men premiers (regular season)"
+    },
+    {
+     "assoc": "MAS",
+     "basis": {
+      "order": 1
+     },
+     "label": "MAS 1",
+     "real": "Malaysia Super League champion"
+    }
+   ],
+   "places": [
+    [
+     1,
+     4,
+     "ACLE-R16E",
+     "seeds"
+    ],
+    [
+     5,
+     8,
+     "ACLE-R16E",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "ACLE-R16W",
+   "comp": "ACLE",
+   "zone": "W",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "ranked",
+   "legs": [
+    [
+     "+03-02",
+     "+03-03"
+    ],
+    [
+     "+03-09",
+     "+03-10"
+    ]
+   ],
+   "dates_status": "PARTIAL: inside the published window of the stage; exact match days estimated",
+   "winners": "ACLE-QF"
+  },
+  {
+   "id": "ACLE-R16E",
+   "comp": "ACLE",
+   "zone": "E",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "ranked",
+   "legs": [
+    [
+     "+03-09",
+     "+03-10"
+    ],
+    [
+     "+03-16",
+     "+03-17"
+    ]
+   ],
+   "dates_status": "PARTIAL: inside the published window of the stage; exact match days estimated",
+   "winners": "ACLE-QF"
+  },
+  {
+   "id": "ACLE-QF",
+   "comp": "ACLE",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeded",
+   "country_protection": false,
+   "neutral": true,
+   "legs": [
+    [
+     "+04-23",
+     "+04-24"
+    ]
+   ],
+   "dates_status": "PARTIAL: inside the published window of the stage; exact match days estimated",
+   "winners": "ACLE-SF"
+  },
+  {
+   "id": "ACLE-SF",
+   "comp": "ACLE",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "+04-27",
+     "+04-28"
+    ]
+   ],
+   "dates_status": "PARTIAL: inside the published window of the stage; exact match days estimated",
+   "winners": "ACLE-F"
+  },
+  {
+   "id": "ACLE-F",
+   "comp": "ACLE",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "+05-01"
+    ]
+   ],
+   "final": true
+  },
+  {
+   "id": "ACL2-PW",
+   "comp": "ACL2",
+   "zone": "W",
+   "type": "ties",
+   "phase": "qualifying",
+   "host": "higher_seed",
+   "legs": [
+    [
+     "08-12"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "IND",
+     "basis": {
+      "order": 1
+     },
+     "label": "IND 1",
+     "real": "Indian Super League berth (2026-27 names not in the source)"
+    },
+    {
+     "assoc": "IND",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "IND 2",
+     "real": "Indian cup/next club"
+    },
+    {
+     "assoc": "TKM",
+     "basis": {
+      "order": 1
+     },
+     "label": "TKM 1",
+     "real": "Ýokary Liga champion"
+    },
+    {
+     "assoc": "KUW",
+     "basis": {
+      "order": 1
+     },
+     "label": "KUW 1",
+     "real": "Kuwait Premier League champion"
+    }
+   ],
+   "winners": "ACL2-GW",
+   "losers": "ACGL-GW"
+  },
+  {
+   "id": "ACL2-PE",
+   "comp": "ACL2",
+   "zone": "E",
+   "type": "ties",
+   "phase": "qualifying",
+   "host": "higher_seed",
+   "legs": [
+    [
+     "08-31"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "IDN",
+     "basis": {
+      "order": 1
+     },
+     "label": "IDN 1",
+     "real": "Super League champion"
+    },
+    {
+     "assoc": "PHI",
+     "basis": {
+      "order": 1
+     },
+     "label": "PHI 1",
+     "real": "Philippines Football League champion"
+    }
+   ],
+   "winners": "ACL2-GE",
+   "losers": "ACGL-GE"
+  },
+  {
+   "id": "ACL2-GW",
+   "comp": "ACL2",
+   "zone": "W",
+   "type": "groups",
+   "phase": "group",
+   "groups": 4,
+   "legs_per_pair": 2,
+   "flow_entrants_last": true,
+   "matchdays": [
+    [
+     "09-15",
+     "09-16"
+    ],
+    [
+     "10-13",
+     "10-14"
+    ],
+    [
+     "10-27",
+     "10-28"
+    ],
+    [
+     "11-03",
+     "11-04"
+    ],
+    [
+     "11-24",
+     "11-25"
+    ],
+    [
+     "12-08",
+     "12-09"
+    ]
+   ],
+   "entry": [
+    {
+     "title_holder": "ACGL",
+     "rule": "extra",
+     "zone_rounds": {
+      "W": "ACL2-GW",
+      "E": "ACL2-GE"
+     }
+    },
+    {
+     "assoc": "KSA",
+     "basis": {
+      "next": true
+     },
+     "label": "KSA ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "UAE",
+     "basis": {
+      "next": true
+     },
+     "label": "UAE ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "QAT",
+     "basis": {
+      "next": true
+     },
+     "label": "QAT ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "IRN",
+     "basis": {
+      "next": true
+     },
+     "label": "IRN ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "UZB",
+     "basis": {
+      "next": true
+     },
+     "label": "UZB ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "IRQ",
+     "basis": {
+      "next": true
+     },
+     "label": "IRQ ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "JOR",
+     "basis": {
+      "next": true
+     },
+     "label": "JOR ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "BHR",
+     "basis": {
+      "order": 1
+     },
+     "label": "BHR 1",
+     "real": "Bahraini Premier League champion"
+    },
+    {
+     "assoc": "BHR",
+     "basis": {
+      "next": true
+     },
+     "label": "BHR 2",
+     "real": "runner-up / next club"
+    },
+    {
+     "assoc": "OMA",
+     "basis": {
+      "order": 1
+     },
+     "label": "OMA 1",
+     "real": "Oman Professional League champion"
+    },
+    {
+     "assoc": "OMA",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "OMA 2",
+     "real": "Sultan Qaboos Cup winner"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "ACL2-R16W",
+     "in"
+    ],
+    [
+     2,
+     "ACL2-R16W",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "ACL2-GE",
+   "comp": "ACL2",
+   "zone": "E",
+   "type": "groups",
+   "phase": "group",
+   "groups": 4,
+   "legs_per_pair": 2,
+   "flow_entrants_last": true,
+   "matchdays": [
+    [
+     "09-16",
+     "09-17"
+    ],
+    [
+     "10-14",
+     "10-15"
+    ],
+    [
+     "10-28",
+     "10-29"
+    ],
+    [
+     "11-04",
+     "11-05"
+    ],
+    [
+     "11-25",
+     "11-26"
+    ],
+    [
+     "12-02",
+     "12-03"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "JPN",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "JPN ACL2",
+     "real": "Emperor's Cup winner"
+    },
+    {
+     "assoc": "KOR",
+     "basis": {
+      "next": true
+     },
+     "label": "KOR ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "THA",
+     "basis": {
+      "next": true
+     },
+     "label": "THA ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "CHN",
+     "basis": {
+      "next": true
+     },
+     "label": "CHN ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "AUS",
+     "basis": {
+      "next": true
+     },
+     "label": "AUS ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "MAS",
+     "basis": {
+      "next": true
+     },
+     "label": "MAS ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "VIE",
+     "basis": {
+      "next": true
+     },
+     "label": "VIE ACL2",
+     "real": "next club of the league not qualified for the Elite"
+    },
+    {
+     "assoc": "SGP",
+     "basis": {
+      "order": 1
+     },
+     "label": "SGP 1",
+     "real": "Singapore Premier League champion"
+    },
+    {
+     "assoc": "SGP",
+     "basis": {
+      "next": true
+     },
+     "label": "SGP 2",
+     "real": "runner-up"
+    },
+    {
+     "assoc": "HKG",
+     "basis": {
+      "order": 1
+     },
+     "label": "HKG 1",
+     "real": "Hong Kong Premier League champion"
+    },
+    {
+     "assoc": "HKG",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "HKG 2",
+     "real": "HK FA Cup winner"
+    },
+    {
+     "assoc": "CAM",
+     "basis": {
+      "order": 1
+     },
+     "label": "CAM 1",
+     "real": "Cambodian Premier League champion"
+    },
+    {
+     "assoc": "CAM",
+     "basis": {
+      "next": true
+     },
+     "label": "CAM 2",
+     "real": "next club (second club UNKNOWN in the source)"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "ACL2-R16E",
+     "in"
+    ],
+    [
+     2,
+     "ACL2-R16E",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "ACL2-R16W",
+   "comp": "ACL2",
+   "zone": "W",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "slots",
+   "slot_source": "ACL2-GW",
+   "slots": [
+    [
+     "A1",
+     "B2"
+    ],
+    [
+     "B1",
+     "A2"
+    ],
+    [
+     "C1",
+     "D2"
+    ],
+    [
+     "D1",
+     "C2"
+    ]
+   ],
+   "legs": [
+    [
+     "+02-09",
+     "+02-10"
+    ],
+    [
+     "+02-16",
+     "+02-17"
+    ]
+   ],
+   "winners": "ACL2-QFW"
+  },
+  {
+   "id": "ACL2-R16E",
+   "comp": "ACL2",
+   "zone": "E",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "slots",
+   "slot_source": "ACL2-GE",
+   "slots": [
+    [
+     "A1",
+     "B2"
+    ],
+    [
+     "B1",
+     "A2"
+    ],
+    [
+     "C1",
+     "D2"
+    ],
+    [
+     "D1",
+     "C2"
+    ]
+   ],
+   "legs": [
+    [
+     "+02-10",
+     "+02-11"
+    ],
+    [
+     "+02-17",
+     "+02-18"
+    ]
+   ],
+   "winners": "ACL2-QFE"
+  },
+  {
+   "id": "ACL2-QFW",
+   "comp": "ACL2",
+   "zone": "W",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "+03-02",
+     "+03-03"
+    ],
+    [
+     "+03-16",
+     "+03-17"
+    ]
+   ],
+   "winners": "ACL2-SFW"
+  },
+  {
+   "id": "ACL2-QFE",
+   "comp": "ACL2",
+   "zone": "E",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "+03-10",
+     "+03-11"
+    ],
+    [
+     "+03-17",
+     "+03-18"
+    ]
+   ],
+   "winners": "ACL2-SFE"
+  },
+  {
+   "id": "ACL2-SFW",
+   "comp": "ACL2",
+   "zone": "W",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "+04-06"
+    ],
+    [
+     "+04-13"
+    ]
+   ],
+   "winners": "ACL2-F"
+  },
+  {
+   "id": "ACL2-SFE",
+   "comp": "ACL2",
+   "zone": "E",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "+04-07"
+    ],
+    [
+     "+04-14"
+    ]
+   ],
+   "winners": "ACL2-F"
+  },
+  {
+   "id": "ACL2-F",
+   "comp": "ACL2",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeded",
+   "country_protection": false,
+   "legs": [
+    [
+     "+05-15"
+    ]
+   ],
+   "final": true,
+   "note": "West v East single final; the real host rotates between the zones (2026-27: East) - here drawn (approximation)"
+  },
+  {
+   "id": "ACGL-PW",
+   "comp": "ACGL",
+   "zone": "W",
+   "type": "ties",
+   "phase": "qualifying",
+   "host": "higher_seed",
+   "legs": [
+    [
+     "08-11",
+     "08-12"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "TJK",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "TJK PO",
+     "real": "Tajikistan Cup winner"
+    },
+    {
+     "assoc": "KGZ",
+     "basis": {
+      "cup": "winner"
+     },
+     "label": "KGZ 1",
+     "real": "Kyrgyzstan Cup winner"
+    },
+    {
+     "assoc": "KGZ",
+     "basis": {
+      "next": true
+     },
+     "label": "KGZ 2",
+     "real": "Premier League runner-up"
+    },
+    {
+     "assoc": "BAN",
+     "basis": {
+      "next": true
+     },
+     "label": "BAN 1-2",
+     "real": "Bangladesh Football League next clubs (2026-27: 3rd and 4th)",
+     "count": 2
+    },
+    {
+     "assoc": "SYR",
+     "basis": {
+      "order": 1
+     },
+     "label": "SYR 1",
+     "real": "Syrian Premier League champion"
+    },
+    {
+     "assoc": "SYR",
+     "basis": {
+      "order": 2
+     },
+     "label": "SYR 2",
+     "real": "runner-up"
+    },
+    {
+     "assoc": "MDV",
+     "basis": {
+      "order": 1
+     },
+     "label": "MDV 1",
+     "real": "Dhivehi Premier League champion"
+    },
+    {
+     "assoc": "BHU",
+     "basis": {
+      "order": 1
+     },
+     "label": "BHU 1",
+     "real": "Bhutan Premier League champion"
+    },
+    {
+     "assoc": "AFG",
+     "basis": {
+      "order": 1
+     },
+     "label": "AFG 1",
+     "real": "Afghanistan Champions League champion"
+    }
+   ],
+   "winners": "ACGL-GW"
+  },
+  {
+   "id": "ACGL-PE",
+   "comp": "ACGL",
+   "zone": "E",
+   "type": "ties",
+   "phase": "qualifying",
+   "host": "higher_seed",
+   "legs": [
+    [
+     "08-11",
+     "08-12"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "MYA",
+     "basis": {
+      "next": true
+     },
+     "label": "MYA PO",
+     "real": "National League runner-up"
+    },
+    {
+     "assoc": "TPE",
+     "basis": {
+      "order": 1
+     },
+     "label": "TPE 1",
+     "real": "Taiwan Premier League champion"
+    },
+    {
+     "assoc": "TPE",
+     "basis": {
+      "order": 2
+     },
+     "label": "TPE 2",
+     "real": "runner-up"
+    },
+    {
+     "assoc": "MNG",
+     "basis": {
+      "order": 1
+     },
+     "label": "MNG 1",
+     "real": "Mongolian Premier League champion"
+    },
+    {
+     "assoc": "MNG",
+     "basis": {
+      "order": 2
+     },
+     "label": "MNG 2",
+     "real": "runner-up"
+    },
+    {
+     "assoc": "LAO",
+     "basis": {
+      "order": 1
+     },
+     "label": "LAO 1",
+     "real": "Lao League 1 champion"
+    },
+    {
+     "assoc": "BRU",
+     "basis": {
+      "next": true
+     },
+     "label": "BRU 1",
+     "real": "Brunei Super League runner-up (next club)"
+    },
+    {
+     "assoc": "TLS",
+     "basis": {
+      "order": 1
+     },
+     "label": "TLS 1",
+     "real": "Liga Futebol Timor-Leste champion"
+    }
+   ],
+   "winners": "ACGL-GE",
+   "dates_status": "PARTIAL: the source lists 11 Aug, 8 Sep and 15 Sep 2026 for the East ties (inconsistent); 11-12 Aug used"
+  },
+  {
+   "id": "ACGL-GW",
+   "comp": "ACGL",
+   "zone": "W",
+   "type": "groups",
+   "phase": "group",
+   "groups": 3,
+   "legs_per_pair": 1,
+   "neutral": true,
+   "flow_entrants_last": true,
+   "matchdays": [
+    [
+     "10-17"
+    ],
+    [
+     "10-20"
+    ],
+    [
+     "10-23"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "TKM",
+     "basis": {
+      "next": true
+     },
+     "label": "TKM ACGL",
+     "real": "Ýokary Liga runner-up (next club)"
+    },
+    {
+     "assoc": "KUW",
+     "basis": {
+      "next": true
+     },
+     "label": "KUW ACGL",
+     "real": "Kuwait Premier League next club"
+    },
+    {
+     "assoc": "LBN",
+     "basis": {
+      "order": 1
+     },
+     "label": "LBN 1",
+     "real": "Lebanese Premier League champion"
+    },
+    {
+     "assoc": "LBN",
+     "basis": {
+      "order": 2
+     },
+     "label": "LBN 2",
+     "real": "runner-up"
+    },
+    {
+     "assoc": "TJK",
+     "basis": {
+      "order": 1
+     },
+     "label": "TJK 1",
+     "real": "Higher League champion"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "ACGL-QFW",
+     "in"
+    ]
+   ],
+   "best_places": [
+    [
+     2,
+     1,
+     "ACGL-QFW",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "ACGL-GE",
+   "comp": "ACGL",
+   "zone": "E",
+   "type": "groups",
+   "phase": "group",
+   "groups": 2,
+   "legs_per_pair": 1,
+   "neutral": true,
+   "flow_entrants_last": true,
+   "matchdays": [
+    [
+     "10-18"
+    ],
+    [
+     "10-21"
+    ],
+    [
+     "10-24"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "IDN",
+     "basis": {
+      "next": true
+     },
+     "label": "IDN ACGL",
+     "real": "Super League runner-up (next club)"
+    },
+    {
+     "assoc": "PHI",
+     "basis": {
+      "next": true
+     },
+     "label": "PHI ACGL",
+     "real": "PFL runner-up (next club)"
+    },
+    {
+     "assoc": "MYA",
+     "basis": {
+      "order": 1
+     },
+     "label": "MYA 1",
+     "real": "Myanmar National League champion"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "ACGL-QFE",
+     "in"
+    ],
+    [
+     2,
+     "ACGL-QFE",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "ACGL-QFW",
+   "comp": "ACGL",
+   "zone": "W",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeded",
+   "country_protection": false,
+   "legs": [
+    [
+     "+03-03"
+    ],
+    [
+     "+03-17"
+    ]
+   ],
+   "winners": "ACGL-SFW"
+  },
+  {
+   "id": "ACGL-QFE",
+   "comp": "ACGL",
+   "zone": "E",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "slots",
+   "slot_source": "ACGL-GE",
+   "slots": [
+    [
+     "A1",
+     "B2"
+    ],
+    [
+     "B1",
+     "A2"
+    ]
+   ],
+   "legs": [
+    [
+     "+03-11"
+    ],
+    [
+     "+03-18"
+    ]
+   ],
+   "winners": "ACGL-SFE"
+  },
+  {
+   "id": "ACGL-SFW",
+   "comp": "ACGL",
+   "zone": "W",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "+04-07"
+    ],
+    [
+     "+04-14"
+    ]
+   ],
+   "winners": "ACGL-F",
+   "dates_status": "PARTIAL: the source gives West 7/14 Apr and East 8/15 Apr in prose, reversed in its bracket"
+  },
+  {
+   "id": "ACGL-SFE",
+   "comp": "ACGL",
+   "zone": "E",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "legs": [
+    [
+     "+04-08"
+    ],
+    [
+     "+04-15"
+    ]
+   ],
+   "winners": "ACGL-F",
+   "dates_status": "PARTIAL: the source gives West 7/14 Apr and East 8/15 Apr in prose, reversed in its bracket"
+  },
+  {
+   "id": "ACGL-F",
+   "comp": "ACGL",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeded",
+   "country_protection": false,
+   "legs": [
+    [
+     "+05-08"
+    ]
+   ],
+   "final": true,
+   "note": "final venue UNKNOWN in the source: home club drawn"
+  }
+ ],
+ "vacancy_chains": {},
+ "coefficients": {
+  "type": "club_points",
+  "window": 5,
+  "match_points": [
+   3.0,
+   1.0
+  ],
+  "round_bonus": {
+   "ACLE-LPW": 2.0,
+   "ACLE-LPE": 2.0,
+   "ACLE-R16W": 2.0,
+   "ACLE-R16E": 2.0,
+   "ACLE-QF": 2.0,
+   "ACLE-SF": 2.0,
+   "ACLE-F": 2.0,
+   "ACL2-GW": 1.0,
+   "ACL2-GE": 1.0,
+   "ACL2-R16W": 1.0,
+   "ACL2-R16E": 1.0,
+   "ACL2-QFW": 1.0,
+   "ACL2-QFE": 1.0,
+   "ACL2-SFW": 1.0,
+   "ACL2-SFE": 1.0,
+   "ACL2-F": 1.0
+  },
+  "notes": "SYNTHETIC club ranking (see status.coefficients_note)."
+ }
+}

@@ -17,7 +17,13 @@ Model
 * Flows are data: ``winners``/``losers`` -> round, league-phase ``places`` [a, b, round, kind] (``top``/``middle`` = UEFA),
   ``group_places`` [pos, round, kind] for groups and cross-league tables. A final may also have flows (a regional cup's
   finalists enter the Champions Cup). A round is drawn when every round feeding it is finished and its allocation stage ran.
-* Knockout rules per round: extra time or straight to penalties (``extra_time``), who hosts (``host``), neutral venue.
+* Knockout rules per round: extra time or straight to penalties (``extra_time``), away goals (``away_goals``: CAF), who
+  hosts (``host``), neutral venue.
+* Stage E4: zones (``reg['zones']`` + round ``zone``: AFC West/East; a title holder's round follows its zone,
+  ``zone_rounds``; vacancies are filled inside the zone), ``best_places`` [pos, count, round, kind] (best runners-up across
+  groups). Stage E5: rounds with a ``cycle`` [mod, rem] are played only in seasons with season % mod == rem (Club World
+  Cup every four years; inactive rounds are closed at allocation), and the global body FIFA (``GLOBAL``: confed_id 0,
+  entries ``champion_of`` / ``champions_of`` resolved from the confederations' simulated history or real data).
 * Calendar: regulation dates per season (projected by whole weeks from the regulation's dated season, SYNTHETIC). A tie keeps
   its date if both clubs are free (rest day before/after); otherwise a domestic LEAGUE match is moved (``make_room``,
   logged), then the alternative dates, then the first free day before the next round. FIFA windows and the club's own
@@ -38,7 +44,9 @@ from . import tables
 from .ids import Kind
 
 _DATA_DIR = Path(__file__).parent / "data"
-CONFED_DATA = {"UEFA": "intl_uefa_v1.json", "CONMEBOL": "intl_conmebol_v1.json", "CONCACAF": "intl_concacaf_v1.json"}
+CONFED_DATA = {"UEFA": "intl_uefa_v1.json", "CONMEBOL": "intl_conmebol_v1.json", "CONCACAF": "intl_concacaf_v1.json",
+               "AFC": "intl_afc_v1.json", "CAF": "intl_caf_v1.json", "OFC": "intl_ofc_v1.json", "FIFA": "intl_fifa_v1.json"}
+GLOBAL = "FIFA"            # the global body: competitions open to every confederation (confed_id 0, no confeds row)
 WAITING, DRAWN, DONE = 0, 1, 2
 
 
@@ -90,7 +98,15 @@ def _norm_flows(r: dict) -> list:
         out.append(("places", t, kind, [a, b]))
     for pos, t, kind in r.get("group_places", []):
         out.append(("group_places", t, kind, int(pos)))
+    for pos, cnt, t, kind in r.get("best_places", []):
+        out.append(("best_places", t, kind, [int(pos), int(cnt)]))
     return out
+
+
+def active(r: dict, season: int) -> bool:
+    """Is the round played in this edition (``cycle`` [mod, rem]: only seasons with season % mod == rem)?"""
+    cyc = r.get("cycle")
+    return not cyc or int(season) % int(cyc[0]) == int(cyc[1])
 
 
 @lru_cache(maxsize=None)
@@ -138,14 +154,16 @@ def _round_by_stage(version: str, comp_code: str, stage: int):
 def ko_format(w=None, comp: int = 0, stage: int = 0):
     """Knockout rule of one international round: extra time then penalties, or straight to penalties (``extra_time``)."""
     from .cups import KnockoutFormat
-    et = True
+    et, ag = True, False
     if w is not None and comp:
         ci = w.meta["intl"]["comp_index"].get(str(int(comp)))
         rid = _round_of(w, comp, stage)
         if ci and rid:
-            et = bool(round_def(regulation(w, ci[0]), rid).get("extra_time", True))
-    return KnockoutFormat("international club tie", extra_time=et, penalties=True, replay=False,
-                          origin="regulation data (no away goals; " + ("extra time and penalties)" if et else "penalties, no extra time)"))
+            rr = round_def(regulation(w, ci[0]), rid)
+            et, ag = bool(rr.get("extra_time", True)), bool(rr.get("away_goals", False))
+    return KnockoutFormat("international club tie", extra_time=et, penalties=True, replay=False, away_goals=ag,
+                          origin="regulation data (" + ("away goals, then " if ag else "no away goals; ") +
+                                 ("extra time and penalties)" if et else "penalties, no extra time)"))
 
 
 def no_extra_time_rows(w, rows: np.ndarray) -> np.ndarray:
@@ -178,14 +196,17 @@ def setup(w, cat=None, confeds=None) -> dict:
         if not (_DATA_DIR / data).exists():
             continue
         reg = load(data)
-        if confed not in list(cf.str_cols["code"]):
+        if confed == GLOBAL:
+            conf_id = 0
+        elif confed not in list(cf.str_cols["code"]):
             continue
-        conf_id = int(cf.ids()[list(cf.str_cols["code"]).index(confed)])
+        else:
+            conf_id = int(cf.ids()[list(cf.str_cols["code"]).index(confed)])
         comps = {}
         reused = set()
         for code, c in reg["competitions"].items():
             sel = [i for i in np.nonzero((ct.col("kind") == 2) & (ct.col("confed_id") == conf_id) & (ct.col("tier") == c["tier"]))[0].tolist()
-                   if int(ct.id[i]) not in reused and str(int(ct.id[i])) not in st["comp_index"]]
+                   if int(ct.id[i]) not in reused and str(int(ct.id[i])) not in st["comp_index"]] if conf_id else []
             if sel:
                 cid = int(ct.id[sel[0]])
                 ct.str_cols["name"][int(sel[0])] = c["name"]
@@ -207,7 +228,16 @@ def setup(w, cat=None, confeds=None) -> dict:
                 th[code] = {"club": 0, "basis": "UNKNOWN",
                             "note": f"title holder {t['club']} (Transfermarkt id {t.get('transfermarkt')}) is not resolvable in this "
                                     "world (unknown, not absent): berth vacant and rebalanced"}
+        known = {}
+        for key, t in reg["initial"].get("champions", {}).items():
+            club = cat.resolve_ref("transfermarkt", "club", t["transfermarkt"]) if cat is not None and t.get("transfermarkt") else None
+            known[key] = {"club": int(club), "basis": f"{t['status']}: {t['won']} (real result before the world, Transfermarkt id "
+                                                       f"{t['transfermarkt']})"} if club and cl.has(int(club)) else \
+                {"club": 0, "basis": "UNKNOWN", "note": f"{t['club']} (Transfermarkt id {t.get('transfermarkt')}) is not resolvable in "
+                                                       "this world (unknown, not absent)"}
         st["confeds"][confed] = {"data": data, "confed_id": conf_id, "comps": comps, "initial_title_holders": th}
+        if known:
+            st["confeds"][confed]["known_champions"] = known
         report[confed] = {"comps": comps, "title_holders": th, "regulation": reg["version"], "status": reg["status"]}
         w.log_event("IntlRegulationAttached", {"confed": confed, "regulation": reg["version"], "comps": comps})
     return report
@@ -236,15 +266,25 @@ def _round_days(version: str, rid: str, season: int) -> tuple:
     weeks = int(round((season - s0) * 365.2425 / 7))
     spec = r["legs"] if r["type"] == "ties" else r["matchdays"]
     out = []
+    floor = -10 ** 9
+    if season != s0:
+        # projected rounds keep the regulation's order: a round starts after the start of the last leg/matchday of every
+        # round feeding it (+2), and each leg/matchday after the start of the previous one
+        for src, _k in _index(version)[2].get(rid, []):
+            if src != rid:
+                floor = max(floor, min(_round_days(version, src, season)[-1]) + 2)
     for leg in spec:
         days = [(_base_date(x, s0) + _dt.timedelta(weeks=weeks)).toordinal() for x in leg]
         if season != s0:
-            # a projected date inside an international window moves by whole weeks to the nearest week outside it
+            # a projected date inside an international window moves by whole weeks to the nearest week outside it that
+            # keeps the order of legs, matchdays and rounds (never before the previous one)
             from . import nations
-            for shift in (0, -7, 7, -14, 14, -21, 21):
-                if not any(nations.in_window(d + shift) for d in days):
+            shifts = [0, -7, 7, -14, 14, -21, 21] + [7 * k for k in range(4, 12)]
+            for shift in shifts:
+                if min(days) + shift >= floor and not any(nations.in_window(d + shift) for d in days):
                     days = [d + shift for d in days]
                     break
+            floor = min(days) + 1
         out.append(tuple(days))
     return tuple(out)
 
@@ -287,6 +327,8 @@ def _comp_days(version: str, season: int, assoc: str) -> frozenset:
         allowed = reg["competitions"][r["comp"]].get("assocs")
         if allowed and assoc not in allowed:
             continue
+        if reg["competitions"][r["comp"]].get("league_avoid") is False or not active(r, season):
+            continue
         for leg in _round_days(version, r["id"], season):
             out.update(leg)
     return frozenset(out)
@@ -302,7 +344,7 @@ def league_avoid_days(w, rt, clubs, tier, window) -> set:
     out: set = set()
     y0, y1 = _dt.date.fromordinal(int(window[0])).year, _dt.date.fromordinal(int(window[1])).year
     for confed, c in st["confeds"].items():
-        if c["confed_id"] not in conf_ids:
+        if c["confed_id"] not in conf_ids and c["confed_id"] != 0:
             continue
         reg = regulation(w, confed)
         for s in range(y0 - 1, y1 + 1):
@@ -439,8 +481,9 @@ def daily(w, rt) -> None:
                 continue
             if season != s0 and today < _base_date(stg[0]["date"], season).toordinal():
                 continue
-            first = min(min(leg) for r in reg["rounds"] if r.get("alloc", stg[0]["id"]) == stg[0]["id"]
-                        for leg in round_days(reg, r["id"], season))
+            act = [r for r in reg["rounds"] if active(r, season)]
+            firsts = [r for r in act if r.get("alloc", stg[0]["id"]) == stg[0]["id"]] or act
+            first = min(min(leg) for r in firsts for leg in round_days(reg, r["id"], season))
             if today > first - 2:
                 st["skipped"].append(key)
                 w.log_event("IntlEditionSkipped", {"edition": key, "reason": "the world reached this season after its first round"})
@@ -513,8 +556,9 @@ def _allocate(w, rt, confed: str, season: int, stage: str) -> None:
               "dates": dates_status(reg, season), "allocated_on": w.calendar.today, "initial": initial,
               "ranking": alloc["ranking"], "ranking_status": alloc["ranking_status"], "entries": [], "excluded": [], "moves": [],
               "seed_coef": {}, "out": [], "finished": False, "alloc_done": [],
-              "rounds": {r["id"]: {"state": WAITING, "direct": [], "in": [], "entrants": [], "byes": [], "ties": [], "winners": [],
-                                   "losers": [], "order": []} for r in reg["rounds"]}}
+              "rounds": {r["id"]: {"state": WAITING if active(r, season) else DONE, "direct": [], "in": [], "entrants": [], "byes": [],
+                                   "ties": [], "winners": [], "losers": [], "order": [], **({} if active(r, season) else {"inactive": True})}
+                         for r in reg["rounds"]}}
         w.meta["intl"]["editions"][key] = ed
     ed["entries"] += alloc["entries"]
     ed["excluded"] += alloc["excluded"]
@@ -546,6 +590,8 @@ def projected_sizes(reg: dict, direct: dict) -> dict:
             elif kind == "places":
                 a, b = spec
                 n = max(0, min(b, m) - (a - 1))
+            elif kind == "best_places":
+                n = int(spec[1])
             else:                                     # group_places: one club per group (or per league side) at that position
                 parts = _group_sizes(m, int(r.get("groups", len(r.get("sides", [])) or 1)))
                 n = sum(1 for s in parts if s >= spec)
@@ -989,13 +1035,23 @@ def _draw_league_phase(w, rt, ed, reg, r, rd) -> None:
         ent.remove(holders[0]); ent.insert(0, holders[0])
     pots, per_pot = int(r["pots"]), int(r["per_pot"])
     n_md = len(r["matchdays"])
-    unit = pots if (len(ent) // pots) % 2 == 0 or per_pot == 2 else 2 * pots
-    if len(ent) % unit or len(ent) % 2:
-        # the field could not be completed to the regulation size: the lowest seeds drop out (logged, never silent)
-        keep = len(ent) - len(ent) % (2 * pots)
+    # a field short of the regulation size (vacant berths, a world without those clubs) keeps every club it can: the largest
+    # field with equal pots that the Swiss model can draw (per_pot 2: pots of at least 3; per_pot 1: even pots); a field too
+    # small for the regulation's pots is played with fewer pots (fewer matchdays). Both are logged, never silent.
+    min_size = 3 if per_pot == 2 else 2
+    while pots > 1 and len(ent) < pots * min_size:
+        pots -= 1
+    keep = len(ent)
+    while keep > 0 and (keep % pots or keep % 2 or (per_pot == 1 and (keep // pots) % 2) or keep // pots < min_size):
+        keep -= 1
+    if keep < len(ent):
         cut, ent = ent[keep:], ent[:keep]
         ed["out"] += cut
         w.log_event("IntlLeaguePhaseFieldCut", {"edition": _ekey(ed), "round": r["id"], "dropped": cut})
+    if pots != int(r["pots"]):
+        n_md = pots * per_pot
+        w.log_event("IntlLeaguePhaseFormatReduced", {"edition": _ekey(ed), "round": r["id"], "pots": pots, "matchdays": n_md,
+                                                     "reason": f"only {len(ent)} clubs: too few for {r['pots']} pots"})
     assoc = _assoc_of(w, ent)
     ent = _feasible_pots(w, ed, r, ent, assoc, pots)
     matches, ms = swiss.draw(rng, ent, assoc, pots, per_pot, 2, reg.get("prohibited_pairs", []))
@@ -1026,7 +1082,7 @@ def _feasible_pots(w, ed, r, ent: list, assoc: dict, pots: int) -> list:
     cap = size // 2
     ent = list(ent)
     for p in range(pots - 1):
-        while True:
+        for _guard in range(size * pots + 1):          # bounded: a swap never re-creates an excess (checked below)
             pot = ent[p * size:(p + 1) * size]
             cnt: dict = {}
             for c in pot:
@@ -1036,7 +1092,9 @@ def _feasible_pots(w, ed, r, ent: list, assoc: dict, pots: int) -> list:
                 break
             a = over[0]
             x = max((i for i in range(p * size, (p + 1) * size) if assoc[ent[i]] == a))
-            ys = [i for i in range((p + 1) * size, (p + 2) * size) if assoc[ent[i]] != a]
+            # the club coming up must not make its own association over-represented (2026-12-04: small pots of 3 swapped
+            # the same two clubs forever, the event log grew without bound -> MemoryError)
+            ys = [i for i in range((p + 1) * size, (p + 2) * size) if assoc[ent[i]] != a and cnt.get(assoc[ent[i]], 0) < cap]
             if not ys:
                 break
             y = ys[0]
@@ -1278,6 +1336,11 @@ def _complete(w, rt, ed, reg, r) -> None:
             if kind == "group_places":
                 clubs = [g[pos - 1] for g in standing if len(g) >= pos]
                 _push(w, ed, reg, t, _ranked(ed, clubs) if r.get("rank_places") else clubs, pk)
+                placed |= set(clubs)
+            elif kind == "best_places":                 # the best clubs at one position across the groups (record)
+                p_, n_ = pos
+                clubs = _ranked(ed, [g[p_ - 1] for g in standing if len(g) >= p_])[:n_]
+                _push(w, ed, reg, t, clubs, pk)
                 placed |= set(clubs)
         ed["out"] += [c for g in standing for c in g if c not in placed]
         rd["order"] = [c for g in standing for c in g]

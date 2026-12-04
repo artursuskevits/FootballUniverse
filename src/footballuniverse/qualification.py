@@ -160,6 +160,14 @@ def _comp_group(reg, comp: str) -> str:
     return reg["competitions"][comp].get("group", "main")
 
 
+def zone_of(reg: dict, code: str) -> str:
+    """Zone of an association in a zoned confederation (AFC West/East), '' if the regulation has no zones."""
+    for z, codes in (reg.get("zones") or {}).items():
+        if code in codes:
+            return z
+    return ""
+
+
 def berths(reg: dict, ranking: list, rounds: list) -> dict:
     """code -> [berth] in the order the association fills them (prestige order). berth = {round, basis, label, real}."""
     tier = {k: v["tier"] for k, v in reg["competitions"].items()}
@@ -288,7 +296,11 @@ def _fill(w, reg, blist, code, aid, season, initial, taken: dict, pre: dict, exc
 def _ranking(w, confed, season, reg, members):
     from . import coefficients
     if reg.get("access", "ranks") == "fixed":
-        codes = sorted({e["assoc"] for r in reg["rounds"] for e in r.get("entry", []) if "assoc" in e} & members)
+        # members of the confederation that are not in the world (non-FIFA members such as Zanzibar or Reunion, or a
+        # world without that association) keep their berths: vacant, labelled UNKNOWN (unknown is not absent)
+        _, id_of = _code_maps(w)
+        codes = sorted(c for c in {e["assoc"] for r in reg["rounds"] for e in r.get("entry", []) if "assoc" in e}
+                       if c in members or c not in id_of)
         return [(c, 0.0) for c in codes], "fixed quotas of the regulation (no association ranking)"
     ranking, rstatus = coefficients.access_ranking(w, confed, season)
     return [(c, v) for c, v in ranking if c in members], rstatus
@@ -298,15 +310,17 @@ def allocate(w, confed: str, season: int, reg: dict, title_holders: dict, initia
              prior: dict | None = None, finalists: dict | None = None) -> dict:
     """Allocate the rounds of one allocation ``stage`` (all rounds if the regulation has one stage). ``prior``: group ->
     {club: round} of places already held in the edition (earlier stages and flows)."""
-    from . import coefficients
+    from . import coefficients, intl
     code_of, id_of = _code_maps(w)
+    stages_ = reg.get("allocation") or [{"id": "main"}]
+    stage = stage or stages_[0]["id"]
+    rounds = [r for r in reg["rounds"] if r.get("alloc", stages_[0]["id"]) == stage and intl.active(r, season)]
+    if reg.get("access") == "global":
+        return allocate_global(w, confed, season, reg, rounds, prior or {})
     cf = w.tables["confeds"]
     conf_id = int(cf.ids()[list(cf.str_cols["code"]).index(confed)])
     at = w.tables["assocs"]
     members = {at.str_cols["code"][i] for i in range(at.n) if int(at.cols["confed_id"][i]) == conf_id}
-    stages_ = reg.get("allocation") or [{"id": "main"}]
-    stage = stage or stages_[0]["id"]
-    rounds = [r for r in reg["rounds"] if r.get("alloc", stages_[0]["id"]) == stage]
     rids = {r["id"] for r in rounds}
     ranking, rstatus = _ranking(w, confed, season, reg, members)
     suspended = set(reg.get("suspended_associations", {}))
@@ -350,15 +364,18 @@ def allocate(w, confed: str, season: int, reg: dict, title_holders: dict, initia
     specials = []
     cl = w.tables["clubs"]
     th_round = {}
+    in_quota_merged = []
     for r in rounds:
         for x in r.get("entry", []):
             if x.get("title_holder"):
-                th_round.setdefault(x["title_holder"], []).append((r["id"], x.get("rule", th_rule)))
+                th_round.setdefault(x["title_holder"], []).append((r["id"], x.get("rule", th_rule), x.get("zone_rounds")))
     for comp, lst in th_round.items():
         th = title_holders.get(comp)
-        for rid, rule in lst:
-            g = group_of[rid]
+        for rid, rule, zr in lst:
             club = int(th.get("club") or 0) if th else 0
+            if zr and club and cl.has(club):                 # the holder plays in its own zone (AFC West/East)
+                rid = zr.get(zone_of(reg, code_of.get(int(cl.cols["assoc_id"][cl.row(club)]), "")), rid)
+            g = group_of[rid]
             base = {"round": rid, "route": f"title_holder:{comp}", "basis": (th or {}).get("basis", "")}
             if not club or not cl.has(club):
                 specials.append({**base, "club": 0, "assoc": "", "reason": (th or {}).get("note") or "title holder unknown in this world: berth vacant"})
@@ -371,9 +388,20 @@ def allocate(w, confed: str, season: int, reg: dict, title_holders: dict, initia
             elif rule == "vacate_if_qualified" and via and tier[comp_of[via]] <= tier[comp_of[rid]]:
                 specials.append({**base, "club": 0, "assoc": code_of.get(aid, ""),
                                  "reason": f"title holder qualified through its league for {comp_of[via]}: berth vacant (rebalanced)"})
+            elif rule == "in_quota" and via and tier[comp_of[via]] <= tier[comp_of[rid]]:
+                in_quota_merged.append((club, comp))       # qualified through its league: no extra berth (AFC, CAF)
             elif club not in pre.get(g, {}) and club not in prior.get(g, {}):
                 pre.setdefault(g, {})[club] = rid
                 why = f"{comp} title holder" + ("; its domestic berth passes to the next club (extra berth rule)" if rule == "extra" and via else "")
+                if rule == "in_quota":
+                    # the holder takes one of its association's places in that competition: the association's last berth
+                    # of the competition is withdrawn (AFC: "title holder counts in the quota"; CAF: at most 2 per association)
+                    code = code_of.get(aid, "")
+                    lst = blist.get(code, [])
+                    k = max((i for i, b in enumerate(lst) if comp_of[b["round"]] == comp_of[rid]), default=None)
+                    if k is not None:
+                        lost = lst.pop(k)
+                        why += f"; counts in {code}'s quota (its last {comp_of[rid]} berth, {lost['round']}, is withdrawn)"
                 specials.append({**base, "club": club, "assoc": code_of.get(aid, ""), "reason": why})
     eps_rounds = [(r["id"], int(x["eps"])) for r in rounds for x in r.get("entry", []) if x.get("eps")]
     if eps_rounds:
@@ -400,6 +428,10 @@ def allocate(w, confed: str, season: int, reg: dict, title_holders: dict, initia
                 specials.append({"club": 0, "round": rid, "assoc": code, "route": "eps", "basis": est,
                                  "reason": f"European Performance Spot of {code}: no eligible club, berth vacant"})
     entries, taken, excluded = run(pre)
+    for club, comp in in_quota_merged:
+        for e in entries:
+            if e["club"] == club:
+                e["reason"] = f"{e['reason']}; also {comp} title holder (counts in the quota: no extra berth)"
     entries = specials + entries
     clubs = [e["club"] for e in entries if e["club"]]
     seed = coefficients.seed_values(w, confed, season, clubs)
@@ -407,8 +439,10 @@ def allocate(w, confed: str, season: int, reg: dict, title_holders: dict, initia
     moves = []
 
     def fill_vacancy(rid, chain_key):
+        zr = intl.round_def(reg, rid).get("zone")
         cands = [e for e in entries if e["club"] and e["round"] in chains.get(chain_key, []) and e["route"] not in ("moved_up",)
-                 and group_of[e["round"]] == group_of[rid]]            # never across competition groups (Recopa != Libertadores)
+                 and group_of[e["round"]] == group_of[rid]              # never across competition groups (Recopa != Libertadores)
+                 and (not zr or intl.round_def(reg, e["round"]).get("zone") == zr)]      # nor across zones (AFC West/East)
         if not cands:
             return
         best = max(cands, key=lambda e: (seed.get(e["club"], 0.0), int(cl.cols["reputation"][cl.row(e["club"])]), -e["club"]))
@@ -439,3 +473,130 @@ def allocate(w, confed: str, season: int, reg: dict, title_holders: dict, initia
             direct[e["round"]].append(e["club"])
     return {"ranking": [[c, v] for c, v in ranking], "ranking_status": rstatus, "entries": entries, "excluded": excluded,
             "moves": moves, "direct": direct, "seed_coef": {str(c): v for c, v in seed.items()}}
+
+
+# ------------------------------------------------------------------------------------------------- global body (E5)
+def champion(w, key: str, season: int) -> tuple:
+    """(club, basis) of the winner of competition ``key`` ('UEFA:UCL') in that confederation's edition ``season``: the
+    world's simulated final, else a real result before the world listed in the global body's data (``initial.champions``),
+    else (0, UNKNOWN). Future official results are never invented."""
+    st = w.meta.get("intl", {})
+    for s_, win, *_ in st.get("history", {}).get(key, []):
+        if int(s_) == int(season) and win:
+            return int(win), f"simulated: won the {key} final of edition {season}"
+    for c in st.get("confeds", {}).values():
+        k = c.get("known_champions", {}).get(f"{key}:{int(season)}")
+        if k:
+            return int(k["club"]), k["basis"] if k["club"] else k.get("note", "UNKNOWN")
+    return 0, f"UNKNOWN: no {key} winner of edition {season} in the world or in the data"
+
+
+def _pathway_pool(w, confed: str, comp: str, seasons: list) -> set:
+    """Clubs that took part in ``comp`` of ``confed`` in the given editions (the world's own records)."""
+    st = w.meta.get("intl", {})
+    out: set = set()
+    try:
+        from . import intl
+        reg = intl.regulation(w, confed)
+    except KeyError:
+        return out
+    rids = {r["id"] for r in reg["rounds"] if r["comp"] == comp}
+    for s_ in seasons:
+        ed = st.get("editions", {}).get(f"{confed}:{s_}")
+        if not ed:
+            continue
+        for rid in rids:
+            out |= set(int(c) for c in ed["rounds"][rid].get("entrants", []))
+    return out
+
+
+def allocate_global(w, confed: str, season: int, reg: dict, rounds: list, prior: dict) -> dict:
+    """Entries of the global body's competitions (FIFA Intercontinental Cup, Club World Cup). Entry kinds:
+    * ``champion_of`` 'CONF:COMP' + ``season`` offset (+ optional ``fallback`` 'CONF:COMP', labelled APPROXIMATION);
+    * ``champions_of`` 'CONF:COMP' + ``seasons`` [a, b] offsets + ``quota`` + ``max_per_assoc``: the champions of those
+      editions (one berth each; a club winning twice takes one), the rest by the confederation's own club ranking among the
+      clubs of those editions (ranking pathway, ESTIMATED: FIFA's four-year ranking is approximated), at most
+      ``max_per_assoc`` clubs per association (champions exempt);
+    * ``host``: the host association's club, UNKNOWN while the host is not decided (vacant, never invented)."""
+    from . import coefficients
+    code_of, _ = _code_maps(w)
+    cl = w.tables["clubs"]
+    group_of = {r["id"]: _comp_group(reg, r["comp"]) for r in reg["rounds"]}
+    taken = {g: dict(v) for g, v in prior.items()}
+    entries = []
+
+    def assoc(c):
+        return code_of.get(int(cl.cols["assoc_id"][cl.row(c)]), "") if cl.has(c) else ""
+
+    def ok(c):
+        return bool(c) and cl.has(c) and int(cl.cols["alive"][cl.row(c)]) == 1
+
+    for r in rounds:
+        g = group_of[r["id"]]
+        tk = taken.setdefault(g, {})
+        for e in r.get("entry", []):
+            base = {"round": r["id"], "label": e.get("label", ""), "real_rule": e.get("real", "")}
+            if "champion_of" in e:
+                s_ = season + int(e.get("season", -1))
+                club, basis = champion(w, e["champion_of"], s_)
+                route = f"champion:{e['champion_of']}"
+                if not club and e.get("fallback"):
+                    club, b2 = champion(w, e["fallback"], s_)
+                    basis = f"APPROXIMATION ({e.get('fallback_note', 'qualifying competition not simulated')}): {b2}"
+                    route = f"champion:{e['fallback']}"
+                if ok(club) and club not in tk:
+                    tk[club] = r["id"]
+                    entries.append({**base, "club": club, "assoc": assoc(club), "route": route, "basis": basis,
+                                    "reason": f"winner of {e['champion_of']} edition {s_}"})
+                else:
+                    entries.append({**base, "club": 0, "assoc": assoc(club) if club else "", "route": "vacant", "basis": basis,
+                                    "reason": "already qualified" if club in tk else "winner unknown or not in the world: berth vacant"})
+            elif "champions_of" in e:
+                conf_, comp_ = e["champions_of"].split(":")
+                a, b = e["seasons"]
+                seasons = list(range(season + int(a), season + int(b) + 1))
+                quota, cap = int(e["quota"]), int(e.get("max_per_assoc", 2))
+                picked, per = [], {}
+                for s_ in seasons:
+                    club, basis = champion(w, e["champions_of"], s_)
+                    if ok(club) and club not in tk and club not in picked and len(picked) < quota:
+                        picked.append(club)
+                        per[assoc(club)] = per.get(assoc(club), 0) + 1
+                        tk[club] = r["id"]
+                        entries.append({**base, "club": club, "assoc": assoc(club), "route": f"champion:{e['champions_of']}",
+                                        "basis": basis, "reason": f"{e['champions_of']} winner of edition {s_} (champions pathway)"})
+                    elif not club:
+                        entries.append({**base, "club": 0, "assoc": "", "route": "champion_unknown", "basis": basis,
+                                        "reason": f"{e['champions_of']} winner of edition {s_} unknown: its berth goes to the ranking pathway"})
+                pool = sorted(c for c in _pathway_pool(w, conf_, comp_, seasons) if ok(c) and c not in tk)
+                try:
+                    vals = coefficients.seed_values(w, conf_, seasons[-1] + 1, pool) if pool else {}
+                except KeyError:
+                    vals = {}
+                rep_ = {c: int(cl.cols["reputation"][cl.row(c)]) for c in pool}
+                for c in sorted(pool, key=lambda c: (-vals.get(c, 0.0), -rep_[c], c)):
+                    if len(picked) >= quota:
+                        break
+                    if per.get(assoc(c), 0) >= cap:
+                        continue
+                    picked.append(c)
+                    per[assoc(c)] = per.get(assoc(c), 0) + 1
+                    tk[c] = r["id"]
+                    entries.append({**base, "club": c, "assoc": assoc(c), "route": f"ranking:{conf_}",
+                                    "basis": f"ESTIMATED ranking pathway: {conf_} club ranking after edition {seasons[-1]} "
+                                             f"({vals.get(c, 0.0)}), clubs of {e['champions_of']} {seasons[0]}-{seasons[-1]}",
+                                    "reason": f"best-ranked club without a place, at most {cap} per association"})
+                for _ in range(quota - len(picked)):
+                    entries.append({**base, "club": 0, "assoc": "", "route": "vacant", "basis": "UNKNOWN",
+                                    "reason": f"not enough eligible {conf_} clubs in the world for the pathway: berth vacant"})
+            elif e.get("host"):
+                entries.append({**base, "club": 0, "assoc": e.get("assoc", ""), "route": "host", "basis": e.get("status", "UNKNOWN"),
+                                "reason": e.get("note", "host not decided: berth vacant (never invented)")})
+    clubs = [x["club"] for x in entries if x["club"]]
+    seed = coefficients.seed_values(w, confed, season, clubs) if clubs else {}
+    direct: dict = {r["id"]: [] for r in rounds}
+    for x in entries:
+        if x["club"]:
+            direct[x["round"]].append(x["club"])
+    return {"ranking": [], "ranking_status": "no association ranking (global body)", "entries": entries, "excluded": [],
+            "moves": [], "direct": direct, "seed_coef": {str(c): v for c, v in seed.items()}}

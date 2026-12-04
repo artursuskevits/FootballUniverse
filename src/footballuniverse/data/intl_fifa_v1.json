@@ -1,0 +1,555 @@
+{
+ "version": "intl_fifa_v1",
+ "confed": "FIFA",
+ "checked_on": "2026-12-04",
+ "regulation": "FIFA Intercontinental Cup (2024-) and FIFA Club World Cup (32-club format of 2025) as applied",
+ "sources": [
+  "Wikipedia: 2025 FIFA Intercontinental Cup (rounds, participants and how they qualified, dates, results), read 2026-12-04",
+  "Wikipedia: 2024 FIFA Intercontinental Cup (winner), read 2026-12-04",
+  "Wikipedia: 2025 FIFA Club World Cup (32 clubs, slots per confederation, champions + ranking pathway, two-per-association limit, groups/knockout, dates), read 2026-12-04",
+  "Wikipedia: 2029 FIFA Club World Cup (June-July 2029; host, format and access list not announced; clubs already qualified), read 2026-12-04",
+  "Wikipedia: OFC Professional League / 2026 OFC Men's Champions League (OFC place taken by the Professional League champion from 2026), read 2026-12-04"
+ ],
+ "valid_seasons": [
+  2025,
+  2025
+ ],
+ "carry_forward": "The Intercontinental Cup reuses the 2025 rounds every year; the 2029 Club World Cup reuses the 2025 32-club format (FIFA has not announced the 2029 format: ESTIMATED, labelled). Dates projected by whole weeks (SYNTHETIC).",
+ "dates_season": 2025,
+ "access": "global",
+ "status": {
+  "access_list": "PARTIAL",
+  "access_list_note": "Intercontinental Cup: the six confederations' champions (UEFA Champions League, Copa Libertadores, Concacaf Champions Cup, AFC Champions League Elite, CAF Champions League, OFC: Professional League champion from 2026). Club World Cup 2029: 2025 format reused (UEFA 12, CONMEBOL 6, AFC 4, CAF 4, Concacaf 4, OFC 1, host 1): the champions of the four editions before the tournament, then the confederation's club ranking (ranking pathway), at most two clubs per association except champions. Qualification comes from the world's simulated finals; results before the world are real (listed, with Transfermarkt ids); a winner neither simulated nor listed is UNKNOWN (berth vacant), never invented.",
+  "dates": "SYNTHETIC",
+  "dates_note": "2025 dates projected by whole weeks (Intercontinental Cup every year; Club World Cup 2025 dates projected to 2029; real 2029 dates and host not announced).",
+  "format": "PARTIAL",
+  "format_note": "Intercontinental Cup: CAF v OFC (African-Asian-Pacific Cup play-off), winner v AFC (African-Asian-Pacific Cup), CONMEBOL v Concacaf (Derby of the Americas, neutral), Challenger Cup (neutral), final v the UEFA champion (neutral); single matches, extra time and penalties. Club World Cup: 8 groups of 4 (single round robin), round of 16 A1-B2 ..., quarter-finals, semi-finals, final, all at neutral venues; no third place.",
+  "knockout": "PARTIAL",
+  "knockout_note": "Single matches; extra time and penalties.",
+  "draw": "ESTIMATED",
+  "draw_note": "Club World Cup pots by seeding value (the engine's own ranking); at most one club per association per group (the real rule separates confederations except UEFA: not modelled).",
+  "tiebreak": "PARTIAL",
+  "tiebreak_note": "Points, goal difference, goals for, lots (head-to-head first in the real rules: not modelled).",
+  "coefficients": "ESTIMATED",
+  "coefficients_note": "FIFA's four-year club ranking for the pathway is approximated by each confederation's own club ranking (UEFA club coefficient; engine rankings elsewhere).",
+  "host": "UNKNOWN",
+  "host_note": "The 2029 host is not decided: the host berth stays vacant (31 clubs: one group of three)."
+ },
+ "prohibited_pairs": [],
+ "initial": {
+  "season": 2026,
+  "previous_finalists": {},
+  "title_holders": {},
+  "champions": {
+   "UEFA:UCL:2024": {
+    "club": "Paris Saint-Germain",
+    "transfermarkt": "583",
+    "won": "2024-25 UEFA Champions League",
+    "status": "PARTIAL"
+   },
+   "UEFA:UCL:2025": {
+    "club": "Paris Saint-Germain",
+    "transfermarkt": "583",
+    "won": "2025-26 UEFA Champions League",
+    "status": "PARTIAL"
+   },
+   "CONMEBOL:LIB:2025": {
+    "club": "CR Flamengo",
+    "transfermarkt": "614",
+    "won": "2025 Copa Libertadores",
+    "status": "PARTIAL"
+   },
+   "CONMEBOL:LIB:2026": {
+    "club": "SE Palmeiras",
+    "transfermarkt": "1023",
+    "won": "2026 Copa Libertadores",
+    "status": "PARTIAL"
+   },
+   "CONCACAF:CC:2024": {
+    "club": "CD Cruz Azul",
+    "transfermarkt": "3711",
+    "won": "2025 Concacaf Champions Cup",
+    "status": "PARTIAL"
+   },
+   "CONCACAF:CC:2025": {
+    "club": "Deportivo Toluca",
+    "transfermarkt": "1804",
+    "won": "2026 Concacaf Champions Cup",
+    "status": "PARTIAL"
+   },
+   "AFC:ACLE:2024": {
+    "club": "Al-Ahli SFC",
+    "transfermarkt": "18487",
+    "won": "2024-25 AFC Champions League Elite",
+    "status": "PARTIAL"
+   },
+   "AFC:ACLE:2025": {
+    "club": "Al-Ahli SFC",
+    "transfermarkt": "18487",
+    "won": "2025-26 AFC Champions League Elite",
+    "status": "PARTIAL"
+   },
+   "CAF:CL:2024": {
+    "club": "Pyramids FC",
+    "transfermarkt": "44664",
+    "won": "2024-25 CAF Champions League",
+    "status": "PARTIAL"
+   },
+   "CAF:CL:2025": {
+    "club": "Mamelodi Sundowns FC",
+    "transfermarkt": "6356",
+    "won": "2025-26 CAF Champions League",
+    "status": "PARTIAL"
+   },
+   "OFC:OCL:2025": {
+    "club": "Auckland City FC",
+    "transfermarkt": "11391",
+    "won": "2025 OFC Men's Champions League",
+    "status": "PARTIAL"
+   },
+   "OFC:OCL:2026": {
+    "club": "Auckland City FC",
+    "transfermarkt": "11391",
+    "won": "2026 OFC Men's Champions League",
+    "status": "PARTIAL"
+   },
+   "OFC:PRO:2026": {
+    "club": "Auckland FC",
+    "transfermarkt": "118373",
+    "won": "2026 OFC Professional League (debut season)",
+    "status": "PARTIAL"
+   }
+  },
+  "champions_note": "Edition keys are the confederations' engine seasons (UEFA 2025 = 2025-26; Concacaf 2025 = the Champions Cup 2026; AFC/CAF 2025 = 2025-26). Transfermarkt ids checked in the local catalog (PSG 583 as in the UEFA data).",
+  "history": {
+   "ICC": [
+    [
+     2024,
+     "Real Madrid",
+     "Pachuca"
+    ],
+    [
+     2025,
+     "Paris Saint-Germain",
+     "Flamengo"
+    ]
+   ],
+   "CWC": [
+    [
+     2025,
+     "Chelsea",
+     "Paris Saint-Germain"
+    ]
+   ],
+   "status": "real results before the world (names only, for the Browser)"
+  }
+ },
+ "competitions": {
+  "ICC": {
+   "name": "FIFA Intercontinental Cup",
+   "tier": 1,
+   "group": "icc",
+   "league_avoid": false
+  },
+  "CWC": {
+   "name": "FIFA Club World Cup",
+   "tier": 2,
+   "group": "cwc",
+   "league_avoid": false
+  }
+ },
+ "tiebreak": [
+  "points",
+  "goal_difference",
+  "goals_for",
+  "lots"
+ ],
+ "allocation": [
+  {
+   "id": "main",
+   "date": "-12-15",
+   "note": "edition created in December; the Club World Cup field is known after the last continental finals"
+  },
+  {
+   "id": "icc",
+   "date": "09-01",
+   "note": "Intercontinental Cup: the continental champions of the season just ended"
+  },
+  {
+   "id": "late",
+   "date": "12-06",
+   "note": "Derby of the Americas: after the Libertadores final"
+  }
+ ],
+ "title_holder_rule": "extra",
+ "rounds": [
+  {
+   "id": "CWC-GS",
+   "comp": "CWC",
+   "cycle": [
+    4,
+    1
+   ],
+   "type": "groups",
+   "phase": "group",
+   "groups": 8,
+   "legs_per_pair": 1,
+   "neutral": true,
+   "matchdays": [
+    [
+     "06-14",
+     "06-15",
+     "06-16",
+     "06-17"
+    ],
+    [
+     "06-18",
+     "06-19",
+     "06-20",
+     "06-21"
+    ],
+    [
+     "06-22",
+     "06-23",
+     "06-24",
+     "06-25",
+     "06-26"
+    ]
+   ],
+   "entry": [
+    {
+     "champions_of": "UEFA:UCL",
+     "seasons": [
+      -5,
+      -2
+     ],
+     "quota": 12,
+     "max_per_assoc": 2,
+     "label": "UEFA",
+     "real": "UEFA Champions League winners of the four seasons + UEFA ranking pathway"
+    },
+    {
+     "champions_of": "CONMEBOL:LIB",
+     "seasons": [
+      -4,
+      -1
+     ],
+     "quota": 6,
+     "max_per_assoc": 2,
+     "label": "CONMEBOL",
+     "real": "Libertadores winners of four years + ranking pathway"
+    },
+    {
+     "champions_of": "AFC:ACLE",
+     "seasons": [
+      -5,
+      -2
+     ],
+     "quota": 4,
+     "max_per_assoc": 2,
+     "label": "AFC",
+     "real": "AFC Champions League (Elite) winners + ranking pathway"
+    },
+    {
+     "champions_of": "CAF:CL",
+     "seasons": [
+      -5,
+      -2
+     ],
+     "quota": 4,
+     "max_per_assoc": 2,
+     "label": "CAF",
+     "real": "CAF Champions League winners + ranking pathway"
+    },
+    {
+     "champions_of": "CONCACAF:CC",
+     "seasons": [
+      -5,
+      -2
+     ],
+     "quota": 4,
+     "max_per_assoc": 2,
+     "label": "Concacaf",
+     "real": "Concacaf Champions Cup winners + ranking pathway"
+    },
+    {
+     "champions_of": "OFC:OCL",
+     "seasons": [
+      -4,
+      -1
+     ],
+     "quota": 1,
+     "max_per_assoc": 1,
+     "label": "OFC",
+     "real": "APPROXIMATION: from 2026 the OFC pathway is the Professional League (not simulated); OFC Champions League winners used (first in season order)"
+    },
+    {
+     "host": true,
+     "label": "Host",
+     "status": "UNKNOWN",
+     "note": "2029 host not decided (bids only): berth vacant, never invented"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "CWC-R16",
+     "in"
+    ],
+    [
+     2,
+     "CWC-R16",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "CWC-R16",
+   "comp": "CWC",
+   "cycle": [
+    4,
+    1
+   ],
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "slots",
+   "slot_source": "CWC-GS",
+   "neutral": true,
+   "slots": [
+    [
+     "A1",
+     "B2"
+    ],
+    [
+     "C1",
+     "D2"
+    ],
+    [
+     "E1",
+     "F2"
+    ],
+    [
+     "G1",
+     "H2"
+    ],
+    [
+     "B1",
+     "A2"
+    ],
+    [
+     "D1",
+     "C2"
+    ],
+    [
+     "F1",
+     "E2"
+    ],
+    [
+     "H1",
+     "G2"
+    ]
+   ],
+   "legs": [
+    [
+     "06-28",
+     "06-29",
+     "06-30",
+     "07-01"
+    ]
+   ],
+   "winners": "CWC-QF"
+  },
+  {
+   "id": "CWC-QF",
+   "comp": "CWC",
+   "cycle": [
+    4,
+    1
+   ],
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "07-04",
+     "07-05"
+    ]
+   ],
+   "winners": "CWC-SF"
+  },
+  {
+   "id": "CWC-SF",
+   "comp": "CWC",
+   "cycle": [
+    4,
+    1
+   ],
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "07-08",
+     "07-09"
+    ]
+   ],
+   "winners": "CWC-F"
+  },
+  {
+   "id": "CWC-F",
+   "comp": "CWC",
+   "cycle": [
+    4,
+    1
+   ],
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "07-13"
+    ]
+   ],
+   "final": true
+  },
+  {
+   "id": "ICC-R1",
+   "comp": "ICC",
+   "alloc": "icc",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeded",
+   "country_protection": false,
+   "host": "higher_seed",
+   "legs": [
+    [
+     "09-14"
+    ]
+   ],
+   "winners": "ICC-R2",
+   "note": "African-Asian-Pacific Cup play-off; the real host is the club of the higher FIFA-ranked country (approximated by seeding)",
+   "entry": [
+    {
+     "champion_of": "CAF:CL",
+     "season": -1,
+     "label": "CAF champion",
+     "real": "CAF Champions League winner of the season just ended"
+    },
+    {
+     "champion_of": "OFC:PRO",
+     "season": 0,
+     "fallback": "OFC:OCL",
+     "fallback_note": "OFC Professional League not simulated: OFC Champions League winner",
+     "label": "OFC champion",
+     "real": "OFC Professional League champion (from 2026)"
+    }
+   ]
+  },
+  {
+   "id": "ICC-R2",
+   "comp": "ICC",
+   "alloc": "icc",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "fixed",
+   "legs": [
+    [
+     "09-23"
+    ]
+   ],
+   "winners": "ICC-CH",
+   "note": "African-Asian-Pacific Cup: the AFC champion hosts",
+   "entry": [
+    {
+     "champion_of": "AFC:ACLE",
+     "season": -1,
+     "label": "AFC champion",
+     "real": "AFC Champions League Elite winner"
+    }
+   ]
+  },
+  {
+   "id": "ICC-DA",
+   "comp": "ICC",
+   "alloc": "late",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "fixed",
+   "neutral": true,
+   "legs": [
+    [
+     "12-10"
+    ]
+   ],
+   "winners": "ICC-CH",
+   "note": "FIFA Derby of the Americas",
+   "entry": [
+    {
+     "champion_of": "CONMEBOL:LIB",
+     "season": 0,
+     "label": "CONMEBOL champion",
+     "real": "Copa Libertadores winner of the same year"
+    },
+    {
+     "champion_of": "CONCACAF:CC",
+     "season": -1,
+     "label": "Concacaf champion",
+     "real": "Concacaf Champions Cup winner of the same year"
+    }
+   ]
+  },
+  {
+   "id": "ICC-CH",
+   "comp": "ICC",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "seeded",
+   "country_protection": false,
+   "neutral": true,
+   "legs": [
+    [
+     "12-13"
+    ]
+   ],
+   "winners": "ICC-F",
+   "note": "FIFA Challenger Cup"
+  },
+  {
+   "id": "ICC-F",
+   "comp": "ICC",
+   "alloc": "icc",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "fixed",
+   "neutral": true,
+   "legs": [
+    [
+     "12-17"
+    ]
+   ],
+   "final": true,
+   "entry": [
+    {
+     "champion_of": "UEFA:UCL",
+     "season": -1,
+     "label": "UEFA champion",
+     "real": "UEFA Champions League winner of the season just ended"
+    }
+   ]
+  }
+ ],
+ "vacancy_chains": {},
+ "coefficients": {
+  "type": "club_points",
+  "window": 4,
+  "match_points": [
+   3.0,
+   1.0
+  ],
+  "round_bonus": {},
+  "notes": "seeding only (ESTIMATED)"
+ }
+}

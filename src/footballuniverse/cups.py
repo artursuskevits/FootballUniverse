@@ -37,6 +37,7 @@ class KnockoutFormat:
     all_neutral: bool = False       # tournament held at one host: every match neutral
     min_wait: int = 6               # minimum days between a round's end and the next round's draw date
     replay: bool = False            # a level single match is replayed (no extra time/penalties in the first match)
+    away_goals: bool = False        # two legs level on aggregate: more away goals wins (CAF), then extra time/penalties
 
     def legs_for(self, round_idx: int, rounds: int, entrants: int) -> int:
         if self.two_leg_all:
@@ -53,6 +54,7 @@ NATIONAL_CUP = KnockoutFormat("National cup")
 SUPER_CUP = KnockoutFormat("Super cup", two_leg_semis=False)
 CUP_CONT = 2
 CUP_NT_FINAL, CUP_NT_QUAL = 3, 4          # national-team finals tournament / qualifying groups
+CUP_NT_KO = 5                              # national-team knockout run by nt_leagues (Nations League finals, play-offs): state 2 while running
 CONTINENTAL_KO = KnockoutFormat("Continental knockout", two_leg_all=True, round_gap=28, leg_gap=14,
                                 origin="synthetic default (approximation, not a verified regulation)")
 # Defaults for NEW competitions only. A started competition keeps the snapshot stored in its ``cups`` row.
@@ -60,7 +62,7 @@ NT_FINALS = KnockoutFormat("National-team finals knockout", two_leg_semis=False,
                             origin="synthetic default (approximation, not a verified regulation)")
 NT_QUAL = KnockoutFormat("National-team qualifying groups", two_leg_semis=False,
                          origin="synthetic default (approximation, not a verified regulation)")
-FORMATS = {CUP_NATIONAL: NATIONAL_CUP, CUP_SUPER: SUPER_CUP, CUP_CONT: CONTINENTAL_KO, CUP_NT_FINAL: NT_FINALS, CUP_NT_QUAL: NT_QUAL}
+FORMATS = {CUP_NATIONAL: NATIONAL_CUP, CUP_SUPER: SUPER_CUP, CUP_CONT: CONTINENTAL_KO, CUP_NT_FINAL: NT_FINALS, CUP_NT_QUAL: NT_QUAL, CUP_NT_KO: NT_FINALS}
 
 
 def cfg_columns(fmt: KnockoutFormat) -> dict:
@@ -238,6 +240,14 @@ def tie_result(w, rt, tie: int) -> tuple:
             pen[h], pen[a] = int(mt.cols["hpen"][r]), int(mt.cols["apen"][r])
         et = et or bool(mt.cols["et"][r])
     (c1, g1), (c2, g2) = sorted(clubs.items())
+    if g1 == g2 and not pen and len(rows) > 1:
+        # level aggregate decided without a shoot-out: away goals (only rounds whose regulation has the rule get here)
+        away = {c1: 0, c2: 0}
+        for r in rows:
+            away[int(mt.cols["away"][r])] += int(mt.cols["ag"][r])
+        if away[c1] != away[c2]:
+            win, lose = (c1, c2) if away[c1] > away[c2] else (c2, c1)
+            return win, lose, g1, g2, "away goals"
     if g1 != g2:
         win, lose, how = (c1, c2, "aggregate" if len(rows) > 1 else "regulation") if g1 > g2 else (c2, c1, "aggregate" if len(rows) > 1 else "regulation")
         if et:
@@ -289,6 +299,12 @@ def play_knockout_extras(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray
                 prior_h += int(mt.cols["ag"][pr]); prior_a += int(mt.cols["hg"][pr])
         if hg[i] + prior_h != ag[i] + prior_a:
             continue
+        if fm.away_goals and len(rt.tie_rows.get(tie, ())) > 1:
+            # away goals: h's away goals are those it scored as the visitor in the earlier legs; a's include this match
+            away_h = sum(int(mt.cols["ag"][pr]) for pr in rt.tie_rows[tie] if pr != r and int(mt.cols["away"][pr]) == h)
+            away_a = int(ag[i]) + sum(int(mt.cols["ag"][pr]) for pr in rt.tie_rows[tie] if pr != r and int(mt.cols["away"][pr]) == a)
+            if away_h != away_a:
+                continue
         if fm.extra_time:
             et[i] = 1
             eh, ea = int(rng.poisson(h_rate[i] / 3.0)), int(rng.poisson(a_rate[i] / 3.0))

@@ -1,0 +1,295 @@
+{
+ "version": "intl_ofc_v1",
+ "confed": "OFC",
+ "checked_on": "2026-12-04",
+ "regulation": "OFC Men's Champions League 2026 (as applied)",
+ "sources": [
+  "Wikipedia: 2026 OFC Men's Champions League (qualifying stage in Samoa, group stage and knockout in Fiji, entrants, dates, results), read 2026-12-04",
+  "Wikipedia: OFC Professional League (2026 debut season, clubs, pathway to the FIFA Intercontinental Cup and Club World Cup), read 2026-12-04",
+  "Official OFC regulations: not read -> PARTIAL statuses"
+ ],
+ "valid_seasons": [
+  2026,
+  2026
+ ],
+ "carry_forward": "Editions from 2027 reuse the 2026 format and projected dates: PARTIAL (rules carried forward), dates SYNTHETIC.",
+ "dates_season": 2026,
+ "access": "fixed",
+ "non_fifa_members": {
+  "KIR": "Kiribati: OFC associate member, not FIFA; no berth",
+  "TUV": "Tuvalu: OFC associate member, not FIFA; no berth",
+  "NIU": "Niue: OFC associate member, not FIFA; no berth"
+ },
+ "not_modelled": {
+  "PRO": {
+   "name": "OFC Professional League",
+   "status": "UNKNOWN",
+   "note": "Franchise league organised by the OFC (2026 debut; 8 clubs incl. Australian South Melbourne). Its champion takes the OFC place in the FIFA Intercontinental Cup (and the Club World Cup pathway) from 2026. Franchise clubs are not in the world: not simulated; the global body uses the OFC Champions League winner as a labelled APPROXIMATION after the 2026 champion (Auckland FC, real)."
+  }
+ },
+ "status": {
+  "access_list": "PARTIAL",
+  "access_list_note": "One club per association (11 associations): FIJ, NCL, NZL, PNG, SOL, TAH, VAN directly to the group stage; ASA, COK, SAM, TGA in the qualifying stage. National routes (league champion, play-offs, the New Zealand National League champion) simplified to the world's table (labelled).",
+  "dates": "PARTIAL",
+  "dates_note": "2026 dates (qualifying 31 Jan - 6 Feb, group stage 9-16 Aug, semi-finals 19 Aug, final 22 Aug). Later editions SYNTHETIC.",
+  "format": "PARTIAL",
+  "format_note": "Qualifying: 4 clubs, single round robin at one venue, the winner advances. Group stage: 2 groups of 4 at one venue (single round robin), semi-finals A1-B2 / B1-A2 (the real pairing rule is not stated in the source), single-match final at a neutral venue.",
+  "knockout": "PARTIAL",
+  "knockout_note": "Single matches; extra time and penalties.",
+  "draw": "PARTIAL",
+  "draw_note": "Pots by the engine's own club ranking (SYNTHETIC).",
+  "tiebreak": "PARTIAL",
+  "tiebreak_note": "Points, goal difference, goals for, lots.",
+  "coefficients": "SYNTHETIC",
+  "coefficients_note": "No OFC club ranking in the data: the engine's own (3/1 per OFC match over 5 seasons).",
+  "licensing": "UNKNOWN",
+  "licensing_note": "Not in the data."
+ },
+ "prohibited_pairs": [],
+ "initial": {
+  "season": 2027,
+  "previous_finalists": {},
+  "title_holders": {
+   "OCL": {
+    "club": "Auckland City FC",
+    "transfermarkt": "11391",
+    "won": "2026 OFC Men's Champions League (final v Central Coast)",
+    "status": "PARTIAL"
+   }
+  },
+  "title_holders_note": "Transfermarkt id checked in the local catalog (Auckland City FC, New Zealand, founded 2003; Auckland FC is 118373). The title holder has no special berth (history only).",
+  "league_order": "ESTIMATED: national tables before the world are not in the data; order from club reputation (estimated_initial)."
+ },
+ "competitions": {
+  "OCL": {
+   "name": "OFC Men's Champions League",
+   "tier": 1,
+   "group": "ofc"
+  }
+ },
+ "tiebreak": [
+  "points",
+  "goal_difference",
+  "goals_for",
+  "lots"
+ ],
+ "allocation": [
+  {
+   "id": "main",
+   "date": "-12-01",
+   "note": "calendar-year competition: berths known in December"
+  }
+ ],
+ "title_holder_rule": "extra",
+ "rounds": [
+  {
+   "id": "OCL-Q",
+   "comp": "OCL",
+   "type": "groups",
+   "phase": "qualifying",
+   "groups": 1,
+   "legs_per_pair": 1,
+   "neutral": true,
+   "matchdays": [
+    [
+     "01-31"
+    ],
+    [
+     "02-03"
+    ],
+    [
+     "02-06"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "ASA",
+     "basis": {
+      "order": 1
+     },
+     "label": "ASA 1",
+     "real": "national champion"
+    },
+    {
+     "assoc": "COK",
+     "basis": {
+      "order": 1
+     },
+     "label": "COK 1",
+     "real": "national champion"
+    },
+    {
+     "assoc": "SAM",
+     "basis": {
+      "order": 1
+     },
+     "label": "SAM 1",
+     "real": "national champion"
+    },
+    {
+     "assoc": "TGA",
+     "basis": {
+      "order": 1
+     },
+     "label": "TGA 1",
+     "real": "national champion"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "OCL-GS",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "OCL-GS",
+   "comp": "OCL",
+   "type": "groups",
+   "phase": "group",
+   "groups": 2,
+   "legs_per_pair": 1,
+   "neutral": true,
+   "flow_entrants_last": true,
+   "matchdays": [
+    [
+     "08-09",
+     "08-10"
+    ],
+    [
+     "08-12",
+     "08-13"
+    ],
+    [
+     "08-15",
+     "08-16"
+    ]
+   ],
+   "entry": [
+    {
+     "assoc": "FIJ",
+     "basis": {
+      "order": 1
+     },
+     "label": "FIJ 1",
+     "real": "national champion (New Zealand: National League champion; simplified)"
+    },
+    {
+     "assoc": "NCL",
+     "basis": {
+      "order": 1
+     },
+     "label": "NCL 1",
+     "real": "national champion (New Zealand: National League champion; simplified)"
+    },
+    {
+     "assoc": "NZL",
+     "basis": {
+      "order": 1
+     },
+     "label": "NZL 1",
+     "real": "national champion (New Zealand: National League champion; simplified)"
+    },
+    {
+     "assoc": "PNG",
+     "basis": {
+      "order": 1
+     },
+     "label": "PNG 1",
+     "real": "national champion (New Zealand: National League champion; simplified)"
+    },
+    {
+     "assoc": "SOL",
+     "basis": {
+      "order": 1
+     },
+     "label": "SOL 1",
+     "real": "national champion (New Zealand: National League champion; simplified)"
+    },
+    {
+     "assoc": "TAH",
+     "basis": {
+      "order": 1
+     },
+     "label": "TAH 1",
+     "real": "national champion (New Zealand: National League champion; simplified)"
+    },
+    {
+     "assoc": "VAN",
+     "basis": {
+      "order": 1
+     },
+     "label": "VAN 1",
+     "real": "national champion (New Zealand: National League champion; simplified)"
+    }
+   ],
+   "group_places": [
+    [
+     1,
+     "OCL-SF",
+     "in"
+    ],
+    [
+     2,
+     "OCL-SF",
+     "in"
+    ]
+   ]
+  },
+  {
+   "id": "OCL-SF",
+   "comp": "OCL",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "slots",
+   "slot_source": "OCL-GS",
+   "neutral": true,
+   "slots": [
+    [
+     "A1",
+     "B2"
+    ],
+    [
+     "B1",
+     "A2"
+    ]
+   ],
+   "legs": [
+    [
+     "08-19"
+    ]
+   ],
+   "winners": "OCL-F"
+  },
+  {
+   "id": "OCL-F",
+   "comp": "OCL",
+   "type": "ties",
+   "phase": "knockout",
+   "pairing": "bracket",
+   "neutral": true,
+   "legs": [
+    [
+     "08-22"
+    ]
+   ],
+   "final": true
+  }
+ ],
+ "vacancy_chains": {},
+ "coefficients": {
+  "type": "club_points",
+  "window": 5,
+  "match_points": [
+   3.0,
+   1.0
+  ],
+  "round_bonus": {
+   "OCL-GS": 1.0,
+   "OCL-SF": 1.0,
+   "OCL-F": 1.0
+  },
+  "notes": "SYNTHETIC club ranking."
+ }
+}

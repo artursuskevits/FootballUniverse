@@ -30,7 +30,7 @@ STATUSES = {"VERIFIED", "PARTIAL", "UNKNOWN", "SYNTHETIC"}
 
 def _world(seed=3):
     w, _ = generate_world("small", seed=seed)
-    intl.setup(w)
+    intl.setup(w, confeds=("UEFA", "CONMEBOL", "CONCACAF"))      # stage E3 scope; E4/E5 have their own tests
     return w
 
 

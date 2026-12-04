@@ -42,9 +42,16 @@ def real():
 
 def test_real_world_attaches_the_regulation_and_resolves_title_holders(real):
     w, rep = real
-    assert set(rep["international"]) == {"UEFA", "CONMEBOL", "CONCACAF"}
+    assert set(rep["international"]) == set(intl.CONFED_DATA) == {"UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC", "FIFA"}
     assert set(rep["international"]["UEFA"]["title_holders"]) == {"UCL", "UEL", "UECL"}
     assert set(rep["international"]["CONMEBOL"]["title_holders"]) == {"LIB", "SUD", "REC"}
+    assert set(rep["international"]["AFC"]["title_holders"]) == {"ACLE", "ACL2", "ACGL"}
+    assert set(rep["international"]["CAF"]["title_holders"]) == {"CL", "CC"}
+    # the global body's real champions before the world: resolved by Transfermarkt id or UNKNOWN (never by name)
+    known = w.meta["intl"]["confeds"]["FIFA"]["known_champions"]
+    assert set(known) == set(intl.load("intl_fifa_v1.json")["initial"]["champions"])
+    for k, v in known.items():
+        assert v["club"] == 0 and v["basis"] == "UNKNOWN" or "Transfermarkt id" in v["basis"], (k, v)
     for confed, r in rep["international"].items():
         for code, t in r["title_holders"].items():
             assert t["club"] == 0 and t["basis"] == "UNKNOWN" or "Transfermarkt id" in t["basis"], (confed, code, t)
