@@ -14,7 +14,7 @@ Run from the repo root (`.venv\Scripts\python scripts\test.py <mode>`). Extra py
 | `fast` | all `unit` tests (no integration / slow / stress) | before every commit | 65 s; `-- -n 6 --dist loadfile` 30–40 s |
 | `integration` | integration tests that are not slow | after data-layer / world-building changes | see below |
 | `full` | everything except stress | end of a major stage, architectural change, before pushing such a change | 507 s; `-- -n 6 --dist loadfile` 263 s |
-| `stress` | multi-season runs and load checks; `FU_STRESS_WORLD=full` uses the pinned 190k-player world | on demand, end of a stage | 4 tests (test world) |
+| `stress` | multi-season runs and load checks; `FU_STRESS_WORLD=full` uses the pinned 190k-player world | on demand, end of a stage | 4 tests; E3 run on the full snapshot 2026-12-04: 18 min (intl test 423 s) |
 | `files <paths>` | given test files / node ids | targeted | — |
 
 Plain `pytest` = `full` (pyproject `addopts` deselects `stress`). `pytest -m stress` overrides that.
@@ -28,7 +28,7 @@ Assigned in `tests/conftest.py` from **measured** durations (`pytest --durations
 - `unit`: fast and isolated (tiny/basic synthetic worlds, fixtures in `tmp_path`).
 - `integration`: builds the real / hybrid / full global world or a module fixture of it (`INTEGRATION_MODULES`, `INTEGRATION_TESTS`).
 - `slow`: a single test measured at 5 s or more (`SLOW_TESTS`).
-- `stress`: `tests/test_stress.py`. Covers a 2-season real world, a hybrid-medium season with save/load equality, a synthetic-large season, and (stage E) three UEFA editions in the real world followed by save/load in the middle of the fourth edition's league phase. Invariants and competition consistency are checked after every season. The standalone measurement script with timings and memory is `experiments/load_test.py`.
+- `stress`: `tests/test_stress.py`. Covers a 2-season real world, a hybrid-medium season with save/load equality, a synthetic-large season, and (stages E1-E3) three seasons of UEFA, CONMEBOL and Concacaf editions in ONE real world (consecutive editions, results feeding the next edition, one place per club and exclusive competition group, no rest waivers, no match in a FIFA window) followed by save/load in the middle of the next editions. The intl stress test prints the snapshot used, clubs, real persons, the confederations with real regulations, build/run times, calendar-move counts and the date deviation (official vs synthetic). Invariants and competition consistency are checked after every season. The standalone measurement script with timings and memory is `experiments/load_test.py`.
 
 Rules:
 - A new test measured at 5 s or more goes into `SLOW_TESTS`.

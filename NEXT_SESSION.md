@@ -5,20 +5,21 @@ Football Universe = simulation FOUNDATION, not a finished game. Historical sessi
 (section 'Closing audit'); commands/state: `docs/OVERNIGHT_PLAN.md`. Real world: 138 associations with a league, 400 divisions
 (155 regional groups), 7,359 clubs, 196,033 real players (all 16,285 live answers integrated). Importer finished, NOT running; hourly task
 paused. Next stage not started (owner decides). Known engine bottleneck: lineup selection (85 % of season time).**
-**Competition Engine E1+E2 DONE 2026-12-04 (local commits, NOT pushed): international club competitions as data, UEFA
-UCL/UEL/UECL 2024-27 (all PARTIAL), FIFA windows 2026-2030, per-confederation tournament blocks, May-31 season end (D-054..D-058,
-`docs/COMPETITION_ENGINE.md` section E, D-059 stress findings). Full suite 354 green; stress 4/4 on the real full snapshot.
-Waiting for the owner before E3 (other confederations). Measured open limit: 249 international matches moved off regulation dates
-in 3 seasons of the full world (mostly 2028 qualifiers around the world's Euro block).**
-Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-059), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
+**Competition Engine E1+E2 DONE and pushed (d24f1c4). E3 DONE 2026-12-04, accepted by the owner (local commits, NOT pushed;
+push only after separate permission): CONMEBOL (Libertadores, Sudamericana, Recopa) and Concacaf (Champions Cup, Central
+American Cup, Caribbean Cup, CFU Club Shield, Leagues Cup) on the SAME generic engine (D-060..D-064, `docs/COMPETITION_ENGINE.md`
+section E3; all PARTIAL, official PDFs 403/404 not bypassed). Full suite 375 green; stress 4/4 on the full pinned snapshot
+(7,359 clubs, 196,033 real persons, three confederations, three seasons). International matches moved off regulation dates in
+3 full-world seasons: 249 before E3 -> 2 after (cause UNCONFIRMED, see section 6). Next: E4 (AFC) only after the owner's go-ahead.**
+Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-064), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
 
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
 - Pushed with the user's permission: up to `b1c39cf`, then the Global Data Service v3 commits (see `git log`). Push again only with permission.
 
-## 2. Status (2026-12-03)
+## 2. Status (2026-12-04)
 Stage 1 "Foundation", Universal Competition Engine: **A, B, C, D (10 pilots, all PARTIAL), Browser pages for formats done**;
-E1+E2 done (UEFA as data, calendar priority); E3-E7 not started. No economy, transfers, personalities or career gameplay (out of scope until stage 2+).
+E1+E2 done (UEFA as data, calendar priority); E3 done (CONMEBOL, Concacaf); E4-E7 not started. No economy, transfers, personalities or career gameplay (out of scope until stage 2+).
 
 **Temporary main priority: Global Football Data Service v3** (`docs/DATA_SERVICE_AUDIT_2026-12.md`, D-046..D-049):
 - A done: Docker/FDS/upstream/terms audit. Core network = `db/net.py` over the FDS shared limiter (no direct curl/urllib anywhere).
@@ -108,6 +109,13 @@ season end from data), `intl` (international editions, history, comp index), `in
 - Wikidata pilot squads (`wikisquads build ...`) in the order of `docs/DEV_JOURNAL.md` ("Stopped on purpose"), through the limiter.
 
 **Tech debt (recorded, not fixed now; only blockers of import/simulation are fixed):**
+- E3 (not critical, recorded 2026-12-04): cause of the drop of `IntlMatchMoved` from 249 to 2 per 3 full-world seasons is an
+  UNCONFIRMED hypothesis (group/league-phase matchdays now use the engine's rest rule of one free day instead of a 3-day gap;
+  `league_avoid_days` now per association and competition). No comparison run was made (owner: no extra benchmarks after
+  acceptance). Stress run: `IntlDrawConstraintRelaxed` 1 and `IntlPotAdjusted` 2 in 3 seasons; payloads not inspected.
+- E3: Canadian MLS clubs take MLS berths only through the cross-pyramid rule; Leagues Cup shoot-out points (3/2/1) unsupported;
+  Concacaf final host = better seed (real: better record); CONMEBOL Q3 fixed path drawn by seeding.
+- UEFA remaining-limits list before closing stage E: `docs/COMPETITION_ENGINE.md` section E ("UEFA: remaining limits").
 - Japanese regional leagues (tier 5) are not linked to the JFL (no regional promotion play-off).
 - Calendars changed to fit formats must be confirmed per season against real fixture lists.
 - FDS Docker image `footballuniverse-data-service:0.1` predates D-046 (rebuild before using it for jobs); Docker and host keep
@@ -115,8 +123,8 @@ season end from data), `intl` (international editions, history, comp index), `in
 - `All Japan Senior Football Championship` is classified as women/youth by the name filter ("senior"); it is a cup (unplaced either way).
 
 ## 8. Next tasks (priority order)
-1. E3-E5 (after the owner's go-ahead): CONMEBOL, Concacaf (+ regional qualifiers), AFC, CAF, OFC, Club World Cup, Intercontinental
-   Cup as data files for the same engine; then E6 national teams, E7 Browser pages for international competitions.
+1. E4-E5 (after the owner's go-ahead): AFC, CAF, OFC, Club World Cup, Intercontinental Cup as data files for the same engine;
+   then E6 national teams, E7 Browser pages for international competitions; before closing E: the UEFA remaining-limits list.
 2. More real national regulations beyond the 10 pilots; verify the PARTIAL sections from official documents that were not read.
 3. Real fixture-date calendars where known.
 4. Japanese regional leagues -> JFL promotion (needs the regional play-off format); Nigeria lower tiers (no local data yet).

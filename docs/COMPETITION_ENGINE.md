@@ -110,7 +110,7 @@ table), the real tie-break and points; stage selector, group tables, knockout st
 inter-division play-off pages, a format panel (status per section, sources, mismatches) and the association pyramid
 (`/api/associations/{id}/pyramid`). Screenshots: `docs/screenshots/formats-*.jpg`.
 
-## E. International club competitions (D-054..D-058)
+## E. International club competitions (D-054..D-064)
 One generic engine for every confederation (`intl.py`, `qualification.py`, `swiss.py`, `coefficients.py`); a confederation is a data
 file `data/intl_<confed>_v1.json` (`CONFED_DATA`). There is no per-confederation code path: rounds, flows, pairings, seeding, dates,
 coefficients and statuses are data. A confederation without a data file keeps the old SYNTHETIC continental cup (`continental.py`)
@@ -158,7 +158,8 @@ and is labelled so; that does NOT mean its real competitions do not exist ("unkn
 | UEFA Europa League | 2026/27 | as above | 36-club league phase, 8 matches, KO structure; title holder Aston Villa | qualifying/LP dates partly reconstructed (Thursdays of UCL weeks); as above | PARTIAL |
 | UEFA Conference League | 2026/27 | as above | 36 clubs, 6 matches (6 pots of 6); title holder Crystal Palace | as above | PARTIAL |
 | Later editions (2027/28+) | projected | carried forward | — | rules carried forward, dates projected | PARTIAL / dates SYNTHETIC |
-| CONMEBOL Libertadores / Sudamericana, Concacaf Champions Cup and regional qualifiers (Central American Cup, Caribbean Cup, Leagues Cup), AFC Champions League Elite / Two / Challenge, CAF Champions League / Confederation Cup, OFC Champions League, FIFA Club World Cup, FIFA Intercontinental Cup | — | not in the data yet (stage E3-E5) | — | the old synthetic continental cup runs for CONMEBOL/Concacaf/AFC/CAF/OFC | UNKNOWN (real) / SYNTHETIC (simulated stand-in) |
+| AFC Champions League Elite / Two / Challenge, CAF Champions League / Confederation Cup, OFC Champions League, FIFA Club World Cup, FIFA Intercontinental Cup | — | not in the data yet (stages E4-E5) | — | the old synthetic continental cup runs for AFC/CAF/OFC | UNKNOWN (real) / SYNTHETIC (simulated stand-in) |
+| CONMEBOL and Concacaf competitions | see E3 below | | | | PARTIAL |
 
 ### Tests (stage E1/E2)
 `tests/test_intl.py` (synthetic world with the UEFA regulation): data consistency, 36 per league phase from the access list,
@@ -173,8 +174,84 @@ Known limit (measured on the full pinned snapshot, 3 seasons): 249 international
 (`IntlMatchMoved`), mostly the 2028 qualifiers of clubs whose calendar-year leagues are compressed around the world's Euro 2028
 block; some second-tier rounds (UECL qualifying) then start a week or more late. Logged, never a double booking or a rest violation.
 
+### E3. CONMEBOL and Concacaf on the same engine (D-060..D-064)
+The E1/E2 engine was generalised, not copied: `intl.py` names no confederation and no competition. New general mechanisms:
+* **Round types**: `groups` (pots by seeding, flow entrants in the last pot when `flow_entrants_last`, title holder drawn first
+  into group A, at most one club per association per group relaxed step by step only when no draw exists and logged, prohibited
+  pairs never in one group, circle-method single or double round robin `intl.round_robin`) and `cross_league` (each club plays
+  `games` clubs of the OTHER league only, one table per league: Leagues Cup).
+* **Flows as data**: league-phase `places` [a, b, round, kind] (UEFA `top`/`middle` are translated to it), `group_places`
+  [position, round, kind] (`rank_places` orders them by group record), finals with onward flows (a regional final sends both
+  finalists to the Champions Cup), a third-place round. A club reaching a round of an exclusive group in which it already holds a
+  pending place does not take a second one (`IntlDoubleQualification`).
+* **Pairings**: `seeded` (country protection), `same_assoc` (Sudamericana first stage), `seeds_vs_rest` (drawn: group winners v
+  runners-up), `ranked` (no draw: best seed v worst other by group record), `slots` (fixed positions A1 v B2 ...), `fixed`
+  (Recopa: the Libertadores winner hosts the second leg), `bracket`; `host` (`higher_seed`) for single matches and second legs.
+* **Knockout rule per round**: `extra_time: false` goes straight to penalties (CONMEBOL two-legged ties and qualifying);
+  `intl.ko_format(w, comp, stage)` is used by the cup engine, and `competition_checks` accepts penalties without extra time only
+  in such rounds (`intl.no_extra_time_rows`).
+* **Access as data**: `access: "fixed"` = per-association quotas listed in the regulation (no association ranking; UEFA keeps
+  `ranks`). Each berth has a basis: `order` k, `next` (best-placed club without a place: "best not yet qualified"), `cup`
+  (national cup winner, else passed to the table), `zone` / `zone_def` (a sporting decision of the league's own world format:
+  Apertura/Clausura champion, conference champion, Liguilla runner-up; a format without it passes the berth to the table,
+  labelled), `season` offset (calendar-year leagues, Liga MX of the previous cycle), `tier`. Fixed berths of one association
+  are filled best competition first, latest round first (group stage before qualifying).
+* **Exclusive groups** (`competitions[*].group`): at most one place per club per group and edition (Libertadores + Sudamericana
+  = one group); compatible competitions are separate groups, so one club plays the Recopa AND the Libertadores, or the Leagues
+  Cup AND the Champions Cup. A rule against two incompatible places is not a rule against two compatible competitions.
+* **Calendar cycles and allocation stages**: `allocation` lists stages with dates relative to the edition season ("-12-15" =
+  December before a calendar-year edition; Concacaf "07-01" summer and "12-10" December); a round waits for its stage
+  (`alloc`). Later stages see every place already held, including flows from other competitions, so a club qualified through a
+  regional cup frees its domestic berth for the next club. `dates_season` = the season the regulation's dates belong to; other
+  seasons are projected by whole weeks; per-round `dates_status` marks reconstructed days SYNTHETIC.
+* **Title holders**: rule `vacate_if_qualified` (UEFA) or `extra` (CONMEBOL: the holder enters, its domestic berth passes down);
+  `previous_finalists` gives a finalist's association an extra berth (Central American Cup). Results of each final feed the next
+  edition (title holders, Recopa pairing, finalists) and `history` / `season_results`.
+* **Rankings per confederation** (`coefficients.ranking_type`): `uefa` (unchanged) or `club_points`: the confederation's own
+  club ranking from the world's own history (3/1 points per match over 10 seasons + round bonuses; SYNTHETIC because the real
+  CONMEBOL/Concacaf formulas were not readable). The UEFA coefficient is never used outside UEFA. Vacancy chains never cross
+  competition groups.
+* **Draw safety**: every drawn pairing (seeded, same-association, seeds v rest, league-phase brackets, groups) is checked; a
+  prohibited pair is never drawn (the draw fails with `DrawFailed` instead); country protection is relaxed only when no valid
+  draw exists, first the seeded split, then same-association ties, each step logged with the reason and field data. Pairings
+  fixed by results (bracket, slots, ranked) cannot apply a draw restriction; such a meeting is logged
+  (`IntlProhibitedPairByResults`).
+* **Date deviation metric** (`intl.date_deviation`): per confederation, `official` (the regulation's own dated season) and
+  `synthetic` (projected seasons, SYNTHETIC rounds) separately: matches, matches on a candidate date, mean and max distance.
+
+| Competition | Season | Source | Confirmed | Approximations | Status |
+|---|---|---|---|---|---|
+| CONMEBOL Libertadores | 2026 rules, world editions from 2027 | Wikipedia 2026 Copa Libertadores, read 2026-12-04 (CONMEBOL PDFs: HTTP 403, not bypassed) | 47 clubs (BRA 7, ARG 6, others 4, + 2 title holders); qualifying 6/13+3/8, 8 groups of 4, Q3 losers -> Sudamericana groups, thirds -> Sudamericana play-offs, R16 winners v runners-up, single neutral final; straight to penalties except the final | national bases simplified (league decision of the world's format, else table); Q3 drawn by seeding (real: fixed path); pots by the engine's club ranking; fair-play tiebreak skipped | PARTIAL |
+| CONMEBOL Sudamericana | 2026 rules | Wikipedia 2026 Copa Sudamericana | 44 clubs (ARG/BRA 6 to groups, 32 in a single-match same-association first stage), 8 groups of 4, runners-up v Libertadores thirds (ranked), R16 v group winners | final date SYNTHETIC (one week before the Libertadores final) | PARTIAL |
+| CONMEBOL Recopa | 2026 rules | Wikipedia 2026 Recopa | Libertadores v Sudamericana winners, two legs, the Libertadores winner hosts the 2nd leg; initial holders Palmeiras (TM 1023) and Boca Juniors (TM 189), checked in the local catalog | — | PARTIAL |
+| Concacaf Champions Cup | 2027 (fed by the 2026 cycle) | Wikipedia 2026 Concacaf Champions Cup (concacaf.com: 404) | 27 clubs, 5 byes, 22 in round one, paths from MLS, Liga MX, CPL, US Open Cup, Canadian Championship, Leagues Cup, Central American and Caribbean Cups | dates SYNTHETIC (2026 weekdays one year later); bracket by a seeded draw; final hosted by the better seed (real: better record); Liga MX "better aggregate" champion = Clausura champion | PARTIAL |
+| Concacaf Central American Cup | 2026 | Wikipedia 2025/2026 Central American Cup | quotas CRC/SLV/GUA/HON/PAN 3, NCA 2, BLZ 1, +1 per previous finalist (2026: CRC, GUA); 4 groups of 5, QF, SF, play-in, final; 6 Champions Cup places | group matchday days SYNTHETIC | PARTIAL |
+| Concacaf Caribbean Cup | 2026 | Wikipedia 2025/2026 Caribbean Cup | DOM/JAM/TRI 2, HAI/SUR 1 + Club Shield finalists; 2 groups of 5, SF, final, third place; 3 Champions Cup places | matchday days SYNTHETIC | PARTIAL |
+| CFU Club Shield | 2026 | Wikipedia 2025 Club Shield | single-venue groups, SF, final, two places in the Caribbean Cup | one champion per FIFA member in the world (20); non-FIFA members not in the world; dates SYNTHETIC | PARTIAL |
+| Leagues Cup | 2026 | Wikipedia 2025/2026 Leagues Cup | 18 Liga MX + 18 MLS, three cross-league matches, top 4 per league to QF, SF, third place, final; 3 Champions Cup places | 3/2/1 shoot-out points not supported (3/1/0); MLS clubs by the previous season's table; dates SYNTHETIC | PARTIAL |
+
+Remaining approximations (E3): official regulation PDFs unread (403/404); national allocation details (champion play-offs,
+licence replacements) simplified per entry; club rankings SYNTHETIC; Leagues Cup shoot-out points; Concacaf exact bracket and
+final host; dates of rounds marked SYNTHETIC; the world starts in July 2026, so the first CONMEBOL edition (2027) and all
+initial domestic bases are ESTIMATED from reputation (labelled `estimated_initial`).
+
+### UEFA: remaining limits (task list before closing stage E)
+1. Fixed coefficient points for clubs eliminated in qualifying (UEFA gives a fixed amount by round): not modelled.
+2. Real vacancy reallocation rules (UEFA rebalances case by case): one generic rule (best club coefficient moves up, cascading).
+3. Exact knockout bracket (R16 tree by league-phase pairs, QF/SF draw): pair structure modelled, tree not verified.
+4. Initial club coefficients and past league results: 20 % of the association coefficient and reputation-ordered tables
+   (ESTIMATED); real five-season club coefficients and 2025/26 final tables are not in the data.
+5. Causes of `IntlPotAdjusted` and `IntlDrawConstraintRelaxed`: both come from the ESTIMATED equal club-coefficient floors
+   (several clubs of one association share a value and land in one pot). Each event logs the association and pot. Verify with
+   real coefficients when available; never relax without an event; prohibited pairs are never relaxed (tested).
+6. Calendar moves (`IntlMatchMoved`): 249 in 3 seasons of the full world before E3, 2 after E3 (stress 2026-12-04, three
+   confederations; UEFA synthetic dates 2,028 of 2,030 matches on a regulation date, max 1 day off; CONMEBOL 900/900, Concacaf
+   564/564). Cause of the drop UNCONFIRMED (hypothesis: one free day instead of a 3-day gap between group/league-phase
+   matchdays; per-association `league_avoid_days`); no match was deleted and no constraint weakened (rest, windows, prohibited
+   pairs unchanged and tested).
+
 ## Not done
-E3-E5: CONMEBOL, Concacaf (with regional qualifiers), AFC, CAF, OFC, FIFA Club World Cup and Intercontinental Cup as data.
+E4-E5: AFC, CAF, OFC, FIFA Club World Cup and Intercontinental Cup as data.
 E6 national-team competitions (real AFCON/Gold Cup/Asian Cup dates as world tournaments, double windows). E7 Browser pages.
 Japan: the regional leagues (tier 5) are not linked to the JFL (Regional Champions League format and 7 of 9 regional leagues are
 missing from the world). Real fixture-date calendars for domestic leagues; further national regulations beyond the pilots.

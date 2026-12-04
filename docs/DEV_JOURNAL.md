@@ -4,6 +4,23 @@ Moved here from `NEXT_SESSION.md` on 2026-12-03 (Competition Engine B–D sessio
 current state. Entries are kept as written at the time; statements that were later superseded are listed under
 "Corrected statements" at the end of this file and in `docs/DECISIONS.md`.
 
+
+## Competition Engine E3 (2026-12-04): CONMEBOL and Concacaf
+- Engine generalised (no per-confederation code): groups, cross-league phase, fixed quotas with bases, exclusive competition
+  groups, allocation stages, calendar-year cycles, title-holder rules, previous-finalist berths, own club rankings, per-round extra
+  time, all draws checked for prohibited pairs, date deviation metric (D-060..D-064).
+- Data: `intl_conmebol_v1.json`, `intl_concacaf_v1.json` (Wikipedia; official PDFs 403 / concacaf.com 404, not bypassed; PARTIAL).
+  Title holders checked by Transfermarkt id in the local catalog: Palmeiras 1023, Boca Juniors 189, Lanus 333, Toluca 1804,
+  Alajuelense 6478, Mount Pleasant 68653.
+- Bugs found while building: a club moving on from a finished round was taken for a double qualification (fixed: only pending
+  places count); a vacant Recopa holder berth was filled from Libertadores qualifying (fixed: vacancy chains stay in one group);
+  group matchdays required a 3-day gap, so the every-other-day Club Shield moved 64 matches (fixed: engine rest rule).
+- Tests: `tests/test_intl_e3.py` (21, incl. save/load mid-qualification and mid-group-stage, determinism, prohibited pairs);
+  `test_intl.py` / `test_intl_real.py` widened to three confederations (requirement change). Fast 263 green, full 375 green,
+  stress 4/4 on the full pinned snapshot: build 253 s, three seasons 146 s, intl stress test 423 s, `IntlMatchMoved` 2 (was 249),
+  `MatchRescheduled` 0, `MinimumRestWaived` 0. A before/after comparison run was stopped on the owner's instruction; the cause of
+  the drop stays an unconfirmed hypothesis (NEXT_SESSION tech debt).
+
 ## Universal Competition Engine A+B (commit 9ea6a08), as recorded at the time
 - **A done:** the "24-club limit" was the old one-round-per-week scheduler without a season window; 22 clubs already overran and the
   association silently skipped a season (real world: ENG, ESP, ARG, USA). `schedule.py` plans inside the window (weekends first, then
