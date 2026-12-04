@@ -1,0 +1,73 @@
+"""Stress category: multi-season runs of large worlds and load checks. Minutes each; NEVER part of the default run
+(pyproject addopts deselects `stress`). Run: `.venv\\Scripts\\python scripts\\test.py stress` (or `pytest -m stress`).
+
+By default the real/hybrid worlds here are the test world (open data + legacy cache, FU_TM_SNAPSHOT=off, ~2.5k clubs). With
+FU_STRESS_WORLD=full they use the pinned Transfermarkt snapshot (the full ~7.4k-club / ~196k-real-player world; local data only).
+The checks are the same as the production ones: invariants and competition consistency after EVERY season, save/load equality.
+The standalone measurement script with timings and memory is experiments/load_test.py.
+"""
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from footballuniverse.competition_checks import check_competition_consistency
+from footballuniverse.db import realdata
+from footballuniverse.db.modes import create_world
+from footballuniverse.invariants import check_invariants
+from footballuniverse.persistence import load_world, save_world
+from footballuniverse.sim import Simulation
+
+pytestmark = pytest.mark.stress
+needs_real = pytest.mark.skipif(not realdata.available(), reason="legacy dataset not present")
+
+
+@pytest.fixture(autouse=True)
+def _world_size(monkeypatch):
+    if os.environ.get("FU_STRESS_WORLD") == "full":
+        monkeypatch.delenv("FU_TM_SNAPSHOT", raising=False)       # tm_world then uses snapshots/latest.json
+
+
+def _played(w) -> int:
+    m = w.tables["matches"]
+    return int((m.col("status") == 1).sum()) if m.n else 0
+
+
+def _seasons_clean(w, n: int):
+    sim = Simulation(w)
+    for year in range(1, n + 1):
+        m0 = _played(w)
+        sim.run_days(365)
+        assert _played(w) > m0, f"season {year}: no matches played"
+        assert check_invariants(w) == [], f"season {year}"
+        assert check_competition_consistency(w) == [], f"season {year}"
+
+
+@needs_real
+def test_real_world_two_seasons_hold_invariants_every_season():
+    w, _cat, _rep = create_world("real")
+    _seasons_clean(w, 2)
+
+
+@needs_real
+def test_hybrid_medium_season_then_save_load_equals_continuous():
+    w, _cat, _rep = create_world("hybrid", "medium")
+    _seasons_clean(w, 1)
+    tmp = Path(tempfile.mkdtemp(prefix="fu_stress_"))
+    try:
+        save_world(w, tmp / "save")
+        w2, _v = load_world(tmp / "save")
+        assert w2.state_hash() == w.state_hash()
+        Simulation(w).run_days(30)
+        Simulation(w2).run_days(30)
+        assert w2.state_hash() == w.state_hash()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_synthetic_large_world_season_holds_invariants():
+    w, cat, _rep = create_world("synthetic", "large")
+    assert cat.integrity_check() == []
+    _seasons_clean(w, 1)

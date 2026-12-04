@@ -80,6 +80,18 @@ def test_continuous_vs_reloaded_exact(tmp_path):
     assert check_invariants(w2) == []
 
 
+def test_reload_keeps_the_key_order_of_world_meta(tmp_path):
+    """The simulation iterates meta dicts (zones of a regulation: 'relegated' before 'barrage'); a reload must not reorder them
+    (2026-12-04: sorted keys in meta.json swapped zone rows of the Swiss Super League after a reload, found by test_stress)."""
+    w = mk(3)
+    w.meta["order_probe"] = {"relegated": [1], "barrage": [2], "champion": {"z": 1, "a": 2}}
+    save_world(w, tmp_path / "w")
+    w2, _ = load_world(tmp_path / "w")
+    assert list(w2.meta["order_probe"]) == ["relegated", "barrage", "champion"]
+    assert list(w2.meta["order_probe"]["champion"]) == ["z", "a"]
+    assert list(w2.meta) == list(w.meta)
+
+
 def test_multiple_save_load_cycles_equal_continuous(tmp_path):
     cont = mk(9)
     Simulation(cont).run_days(1000)

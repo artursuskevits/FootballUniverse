@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["numpy>=2.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx"]          # httpx: FastAPI TestClient in tests/test_api*.py
+dev = ["pytest>=8", "httpx", "pytest-xdist>=3"]   # httpx: FastAPI TestClient in tests/test_api*.py; xdist: parallel full runs
 api = ["fastapi", "uvicorn"]
 
 [project.scripts]
@@ -22,7 +22,14 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m \"not stress\""
+markers = [
+    "smoke: ~15 fast tests across all areas, run after every change",
+    "unit: fast isolated tests (daily regression set)",
+    "integration: builds the real / hybrid / full global world (seconds to tens of seconds)",
+    "slow: a single test measured at 5 s or more",
+    "stress: multi-season runs of large worlds and load checks (minutes); only with -m stress",
+]
 pythonpath = ["src"]
 
 [tool.setuptools.package-data]

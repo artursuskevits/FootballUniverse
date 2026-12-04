@@ -1,0 +1,82 @@
+# Testing strategy (since 2026-12-04)
+
+Goal: a fast daily development loop while keeping every existing check. No test is deleted, weakened, skipped or hidden.
+Speed comes only from choosing **which** tests run when, from shared fixtures and from parallel runs.
+
+## Commands
+
+Run from the repo root (`.venv\Scripts\python scripts\test.py <mode>`). Extra pytest arguments go after `--`.
+
+| mode | what | when | time (measured 2026-12-04) |
+|---|---|---|---|
+| `smoke` | 15 fast tests across all areas | after every edit | ~5 s |
+| `changed [BASE] [--deep]` | every test file that imports a module changed vs BASE (default HEAD, untracked files included), with all its tests including slow ones, plus smoke. Widened to `fast` when the core, conftest/pyproject or a module no test imports changed | while working | depends on the change |
+| `fast` | all `unit` tests (no integration / slow / stress) | before every commit | 65 s; `-- -n 6 --dist loadfile` 30–40 s |
+| `integration` | integration tests that are not slow | after data-layer / world-building changes | see below |
+| `full` | everything except stress | end of a major stage, architectural change, before pushing such a change | 507 s; `-- -n 6 --dist loadfile` 263 s |
+| `stress` | multi-season runs and load checks; `FU_STRESS_WORLD=full` uses the pinned 190k-player world | on demand, end of a stage | 3 tests, 190 s (test world) |
+| `files <paths>` | given test files / node ids | targeted | — |
+
+Plain `pytest` = `full` (pyproject `addopts` deselects `stress`). `pytest -m stress` overrides that.
+
+## Categories (pytest markers)
+
+Assigned in `tests/conftest.py` from **measured** durations (`pytest --durations=0`), so the lists live in one place:
+
+- `smoke`: one or two fast tests per area (ids, calendar/rollover, generator, competition engine, pyramid, Wikidata, real-data
+  positions, Transfermarkt world/queue/runner, network guard).
+- `unit`: fast and isolated (tiny/basic synthetic worlds, fixtures in `tmp_path`).
+- `integration`: builds the real / hybrid / full global world or a module fixture of it (`INTEGRATION_MODULES`, `INTEGRATION_TESTS`).
+- `slow`: a single test measured at 5 s or more (`SLOW_TESTS`).
+- `stress`: `tests/test_stress.py`. Covers a 2-season real world, a hybrid-medium season with save/load equality, and a synthetic-large season. Invariants and competition consistency are checked after every season. The standalone measurement script with timings and memory is `experiments/load_test.py`.
+
+Rules:
+- A new test measured at 5 s or more goes into `SLOW_TESTS`.
+- A new module building the real/hybrid world goes into `INTEGRATION_MODULES`.
+- The conftest refuses to run the whole suite if a listed name no longer exists (renamed test), so no test silently drops out of its category.
+
+## Isolation
+
+- `FU_TM_SNAPSHOT=off`: tests never read the live Transfermarkt layer. They use open data plus the legacy cache (about 2.5k clubs), never the 190k world.
+- `FU_NET_STATE` defaults to a per-process temporary file, so network state and priority targets are never in `data/fds`.
+- This also makes `pytest-xdist` workers independent.
+- Worlds: tests use `generate_world("tiny"/"small")` where a small world proves the point. Expensive worlds are module fixtures shared by the tests of a module.
+
+## Why the suite was slow (measured 2026-12-04, before)
+
+The full suite took 807 s wall clock (674 s in calls, 126 s in setup).
+
+- 22 tests of 10 s or more took 631 s. The 135 tests under 1 s took 19 s.
+- `test_api::test_hybrid_and_real_modes_if_real_data_present` took 167 s. It builds the real world through the API and simulates 300 days.
+- `test_tm_global::test_cli_live_needs_owner_switches` took 87 s, from a bug: `tm_global run` built the whole discovery index before handing over to the runner, which refused anyway. It is fixed, and the test now takes 2 s.
+- Module fixtures: nations 26 s, continental 22 s, cups 16 s, regulations 15 s, openfootball 12 s, competitions 11 s, realdata 11 s.
+- Several real/hybrid worlds are built per module with different seeds or modes on purpose: they test different things, so they are kept.
+
+## Before / after (measured 2026-12-04, 12-core machine, same 327 tests, all passing)
+
+| run | before | after |
+|---|---:|---:|
+| after every edit | full suite, 807 s | `smoke` 5 s |
+| before a commit | full suite, 807 s | `fast` 65 s (30–40 s with `-n 6`) |
+| full suite, sequential | 807 s | 507 s |
+| full suite, parallel (`-n 6 --dist loadfile`) | — | 263 s |
+
+The sequential full run got faster through the `tm_global run` fix (87 s → 2 s). The real-world API test also dropped
+(167 s → 27 s) without a code change aimed at it: the "before" run overlapped with the multi-year load-test simulations, so
+part of the before figure is most likely CPU contention, not the tests. The like-for-like gain is the tm_global fix plus parallelism.
+
+## Parallel runs (pytest-xdist)
+
+- Use `--dist loadfile`: module fixtures (nations, continental, cups and others) are built once per worker per file, not per test.
+- Workers are independent: each worker gets its own `FU_NET_STATE` temp file, and the tests write only into `tmp_path`.
+- Memory: every worker that builds a real world needs about 0.8 GB, so `-n 6` peaks at roughly 5 GB.
+- Wall time is bounded by the longest file (`test_regulations`, about 2 min), so more than 6 workers does not help.
+
+## What the stress category already found
+
+On the first run (2026-12-04), `test_hybrid_medium_season_then_save_load_equals_continuous` failed. A reloaded world diverged from the continuous run 22 days after a save at season end.
+
+- Cause: `save_world` wrote `meta.json` with sorted keys, so the regulation's zones `{relegated, barrage}` came back as `{barrage, relegated}`, and `record_zones` appended the Swiss Super League zone rows in another order.
+- Synthetic worlds never showed it, because their formats do not have this key order.
+- Fix: meta keeps its insertion order on save. Regression test: `test_phase1a::test_reload_keeps_the_key_order_of_world_meta` (smoke).
+- Saves written before the fix keep their sorted order, so continuing such a save is deterministic, but not identical to a run that never saved.

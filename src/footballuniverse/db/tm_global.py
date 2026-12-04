@@ -454,6 +454,9 @@ def main(argv=None) -> int:
     if cmd == "crosswalk":
         fetch_crosswalk(refresh="--refresh" in a)
         return 0
+    if cmd == "run":                                   # the long-running importer lives in tm_runner (lock, checkpoints, priorities);
+        from . import tm_runner                        # dispatched before indexing the caches it does not use (was ~90 s per call)
+        return tm_runner.main(["run", *a[1:]])
     cw = load_crosswalk()
     plan = build_plan(cw, [x for x in a[1:] if not x.startswith("--")] or None)
     if cmd == "plan":
@@ -477,9 +480,6 @@ def main(argv=None) -> int:
         t = CachedApiTransport(live_dir())                                 # offline unless the owner enables live
         print(json.dumps({"added": enqueue(res, q), "offline_run": q.run(t)}, indent=1, default=str))
         return 0
-    if cmd == "run":                                   # the long-running importer lives in tm_runner (lock, checkpoints, priorities)
-        from . import tm_runner
-        return tm_runner.main(["run", *a[1:]])
     print(__doc__)
     return 2
 

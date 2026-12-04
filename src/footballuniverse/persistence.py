@@ -242,7 +242,10 @@ def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> s
         "state_hash": w.state_hash(),
     }
     with open(tmp / "meta.json", "w", encoding="utf-8") as f:
-        json.dump(meta, f, sort_keys=True, ensure_ascii=False)
+        # insertion order is KEPT (no sort_keys): the simulation iterates some meta dicts (e.g. the zones of a regulation in
+        # record_zones) and a reloaded world must iterate them exactly like the continuous run (2026-12-04: sorted keys
+        # swapped the 'relegated'/'barrage' rows of the Swiss Super League after a reload). state_hash sorts keys itself.
+        json.dump(meta, f, ensure_ascii=False)
     for fn in ("arrays.npz", "meta.json"):
         _fsync_file(tmp / fn)
     if fail_at == "arrays":

@@ -8,7 +8,22 @@
 - Never present synthetic or estimated data as real; label origin. Do not fake data for unimplemented mechanics.
 - Imported real data stays outside Git (`data/`, caches, saves). No live requests to Transfermarkt/Sofascore without explicit
   owner approval (terms restrict automated collection); the importer is offline/cache-first.
-- Tests: `.venv\Scripts\python -m pytest`; frontend build: `cd web; npm run build`.
+- Tests: `.venv\Scripts\python scripts\test.py smoke|changed|fast|full|stress` (see «Тестирование» below; not the full suite after every change); frontend build: `cd web; npm run build`.
+
+## Тестирование (стратегия с 2026-12-04, подробно: `docs/TESTING.md`)
+
+Полный набор (8,5 мин последовательно, 4,5 мин с `-n 6`) НЕ запускается после каждого изменения. Команды (`.venv\Scripts\python scripts\test.py <режим>`):
+- `smoke` (~5 с) — после каждой правки; `changed` — во время работы: тестовые файлы, импортирующие изменённые модули
+  (все их тесты, включая slow) + smoke, или + весь `fast`, если менялись ядро / conftest / pyproject / модуль без тестов;
+- `fast` (~1 мин, все unit-тесты) — перед каждым коммитом;
+- `full` (всё, кроме stress; параллельно: `full -- -n 6 --dist loadfile`) — только в конце крупного этапа, после
+  архитектурных изменений (ядро симуляции, сохранения, модель данных, создание миров) и перед push такого изменения;
+- `stress` (многолетние прогоны, сохранение/загрузка больших миров, ~3 мин; `FU_STRESS_WORLD=full` = мир 190k) — отдельно, по запросу или в конце этапа.
+Категории (маркеры smoke / unit / integration / slow / stress) назначаются в `tests/conftest.py` по ИЗМЕРЕННОЙ длительности;
+новый тест ≥ 5 с вносится в `SLOW_TESTS`, новый модуль с реальным/гибридным миром — в `INTEGRATION_MODULES`. Тесты не удаляются,
+проверки не ослабляются и ошибки не скрываются ради скорости: ускорение только выбором набора, общими фикстурами и параллелизмом.
+Тесты всегда изолированы: `FU_TM_SNAPSHOT=off`, `FU_NET_STATE` — временный файл процесса (никогда `data/fds`). Мир 190k в
+обычных тестах не строится; нужен маленький мир — `generate_world("tiny")`/`"small"`, общий — module-фикстура.
 
 ## Фундаментальные требования (2026-12-02)
 

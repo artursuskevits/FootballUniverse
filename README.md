@@ -13,7 +13,7 @@ limits: `NEXT_SESSION.md`; engine: `docs/COMPETITION_ENGINE.md`; history of sess
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -e .[api,dev]   # numpy; fastapi + uvicorn (Browser); pytest + httpx (tests)
-.venv\Scripts\python -m pytest tests -q            # full suite takes ~30 min: run it in the background
+.venv\Scripts\python scripts\test.py smoke          # 5 s; fast = unit tests 1 min; full = 8.5 min (4.5 with -- -n 6 --dist loadfile); docs/TESTING.md
 .venv\Scripts\fu-run --root worlds\demo --new --seed 1 --clubs 200 --years 10
 .venv\Scripts\fu-run --root worlds\demo --years 5  # resume the saved world
 ```
