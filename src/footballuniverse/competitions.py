@@ -173,6 +173,17 @@ class Runtime:
                 return d
         if not waive:
             return None                                    # caller splits the group instead of waiving the rest rule
+        # before the rest rule is touched, a domestic league match is postponed to a day with full rest (real calendars give
+        # the knockout tie the date); only matches that can move without a new conflict are moved
+        from . import intl
+        for shift in range(max_shift + 1):
+            d = preferred + shift
+            if closed(d) or cl & self.reserved.get(d, set()) or cl & self.busy.get(d, set()):
+                continue
+            if any(cl & self.reserved.get(x, set()) for x in (d - 1, d + 1)):
+                continue
+            if intl.make_room(self.w, self, cl, d, strict=True, reason="knockout tie date, rest rule kept")                     and not any(cl & self.busy.get(x, set()) for x in (d - 1, d, d + 1)):
+                return d
         # saturated calendar (e.g. a top flight on Sun+Wed and a second tier on Sat+Wed leave no day with a rest day on
         # both sides for a cup tie between them): the minimum-rest rule is WAIVED, logged, never a double booking
         for shift in range(max_shift + 1):
@@ -192,7 +203,7 @@ class Runtime:
             s.add(int(m.cols["home"][r])); s.add(int(m.cols["away"][r]))
         d = np.concatenate([self._pend_days, days.astype(np.int64)])
         r = np.concatenate([self._pend_rows, rows.astype(np.int64)])
-        o = np.argsort(d, kind="stable")
+        o = np.lexsort((r, d))                    # by day, then row: the order a reloaded world rebuilds (pop_day)
         self._pend_days, self._pend_rows = d[o], r[o]
 
     def unbook(self, row: int) -> None:

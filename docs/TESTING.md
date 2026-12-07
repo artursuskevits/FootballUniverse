@@ -14,7 +14,7 @@ Run from the repo root (`.venv\Scripts\python scripts\test.py <mode>`). Extra py
 | `fast` | all `unit` tests (no integration / slow / stress) | before every commit | 65 s; `-- -n 6 --dist loadfile` 30–40 s |
 | `integration` | integration tests that are not slow | after data-layer / world-building changes | see below |
 | `full` | everything except stress | end of a major stage, architectural change, before pushing such a change | 507 s; `-- -n 6 --dist loadfile` 263 s |
-| `stress` | multi-season runs and load checks; `FU_STRESS_WORLD=full` uses the pinned 190k-player world | on demand, end of a stage | 4 tests; E3 run on the full snapshot 2026-12-04: 18 min (intl test 423 s) |
+| `stress` | multi-season runs and load checks; `FU_STRESS_WORLD=full` uses the pinned 190k-player world | on demand, end of a stage | 4 tests; E7 run on the full snapshot 2026-12-07: about 11 min (the intl test covers all confederations, FIFA and national teams) |
 | `files <paths>` | given test files / node ids | targeted | — |
 
 Plain `pytest` = `full` (pyproject `addopts` deselects `stress`). `pytest -m stress` overrides that.

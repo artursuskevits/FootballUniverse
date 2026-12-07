@@ -11,9 +11,8 @@ Plan: `docs/WEEKEND_PLAN.md`. Deadline: Mon 2026-12-07 08:00 Tallinn. Update thi
    synthetic data; never merge by name alone; hidden attributes never in API/UI; never weaken tests.
 
 ## Current stage
-CLOSED: the deadline passed (checked 2026-12-07 08:33 UTC). Do not continue autonomously. Results: `docs/WEEKEND_REPORT.md`.
-E4/E5 committed locally (7b24280, not pushed). E6/E7 code is uncommitted and unverified. Plan sections 2-9 not started.
-The scheduled task could not be disabled by the unattended run (needs the owner).
+Resumed 2026-12-07 by the owner in an interactive session (the deadline no longer stops work; the hourly schedule is disabled
+and stays off). E4-E7 finished. Next: plan sections 3-8 (Sofascore: adapter on synthetic data only, D-068).
 
 ## Completed
 - E1–E3 pushed (origin/master 04ce192).
@@ -53,4 +52,4 @@ None yet (Sofascore not started).
   Champions League winner used as labelled APPROXIMATION for ICC/CWC after 2026.
 
 ## Next concrete action
-None for the schedule (deadline passed). For the owner's next session see "Что дальше" in `docs/WEEKEND_REPORT.md`.
+Football DNA Engine (plan §5) on the local Transfermarkt data; data sources document (§3).

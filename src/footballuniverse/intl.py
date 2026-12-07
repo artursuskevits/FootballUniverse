@@ -400,9 +400,11 @@ def _free(rt, clubs, d) -> bool:
     return not any(cl & rt.busy.get(x, set()) for x in (d - 1, d, d + 1))
 
 
-def make_room(w, rt, clubs, d: int) -> bool:
+def make_room(w, rt, clubs, d: int, strict: bool = False,
+              reason: str = "international club-competition date has priority") -> bool:
     """Move the clubs' DOMESTIC LEAGUE matches pending on d-1..d+1 to another free day (the international date has
-    priority, as in real calendars). Returns False (moving nothing) if a blocking match is not a movable league match."""
+    priority, as in real calendars). Returns False (moving nothing) if a blocking match is not a movable league match.
+    ``strict``: a match only moves to a day that keeps the rest rule; False if one cannot."""
     mt, ct = w.tables["matches"], w.tables["comps"]
     clubs = set(int(c) for c in clubs)
     rows = []
@@ -427,10 +429,13 @@ def make_room(w, rt, clubs, d: int) -> bool:
             old = int(mt.cols["day"][r])
             h, a = int(mt.cols["home"][r]), int(mt.cols["away"][r])
             rt.unbook(r)
-            new = rt.free_day([h, a], old + 1, max_shift=60)
+            new = rt.free_day([h, a], old + 1, max_shift=60, waive=not strict)
+            if new is None:
+                rt.move_match(r, old)
+                return False
             rt.move_match(r, new)
             w.log_event("MatchRescheduled", {"match_row": int(r), "comp_id": int(mt.cols["comp_id"][r]), "from": old, "to": int(new),
-                                             "reason": "international club-competition date has priority"})
+                                             "reason": reason})
     finally:
         rt.busy[d] -= added
     return True

@@ -927,8 +927,9 @@ def start_finals(w, rt, ei: int) -> None:
             ents.append((t, VIA_RATING)); got.add(t)
     field = (len(ents) // 4) * 4
     ed.cols["phase"][ei] = 2
-    if field < 8:
+    if field < 4:                                                  # not even one group: closed, and the log says so
         ed.cols["phase"][ei] = 3
+        w.log_event("FinalsNotPlayed", {"comp_id": comp, "season": E, "teams": len(ents), "reason": "fewer than four national teams in the world"})
         return
     ents = ents[:field]
     rec = [(t, v) for t, v in ents if v in (VIA_AUTO, VIA_RATING, VIA_GUEST, VIA_NATIONS_LEAGUE)]

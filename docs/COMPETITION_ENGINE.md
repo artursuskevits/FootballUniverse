@@ -223,7 +223,7 @@ The E1/E2 engine was generalised, not copied: `intl.py` names no confederation a
 |---|---|---|---|---|---|
 | CONMEBOL Libertadores | 2026 rules, world editions from 2027 | Wikipedia 2026 Copa Libertadores, read 2026-12-04 (CONMEBOL PDFs: HTTP 403, not bypassed) | 47 clubs (BRA 7, ARG 6, others 4, + 2 title holders); qualifying 6/13+3/8, 8 groups of 4, Q3 losers -> Sudamericana groups, thirds -> Sudamericana play-offs, R16 winners v runners-up, single neutral final; straight to penalties except the final | national bases simplified (league decision of the world's format, else table); Q3 drawn by seeding (real: fixed path); pots by the engine's club ranking; fair-play tiebreak skipped | PARTIAL |
 | CONMEBOL Sudamericana | 2026 rules | Wikipedia 2026 Copa Sudamericana | 44 clubs (ARG/BRA 6 to groups, 32 in a single-match same-association first stage), 8 groups of 4, runners-up v Libertadores thirds (ranked), R16 v group winners | final date SYNTHETIC (one week before the Libertadores final) | PARTIAL |
-| CONMEBOL Recopa | 2026 rules | Wikipedia 2026 Recopa | Libertadores v Sudamericana winners, two legs, the Libertadores winner hosts the 2nd leg; initial holders Palmeiras (TM 1023) and Boca Juniors (TM 189), checked in the local catalog | — | PARTIAL |
+| CONMEBOL Recopa | 2026 rules | Wikipedia 2026 Recopa | Libertadores v Sudamericana winners, two legs, the Libertadores winner hosts the 2nd leg; Recopa 2027 entrants Palmeiras (LIB 2026) and Boca (SUD 2026); Recopa title holder Lanús (2026); club ids (TM 1023, TM 189) checked in the local catalog | — | PARTIAL |
 | Concacaf Champions Cup | 2027 (fed by the 2026 cycle) | Wikipedia 2026 Concacaf Champions Cup (concacaf.com: 404) | 27 clubs, 5 byes, 22 in round one, paths from MLS, Liga MX, CPL, US Open Cup, Canadian Championship, Leagues Cup, Central American and Caribbean Cups | dates SYNTHETIC (2026 weekdays one year later); bracket by a seeded draw; final hosted by the better seed (real: better record); Liga MX "better aggregate" champion = Clausura champion | PARTIAL |
 | Concacaf Central American Cup | 2026 | Wikipedia 2025/2026 Central American Cup | quotas CRC/SLV/GUA/HON/PAN 3, NCA 2, BLZ 1, +1 per previous finalist (2026: CRC, GUA); 4 groups of 5, QF, SF, play-in, final; 6 Champions Cup places | group matchday days SYNTHETIC | PARTIAL |
 | Concacaf Caribbean Cup | 2026 | Wikipedia 2025/2026 Caribbean Cup | DOM/JAM/TRI 2, HAI/SUR 1 + Club Shield finalists; 2 groups of 5, SF, final, third place; 3 Champions Cup places | matchday days SYNTHETIC | PARTIAL |
@@ -234,6 +234,30 @@ Remaining approximations (E3): official regulation PDFs unread (403/404); nation
 licence replacements) simplified per entry; club rankings SYNTHETIC; Leagues Cup shoot-out points; Concacaf exact bracket and
 final host; dates of rounds marked SYNTHETIC; the world starts in July 2026, so the first CONMEBOL edition (2027) and all
 initial domestic bases are ESTIMATED from reputation (labelled `estimated_initial`).
+
+### E4/E5. AFC, CAF, OFC and FIFA on the same engine
+Data only plus general mechanisms: zones (`reg.zones`, West/East), `best_places` flow, away goals (`away_goals`), round
+`cycle`, a global body (FIFA: `champion_of` / `champions_of` / `host`), the `in_quota` title-holder rule, associations absent
+from the world kept as vacant UNKNOWN berths. Data: `intl_afc_v1.json`, `intl_caf_v1.json`, `intl_ofc_v1.json`,
+`intl_fifa_v1.json`; every section carries its status and source. Approximations: 2029 Club World Cup host undecided (berth
+vacant); the OFC Professional League is not simulated (OFC Champions League winner used, labelled).
+
+### E6. National teams (`nations.py`, `nt_leagues.py`, `data/intl_nt_v1.json`)
+World Cup and qualifiers, Euro, Copa America, AFCON, Asian Cup, Gold Cup, OFC Nations Cup, UEFA and Concacaf Nations
+Leagues, World Cup inter-confederation play-offs, friendlies, FIFA windows, Elo ranking, eligibility distinct from
+citizenship. Real dates and hosts where published; later cycles SYNTHETIC. Every finals entrant records its basis.
+* A national team is never booked twice and keeps a rest day; squads are never doubled.
+* Qualifiers finish before the finals draw: teams busy with Nations League knockouts go into smaller groups; if that is not
+  enough, more groups are used (`QualifierFormatAdjusted`).
+* Nations League: as many teams go down as come up, so league sizes are kept (SIMPLIFIED: no play-outs).
+* A finals field of four or more is played; below that `FinalsNotPlayed` is logged (the real-data world has 5 OFC teams).
+* Planning before a world exists (importers, generator) closes only the confederation's own tournaments, as a world does.
+Not modelled: youth teams (architecture only), national-team injuries and suspensions, host reserve places of Euro 2028.
+
+### E7. Football Browser
+International hub, club competition pages (participants with qualification basis, rounds, tables, places, coefficients,
+winners with real/simulated labels, statuses, sources), national tournaments, Nations Leagues, rankings, and an
+International tab for clubs and national teams. No hidden attribute is exposed (tested).
 
 ### UEFA: remaining limits (task list before closing stage E)
 1. Fixed coefficient points for clubs eliminated in qualifying (UEFA gives a fixed amount by round): not modelled.
@@ -251,7 +275,6 @@ initial domestic bases are ESTIMATED from reputation (labelled `estimated_initia
    pairs unchanged and tested).
 
 ## Not done
-E4-E5: AFC, CAF, OFC, FIFA Club World Cup and Intercontinental Cup as data.
-E6 national-team competitions (real AFCON/Gold Cup/Asian Cup dates as world tournaments, double windows). E7 Browser pages.
+Youth national teams; national-team injuries and suspensions.
 Japan: the regional leagues (tier 5) are not linked to the JFL (Regional Champions League format and 7 of 9 regional leagues are
 missing from the world). Real fixture-date calendars for domestic leagues; further national regulations beyond the pilots.

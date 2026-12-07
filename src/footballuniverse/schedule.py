@@ -138,6 +138,10 @@ def default_window(start_month: int, year: int = 2026, offset: int = 0, policy: 
     return season_window(year, start_month, offset, s, policy)
 
 
+CUP_SPARE_SLOTS = 3     # slots a league table must leave free: a table that fills every weekend and midweek leaves the domestic
+                        # cup no day with rest (full world 2026-12-07: a 29-club French table, 58 rounds in 59 slots)
+
+
 def association_fits(fifa_code: str, confed_code: str, rounds: int, from_day: int) -> bool:
     """Does a format needing ``rounds`` calendar slots fit the first season of this association on/after ``from_day``
     (same calendar rules as the world: start month/offset per association)? Used by importers before creating a division."""
@@ -145,4 +149,4 @@ def association_fits(fifa_code: str, confed_code: str, rounds: int, from_day: in
     m, off = season_start_month(fifa_code, confed_code), start_offset_days(fifa_code)
     start, year = next_start_on_or_after(int(from_day), m, off)
     first, last = season_window(year, m, off, start)
-    return rounds <= capacity(first, last, m, blocked=nations.blackout_for(confed_code))
+    return rounds <= capacity(first, last, m, blocked=nations.blackout_for(confed_code)) - CUP_SPARE_SLOTS
