@@ -196,7 +196,7 @@ def test_hybrid_and_real_modes_if_real_data_present(client):
     assert r.status_code == 200, r.text
     ov = client.get("/api/overview").json()
     assert ov["data_origin"] == "real" and ov["real_data"]["real_persons"] > 20000
-    advance(client, 300)
+    advance(client, 300, timeout=600)       # a real-world season with every match played: ~1 min alone
     club = client.get("/api/clubs", params={"q": "Manchester City"}).json()["rows"][0]
     assert client.get(f"/api/clubs/{club['id']}").json()["origin"] == "real"
     first = client.get(f"/api/clubs/{club['id']}/squad").json()["rows"][0]

@@ -102,3 +102,16 @@ their team move part of the way up. Upward only, no ceiling for any country.
 
 ## D-074 StatsBomb stays local
 Its agreement forbids redistribution and commercial use: nothing derived from it is committed; `FU_STATSBOMB=off` removes it.
+
+## D-075 Possession-chain match engine for the whole world
+Vectorised possession chains decide every match; the Poisson score model and `build_lineup` are removed. Detail differs only
+in what is stored, never in how a match is played.
+
+## D-076 Level counts once
+Ability reaches the match only through the attributes; market value does not enter at all.
+
+## D-077 The coach manages the match
+Line-up, formation, instructions, substitutions and reactions belong to the (AI) coach, not to the sporting director.
+
+## D-078 Match history retention
+Team statistics and season totals are permanent; player lines and timelines are a 21-day window plus followed competitions.

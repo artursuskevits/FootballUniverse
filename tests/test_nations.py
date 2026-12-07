@@ -220,7 +220,6 @@ def test_match_without_a_squad_triggers_emergency_callup_not_a_forfeit():
     sq.n = 0
     sq.append(ids, team_id=t, person_id=p, until=u)
     w.version += 1
-    K.runtime(w).lu.pop(victim, None)
     while int(mt.ids()[r]) == mid and mt.cols["status"][r] == 0:
         sim.run_days(1)
     assert not [e for e in w.events.pending() if e.type == "Forfeits"]

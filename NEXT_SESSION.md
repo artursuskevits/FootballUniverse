@@ -16,13 +16,14 @@ Hourly scheduled task stays OFF.
 - StatsBomb (recent matches, local only, D-074) added in `db/statsbomb.py`; undated identity matching D-072; level evidence
   beyond market values D-073 (`db/levels.py`). Full real world: 2,915 players with observations (389 in both sources),
   96,288 unvalued re-estimated, 17,495 valued raised in 81 divisions, 504 raised by national-team selection.
-- `matchskills.py`: attribute interface for the next stage, **the Match Engine** (`docs/MATCH_ENGINE_PLAN.md`); not wired in yet.
+- **Match Engine done** (2026-12-07, D-075..D-078): `matchengine.py`, `tactics.py`, `matchday.py`; match page `/match/:id`.
+  Mechanics, calibration and limits: `docs/MATCH_ENGINE_PLAN.md`.
 - Browser: player attributes and `/compare` (up to four players), checked dark 1440x900 and light 1024x768.
 - No economy, transfers, personalities or career gameplay yet.
 
 ## 3. Save schema
-`state.SCHEMA_VERSION = 9` (older saves migrate on load; v7 added `dna`, v8 `dna_obs`, v9 `dna_src`). Worlds saved before v2 keep their old
-abilities and have no observations: create a new world to get them.
+`state.SCHEMA_VERSION = 10` (older saves migrate on load; v7 `dna`, v8 `dna_obs`, v9 `dna_src`, v10 match records, player
+condition and extended `pstats`). Worlds saved before DNA v2 keep their old abilities: create a new world to get them.
 
 ## 3a. Real data (local only, never in Git)
 Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 clubs, 196,033 real persons). Statistics:
@@ -78,9 +79,10 @@ Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 club
 - Clean install was checked statically only (no network, no setuptools in `.venv`): dependencies declared in `pyproject.toml`
   (`.[api,dev]`, `httpx` for the API tests; data JSON packaged).
 
-## 7. Next stage: Match Engine (`docs/MATCH_ENGINE_PLAN.md`)
-Open DNA limits (do not spend long on them): J1 median about 96 and K League 92 on the 1-200 scale are probably low (no recent
-domestic statistics; estimates from other leagues are pulled toward the middle); StatsBomb samples per player are small in
+## 7. Next stage: not decided (ask the owner)
+Not started on purpose: economy, transfers, training, academies, career gameplay.
+Match Engine debt: `docs/MATCH_ENGINE_PLAN.md`. Open DNA limits (do not spend long on them): too little statistics coverage;
+J1 median about 96 and K League 92 on the 1-200 scale are probably low; StatsBomb samples per player are small in
 tournaments; DM/AM read as CM; Sofascore: no automated collection (D-068). The owner should register at StatsBomb.
 
 **Tech debt (recorded, not fixed now; only blockers of import/simulation are fixed):**
