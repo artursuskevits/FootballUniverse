@@ -48,7 +48,8 @@ UNIT = {"build": "build", "press": "press", "create": "create", "defend": "defen
 K_DUEL = 0.064                  # logit per attribute point of the two players in a duel
 K_UNIT = 0.064                  # logit per point of difference between the two units
 K_SHOT = 0.075                  # logit per point of finishing against shot stopping
-SHOT_BIAS = -0.16               # real profiles: those who shoot finish above their level more than keepers stop above theirs
+SHOT_BIAS = -0.21               # real profiles: those who shoot finish above their level more than keepers stop above theirs,
+SHOT_LEVEL = 0.045              # less so at lower levels (logit per point of match level below 10; level kept in 6..11)
 HOME = 0.120                    # logit for the home side in build-up, progression and finishing
 POSSESSIONS = 9.6               # per segment, both teams, counter-attacks not included
 FOUL_BUILD, FOUL_DUEL = 0.052, 0.115
@@ -104,6 +105,9 @@ class MatchBatch:
         self.unit = {k: np.zeros((M, 2)) for k in UNIT}
         self.keeper_slot, self.taker, self.pen_taker = (np.zeros((M, 2), dtype=np.int64) for _ in range(3))
         self.dirty: list = []                       # matches whose pitch changed since the last refresh
+        # the level of this match: absolute terms are measured from it, so a weak league is not a goalless one
+        self.ref = sq.skill[:, :, :11, K["composure"]].mean((1, 2)).astype(float)
+        self.bias = SHOT_BIAS + SHOT_LEVEL * (10.0 - np.clip(self.ref, 6.0, 11.0))
 
     # ------------------------------------------------------------------------------------------------ helpers
     def _flat(self, m, side, slot):
@@ -208,9 +212,9 @@ class MatchBatch:
         fin = np.where(header, self._sk("aerial", m, a, shooter) * 0.5 + self._sk("finishing", m, a, shooter) * 0.5,
                        self._sk("finishing", m, a, shooter))
         stop = self._sk("shot_stopping", m, d, keeper)
-        nerve = 0.015 * (self._sk("composure", m, a, shooter) - 11.0)
+        nerve = 0.015 * (self._sk("composure", m, a, shooter) - self.ref[m])
         home = np.where((a == 0) & ~self.sq.neutral[m], HOME, 0.0)
-        p_goal = _sig(_logit(xg) + K_SHOT * (fin - stop) + nerve + home + (0.0 if penalty else SHOT_BIAS))
+        p_goal = _sig(_logit(xg) + K_SHOT * (fin - stop) + nerve + home + (0.0 if penalty else self.bias[m]))
         p_goal = np.where(self.role[m, d, keeper] == T.GK, p_goal, np.minimum(0.9, p_goal * 1.8))   # an outfield player in goal
         goal = rng.random(len(m)) < p_goal
         on_target = goal | (rng.random(len(m)) < _sig(_logit(0.295) + 0.05 * (fin - self._u("defend", m, d))))
@@ -249,7 +253,7 @@ class MatchBatch:
         marker = self._pick("aerial", m, d)
         p = _sig(_logit(0.40) + K_DUEL * (self._sk("aerial", m, a, target) - self._sk("aerial", m, d, marker))
                  + K_UNIT * (self._u("aerial", m, a) - self._u("aerial", m, d))
-                 + 0.03 * (self._sk("keeper_command", m, d, self.keeper_slot[m, d]) * -1 + 11.0))
+                 + 0.03 * (self._sk("keeper_command", m, d, self.keeper_slot[m, d]) * -1 + self.ref[m]))
         won = rng.random(len(m)) < p
         for side, who, w in ((a, target, won), (d, marker, ~won)):
             self._add("duels", m, side, who)
@@ -270,7 +274,7 @@ class MatchBatch:
         self._tadd("corners", m, a)
         self._add("passes", m, a, taker)
         self._tadd("passes", m, a)
-        quality = (self._sk("set_pieces", m, a, taker) - 11.0) * 0.04 + 0.10 * self.sq.tactics[m, a, T.SETPIECE]
+        quality = (self._sk("set_pieces", m, a, taker) - self.ref[m]) * 0.04 + 0.10 * self.sq.tactics[m, a, T.SETPIECE]
         deliver = self.rng.random(len(m)) < _sig(_logit(0.55) + quality)
         again = self._header(m[deliver], a[deliver], taker[deliver], 0.095)
         if depth < 2:
@@ -297,7 +301,7 @@ class MatchBatch:
         direct = rng.random(len(fm)) < 0.28
         i = np.nonzero(direct)[0]
         if len(i):
-            xg = np.clip(0.065 * np.exp(0.09 * (self._sk("set_pieces", fm[i], fa[i], taker[i]) - 12.0)), 0.02, 0.18)
+            xg = np.clip(0.065 * np.exp(0.09 * (self._sk("set_pieces", fm[i], fa[i], taker[i]) - self.ref[fm[i]] - 1.0)), 0.02, 0.18)
             c = self._shot(fm[i], fa[i], taker[i], xg, np.full(len(i), -1), np.zeros(len(i), dtype=bool))[0]
             self._corners(fm[i][c], fa[i][c])
         j = np.nonzero(~direct)[0]
@@ -389,7 +393,7 @@ class MatchBatch:
         adj += np.where(method == 2, 0.20 * (tac_a[:, T.WIDTH] - tac_d[:, T.WIDTH]), 0.0)
         adj += np.where(method <= 1, -0.12 * tac_a[:, T.WIDTH] + 0.12 * tac_d[:, T.WIDTH], 0.0)
         success = rng.random(n) < _sig(_logit(p0) + adj)
-        offside = (method >= 3) & (rng.random(n) < np.clip(0.20 + 0.12 * line - 0.006 * (self._sk("movement", m, a, runner) - 11), 0.03, 0.45))
+        offside = (method >= 3) & (rng.random(n) < np.clip(0.20 + 0.12 * line - 0.006 * (self._sk("movement", m, a, runner) - self.ref[m]), 0.03, 0.45))
         success &= ~offside
         crosses = method == 2
         self._add("crosses", m[crosses], a[crosses], actor[crosses])
@@ -455,7 +459,7 @@ class MatchBatch:
         long = (method <= 1) & (rng.random(n) < np.clip(0.38 + 0.12 * low_block - 0.15 * counter, 0.1, 0.65))
         base = np.where(long, 0.031, np.where(method >= 3, 0.185, 0.102)) * np.where(counter, 1.3, 1.0)
         base = base * np.exp(rng.normal(0, 0.45, n) + 0.05 * (self._sk("movement", m, a, shooter) - self._sk("marking", m, d, self._pick("defend", m, d))))
-        fin_bonus = np.where(long, 0.06 * (self._sk("long_range", m, a, shooter) - 11.0), 0.0)
+        fin_bonus = np.where(long, 0.06 * (self._sk("long_range", m, a, shooter) - self.ref[m]), 0.0)
         xg = np.clip(base * np.exp(fin_bonus), 0.01, 0.75)
         creator = np.where(own, -1, actor)
         c = self._shot(m, a, shooter, xg, creator, np.zeros(n, dtype=bool))[0]

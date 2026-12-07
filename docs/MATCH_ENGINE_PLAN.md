@@ -21,17 +21,27 @@ Code: `matchengine.py` (the match), `tactics.py` (formations, suitability, coach
   player lines and timeline for 21 days (`matchday.DETAIL_DAYS`), for ever for `meta["followed_comps"]`.
 
 ## Calibration
-Targets: `experiments/results/match_targets_wyscout.json` (five leagues 2017/18, CC BY 4.0 aggregates). Synthetic small
-world, one season, seed 1 (`experiments/match_metrics.py`): goals 2.69 (target 2.63), home/draw/away .452/.218/.331
-(.453/.245/.302), shots 23.0 (23.6), passes 861 (857), corners 9.8 (10.0), yellows 3.4 (3.8), reds .18 (.18),
-penalties .29 (.30), xG 2.67; injuries about .45 per match; substitutions 8.3 (5.7 in the three-substitution era).
-Points per game: champion 2.37 (2.50), spread inside a league .58 (.47).
+Targets: `experiments/results/match_targets_wyscout.json` (five leagues 2017/18, CC BY 4.0 aggregates).
 
-Equal squads on neutral ground, advantage in attribute points -> win/draw/loss: 0: .36/.28/.35; 0.5: .42/.28/.30;
-1: .51/.26/.23; 2: .64/.22/.14; 4: .87/.09/.04.
+| League matches, one season | goals | home/draw/away | champion / spread (points per game) |
+|---|---|---|---|
+| target | 2.63 | .453/.245/.302 | 2.50 / .47 |
+| synthetic small, seed 1 | 2.71 | .454/.223/.324 | 2.30 / .56 |
+| full real snapshot (first 150 days) | 2.45 | .441/.263/.295 | 2.00 / .42 |
+
+Per match (full real world): shots 22.8 (23.6), passes 860 (857), corners 9.8 (10.0), yellows 3.5 (3.8), xG 2.63; reds .18
+(.18) and penalties .29 (.30) on the synthetic world; injuries about .45; substitutions 8.3 (5.7 in the three-sub era).
+
+Equal squads on neutral ground, advantage in attribute points -> win/draw/loss: 0: .35/.30/.34; 0.5: .40/.30/.30;
+1: .48/.28/.24; 2: .63/.23/.14; 4: .85/.12/.03.
+
+## Performance (full real snapshot, 196,033 real persons, one season)
+91,018 matches in 196 s (2.15 s per 1,000; matchday 157 s of it, squad selection 18 s), peak memory 0.94 GB, no invariant
+violations. The old score model took about 0.4-0.5 s per 1,000: the engine is about four times dearer by design.
 
 ## Known limits (tech debt)
-- Draws somewhat low, away wins and the spread inside synthetic leagues somewhat high; not calibrated on a full real season.
+- Synthetic leagues: draws low, away wins and spread high. Real leagues: fewer goals and flatter tables than the target,
+  mostly because estimated abilities inside a real league lie close together. Not fitted per league.
 - Defenders score about 21 % of goals (Wyscout 11 %); wingers count as forwards.
 - Five substitutions everywhere: per-competition substitution and registration rules are not in the data (only national
   call-ups exist). Bans do not carry across competitions; no appeals; fatigue ignores travel.
