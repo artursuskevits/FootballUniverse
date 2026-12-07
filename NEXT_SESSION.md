@@ -52,6 +52,8 @@ Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 club
   format and reliability panel, association Pyramid tab (D-045).
 
 ## 5. Verified results (measured, files in `experiments/results/`)
+- Match Engine (2026-12-07): full suite 457 passed; stress on the full pinned snapshot (4 tests) passed, three seasons of it
+  simulated in 516 s; one season 91,018 matches in 196 s, peak 0.94 GB. Calibration: `docs/MATCH_ENGINE_PLAN.md`.
 - Real world with pilots, 2.2 years (`real_formats_run_2026-12-03.json`): 73,027 matches, 0 consistency violations, 0 invariant
   issues, 0.521 s per 1,000 matches; correct match counts (Championship play-offs 7/season, MLS 225, Liga MX 334, ARG 450,
   J.League play-offs 3, Swiss barrage 2); `NationalPoolRepaired` 2, `SyntheticNationalPoolPlayers` 1, no forfeits.
