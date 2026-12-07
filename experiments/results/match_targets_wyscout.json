@@ -1,0 +1,87 @@
+{
+ "source": "Wyscout open data 2017/18, five leagues (CC BY 4.0), aggregated",
+ "matches": 1826,
+ "home_win": 0.453,
+ "draw": 0.245,
+ "away_win": 0.302,
+ "goal_distribution_0_to_6plus": [
+  0.071,
+  0.185,
+  0.229,
+  0.229,
+  0.14,
+  0.09,
+  0.055
+ ],
+ "champion_ppg": 2.499,
+ "ppg_std": 0.468,
+ "per_match": {
+  "assists": 1.604,
+  "corners": 9.957,
+  "crosses": 32.111,
+  "dribbles": 27.487,
+  "dribbles_ok": 16.506,
+  "fouls": 26.262,
+  "goals": 2.625,
+  "interceptions": 90.05,
+  "offsides": 4.283,
+  "passes": 857.26,
+  "passes_ok": 710.009,
+  "penalties": 0.296,
+  "red": 0.181,
+  "shots": 23.571,
+  "sot": 8.507,
+  "subs": 5.708,
+  "yellow": 3.842
+ },
+ "share_by_position": {
+  "goals": {
+   "GK": 0.0,
+   "DF": 0.113,
+   "MD": 0.322,
+   "FW": 0.565
+  },
+  "assists": {
+   "GK": 0.001,
+   "DF": 0.211,
+   "MD": 0.472,
+   "FW": 0.315
+  },
+  "shots": {
+   "GK": 0.0,
+   "DF": 0.157,
+   "MD": 0.415,
+   "FW": 0.427
+  },
+  "passes": {
+   "GK": 0.045,
+   "DF": 0.422,
+   "MD": 0.405,
+   "FW": 0.128
+  },
+  "interceptions": {
+   "GK": 0.036,
+   "DF": 0.515,
+   "MD": 0.353,
+   "FW": 0.096
+  },
+  "fouls": {
+   "GK": 0.005,
+   "DF": 0.334,
+   "MD": 0.422,
+   "FW": 0.24
+  },
+  "dribbles": {
+   "GK": 0.001,
+   "DF": 0.229,
+   "MD": 0.454,
+   "FW": 0.316
+  },
+  "minutes": {
+   "GK": 0.091,
+   "DF": 0.369,
+   "MD": 0.349,
+   "FW": 0.19
+  }
+ }
+}

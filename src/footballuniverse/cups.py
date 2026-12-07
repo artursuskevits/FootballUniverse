@@ -258,15 +258,13 @@ def tie_result(w, rt, tie: int) -> tuple:
     return win, lose, max(g1, g2), min(g1, g2), how
 
 
-def play_knockout_extras(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray, rng, h_rate: np.ndarray, a_rate: np.ndarray) -> tuple:
-    """For played cup rows decide extra time and penalties where the tie is level after the deciding leg.
-    Returns (hg, ag, et, hpen, apen) arrays aligned with rows."""
+def knockout_needs(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray) -> tuple:
+    """Which of these matches leave their tie level at this score (needing a decider), and which of those formats play
+    extra time before penalties. Returns two boolean arrays aligned with rows."""
     mt = w.tables["matches"]
     n = len(rows)
-    et = np.zeros(n, dtype=np.int8)
-    hp = np.zeros(n, dtype=np.int8)
-    ap = np.zeros(n, dtype=np.int8)
-    hg, ag = hg.copy(), ag.copy()
+    level = np.zeros(n, dtype=bool)
+    extra = np.zeros(n, dtype=bool)
     fcache: dict = {}
     from . import intl
     intl_comps = {int(c) for c in w.meta.get("intl", {}).get("comp_index", {})}
@@ -305,17 +303,8 @@ def play_knockout_extras(w, rt, rows: np.ndarray, hg: np.ndarray, ag: np.ndarray
             away_a = int(ag[i]) + sum(int(mt.cols["ag"][pr]) for pr in rt.tie_rows[tie] if pr != r and int(mt.cols["away"][pr]) == a)
             if away_h != away_a:
                 continue
-        if fm.extra_time:
-            et[i] = 1
-            eh, ea = int(rng.poisson(h_rate[i] / 3.0)), int(rng.poisson(a_rate[i] / 3.0))
-            hg[i] += eh; ag[i] += ea
-        if hg[i] + prior_h == ag[i] + prior_a:
-            # shoot-out: 5 kicks each (75% conversion), then sudden death; the final tally is stored on the match
-            sh = int(rng.binomial(5, 0.75)); sa = int(rng.binomial(5, 0.75))
-            while sh == sa:
-                sh += int(rng.random() < 0.75); sa += int(rng.random() < 0.75)
-            hp[i], ap[i] = sh, sa
-    return hg, ag, et, hp, ap
+        level[i], extra[i] = True, bool(fm.extra_time)
+    return level, extra
 
 
 def advance_cups(w, rt) -> None:

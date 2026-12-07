@@ -337,14 +337,14 @@ def _performance_nudge(w, cat, rows: list) -> int:
     return n
 
 
-def _observed(w, pid: int):
+def _observed(w, pid: int, today: int | None = None):
     """(signals {attr: z}, minutes, years since the last observed match, rank percentile) or None."""
     t = w.tables["dna_obs"]
     if not t.has(pid):
         return None
     r = t.row(pid)
     sig = {a: int(t.cols[f"s_{a}"][r]) / 40.0 for a in dna_stats.SIGNALS}
-    years = max(0.0, (w.calendar.today - int(t.cols["last_day"][r])) / 365.25)
+    years = max(0.0, ((w.calendar.today if today is None else today) - int(t.cols["last_day"][r])) / 365.25)
     return sig, int(t.cols["minutes"][r]), years, int(t.cols["rank"][r])
 
 
@@ -360,16 +360,19 @@ def _facts(w, ids: np.ndarray) -> tuple:
     return tuple(out)
 
 
-def profiles(w, person_ids) -> dict:
-    """Full TRUE profiles (simulation use only, never the API): arrays over ``person_ids``."""
+def profiles(w, person_ids, level: float | None = None, day: int | None = None) -> dict:
+    """Full TRUE profiles (simulation use only, never the API): arrays over ``person_ids``. ``level`` / ``day`` replace the
+    current ability and date: the match engine takes the SHAPE of a player at a fixed reference, so it never depends on when
+    it was first computed."""
     pt = w.tables["persons"]
     ids = np.asarray(person_ids, dtype=np.int64)
     rows = np.array([pt.row(int(p)) for p in ids], dtype=np.int64)
     n = len(ids)
-    ability = pt.cols["ability"][rows].astype(np.float64)
+    ability = pt.cols["ability"][rows].astype(np.float64) if level is None else np.full(n, float(level))
     group = pt.cols["position"][rows].astype(np.int64)
     group = np.where((group >= 0) & (group <= 3), group, 2)         # unknown position: modelled as a midfielder
-    age = (w.calendar.today - pt.cols["birth_day"][rows].astype(np.float64)) / 365.25
+    today = w.calendar.today if day is None else int(day)
+    age = (today - pt.cols["birth_day"][rows].astype(np.float64)) / 365.25
     role_src, height, foot, tier = _facts(w, ids)
 
     m = len(VISIBLE)
@@ -405,7 +408,7 @@ def profiles(w, person_ids) -> dict:
         if prior and len(prior) == len(kinds):                      # how common each style is among observed players
             share = share * np.array(prior)
             share = share / share.sum()
-        seen = _observed(w, int(ids[i]))
+        seen = _observed(w, int(ids[i]), today)
         extra = np.zeros(m)
         if seen:
             sig, minutes, years, _rank = seen

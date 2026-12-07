@@ -11,7 +11,7 @@ import numpy as np
 from .. import dna
 from ..calendar import age_years, day_to_date, format_day
 from ..calendars import season_label
-from ..competitions import FORM_NAMES, season_label_for
+from ..competitions import season_label_for
 from ..state import (ACTIVE, POSITIONS, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, ROLE_STAFF, STAFF_DIRECTOR,
                      STAFF_MANAGER, STAFF_SCOUT, World)
 

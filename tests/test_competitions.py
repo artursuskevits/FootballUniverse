@@ -1,10 +1,9 @@
 import numpy as np
 import pytest
 
-from footballuniverse import nations
+from footballuniverse import matchday, nations, tactics
 from footballuniverse.competition_checks import check_competition_consistency
-from footballuniverse.competitions import (FORM_NAMES, RULES, build_lineup, league_rounds, round_robin, runtime,
-                                           season_label_for)
+from footballuniverse.competitions import (RULES, league_rounds, round_robin, runtime, season_label_for)
 from footballuniverse.db.generator import generate_world
 from footballuniverse.invariants import check_invariants
 from footballuniverse.persistence import load_world, save_world
@@ -105,12 +104,10 @@ def test_formations_vary_not_only_442(played_world):
     w = played_world
     rt = runtime(w)
     rt.refresh()
-    forms = set()
-    for cid in w.tables["clubs"].ids()[:300].tolist():
-        lu = build_lineup(rt, cid, 0, 0)
-        if lu is not None:
-            forms.add(lu.form)
-    assert len(forms) >= 4 and len(FORM_NAMES) >= 6
+    ids = w.tables["clubs"].ids()[:300]
+    ids = ids[[len(rt.grp.get(int(c), ())) >= 11 for c in ids.tolist()]]
+    forms = set(matchday.select(rt, ids, np.zeros(len(ids), dtype=np.int64))["form"].tolist())
+    assert len(forms) >= 4 and len(tactics.FORM_NAMES) >= 6
 
 
 def test_player_stats_split_by_club_competition_season(played_world):

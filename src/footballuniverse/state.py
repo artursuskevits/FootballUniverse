@@ -12,12 +12,19 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
                 "first_touch", "handling", "heading", "jumping", "kicking", "long_shots", "off_the_ball", "one_on_ones", "pace",
                 "passing", "positioning", "reflexes", "self_control", "set_pieces", "strength", "tackling", "technique", "vision",
                 "work_rate")
+
+# columns of the match records (equal matchengine.TEAM / STAT; tested)
+_TEAM_STATS = ("goals", "shots", "sot", "xg", "possession", "passes", "passes_ok", "corners", "fouls", "yellow", "red", "offsides",
+               "subs", "penalties")
+_PLAYER_STATS = ("minutes", "goals", "assists", "shots", "sot", "xg", "xa", "passes", "passes_ok", "key_passes", "dribbles", "dribbles_ok",
+                 "tackles", "interceptions", "duels", "duels_won", "fouls", "yellow", "red", "saves", "conceded", "offsides",
+                 "crosses", "corners", "big_missed", "xg_faced")
 
 
 class EntityTable:
@@ -182,7 +189,22 @@ def make_tables() -> dict:
                                "rounds": "i1", "cur_round": "i1", "first_day": "i4", "last_day": "i4", "winner": "i8"}, indexed=False),
         "pstats": EntityTable("pstats", Kind.RECORD,
                               {"person_id": "i8", "club_id": "i8", "comp_id": "i8", "season": "i2", "apps": "i2",
-                               "minutes": "i4", "goals": "i2", "assists": "i2"}, indexed=False),
+                               "minutes": "i4", "goals": "i2", "assists": "i2", "starts": "i2", "shots": "i2", "sot": "i2",
+                               "xg": "f4", "xa": "f4", "passes": "i4", "passes_ok": "i4", "key_passes": "i2", "dribbles": "i2",
+                               "dribbles_ok": "i2", "tackles": "i2", "interceptions": "i2", "duels": "i2", "duels_won": "i2",
+                               "yellow": "i2", "red": "i2", "saves": "i2", "conceded": "i2", "clean_sheets": "i2",
+                               "rating_sum": "f4", "rated": "i2"}, indexed=False),
+        # match records (matchday.py): team statistics of every match; player lines and timeline for a rolling window
+        "mstats": EntityTable("mstats", Kind.RECORD,
+                              {"match_id": "i8", "h_form": "i1", "a_form": "i1", "h_mentality": "i1", "a_mentality": "i1",
+                               **{f"{s}_{n}": ("f4" if n == "xg" else "i2") for s in ("h", "a") for n in _TEAM_STATS}}, indexed=False),
+        "mplayers": EntityTable("mplayers", Kind.RECORD,
+                                {"match_id": "i8", "day": "i4", "comp_id": "i8", "person_id": "i8", "team_id": "i8", "side": "i1",
+                                 "slot": "i1", "role": "i1", "started": "i1", "on_min": "i2", "off_min": "i2", "rating": "i2",
+                                 **{n: ("f4" if n in ("xg", "xa", "xg_faced") else "i2") for n in _PLAYER_STATS}}, indexed=False),
+        "mevents": EntityTable("mevents", Kind.RECORD,
+                               {"match_id": "i8", "day": "i4", "comp_id": "i8", "minute": "i2", "kind": "i1", "side": "i1",
+                                "person_id": "i8", "person2_id": "i8"}, indexed=False),
         "season_results": EntityTable("season_results", Kind.RECORD,
                                       {"comp_id": "i8", "season": "i2", "club_id": "i8", "pos": "i2", "pts": "i2",
                                        "gf": "i2", "ga": "i2", "move": "i1"}, indexed=False),
@@ -195,7 +217,10 @@ def make_tables() -> dict:
                               "org_id": "i8", "team_type": "i1", "region": "i2"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
-                                "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1"},
+                                "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1",
+                                # condition: load left from the last match (0-100) and its day, injury, suspension, bookings
+                                "fatigue": "i1", "fit_day": "i4", "inj_until": "i4", "ban": "i1", "ban_comp": "i8",
+                                "bookings": "i1", "book_season": "i2"},
                                str_columns=("name",), hidden=("ability", "potential")),
         # facts a source gave about a player, used by the attribute model (dna.py); no row = nothing known
         "dna": EntityTable("dna", Kind.PERSON, {"role": "i1", "height": "i2", "foot": "i1", "tier": "i1"}),

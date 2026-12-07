@@ -37,14 +37,25 @@ def check_competition_consistency(w: World) -> list:
         v.append("standings: W+D+L != played")
     if int(ps.col("goals").sum()) != int((ahg + aag).sum()):
         v.append("player goals != match goals")
-    if int(ps.col("apps").sum()) > 22 * len(allp):
-        v.append("more appearances than lineup slots")
+    n_et = int(mt.col("et")[allp].sum())
+    apps = int(ps.col("apps").astype(np.int64).sum())
+    if apps > (11 + 5) * 2 * len(allp) + 2 * n_et:
+        v.append("more appearances than starters and permitted substitutes")
+    if np.any(ps.col("starts") > ps.col("apps")):
+        v.append("more starts than appearances")
     if int(ps.col("assists").sum()) > int(ps.col("goals").sum()):
         v.append("more assists than goals")
-    extra = int(ps.col("minutes").sum()) - 90 * int(ps.col("apps").astype(np.int64).sum())
-    n_et = int(mt.col("et")[allp].sum())
-    if extra < 0 or extra % 30 or extra > 30 * 22 * n_et:
-        v.append("minutes inconsistent with 90 per appearance + 30 per extra-time starter (substitutions are not modelled)")
+    minutes = int(ps.col("minutes").astype(np.int64).sum())
+    if minutes > 22 * (90 * len(allp) + 30 * n_et):
+        v.append("more minutes than the matches lasted")
+    if np.any(ps.col("sot") > ps.col("shots")) or np.any(ps.col("goals") > ps.col("sot")) or np.any(ps.col("passes_ok") > ps.col("passes")):
+        v.append("player statistics are inconsistent (goals <= on target <= shots, completed <= passes)")
+    ms = w.tables["mstats"]
+    if ms.n:
+        order = np.argsort(mt.ids())
+        row = order[np.searchsorted(mt.ids()[order], ms.col("match_id"))]
+        if np.any(ms.col("h_goals") != mt.col("hg")[row]) or np.any(ms.col("a_goals") != mt.col("ag")[row]):
+            v.append("team statistics goals differ from the score")
     # knockout rules
     pen = (mt.col("hpen")[allp] != 0) | (mt.col("apen")[allp] != 0)
     bad_pen = pen & (mt.col("et")[allp] == 0)
