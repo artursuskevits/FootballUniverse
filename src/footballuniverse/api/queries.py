@@ -409,7 +409,7 @@ def national_team_profile(w: World, tid: int) -> dict:
     out["most_capped"] = sc
     rows = np.nonzero(((mt.col("home") == tid) | (mt.col("away") == tid)) & (mt.col("status") == 1))[0] if mt.n else np.zeros(0, dtype=int)
     rows = rows[np.argsort(mt.col("day")[rows], kind="stable")][::-1][:20]
-    out["recent_matches"] = [{"date": format_day(int(mt.cols["day"][i])), "comp_id": int(mt.cols["comp_id"][i]),
+    out["recent_matches"] = [{"id": int(mt.id[i]), "date": format_day(int(mt.cols["day"][i])), "comp_id": int(mt.cols["comp_id"][i]),
                               "competition": ct.str_cols["name"][ct.row(int(mt.cols["comp_id"][i]))],
                               "home_id": int(mt.cols["home"][i]), "home": _club_name(w, int(mt.cols["home"][i])),
                               "away_id": int(mt.cols["away"][i]), "away": _club_name(w, int(mt.cols["away"][i])),
@@ -869,8 +869,8 @@ def scorers(w: World, cid: int, season: int | None = None, limit: int = 20) -> d
     for i in idx[o][:limit].tolist():
         pid = int(ps.cols["person_id"][i])
         rows.append({"person_id": pid, "name": pt.str_cols["name"][pt.row(pid)], "club_id": int(ps.cols["club_id"][i]),
-                     "club": _club_name(w, int(ps.cols["club_id"][i])), "goals": int(ps.cols["goals"][i]),
-                     "assists": int(ps.cols["assists"][i]), "apps": int(ps.cols["apps"][i])})
+                     "club": _club_name(w, int(ps.cols["club_id"][i])),
+                     **_line(ps, i)})
     return {"season": season, "rows": rows}
 
 
@@ -951,13 +951,38 @@ def _club_matches(w: World, cid: int, limit: int) -> list:
         return []
     played = np.nonzero(((mt.col("home") == cid) | (mt.col("away") == cid)) & (mt.col("status") == 1))[0]
     played = played[np.argsort(mt.col("day")[played], kind="stable")][-limit:][::-1]
-    return [{"date": format_day(int(mt.cols["day"][i])), "comp_id": int(mt.cols["comp_id"][i]),
+    return [{"id": int(mt.id[i]), "date": format_day(int(mt.cols["day"][i])), "comp_id": int(mt.cols["comp_id"][i]),
              "home": _club_name(w, int(mt.cols["home"][i])), "away": _club_name(w, int(mt.cols["away"][i])),
              "home_id": int(mt.cols["home"][i]), "away_id": int(mt.cols["away"][i]),
              "hg": int(mt.cols["hg"][i]), "ag": int(mt.cols["ag"][i])} for i in played.tolist()]
 
 
 # ------------------------------------------------------------------------------------------------------ people
+_SUMMED = ("apps", "starts", "minutes", "goals", "assists", "shots", "sot", "xg", "xa", "passes", "passes_ok", "key_passes",
+           "dribbles", "dribbles_ok", "tackles", "interceptions", "duels", "duels_won", "yellow", "red", "saves", "conceded",
+           "clean_sheets")
+
+
+def _line(ps, i: int) -> dict:
+    """The public statistics of one pstats row (average rating None before the match engine recorded any)."""
+    d = {n: (round(float(ps.cols[n][i]), 2) if n in ("xg", "xa") else int(ps.cols[n][i])) for n in _SUMMED}
+    rated = int(ps.cols["rated"][i])
+    d["rating"] = round(float(ps.cols["rating_sum"][i]) / rated, 2) if rated else None
+    return d
+
+
+def _availability(w: World, r: int) -> dict:
+    """Injuries and suspensions are public knowledge; fatigue is not shown."""
+    pt, ct = w.tables["persons"], w.tables["comps"]
+    out = {"injured_until": None, "suspended": None}
+    if int(pt.cols["inj_until"][r]) > w.calendar.today:
+        out["injured_until"] = format_day(int(pt.cols["inj_until"][r]))
+    c = int(pt.cols["ban_comp"][r])
+    if int(pt.cols["ban"][r]) > 0 and ct.has(c):
+        out["suspended"] = {"matches": int(pt.cols["ban"][r]), "competition": ct.str_cols["name"][ct.row(c)]}
+    return out
+
+
 def _stats_for(w: World, pids: np.ndarray) -> dict:
     ps = w.tables["pstats"]
     out: dict = {}
@@ -970,8 +995,14 @@ def _stats_for(w: World, pids: np.ndarray) -> dict:
     latest = int(seasons.max())
     for i in idx.tolist():
         if ps.cols["season"][i] == latest:
-            d = out.setdefault(int(ps.cols["person_id"][i]), {"season": latest, "apps": 0, "goals": 0, "assists": 0})
-            d["apps"] += int(ps.cols["apps"][i]); d["goals"] += int(ps.cols["goals"][i]); d["assists"] += int(ps.cols["assists"][i])
+            d = out.setdefault(int(ps.cols["person_id"][i]), {"season": latest, "apps": 0, "goals": 0, "assists": 0,
+                                                              "minutes": 0, "_sum": 0.0, "_n": 0})
+            for n in ("apps", "goals", "assists", "minutes"):
+                d[n] += int(ps.cols[n][i])
+            d["_sum"] += float(ps.cols["rating_sum"][i]); d["_n"] += int(ps.cols["rated"][i])
+    for d in out.values():
+        total, n = d.pop("_sum"), d.pop("_n")
+        d["rating"] = round(total / n, 2) if n else None
     return out
 
 
@@ -992,6 +1023,7 @@ def _player_rows(w: World, rows: np.ndarray, with_stats: bool = False) -> list:
              "status": status_label(int(pt.cols["role"][r]), int(pt.cols["status"][r]))}
         if with_stats:
             d["season_stats"] = stats.get(int(ids[j]))
+            d["availability"] = _availability(w, r)
         out.append(d)
     return out
 
@@ -1104,10 +1136,21 @@ def person_profile(w: World, pid: int) -> dict:
             hist.append({"season": int(ps.cols["season"][i]), "label": season_label_for(w, c, int(ps.cols["season"][i])),
                          "club_id": int(ps.cols["club_id"][i]), "club": _club_name(w, int(ps.cols["club_id"][i])),
                          "comp_id": c, "competition": ct.str_cols["name"][ct.row(c)],
-                         "apps": int(ps.cols["apps"][i]), "minutes": int(ps.cols["minutes"][i]),
-                         "goals": int(ps.cols["goals"][i]), "assists": int(ps.cols["assists"][i])})
+                         **_line(ps, i)})
         hist.sort(key=lambda h: (h["season"], h["comp_id"]), reverse=True)
     base["season_history"] = hist
+    base["availability"] = _availability(w, r) if role == ROLE_PLAYER else None
+    mp, mt = w.tables["mplayers"], w.tables["matches"]
+    recent = np.nonzero(mp.col("person_id") == pid)[0]
+    recent = recent[np.argsort(mp.col("day")[recent], kind="stable")][-10:][::-1]
+    base["recent_matches"] = []
+    for k in recent.tolist():
+        i = int(np.nonzero(mt.ids() == mp.cols["match_id"][k])[0][0])
+        base["recent_matches"].append({"id": int(mt.id[i]), "date": format_day(int(mt.cols["day"][i])),
+                                       "home": _club_name(w, int(mt.cols["home"][i])), "away": _club_name(w, int(mt.cols["away"][i])),
+                                       "hg": int(mt.cols["hg"][i]), "ag": int(mt.cols["ag"][i]),
+                                       "minutes": int(mp.cols["minutes"][k]), "goals": int(mp.cols["goals"][k]),
+                                       "assists": int(mp.cols["assists"][k]), "rating": round(int(mp.cols["rating"][k]) / 10, 1)})
     cz = w.tables["citizen"]
     cit = [{"assoc_id": int(a), "nation": _assoc_name(w, int(a)), "basis": {0: "birth", 1: "parent", 2: "grandparent", 3: "residence", 4: "provider-reported"}.get(int(b), "other")}
            for p, a, b in zip(cz.col("person_id"), cz.col("assoc_id"), cz.col("basis")) if int(p) == pid] if cz.n else []

@@ -221,7 +221,7 @@ function CupView({ c, id, b, s, mt, g }: { c: J; id?: string; b: J; s?: number; 
               <div className="body"><table className="data"><tbody>{r.ties.map((t: J) => (
                 <tr key={t.tie}>
                   <td style={{ textAlign: "right" }}><ClubLink id={t.a_id} name={t.a} /></td>
-                  <td style={{ textAlign: "center", whiteSpace: "nowrap" }}>{t.legs.map((l: J, i: number) => <div key={i}>{scoreText(l)}</div>)}
+                  <td style={{ textAlign: "center", whiteSpace: "nowrap" }}>{t.legs.map((l: J, i: number) => <div key={i}>{l.played && l.match_id ? <Link to={`/match/${l.match_id}`}>{scoreText(l)}</Link> : scoreText(l)}</div>)}
                     {t.aggregate && <div className="muted small">agg {t.aggregate[0]}–{t.aggregate[1]}</div>}</td>
                   <td><ClubLink id={t.b_id} name={t.b} /></td>
                   <td className="muted small">{t.winner ? <>→ <b>{t.winner}</b></> : t.legs[0].date}</td></tr>))}</tbody></table></div></div>))}
@@ -293,16 +293,16 @@ export function CompetitionPage() {
               <ServerTable url={`/api/competitions/${id}/matches`} params={{ season: s?.season ?? season, round }} sort="" page={mt.page} onPage={mt.setPage} size={30}
                 columns={[{ key: "date", label: "Date", width: 110 }, { key: "round", label: "Rd", width: 50 },
                   { key: "home", label: "Home", render: (r) => <ClubLink id={r.home_id} name={r.home} />, align: "right" },
-                  { key: "score", label: "Score", align: "center", width: 80, render: (r) => r.played ? <b>{r.hg} – {r.ag}</b> : <span className="muted">vs</span> },
+                  { key: "score", label: "Score", align: "center", width: 80, render: (r) => r.played ? <Link to={`/match/${r.id}`}><b>{r.hg} – {r.ag}</b></Link> : <span className="muted">vs</span> },
                   { key: "away", label: "Away", render: (r) => <ClubLink id={r.away_id} name={r.away} /> }]} />
             </>
           )}
           {isLeague && tab === "Top scorers" && (
-            <table className="data"><thead><tr><th>Player</th><th>Club</th><th>Apps</th><th>Goals</th><th>Assists</th></tr></thead>
+            <table className="data"><thead><tr><th>Player</th><th>Club</th><th>Apps</th><th>Min</th><th>Goals</th><th>Assists</th><th>xG</th><th>Shots</th><th title="Average match rating">Avg</th></tr></thead>
               <tbody>{(scorers.data?.rows ?? []).map((r: J) => (
                 <tr key={r.person_id}><td><PlayerLink id={r.person_id} name={r.name} /></td><td><ClubLink id={r.club_id} name={r.club} /></td>
-                  <td>{r.apps}</td><td><b>{r.goals}</b></td><td>{r.assists}</td></tr>))}
-                {scorers.data && scorers.data.rows.length === 0 && <tr><td colSpan={5} className="muted pad">No goals scored yet in this season.</td></tr>}
+                  <td>{r.apps}</td><td>{fmt(r.minutes)}</td><td><b>{r.goals}</b></td><td>{r.assists}</td><td>{r.xg.toFixed(1)}</td><td>{r.shots}</td><td>{r.rating?.toFixed(2) ?? "–"}</td></tr>))}
+                {scorers.data && scorers.data.rows.length === 0 && <tr><td colSpan={9} className="muted pad">No goals scored yet in this season.</td></tr>}
               </tbody></table>
           )}
           {isLeague && tab === "History" && (
@@ -318,6 +318,12 @@ export function CompetitionPage() {
 }
 
 // ------------------------------------------------------------------------------------------------ club
+function Availability({ a }: { a?: J }) {
+  if (!a) return null;
+  return <>{a.injured_until && <span className="chip" title={`Injured until ${a.injured_until}`}>injured</span>}
+    {a.suspended && <span className="chip" title={`${a.suspended.matches} match(es), ${a.suspended.competition}`}>suspended</span>}</>;
+}
+
 export function ClubPage() {
   const { id } = useParams();
   const { tick } = useWorld();
@@ -346,10 +352,10 @@ export function ClubPage() {
         <Card title="Squad" right={<span className="muted small">Sort by </span>}>
           <div className="toolbar">{["position", "name", "age", "perceived"].map((k) => (
             <button key={k} className={sortKey === k ? "on" : ""} onClick={() => setSortKey(k)}>{k}</button>))}</div>
-          <table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Nation</th><th title="Public perceived rating">Rating</th><th>Apps</th><th>Goals</th><th>Ast</th></tr></thead>
+          <table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Nation</th><th title="Public perceived rating">Rating</th><th>Apps</th><th>Goals</th><th>Ast</th><th title="Average match rating this season">Avg</th></tr></thead>
             <tbody>{rows.map((p: J) => (
-              <tr key={p.id}><td>{p.position}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td><td><AssocLink id={p.nation_id} name={p.nation} /></td>
-                <td><Rating value={p.perceived} /></td><td>{p.season_stats?.apps ?? "–"}</td><td>{p.season_stats?.goals ?? "–"}</td><td>{p.season_stats?.assists ?? "–"}</td></tr>))}</tbody></table>
+              <tr key={p.id}><td>{p.position}</td><td><PlayerLink id={p.id} name={p.name} /> <Availability a={p.availability} /></td><td>{p.age}</td><td><AssocLink id={p.nation_id} name={p.nation} /></td>
+                <td><Rating value={p.perceived} /></td><td>{p.season_stats?.apps ?? "–"}</td><td>{p.season_stats?.goals ?? "–"}</td><td>{p.season_stats?.assists ?? "–"}</td><td>{p.season_stats?.rating?.toFixed(2) ?? "–"}</td></tr>))}</tbody></table>
         </Card>
         <div>
           <Card title="Staff">
@@ -360,7 +366,7 @@ export function ClubPage() {
             {c.recent_matches.length === 0 ? <div className="muted">No matches played yet.</div> :
               <table className="data"><tbody>{c.recent_matches.map((m: J, i: number) => (
                 <tr key={i}><td className="muted">{m.date}</td><td style={{ textAlign: "right" }}><ClubLink id={m.home_id} name={m.home} /></td>
-                  <td style={{ textAlign: "center" }}><b>{m.hg} – {m.ag}</b></td><td><ClubLink id={m.away_id} name={m.away} /></td></tr>))}</tbody></table>}
+                  <td style={{ textAlign: "center" }}><Link to={`/match/${m.id}`}><b>{m.hg} – {m.ag}</b></Link></td><td><ClubLink id={m.away_id} name={m.away} /></td></tr>))}</tbody></table>}
           </Card>
           <ClubInternational id={String(id)} />
           <Card title="Finances & transfers"><NotImplemented>{c.finance.note} Transfers are planned for Phase 1E.</NotImplemented></Card>
@@ -457,7 +463,7 @@ export function PersonPage() {
       <div className="grid2">
         <Card title="Public information">
           <p className="muted small">{p.perceived_note ?? "Public profile."} Data origin: <b>{p.origin}</b> — {p.origin_note}</p>
-          <p>Club: <ClubLink id={p.club_id} name={p.club} /></p>
+          <p>Club: <ClubLink id={p.club_id} name={p.club} /> <Availability a={p.availability} /></p>
         </Card>
         <Card title="Scouting report"><NotImplemented>{p.scouting.note}</NotImplemented></Card>
       </div>
@@ -473,12 +479,24 @@ export function PersonPage() {
             <div className="muted small">{p.international.rule}</div></>) : <div className="muted">No international appearances.</div>}
         </Card>
       </div>
+      {p.recent_matches?.length > 0 && <Card title="Recent matches">
+        <table className="data"><thead><tr><th>Date</th><th>Match</th><th>Min</th><th>G</th><th>A</th><th>Rating</th></tr></thead>
+          <tbody>{p.recent_matches.map((m: J) => (<tr key={m.id}><td>{m.date}</td><td><Link to={`/match/${m.id}`}>{m.home} {m.hg} – {m.ag} {m.away}</Link></td>
+            <td>{m.minutes}</td><td>{m.goals}</td><td>{m.assists}</td><td><b>{m.rating.toFixed(1)}</b></td></tr>))}</tbody></table>
+      </Card>}
       <Card title="Season statistics (by club, competition and season)">
         {p.season_history.length === 0 ? <div className="muted">No recorded appearances yet.</div> :
-          <table className="data"><thead><tr><th>Season</th><th>Club</th><th>Competition</th><th>Apps</th><th>Minutes</th><th>Goals</th><th>Assists</th></tr></thead>
+          <div className="wide-table"><table className="data"><thead><tr><th>Season</th><th>Club</th><th>Competition</th>
+            <th title="Appearances (started)">Apps</th><th>Min</th><th>G</th><th>A</th><th>xG</th><th>xA</th><th title="Shots (on target)">Shots</th>
+            <th title="Passes, accuracy">Passes</th><th title="Key passes">KP</th><th title="Dribbles completed / attempted">Drb</th><th title="Tackles">Tkl</th>
+            <th title="Interceptions">Int</th><th title="Duels won / contested">Duels</th><th title="Yellow / red cards">Cards</th>
+            {p.position === "GK" && <><th>Saves</th><th title="Goals conceded">Conc</th></>}<th title="Clean sheets">CS</th><th title="Average rating">Avg</th></tr></thead>
             <tbody>{p.season_history.map((h: J, i: number) => (
               <tr key={i}><td>{h.label}</td><td><ClubLink id={h.club_id} name={h.club} /></td><td><CompLink id={h.comp_id} name={h.competition} /></td>
-                <td>{h.apps}</td><td>{fmt(h.minutes)}</td><td>{h.goals}</td><td>{h.assists}</td></tr>))}</tbody></table>}
+                <td>{h.apps} ({h.starts})</td><td>{fmt(h.minutes)}</td><td>{h.goals}</td><td>{h.assists}</td><td>{h.xg.toFixed(1)}</td><td>{h.xa.toFixed(1)}</td>
+                <td>{h.shots} ({h.sot})</td><td>{fmt(h.passes)}{h.passes ? ` · ${Math.round(100 * h.passes_ok / h.passes)}%` : ""}</td><td>{h.key_passes}</td>
+                <td>{h.dribbles_ok}/{h.dribbles}</td><td>{h.tackles}</td><td>{h.interceptions}</td><td>{h.duels_won}/{h.duels}</td><td>{h.yellow}/{h.red}</td>
+                {p.position === "GK" && <><td>{h.saves}</td><td>{h.conceded}</td></>}<td>{h.clean_sheets}</td><td><b>{h.rating?.toFixed(2) ?? "–"}</b></td></tr>))}</tbody></table></div>}
       </Card>
     </div>
   );
@@ -546,7 +564,7 @@ export function NationalTeamPage() {
         <table className="data"><thead><tr><th>Date</th><th>Competition</th><th style={{ textAlign: "right" }}>Home</th><th>Score</th><th>Away</th></tr></thead>
           <tbody>{t.recent_matches.map((m: J, i: number) => (<tr key={i}><td>{m.date}</td><td><CompLink id={m.comp_id} name={m.competition} /></td>
             <td style={{ textAlign: "right" }}><ClubLink id={m.home_id} name={m.home} /></td>
-            <td style={{ textAlign: "center" }}><b>{m.hg} – {m.ag}</b>{m.extra_time ? " aet" : ""}{m.pens ? ` (${m.pens[0]}–${m.pens[1]} pens)` : ""}</td>
+            <td style={{ textAlign: "center" }}>{m.id ? <Link to={`/match/${m.id}`}><b>{m.hg} – {m.ag}</b></Link> : <b>{m.hg} – {m.ag}</b>}{m.extra_time ? " aet" : ""}{m.pens ? ` (${m.pens[0]}–${m.pens[1]} pens)` : ""}</td>
             <td><ClubLink id={m.away_id} name={m.away} /></td></tr>))}</tbody></table>)}
       {tab === "Tournaments" && (t.tournaments.length === 0 ? <div className="muted pad">No finals tournament played yet.</div> :
         <table className="data"><thead><tr><th>Season</th><th>Competition</th><th>Result</th></tr></thead>

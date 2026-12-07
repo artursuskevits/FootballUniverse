@@ -1,5 +1,6 @@
 // Competition formats in the browser (subphases B-D): zones, stages, groups, knockout stages, pyramid and the
 // reliability of each regulation. Everything shown comes from the API; nothing here invents a rule the engine does not apply.
+import { Link } from "react-router-dom";
 import { J, useApi } from "./api";
 import { ClubLink, CompLink, NotImplemented } from "./ui";
 
@@ -95,7 +96,8 @@ function score(l: J, aId: number) {
   if (!l.played) return <span className="muted">vs{at}</span>;
   const [x, y] = flip ? [l.ag, l.hg] : [l.hg, l.ag];
   const p = l.pens ? (flip ? [l.pens[1], l.pens[0]] : l.pens) : null;
-  return <>{x} – {y}{l.extra_time ? " aet" : ""}{p ? ` (${p[0]}–${p[1]} p)` : ""}{l.replay ? " (replay)" : ""}{at}</>;
+  const text = <>{x} – {y}{l.extra_time ? " aet" : ""}{p ? ` (${p[0]}–${p[1]} p)` : ""}{l.replay ? " (replay)" : ""}</>;
+  return <>{l.match_id ? <Link to={`/match/${l.match_id}`}>{text}</Link> : text}{at}</>;
 }
 
 /** Knockout stages of a stage-based competition (liguilla, conference brackets, inter-division play-offs). */

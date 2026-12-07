@@ -145,3 +145,7 @@ table.data.compare th { position: static; text-transform: capitalize; text-align
 table.data.compare thead th { text-transform: none; }
 table.data.compare td.win { font-weight: 700; }
 table.data.compare td.win { box-shadow: inset 3px 0 0 var(--win); color: inherit; }
+
+/* wide statistic tables scroll sideways; a sticky header inside the scroller would cover the first row */
+.wide-table { overflow-x: auto; }
+.wide-table table.data thead th { position: static; }

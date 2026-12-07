@@ -7,6 +7,7 @@ import {
 } from "./pages";
 import { Crumb, fmt, MetaCtx, PrefsCtx, Saved, World } from "./ui";
 import { CoveragePage } from "./coverage";
+import { MatchPage } from "./match";
 import { CoefficientsPage, InternationalHub, IntlClubCompPage, NationsLeaguePage, NtCompPage, RankingsPage } from "./international";
 
 const ROUTE: J = { association: "association", competition: "competition", club: "club", player: "person", staff: "person" };
@@ -234,6 +235,7 @@ function Shell() {
                     <Route path="/association/:id" element={<AssociationPage />} />
                     <Route path="/competition/:id" element={<CompetitionPage />} />
                     <Route path="/club/:id" element={<ClubPage />} />
+                    <Route path="/match/:id" element={<MatchPage />} />
                     <Route path="/national-teams" element={<NationalTeamsPage />} />
                     <Route path="/international" element={<InternationalHub />} />
                     <Route path="/international/club/:confed/:code" element={<IntlClubCompPage />} />

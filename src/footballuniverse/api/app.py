@@ -18,6 +18,7 @@ from ..invariants import check_invariants
 from ..persistence import SaveError, WorldLocked, list_snapshots, load_world, save_world
 from ..sim import Simulation
 from . import queries as Q
+from .matchview import match_profile
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,40}$")
 MAX_ADVANCE_DAYS = 400
@@ -301,6 +302,10 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.get("/api/staff")
     def staff(q: str = "", club: int = 0, role: str = "", page: int = 1, size: int = 50):
         return guarded(lambda: Q.staff(w(), q, club, role, page, size))
+
+    @app.get("/api/matches/{mid}")
+    def match(mid: int):
+        return guarded(lambda: match_profile(w(), mid))
 
     @app.get("/api/persons/{pid}")
     def person(pid: int):

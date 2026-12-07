@@ -188,3 +188,13 @@ def test_knockout_ties_are_decided(world):
     if level.any():
         assert np.all((mt.col("hpen")[level] != mt.col("apen")[level]) | (mt.col("et")[level] == 0))
     assert T.FORM_SLOTS.shape[1] == 11
+
+
+def test_match_page_api_shows_no_hidden_fields(world):
+    from footballuniverse.api.matchview import match_profile
+    mp = world.tables["mplayers"]
+    m = match_profile(world, int(mp.col("match_id")[-1]))
+    assert m["stats"] and m["formations"] and len([p for p in m["players"] if p["started"]]) == 22
+    assert sum(p["goals"] for p in m["players"] if p["side"] == 0) == m["hg"]
+    for forbidden in ("ability", "potential", "fatigue", "injury_prone", "consistency", "professionalism"):
+        assert forbidden not in str(m)
