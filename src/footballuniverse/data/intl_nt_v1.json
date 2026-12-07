@@ -1,0 +1,146 @@
+{
+  "version": "intl_nt_v1",
+  "checked_on": "2026-12-04",
+  "statuses": {
+    "VERIFIED": "published by the organiser (summarised on the cited pages) as of checked_on",
+    "PARTIAL": "published in part; the missing part is marked",
+    "ESTIMATED": "an engine rule chosen to approximate a published or expected regulation; labelled wherever it is used",
+    "UNKNOWN": "not published; the engine uses the labelled projection rule and never presents it as real",
+    "SYNTHETIC": "a projection of the engine for editions nobody has scheduled yet"
+  },
+  "sources": {
+    "WC": "Wikipedia '2030 FIFA World Cup', '2034 FIFA World Cup', '2026 FIFA World Cup qualification (inter-confederation play-offs)' (checked 2026-12-04)",
+    "EURO": "Wikipedia 'UEFA Euro 2028', 'UEFA Euro 2028 qualifying', 'UEFA Euro 2032' (checked 2026-12-04)",
+    "COPA": "Wikipedia '2028 Copa America' (checked 2026-12-04)",
+    "AFCON": "Wikipedia '2027 Africa Cup of Nations' (checked 2026-12-04)",
+    "ASIAN": "Wikipedia '2027 AFC Asian Cup' (checked 2026-12-04)",
+    "GOLD": "Wikipedia '2027 CONCACAF Gold Cup' (checked 2026-12-04)",
+    "OFC": "Wikipedia 'OFC Nations Cup' (checked 2026-12-04): the 2028 edition is not scheduled in detail",
+    "UNL": "Wikipedia '2026-27 UEFA Nations League' (checked 2026-12-04)",
+    "CNL": "Wikipedia '2026-27 CONCACAF Nations League' (checked 2026-12-04)",
+    "WINDOWS": "intl_calendar_v1.json (FIFA International Match Calendar 2025-2030)"
+  },
+  "tournaments": {
+    "WC": {
+      "name": "FIFA World Cup", "confed": "FIFA", "cycle": [4, 2], "start": "06-11", "field": 48, "groups": 12,
+      "qualifiers": "confederations",
+      "qual_name": "World Cup Qualifiers",
+      "qual_start": {"UEFA": [-1, "03-01"], "default": [-3, "09-01"]},
+      "slots": {"UEFA": 16, "CAF": 9, "AFC": 8, "CONMEBOL": 6, "CONCACAF": 6, "OFC": 1},
+      "slots_status": "ESTIMATED: the published 2026 allocation (48 teams) reused; the 2030 allocation is not published. Automatically qualified hosts count inside their confederation's slots.",
+      "playoff": {"name": "FIFA World Cup Inter-confederation Play-offs", "berths": 2,
+                  "entrants": {"AFC": 1, "CAF": 1, "CONCACAF": 2, "CONMEBOL": 1, "OFC": 1},
+                  "month": 3, "format": "6 teams: the two best-rated are seeded into the two path finals, the other four play the path semi-finals; single matches at neutral venues in the March window of the World Cup year",
+                  "status": "ESTIMATED: the 2026 format reused; the 2030 play-off format is not published"},
+      "host_rule": "SYNTHETIC projections: one host drawn by rating, qualifies automatically",
+      "editions": {
+        "2030": {"start": "2030-06-08", "end": "2030-07-21", "hosts": ["MAR", "POR", "ESP"], "auto": ["MAR", "POR", "ESP", "ARG", "PAR", "URU"],
+                 "status": "PARTIAL", "note": "Dates, hosts, the six automatic qualifiers (three hosts + three centenary hosts) and 48 teams VERIFIED; slot allocation, qualifying formats and the play-off format UNKNOWN (ESTIMATED rules)."},
+        "2034": {"start": null, "hosts": ["KSA"], "auto": ["KSA"], "status": "PARTIAL",
+                 "note": "Host and 48 teams VERIFIED; dates UNKNOWN (the engine projects the usual June start, SYNTHETIC)."}
+      }
+    },
+    "EURO": {
+      "name": "UEFA European Championship", "confed": "UEFA", "cycle": [4, 0], "start": "06-14", "field": 24, "groups": 6,
+      "qualifiers": "own", "qual_name": "European Championship Qualifiers", "qual_start": {"default": [-1, "03-01"]}, "qual_groups": 12,
+      "host_rule": "SYNTHETIC projections: one host drawn by rating, qualifies automatically",
+      "editions": {
+        "2028": {"start": "2028-06-09", "end": "2028-07-09", "hosts": ["ENG", "SCO", "WAL", "IRL"], "auto": [], "qual_groups": 12,
+                 "status": "PARTIAL",
+                 "note": "Dates, hosts, 24 teams and 12 qualifying groups VERIFIED. The hosts must qualify; the two berths reserved for hosts that fail to (and the play-offs of March 2028) are not modelled: the best group teams qualify (ESTIMATED)."},
+        "2032": {"start": null, "hosts": ["ITA", "TUR"], "auto": ["ITA", "TUR"], "status": "PARTIAL",
+                 "note": "Hosts VERIFIED; dates UNKNOWN (projected June start, SYNTHETIC); automatic qualification of both hosts ESTIMATED."}
+      }
+    },
+    "COPA": {
+      "name": "CONMEBOL Copa America", "confed": "CONMEBOL", "cycle": [4, 0], "start": "06-20", "field": 16, "groups": 4,
+      "qualifiers": "none",
+      "host_rule": "SYNTHETIC projections: all CONMEBOL members plus guests from Concacaf by rating",
+      "guests": {"confed": "CONCACAF", "count": 6},
+      "editions": {
+        "2028": {"start": "2028-06-09", "end": "2028-07-09", "hosts": ["USA"], "auto": ["USA"],
+                 "guests": {"confed": "CONCACAF", "count": 6}, "status": "PARTIAL",
+                 "note": "Host, dates and the 16-team field (10 CONMEBOL + 6 Concacaf) VERIFIED; how the 5 other Concacaf guests are chosen is UNKNOWN: the best-rated Concacaf teams are invited (ESTIMATED)."}
+      }
+    },
+    "AFCON": {
+      "name": "CAF Africa Cup of Nations", "confed": "CAF", "cycle": [2, 1], "start": "06-19", "field": 24, "groups": 6,
+      "qualifiers": "own", "qual_name": "Africa Cup of Nations Qualifiers", "qual_start": {"default": [-1, "09-01"]}, "qual_groups": 12,
+      "host_rule": "SYNTHETIC projections: one host drawn by rating, qualifies automatically",
+      "editions": {
+        "2027": {"start": "2027-06-19", "end": "2027-07-17", "hosts": ["KEN", "TAN", "UGA"], "auto": ["KEN", "TAN", "UGA"],
+                 "qual_start": "2026-09-01", "qual_groups": 12, "status": "PARTIAL",
+                 "note": "Dates, hosts, 24 teams VERIFIED; automatic qualification of the three co-hosts and the qualifying calendar ESTIMATED (12 groups in the windows Sep 2026 - Mar 2027)."}
+      }
+    },
+    "ASIAN": {
+      "name": "AFC Asian Cup", "confed": "AFC", "cycle": [4, 0], "start": "01-12", "field": 24, "groups": 6,
+      "qualifiers": "own", "qual_name": "Asian Cup Qualifiers", "qual_start": {"default": [-2, "03-01"]},
+      "first_projected": 2032,
+      "host_rule": "SYNTHETIC projections: one host drawn by rating, qualifies automatically",
+      "editions": {
+        "2027": {"start": "2027-12-23", "end": "2028-01-21", "hosts": ["KSA"], "auto": ["KSA"], "status": "PARTIAL",
+                 "note": "Dates (moved to 23 Dec 2027 - 21 Jan 2028), host and 24 teams VERIFIED. The qualifiers ended before the world starts and the real field is not in the data: the field is seeded by rating (labelled). Later editions move to even years (2032 onwards; SYNTHETIC dates)."}
+      }
+    },
+    "GOLD": {
+      "name": "Concacaf Gold Cup", "confed": "CONCACAF", "cycle": [2, 1], "start": "06-17", "field": 16, "groups": 4,
+      "qualifiers": "nations_league", "nations_league": "CNL",
+      "qual_rule": "ESTIMATED: the 16 best teams of the preceding Concacaf Nations League in its final order (League A first). The real rule (League A quarter-final winners + preliminary round) is not modelled.",
+      "host_rule": "SYNTHETIC projections: no host berth",
+      "editions": {
+        "2027": {"start": "2027-06-17", "end": "2027-07-11", "hosts": [], "auto": [], "status": "PARTIAL",
+                 "note": "Dates and 16 teams VERIFIED; hosts UNKNOWN (no host berth); qualification via the 2026-27 Concacaf Nations League (ESTIMATED rule)."}
+      }
+    },
+    "OFC": {
+      "name": "OFC Nations Cup", "confed": "OFC", "cycle": [4, 0], "start": "06-25", "field": 8, "groups": 2,
+      "qualifiers": "own", "qual_name": "OFC Nations Cup Qualifiers", "qual_start": {"default": [-1, "03-01"]},
+      "host_rule": "SYNTHETIC projections: one host drawn by rating, qualifies automatically",
+      "editions": {
+        "2028": {"start": null, "hosts": [], "auto": [], "status": "UNKNOWN",
+                 "note": "The 2028 edition is expected but dates, host and format are not published: projected start, 8 teams, no host berth (SYNTHETIC)."}
+      }
+    }
+  },
+  "nations_leagues": {
+    "UNL": {
+      "name": "UEFA Nations League", "confed": "UEFA", "cycle": [2, 0],
+      "leagues": [["A", 16, 4], ["B", 16, 4], ["C", 16, 4], ["D", 6, 3]],
+      "group_rounds": "double",
+      "group_windows": [9, 10, 11],
+      "finals": {"teams": "A", "qf_month": 3, "final_four_month": 6, "qf_legs": 2},
+      "promotion": "group winners of B, C, D go up; group last places of A, B, C go down (the A/B and B/C play-outs of the real format are not modelled: SIMPLIFIED)",
+      "first_edition_rule": "The real 2026-27 league composition is not in the data: leagues are filled by rating (ESTIMATED). Later editions use simulated promotion and relegation.",
+      "editions": {
+        "2026": {"status": "PARTIAL", "note": "Group matchdays 24 Sep - 17 Nov 2026, quarter-finals 25-30 Mar 2027, finals 9-13 Jun 2027, leagues of 16/16/16/6 VERIFIED; composition ESTIMATED by rating."}
+      }
+    },
+    "CNL": {
+      "name": "Concacaf Nations League", "confed": "CONCACAF", "cycle": [2, 0],
+      "leagues": [["A", 16, 4], ["B", 16, 4], ["C", 99, 4]],
+      "group_rounds": "single",
+      "group_windows": [9, 10],
+      "finals": {"teams": "A", "qf_month": 11, "final_four_month": 3, "qf_legs": 2},
+      "promotion": "group winners of B and C go up; group last places of A and B go down (SIMPLIFIED)",
+      "first_edition_rule": "The real 2026-27 league composition is not in the data: leagues are filled by rating (ESTIMATED).",
+      "feeds": "GOLD",
+      "editions": {
+        "2026": {"status": "PARTIAL", "note": "League A of 16 teams, quarter-finals 9-17 Nov 2026 and finals 25-29 Mar 2027 VERIFIED; the group format (groups of four, single round robin in the Sep-Oct window) ESTIMATED."}
+      }
+    }
+  },
+  "rankings": {
+    "name": "World Ranking (Elo)",
+    "status": "ESTIMATED: the FIFA/Coca-Cola ranking uses an Elo method (SUM); the engine's Elo starts from the quality of eligible players, not from the real ranking points, and uses its own K-factors",
+    "snapshot": "at the start of every international window"
+  },
+  "team_levels": {
+    "senior": {"status": "modelled"},
+    "U23": {"status": "not_modelled", "note": "Olympic tournament age group; architecture hook only"},
+    "U21": {"status": "not_modelled"},
+    "U20": {"status": "not_modelled"},
+    "U17": {"status": "not_modelled"},
+    "rule": "Youth national teams will share the eligibility and citizenship tables; appearances for youth teams never tie a player (FIFA rule), only competitive senior matches do."
+  }
+}

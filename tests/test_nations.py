@@ -76,8 +76,8 @@ def test_no_club_match_inside_international_windows_and_no_double_booking(world)
 
 def test_world_championship_edition_is_complete(world):
     cu, ct, mt, sd = world.tables["cups"], world.tables["comps"], world.tables["matches"], world.tables["standings"]
-    wc = [i for i in range(cu.n) if cu.cols["ctype"][i] == C.CUP_NT_FINAL and ct.str_cols["name"][ct.row(int(cu.cols["comp_id"][i]))] == "World Championship"]
-    assert wc, "no World Championship started within 5 years"
+    wc = [i for i in range(cu.n) if cu.cols["ctype"][i] == C.CUP_NT_FINAL and ct.str_cols["name"][ct.row(int(cu.cols["comp_id"][i]))] == "FIFA World Cup"]
+    assert wc, "no World Cup started within 5 years"                # E6: real name and calendar (2030: 8 Jun - 21 Jul)
     i = wc[0]
     assert cu.cols["entrants"][i] == 48 and cu.cols["ngroups"][i] == 12 and cu.cols["state"][i] == 1
     comp, season = int(cu.cols["comp_id"][i]), int(cu.cols["season"][i])
@@ -90,7 +90,8 @@ def test_world_championship_edition_is_complete(world):
 
 def test_qualifiers_feed_the_finals_and_seeding_is_marked(world):
     nq, ed = world.tables["nt_qual"], world.tables["nt_edition"]
-    assert nq.n > 0 and set(nq.col("via").tolist()) <= {0, 1, 2}
+    # E6 adds play-off entrants/winners, invited guests and Nations League places (nations.VIA_NAMES)
+    assert nq.n > 0 and set(nq.col("via").tolist()) <= set(N.VIA_NAMES)
     assert (ed.col("phase") >= 0).all()
 
 
@@ -215,7 +216,7 @@ def test_match_without_a_squad_triggers_emergency_callup_not_a_forfeit():
     assert victim is not None
     sim.run_days(day - w.calendar.today)                         # stop just before the match day
     keep = sq.col("team_id") != victim                           # the squad disappears (e.g. withdrawn call-ups)
-    ids, t, p, u = sq.id[keep].copy(), sq.cols["team_id"][keep].copy(), sq.cols["person_id"][keep].copy(), sq.cols["until"][keep].copy()
+    ids, t, p, u = sq.ids()[keep].copy(), sq.col("team_id")[keep].copy(), sq.col("person_id")[keep].copy(), sq.col("until")[keep].copy()
     sq.n = 0
     sq.append(ids, team_id=t, person_id=p, until=u)
     w.version += 1

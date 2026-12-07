@@ -4,6 +4,7 @@ import { api, J, useApi } from "./api";
 import {
   AssocLink, Card, ClubLink, Col, CompLink, fmt, Loading, MONTHS, NotImplemented, PlayerLink, Rating, ServerTable,
   Tabs, useTable, useWorld, Facts, PageHeader } from "./ui";
+import { ClubInternational, TeamInternational } from "./international";
 import { FormatPanel, KnockoutView, PyramidView, StageBar, StageTable, StatusPill } from "./formats";
 
 // ------------------------------------------------------------------------------------------------ world setup
@@ -361,6 +362,7 @@ export function ClubPage() {
                 <tr key={i}><td className="muted">{m.date}</td><td style={{ textAlign: "right" }}><ClubLink id={m.home_id} name={m.home} /></td>
                   <td style={{ textAlign: "center" }}><b>{m.hg} – {m.ag}</b></td><td><ClubLink id={m.away_id} name={m.away} /></td></tr>))}</tbody></table>}
           </Card>
+          <ClubInternational id={String(id)} />
           <Card title="Finances & transfers"><NotImplemented>{c.finance.note} Transfers are planned for Phase 1E.</NotImplemented></Card>
         </div>
       </div>
@@ -514,7 +516,8 @@ export function NationalTeamPage() {
       <Facts items={[["Rating (Elo)", t.elo], ["World rank", `#${t.rank}`], ["Peak", t.peak], ["Record (W-D-L)", `${rec.won}-${rec.drawn}-${rec.lost}`],
         ["Goals", `${rec.gf}:${rec.ga}`], ["Head coach", <PlayerLink id={t.coach.id} name={t.coach.name} />]]} />
       {t.inactive_note && <NotImplemented>{t.inactive_note}</NotImplemented>}
-      <Tabs tabs={["Squad", "Matches", "Tournaments", "Most capped", "Coaches"]} active={tab} onChange={setTab} />
+      <Tabs tabs={["Squad", "Matches", "Tournaments", "International", "Most capped", "Coaches"]} active={tab} onChange={setTab} />
+      {tab === "International" && <TeamInternational id={String(id)} />}
       {tab === "Squad" && (t.squad.length === 0 ? <div className="muted pad">{t.squad_note}</div> :
         <><div className="muted small">{t.squad_note}</div>
           <table className="data"><thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>Club</th><th>Rating ±3</th></tr></thead>

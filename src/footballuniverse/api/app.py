@@ -244,6 +244,41 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def comp_scorers(cid: int, season: int | None = None):
         return guarded(lambda: Q.scorers(w(), cid, season))
 
+    # ---------------------------------------------------------------- international football (E7)
+    from . import intl_views as IV
+
+    @app.get("/api/international")
+    def international_hub():
+        return guarded(lambda: IV.hub(w()))
+
+    @app.get("/api/international/club/{confed}/{code}")
+    def international_club_comp(confed: str, code: str, season: int | None = None):
+        return guarded(lambda: IV.club_competition(w(), confed, code, season))
+
+    @app.get("/api/international/coefficients/{confed}")
+    def international_coefficients(confed: str, season: int | None = None):
+        return guarded(lambda: IV.coefficients_view(w(), confed, season))
+
+    @app.get("/api/international/nt/{comp}")
+    def international_nt_comp(comp: int, season: int | None = None):
+        return guarded(lambda: IV.nt_competition(w(), comp, season))
+
+    @app.get("/api/international/nations-league/{key}")
+    def international_nations_league(key: str, season: int | None = None):
+        return guarded(lambda: IV.nations_league(w(), key, season))
+
+    @app.get("/api/international/rankings")
+    def international_rankings(confed: str = "", page: int = 1, size: int = 50):
+        return guarded(lambda: IV.rankings(w(), confed, page, size))
+
+    @app.get("/api/clubs/{cid}/international")
+    def club_international(cid: int):
+        return guarded(lambda: {"rows": IV.club_international(w(), cid)})
+
+    @app.get("/api/national-teams/{tid}/international")
+    def team_international(tid: int):
+        return guarded(lambda: IV.team_international(w(), tid))
+
     @app.get("/api/clubs")
     def clubs(assoc: int = 0, comp: int = 0, q: str = "", sort: str = "name", order: str = "asc", page: int = 1, size: int = 50):
         return guarded(lambda: Q.clubs(w(), assoc, comp, q, sort, order, page, size))

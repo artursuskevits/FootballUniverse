@@ -6,6 +6,7 @@ import {
 } from "./pages";
 import { Crumb, fmt, MetaCtx, PrefsCtx, Saved, World } from "./ui";
 import { CoveragePage } from "./coverage";
+import { CoefficientsPage, InternationalHub, IntlClubCompPage, NationsLeaguePage, NtCompPage, RankingsPage } from "./international";
 
 const ROUTE: J = { association: "association", competition: "competition", club: "club", player: "person", staff: "person" };
 
@@ -26,7 +27,7 @@ function Palette({ onClose, status, advance, prefs }: { onClose: () => void; sta
     { label: "Advance 1 month", run: () => advance(30) },
     { label: "Toggle compact tables", run: () => prefs.setDensity(prefs.density === "compact" ? "normal" : "compact") },
     { label: "Toggle light/dark theme", run: () => prefs.setTheme(prefs.theme === "light" ? "dark" : "light") },
-    { label: "Go to National teams", run: () => nav("/national-teams") }, { label: "Go to Players", run: () => nav("/players") }, { label: "Go to Associations", run: () => nav("/associations") },
+    { label: "Go to National teams", run: () => nav("/national-teams") }, { label: "Go to International", run: () => nav("/international") }, { label: "Go to Players", run: () => nav("/players") }, { label: "Go to Associations", run: () => nav("/associations") },
     { label: "Go to World", run: () => nav("/") }, { label: "Go to Data coverage", run: () => nav("/coverage") }, { label: "Go to Worlds & saves", run: () => nav("/setup") },
   ], [advance, prefs, nav]);
   useEffect(() => {
@@ -187,6 +188,7 @@ function Shell() {
               <nav>
                 <NavLink to="/" end><span className="t">World</span></NavLink>
                 <NavLink to="/associations"><span className="t">Associations</span></NavLink>
+                <NavLink to="/international"><span className="t">International</span></NavLink>
                 <NavLink to="/national-teams"><span className="t">National teams</span></NavLink>
                 <NavLink to="/history"><span className="t">History</span></NavLink>
                 <NavLink to="/coverage"><span className="t">Data coverage</span></NavLink>
@@ -231,6 +233,12 @@ function Shell() {
                     <Route path="/competition/:id" element={<CompetitionPage />} />
                     <Route path="/club/:id" element={<ClubPage />} />
                     <Route path="/national-teams" element={<NationalTeamsPage />} />
+                    <Route path="/international" element={<InternationalHub />} />
+                    <Route path="/international/club/:confed/:code" element={<IntlClubCompPage />} />
+                    <Route path="/international/coefficients/:confed" element={<CoefficientsPage />} />
+                    <Route path="/international/nt/:comp" element={<NtCompPage />} />
+                    <Route path="/international/nations-league/:key" element={<NationsLeaguePage />} />
+                    <Route path="/international/rankings" element={<RankingsPage />} />
                     <Route path="/history" element={<HistoryPage />} />
                     <Route path="/coverage" element={<CoveragePage />} />
                     <Route path="/national-team/:id" element={<NationalTeamPage />} />

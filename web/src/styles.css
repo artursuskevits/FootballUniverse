@@ -135,3 +135,6 @@ table.data th.num, table.data td.num { text-align: right; font-variant-numeric: 
 
 .data-credit { margin-top: var(--s-5); padding-top: var(--s-2); border-top: 1px solid var(--line); color: var(--text-2); font-size: var(--fs-small); }
 .data-credit a { color: inherit; text-decoration: underline; }
+
+/* international (E7): rank movement */
+table.data td.win { color: var(--win); } table.data td.loss { color: var(--loss); }

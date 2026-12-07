@@ -55,6 +55,66 @@ def calendar_data() -> dict:
     return json.loads(_CAL.read_text(encoding="utf-8"))
 
 
+_NT = Path(__file__).parent / "data" / "intl_nt_v1.json"
+
+
+@lru_cache(maxsize=None)
+def nt_data() -> dict:
+    """Real national-team tournaments, Nations Leagues, play-offs (data/intl_nt_v1.json, stage E6) with statuses + sources."""
+    return json.loads(_NT.read_text(encoding="utf-8"))
+
+
+def _mmdd(year: int, mmdd: str) -> int:
+    m, d = (int(x) for x in mmdd.split("-"))
+    return _dt.date(year, m, d).toordinal()
+
+
+def _rel(E: int, rule) -> int:
+    """[year offset, "MM-DD"] relative to the edition year, or an ISO date."""
+    if isinstance(rule, str):
+        return _dt.date.fromisoformat(rule).toordinal()
+    return _mmdd(E + int(rule[0]), rule[1])
+
+
+@lru_cache(maxsize=None)
+def tournament_specs(y0: int, y1: int) -> tuple:
+    """Every finals tournament with an edition year in [y0, y1]: the editions listed in the data (status as published) and
+    the projections of each tournament's cycle (SYNTHETIC). Each spec is a dict; nothing here depends on a world."""
+    out = []
+    for key, t in nt_data()["tournaments"].items():
+        mod, rem = t["cycle"]
+        for E in range(y0, y1 + 1):
+            ed = t.get("editions", {}).get(str(E))
+            if ed is None:
+                if E % mod != rem or E < int(t.get("first_projected", 0)) or any(int(y) > E for y in t.get("editions", {})):
+                    continue
+                ed = {"hosts": None, "auto": None, "status": "SYNTHETIC", "note": t.get("host_rule", "")}
+            start = _dt.date.fromisoformat(ed["start"]).toordinal() if ed.get("start") else _mmdd(E, t["start"])
+            end = _dt.date.fromisoformat(ed["end"]).toordinal() if ed.get("end") else 0
+            qs = {}
+            if t.get("qualifiers") in ("own", "confederations"):
+                rules = t.get("qual_start", {})
+                confs = list(t["slots"]) if t["qualifiers"] == "confederations" else [t["confed"]]
+                for c in confs:
+                    r = ed.get("qual_start") or rules.get(c) or rules.get("default") or [-2, "03-01"]
+                    qs[c] = _rel(E, r)
+            out.append(dict(key=key, name=t["name"], confed=t["confed"], season=E, start=start, end=end,
+                            field=int(ed.get("field", t["field"])), groups=int(ed.get("groups", t["groups"])),
+                            hosts=ed.get("hosts"), auto=ed.get("auto"), guests=ed.get("guests", t.get("guests")),
+                            qualifiers=t.get("qualifiers", "own"), qual_name=t.get("qual_name", t["name"] + " Qualifiers"),
+                            qual_start=qs, qual_groups=int(ed.get("qual_groups", t.get("qual_groups", 0))),
+                            slots=t.get("slots"), status=ed["status"], note=ed.get("note", ""), projected=ed["status"] == "SYNTHETIC"))
+    return tuple(out)
+
+
+def block_span(start: int, field: int) -> tuple:
+    """(first, last) day a finals tournament closes the club calendar: start - lead .. start + span(field)."""
+    cfg = calendar_data()["tournament_blocks"]
+    spans = {int(k): v for k, v in cfg["span_days_by_field"].items()}
+    span = spans.get(field) or spans[min(spans, key=lambda k: abs(k - field))]
+    return start - int(cfg["lead_days"]), start + span
+
+
 def _monday_on_or_after(dt: _dt.date) -> _dt.date:
     return dt + _dt.timedelta(days=(7 - dt.weekday()) % 7)
 
@@ -100,15 +160,13 @@ def in_window(day: int) -> bool:
 
 @lru_cache(maxsize=None)
 def _blackouts(year: int) -> frozenset:
-    """World-less conservative union: windows + every tournament block the world's calendar could hold (all confederations)."""
+    """World-less conservative union: windows + every tournament block the data can put in this year (all confederations,
+    real editions and projections; a block may start in the previous year: the Asian Cup over New Year)."""
     s: set = set(window_days(year))
-    d = _dt.date
-    if year % 4 == 2:
-        s.update(range(d(year, 6, 8).toordinal(), d(year, 7, 14).toordinal()))
-    if year % 4 in (0, 3):
-        s.update(range(d(year, 6, 10).toordinal(), d(year, 7, 11).toordinal()))
-    if year % 4 == 3:
-        s.update(range(d(year, 1, 8).toordinal(), d(year, 2, 10).toordinal()))
+    lo, hi = _dt.date(year, 1, 1).toordinal(), _dt.date(year, 12, 31).toordinal()
+    for sp in tournament_specs(year - 1, year):
+        a, b = block_span(sp["start"], sp["field"])
+        s.update(range(max(a, lo), min(b, hi) + 1))
     return frozenset(s)
 
 
@@ -119,14 +177,18 @@ def is_blackout(day: int) -> bool:
 def tournament_blocks(w) -> list:
     """[(confed_id (0 = all), first day, last day, comp_id, season)] of the finals tournaments the world holds."""
     ed = w.tables["nt_edition"]
-    cfg = calendar_data()["tournament_blocks"]
-    spans = {int(k): v for k, v in cfg["span_days_by_field"].items()}
+    meta = w.meta.get("nt", {}).get("editions", {})
+    ids = None
     out = []
     for i in np.nonzero(ed.col("etype") == 0)[0].tolist() if ed.n else []:
-        field = int(ed.cols["field"][i])
-        span = spans.get(field) or spans[min(spans, key=lambda k: abs(k - field))]
-        s = int(ed.cols["start_day"][i])
-        out.append((int(ed.cols["confed_id"][i]), s - int(cfg["lead_days"]), s + span, int(ed.cols["comp_id"][i]), int(ed.cols["season"][i])))
+        comp, season = int(ed.cols["comp_id"][i]), int(ed.cols["season"][i])
+        a, b = block_span(int(ed.cols["start_day"][i]), int(ed.cols["field"][i]))
+        out.append((int(ed.cols["confed_id"][i]), a, b, comp, season))
+        g = (meta.get(f"{comp}:{season}") or {}).get("guests")
+        if g:                                                     # invited teams of another confederation (Copa America)
+            ids = ids or _confed_ids(w)
+            if g["confed"] in ids:
+                out.append((ids[g["confed"]], a, b, comp, season))
     return out
 
 
@@ -144,14 +206,25 @@ def window_starts(year: int) -> tuple:
     return tuple(a for a, _, _ in fifa_windows(year))
 
 
+def window_matchdays(a: int, b: int) -> list:
+    """National-team matchdays of the window [a, b]: two, four in a double window (16 days, E6; was two before)."""
+    return [a + 3, a + 6] + ([a + 10, a + 13] if b - a >= 13 else [])
+
+
+def window_of(day: int):
+    """(first, last) of the window starting on ``day``, or None."""
+    for a, b, _ in fifa_windows(_dt.date.fromordinal(int(day)).year):
+        if a == day:
+            return a, b
+    return None
+
+
 def matchdays(from_day: int, years: int = 3) -> list:
     y0 = _dt.date.fromordinal(from_day).year
     out = []
     for y in range(y0, y0 + years + 1):
-        for s in window_starts(y):
-            for off in (3, 6):
-                if s + off >= from_day:
-                    out.append(s + off)
+        for a, b, _ in fifa_windows(y):
+            out.extend(d for d in window_matchdays(a, b) if d >= from_day)
     return out
 
 
@@ -336,6 +409,23 @@ def callup(w, teams: list, until: int, reset: bool = True, force: bool = False) 
     instead of leaving the match without a side (2026-12-04: Turkmenistan, real world, third season)."""
     nt, pt, sq = w.tables["nteams"], w.tables["persons"], w.tables["nt_squad"]
     expire_squads(w)
+    covered = []
+    if not reset and sq.n:
+        # a team keeps a squad that already covers the period (a finals squad over a window: never doubled); a shorter one
+        # (a window squad when the finals begin) is replaced
+        cur: dict = {}
+        for t, u in zip(sq.col("team_id").tolist(), sq.col("until").tolist()):
+            cur[int(t)] = max(cur.get(int(t), 0), int(u))
+        covered = [t for t in teams if cur.get(int(t), -1) >= until]
+        drop = {int(t) for t in teams if int(t) in cur and cur[int(t)] < until}
+        if drop:
+            keep = np.nonzero(~np.isin(sq.col("team_id"), list(drop)))[0]
+            tt, pp, uu, ii = (sq.cols["team_id"][keep].copy(), sq.cols["person_id"][keep].copy(), sq.cols["until"][keep].copy(),
+                              sq.id[keep].copy())
+            sq.n = 0
+            if len(keep):
+                sq.append(ii, team_id=tt, person_id=pp, until=uu)
+        teams = [t for t in teams if t not in set(covered)]
     rng = w.rng.get("nations")
     rows, assoc = eligible_pairs(w)
     tied = _tied(w)
@@ -405,7 +495,7 @@ def callup(w, teams: list, until: int, reset: bool = True, force: bool = False) 
         sq.append(w.ids.allocate_many(Kind.RECORD, len(out_t)), team_id=np.array(out_t), person_id=np.array(out_p),
                   until=until)
     w.version += 1
-    return got
+    return got + [int(t) for t in covered]
 
 
 SQUAD_SIZE = sum(SQUAD)
@@ -585,74 +675,129 @@ def _pick_host(w, teams: list, rng) -> int:
     return int(teams[int(rng.choice(len(teams), p=wgt / wgt.sum()))])
 
 
+def _team_by_code(w) -> dict:
+    at, nt = w.tables["assocs"], w.tables["nteams"]
+    team_of = {int(a): int(i) for a, i in zip(nt.col("assoc_id"), nt.ids())}
+    return {at.str_cols["code"][i]: team_of.get(int(at.id[i]), 0) for i in range(at.n)}
+
+
+def edition_meta(w, comp: int, season: int) -> dict:
+    """What the data says about a finals edition (status, note, hosts, automatic qualifiers, guests). {} = legacy edition."""
+    return w.meta.get("nt", {}).get("editions", {}).get(f"{int(comp)}:{int(season)}", {})
+
+
+def _auto_teams(w, comp: int, season: int, host: int) -> list:
+    m = edition_meta(w, comp, season)
+    if m:
+        return [int(t) for t in m.get("auto", [])]
+    return [host] if host else []                                  # legacy (pre-E6) edition: the host qualified
+
+
 def plan_editions(w) -> None:
-    ed, ct = w.tables["nt_edition"], w.tables["comps"]
+    """Finals editions (and their qualifiers) of the next HORIZON_YEARS from data/intl_nt_v1.json: real dates, hosts and
+    automatic qualifiers where published, labelled projections otherwise."""
+    ed = w.tables["nt_edition"]
     today = w.calendar.today
     year = _dt.date.fromordinal(today).year
     ids = _confed_ids(w)
     rng = w.rng.get("nations")
+    nt = w.tables["nteams"]
     have = {(int(c), int(s), int(e)) for c, s, e in zip(ed.col("comp_id"), ed.col("season"), ed.col("etype"))}
-    specs = []
-    for E in range(year, year + HORIZON_YEARS + 1):
-        if E % 4 == WORLD_CUP["mod"]:
-            specs.append((E, ensure_comp(w, WORLD_CUP["name"], 0, 1), 0, WORLD_CUP["start"], WORLD_CUP["field"], WORLD_CUP["groups"], None))
-        for code, cfg in CONTINENTAL.items():
-            if E % 4 == cfg["mod"]:
-                specs.append((E, ensure_comp(w, f"{code} Championship", ids[code], 1), ids[code], cfg["start"], cfg["field"], cfg["groups"], code))
-    for E, comp, conf, (mo, dy), field, groups, code in specs:
-        if (comp, E, 0) in have:
+    legacy = {(int(c), int(s)) for c, s, e in zip(ed.col("confed_id"), ed.col("season"), ed.col("etype")) if e == 0}
+    by_code = _team_by_code(w)
+    meta = w.meta.setdefault("nt", {}).setdefault("editions", {})
+    for sp in tournament_specs(year, year + HORIZON_YEARS):
+        conf = 0 if sp["confed"] == "FIFA" else ids.get(sp["confed"])
+        if conf is None:
             continue
-        start = _dt.date(E, mo, dy).toordinal()
-        if start <= today:
+        comp = ensure_comp(w, sp["name"], conf, 1)
+        E, start = sp["season"], sp["start"]
+        if (comp, E, 0) in have or start <= today:
             continue
-        qstart = _dt.date(E - 2 if (code is None or mo < 6) else E - 1, 3, 1).toordinal()
-        pool = _active_teams(w, conf if conf else None)
-        host = _pick_host(w, pool, rng)
-        ed.append(w.ids.allocate_many(Kind.RECORD, 1), comp_id=comp, season=E, etype=0, confed_id=conf, parent=0, field=field,
-                  groups=groups, slots=field, host=host, start_day=start, qual_start=qstart, phase=0)
-        names = [(c, ids[c]) for c in ids] if code is None else [(code, conf)]
-        for cc, cid in names:
-            n_conf = len(_active_teams(w, cid))
-            slots = WORLD_CUP["slots"][cc] if code is None else field
-            qc = ensure_comp(w, f"{cc} {'World Cup' if code is None else 'Championship'} Qualifiers", cid, 2)
-            ed.append(w.ids.allocate_many(Kind.RECORD, 1), comp_id=qc, season=E, etype=1, confed_id=cid, parent=comp, field=n_conf,
-                      groups=0, slots=slots, host=host, start_day=start, qual_start=qstart,
-                      phase=(3 if qstart <= today else 0))       # qualifiers that should already be under way: seeded by rating
-        w.log_event("EditionPlanned", {"comp_id": comp, "season": E, "host": host, "start": start, "field": field,
-                                       "format_origin": FORMAT_ORIGIN})
+        if not edition_meta(w, comp, E) and (conf, E) in legacy:
+            continue                                               # a save from before E6 already holds this edition
+        if sp["hosts"] is None:                                    # projection: one host drawn by rating, qualifies automatically
+            host = _pick_host(w, _active_teams(w, conf if conf else None), rng)
+            hosts, auto = ([host] if host else []), ([host] if host else [])
+        else:
+            hosts = [by_code.get(c, 0) for c in sp["hosts"]]
+            auto = [by_code.get(c, 0) for c in sp["auto"]]
+            hosts, auto = [h for h in hosts if h], [a for a in auto if a and nt.cols["active"][nt.row(a)]]
+        host = hosts[0] if hosts else 0
+        qstart = min(sp["qual_start"].values()) if sp["qual_start"] else start
+        ed.append(w.ids.allocate_many(Kind.RECORD, 1), comp_id=comp, season=E, etype=0, confed_id=conf, parent=0, field=sp["field"],
+                  groups=sp["groups"], slots=sp["field"], host=host, start_day=start, qual_start=qstart, phase=0)
+        meta[f"{comp}:{E}"] = {"key": sp["key"], "status": sp["status"], "note": sp["note"], "hosts": hosts, "auto": auto,
+                               "guests": sp["guests"], "qualifiers": sp["qualifiers"], "end": sp["end"],
+                               "source": nt_data()["sources"].get(sp["key"], ""), "playoff": 0}
+        if sp["qualifiers"] in ("own", "confederations"):
+            at = w.tables["assocs"]
+            auto_conf = {}
+            for t in auto:
+                c = int(at.cols["confed_id"][at.row(int(nt.cols["assoc_id"][nt.row(t)]))])
+                auto_conf[c] = auto_conf.get(c, 0) + 1
+            for cc, qs in sp["qual_start"].items():
+                cid = ids.get(cc)
+                if cid is None:
+                    continue
+                slots = (sp["slots"][cc] if sp["qualifiers"] == "confederations" else sp["field"]) - auto_conf.get(cid, 0)
+                qc = ensure_comp(w, f"{cc} {sp['qual_name']}", cid, 2)
+                ed.append(w.ids.allocate_many(Kind.RECORD, 1), comp_id=qc, season=E, etype=1, confed_id=cid, parent=comp,
+                          field=len(_active_teams(w, cid)), groups=sp["qual_groups"], slots=max(0, slots), host=host, start_day=start,
+                          qual_start=qs, phase=(3 if qs <= today else 0))     # already under way in reality: seeded by rating
+        w.log_event("EditionPlanned", {"comp_id": comp, "season": E, "name": sp["name"], "hosts": hosts, "automatic": auto,
+                                       "start": start, "field": sp["field"], "status": sp["status"]})
 
 
 def start_qualifiers(w, rt, ei: int) -> None:
     ed, nt, st, mt, cups = w.tables["nt_edition"], w.tables["nteams"], w.tables["standings"], w.tables["matches"], w.tables["cups"]
     from .competitions import league_rounds
-    from . import cups as C
+    from . import cups as C, nt_leagues
     comp, E, conf = int(ed.cols["comp_id"][ei]), int(ed.cols["season"][ei]), int(ed.cols["confed_id"][ei])
     host = int(ed.cols["host"][ei])
-    teams = _active_teams(w, conf, exclude=(host,))
+    teams = _active_teams(w, conf, exclude=set(_auto_teams(w, int(ed.cols["parent"][ei]), E, host)))
     ed.cols["phase"][ei] = 1
-    if len(teams) < 4:
+    if len(teams) < 4 or int(ed.cols["slots"][ei]) <= 0 and not playoff_quota(w, int(ed.cols["parent"][ei]), E, conf):
         ed.cols["phase"][ei] = 3
         return
-    g = max(1, -(-len(teams) // 5))
+    want = int(ed.cols["groups"][ei])
+    g = max(1, min(want, len(teams) // 3)) if want else max(1, -(-len(teams) // 5))
+    # The groups must finish before the finals draw. Teams that already have window matches (Nations League knockouts,
+    # play-offs) have fewer free matchdays: they are drawn into the smaller groups of their pot, as real draws do. If a
+    # group still does not fit, more and therefore smaller groups are used (logged; real formats with fewer matchdays exist).
+    deadline = int(ed.cols["start_day"][ei]) - FINALS_LEAD_DAYS
+    mds = matchdays(w.calendar.today + 1)
+    early = [d for d in mds if d < deadline]
+    free = {t: sum(1 for d in early if not nt_leagues._busy(rt, w, d, [t])) for t in teams}
+    rounds = lambda size: len(league_rounds(size, True))               # noqa: E731
     elo = np.array([float(nt.cols["elo"][nt.row(t)]) for t in teams])
     order = [teams[i] for i in np.argsort(-elo, kind="stable")]
-    groups = [[] for _ in range(g)]
     rng = w.rng.get("nations")
-    for rnd0 in range(-(-len(order) // g)):
-        chunk = order[rnd0 * g:(rnd0 + 1) * g]
-        gi = rng.permutation(g)[:len(chunk)]
-        for t, k in zip(chunk, gi.tolist()):
-            groups[k].append(t)
-    mds = matchdays(w.calendar.today + 1)
+    g0 = g
+    while True:
+        base_size, extra = divmod(len(order), g)                       # groups 0..extra-1 hold one team more
+        groups = [[] for _ in range(g)]
+        for rnd0 in range(-(-len(order) // g)):
+            chunk = order[rnd0 * g:(rnd0 + 1) * g]
+            gi = rng.permutation(g)[:len(chunk)] if len(chunk) == g else rng.permutation(extra)[:len(chunk)]
+            slots_ = sorted(gi.tolist(), key=lambda k: k < extra)      # smaller groups first (stable: random within)
+            for t, k in zip(sorted(chunk, key=lambda t: free[t]), slots_):
+                groups[k].append(t)
+        fits = all(sum(1 for d in early if not nt_leagues._busy(rt, w, d, mem)) >= rounds(len(mem)) for mem in groups)
+        if fits or len(order) // (g + 1) < 2:
+            break
+        g += 1
+    if g != g0:
+        w.log_event("QualifierFormatAdjusted", {"comp_id": comp, "season": E, "groups": [g0, g], "matchdays_available": len(early),
+                                                "reason": "home-and-away groups of the planned size cannot finish before the finals draw"})
     last = 0
-    sprow = st.n
     for gi, mem in enumerate(groups):
         mem_a = np.array(mem, dtype=np.int64)
         base = st.n
         st.append(w.ids.allocate_many(Kind.RECORD, len(mem)), comp_id=comp, season=E, club_id=mem_a, grp=gi + 1)
         p = 0
         for r, pairs in enumerate(league_rounds(len(mem), True)):
-            while p < len(mds) and any(t in rt.busy.get(mds[p], ()) for t in mem):
+            while p < len(mds) and nt_leagues._busy(rt, w, mds[p], mem):
                 p += 1
             if p >= len(mds):
                 break
@@ -667,6 +812,15 @@ def start_qualifiers(w, rt, ei: int) -> None:
                 state=0, entrants=len(teams), ctype=C.CUP_NT_QUAL, ngroups=g, **C.cfg_columns(C.FORMATS[C.CUP_NT_QUAL]))
     w.log_event("QualifiersStarted", {"comp_id": comp, "season": E, "teams": len(teams), "groups": g, "slots": int(ed.cols["slots"][ei]),
                                       "format_origin": FORMAT_ORIGIN})
+
+
+def playoff_quota(w, parent: int, season: int, confed_id: int) -> int:
+    """Teams a confederation sends to the World Cup inter-confederation play-offs (0 for other tournaments)."""
+    m = edition_meta(w, parent, season)
+    if not m or m.get("key") != "WC":
+        return 0
+    po = nt_data()["tournaments"]["WC"].get("playoff") or {}
+    return int(po.get("entrants", {}).get(_confed_code(w, confed_id), 0))
 
 
 def finish_qualifiers(w, rt, ci: int) -> None:
@@ -687,14 +841,37 @@ def finish_qualifiers(w, rt, ci: int) -> None:
             cand.append((pos, -sd.cols["pts"][i] / pl, -int(gd[o][pos]) / pl, int(sd.cols["club_id"][i])))
     cand.sort()
     host = int(ed.cols["host"][ei])
-    slots = int(ed.cols["slots"][ei]) - (1 if host and host in _active_teams(w, int(ed.cols["confed_id"][ei])) else 0)
-    q = [c[3] for c in cand[:max(0, slots)]]
     parent = int(ed.cols["parent"][ei])
+    if edition_meta(w, parent, E):
+        slots = int(ed.cols["slots"][ei])                          # E6: automatic qualifiers are already outside the slots
+    else:
+        slots = int(ed.cols["slots"][ei]) - (1 if host and host in _active_teams(w, int(ed.cols["confed_id"][ei])) else 0)
+    q = [c[3] for c in cand[:max(0, slots)]]
+    pe = np.nonzero((ed.col("comp_id") == parent) & (ed.col("season") == E) & (ed.col("etype") == 0))[0]
+    if len(pe) and int(ed.cols["phase"][pe[0]]) >= 2:
+        # the finals were drawn before these groups ended (calendar spill): the field is already recorded; nothing is added
+        cups.cols["state"][ci] = 1
+        ed.cols["phase"][ei] = 3
+        w.log_event("QualifiersFinishedAfterFinalsDraw", {"comp_id": comp, "season": E, "would_qualify": [int(x) for x in q]})
+        return
+    po = [c[3] for c in cand[max(0, slots):max(0, slots) + playoff_quota(w, parent, E, int(ed.cols["confed_id"][ei]))]]
     if q:
         nq.append(w.ids.allocate_many(Kind.RECORD, len(q)), comp_id=parent, season=E, team_id=np.array(q), via=1)
+    if po:                                                         # World Cup inter-confederation play-offs (nt_leagues)
+        nq.append(w.ids.allocate_many(Kind.RECORD, len(po)), comp_id=parent, season=E, team_id=np.array(po), via=VIA_PLAYOFF_ENTRY)
+        from . import nt_leagues
+        nt_leagues.reserve_playoff(w, parent, E, po)
     cups.cols["state"][ci] = 1
     ed.cols["phase"][ei] = 3
-    w.log_event("QualifiersFinished", {"comp_id": comp, "season": E, "qualified": [int(x) for x in q]})
+    w.log_event("QualifiersFinished", {"comp_id": comp, "season": E, "qualified": [int(x) for x in q], "playoff": [int(x) for x in po]})
+
+
+# nt_qual.via: how a team reached a finals tournament
+VIA_AUTO, VIA_QUAL, VIA_RATING, VIA_PLAYOFF_ENTRY, VIA_PLAYOFF_WIN, VIA_GUEST, VIA_NATIONS_LEAGUE = 0, 1, 2, 3, 4, 5, 6
+VIA_NAMES = {0: "automatic (host / published)", 1: "qualifiers", 2: "seeded by rating (no qualification record: ESTIMATED)",
+             3: "inter-confederation play-off entrant", 4: "inter-confederation play-off winner", 5: "invited guest (ESTIMATED choice)",
+             6: "Nations League standing (ESTIMATED rule)"}
+FINALS_LEAD_DAYS = 7                                               # the draw + squads a week before the opening match
 
 
 def start_finals(w, rt, ei: int) -> None:
@@ -705,31 +882,47 @@ def start_finals(w, rt, ei: int) -> None:
     comp, E, conf = int(ed.cols["comp_id"][ei]), int(ed.cols["season"][ei]), int(ed.cols["confed_id"][ei])
     host = int(ed.cols["host"][ei])
     field = int(ed.cols["field"][ei])
-    ents = [(host, 0)] if host and nt.has(host) and nt.cols["active"][nt.row(host)] else []
+    meta = edition_meta(w, comp, E)
+    ents = [(t, VIA_AUTO) for t in _auto_teams(w, comp, E, host) if nt.has(t) and nt.cols["active"][nt.row(t)]]
     got = {t for t, _ in ents}
-    qm = (nq.col("comp_id") == comp) & (nq.col("season") == E)
-    for t in nq.cols["team_id"][np.nonzero(qm)[0]].tolist():
+    qm = (nq.col("comp_id") == comp) & (nq.col("season") == E) & np.isin(nq.col("via"), (VIA_QUAL, VIA_PLAYOFF_WIN))
+    for t, v in zip(nq.cols["team_id"][np.nonzero(qm)[0]].tolist(), nq.cols["via"][np.nonzero(qm)[0]].tolist()):
         if t not in got:
-            ents.append((int(t), 1)); got.add(int(t))
+            ents.append((int(t), int(v))); got.add(int(t))
+    g = meta.get("guests")
+    if g:                                                          # invited teams of another confederation, best-rated first
+        cid = _confed_ids(w).get(g["confed"])
+        n_guest = int(g["count"]) - sum(1 for t, _ in ents if _team_confed(w, t) == cid)
+        pool = sorted(_active_teams(w, cid, exclude=got), key=lambda t: -float(nt.cols["elo"][nt.row(t)])) if cid else []
+        for t in pool[:max(0, n_guest)]:
+            ents.append((t, VIA_GUEST)); got.add(t)
+    if meta.get("qualifiers") == "nations_league":
+        from . import nt_leagues
+        for t in nt_leagues.final_order(w, meta["key"], E):
+            if len(ents) >= field:
+                break
+            if t not in got and nt.has(t) and nt.cols["active"][nt.row(t)]:
+                ents.append((t, VIA_NATIONS_LEAGUE)); got.add(t)
     if len(ents) < field:                                         # seeded by rating: no qualification record available
         pool = sorted(_active_teams(w, conf if conf else None, exclude=got), key=lambda t: -float(nt.cols["elo"][nt.row(t)]))
         for t in pool[:field - len(ents)]:
-            ents.append((t, 2)); got.add(t)
+            ents.append((t, VIA_RATING)); got.add(t)
     field = (len(ents) // 4) * 4
     ed.cols["phase"][ei] = 2
     if field < 8:
         ed.cols["phase"][ei] = 3
         return
     ents = ents[:field]
-    nq.append(w.ids.allocate_many(Kind.RECORD, 0), comp_id=comp, season=E, team_id=np.zeros(0, dtype=np.int64), via=0) if False else None
+    rec = [(t, v) for t, v in ents if v in (VIA_AUTO, VIA_RATING, VIA_GUEST, VIA_NATIONS_LEAGUE)]
+    if rec:                                                        # every entrant has a recorded basis
+        nq.append(w.ids.allocate_many(Kind.RECORD, len(rec)), comp_id=comp, season=E, team_id=np.array([t for t, _ in rec]),
+                  via=np.array([v for _, v in rec], dtype=np.int8))
     ids_ = np.array([t for t, _ in ents], dtype=np.int64)
     elo = np.array([float(nt.cols["elo"][nt.row(int(t))]) for t in ids_])
     o = np.argsort(-elo, kind="stable")
     ids_ = ids_[o]
-    at = w.tables["assocs"]
-    confs = np.array([int(at.cols["confed_id"][at.row(int(nt.cols["assoc_id"][nt.row(int(t))]))]) for t in ids_])
+    confs = np.array([_team_confed(w, int(t)) for t in ids_])
     groups = field // 4
-    hostpos = np.nonzero(ids_ == host)[0]
     g, clashes = _group_draw(w.rng.get("nations"), ids_, confs, groups)
     fmt = C.FORMATS[C.CUP_NT_FINAL]
     sched = league_rounds(4, False)
@@ -752,11 +945,17 @@ def start_finals(w, rt, ei: int) -> None:
     nadv = 1 << int(np.ceil(np.log2(2 * groups)))
     cups.append(w.ids.allocate_many(Kind.RECORD, 1), comp_id=comp, season=E, base_day=last + 3, rounds=C.n_rounds(nadv), cur_round=0,
                 round_last=last, state=0, entrants=field, ctype=C.CUP_NT_FINAL, ngroups=groups, **C.cfg_columns(fmt))
-    # squads for the whole tournament block
+    # squads for the whole tournament block (a window squad of the same team is replaced, never doubled)
     callup(w, [int(t) for t in ids_], int(last + 40), reset=False)
     w.log_event("FinalsStarted", {"comp_id": comp, "season": E, "teams": int(field), "groups": int(groups), "host": host,
-                                  "seeded_by_rating": int(sum(1 for _, v in ents if v == 2)), "group_clashes_by_confederation": int(clashes),
+                                  "status": meta.get("status", "SYNTHETIC"),
+                                  "seeded_by_rating": int(sum(1 for _, v in ents if v == VIA_RATING)), "group_clashes_by_confederation": int(clashes),
                                   "format_origin": FORMAT_ORIGIN})
+
+
+def _team_confed(w, t: int) -> int:
+    nt, at = w.tables["nteams"], w.tables["assocs"]
+    return int(at.cols["confed_id"][at.row(int(nt.cols["assoc_id"][nt.row(int(t))]))])
 
 
 # ------------------------------------------------------------------------------------------------------------ yearly
@@ -792,6 +991,45 @@ def yearly(w) -> None:
         w.log_event("Naturalisations", {"count": len(new_p), "basis": "residence (approximation)"})
 
 
+# ---------------------------------------------------------------------------------------------- rankings + eligibility
+def ranking(w) -> list:
+    """[(position, team id, Elo)] of the active teams: the world ranking (ESTIMATED, see intl_nt_v1.json "rankings")."""
+    nt = w.tables["nteams"]
+    rows = [i for i in range(nt.n) if nt.cols["active"][i]]
+    rows.sort(key=lambda i: (-float(nt.cols["elo"][i]), int(nt.id[i])))
+    return [(k + 1, int(nt.id[i]), float(nt.cols["elo"][i])) for k, i in enumerate(rows)]
+
+
+def snapshot_ranking(w) -> None:
+    """The ranking at the start of an international window (history for the Browser and seeding)."""
+    hist = w.meta.setdefault("nt", {}).setdefault("ranking", [])
+    today = int(w.calendar.today)
+    if hist and hist[-1][0] == today:
+        return
+    hist.append([today, [t for _, t, _ in ranking(w)]])
+
+
+def affiliation(w, pid: int) -> dict:
+    """Citizenship, eligibility and sporting affiliation of one player, kept apart:
+    * citizenships: birth association + rows of ``citizen`` (descent / second citizenship / residence) - legal status;
+    * eligible: the associations he may still represent (all citizenships unless he is tied);
+    * tied_to: the team a competitive senior appearance bound him to (friendlies never bind: SIMPLIFIED FIFA rule)."""
+    pt, cz, nt = w.tables["persons"], w.tables["citizen"], w.tables["nteams"]
+    r = pt.row(int(pid))
+    basis_names = {0: "birth", 1: "descent", 2: "second citizenship", 3: "residence (naturalisation)"}
+    cit = [{"assoc_id": int(pt.cols["nation_assoc"][r]), "basis": "birth"}]
+    if cz.n:
+        for i in np.nonzero(cz.col("person_id") == int(pid))[0].tolist():
+            a = int(cz.cols["assoc_id"][i])
+            if all(c["assoc_id"] != a for c in cit):
+                cit.append({"assoc_id": a, "basis": basis_names.get(int(cz.cols["basis"][i]), "other"), "since": int(cz.cols["since"][i])})
+    tied = _tied(w).get(int(pid), 0)
+    tied_assoc = int(nt.cols["assoc_id"][nt.row(tied)]) if tied else 0
+    eligible = [c["assoc_id"] for c in cit if not tied or c["assoc_id"] == tied_assoc]
+    return {"citizenships": cit, "eligible": eligible, "tied_to": tied, "tied_assoc": tied_assoc,
+            "rule": "SIMPLIFIED: the first competitive senior appearance ties a player; friendlies and youth teams never do"}
+
+
 # ----------------------------------------------------------------------------------------------------------- system
 def sys_nations(w) -> None:
     from .competitions import runtime
@@ -818,18 +1056,24 @@ def sys_nations(w) -> None:
         ph = int(ed.cols["phase"][i])
         if ed.cols["etype"][i] == 1 and ph == 0 and ed.cols["qual_start"][i] <= today:
             start_qualifiers(w, rt, i)
-        elif ed.cols["etype"][i] == 0 and ph < 2 and ed.cols["start_day"][i] <= today:
+        elif ed.cols["etype"][i] == 0 and ph < 2 and ed.cols["start_day"][i] - FINALS_LEAD_DAYS <= today:
             start_finals(w, rt, i)
+    from . import nt_leagues
+    nt_leagues.daily(w, rt)                       # Nations Leagues + World Cup inter-confederation play-offs (E6)
     # international windows
-    if today in window_starts(d.year):
-        year = d.year
-        mds = [today + 3, today + 6]
+    win = window_of(today)
+    if win is not None:
+        mds = window_matchdays(*win)
+        until = win[1] + 1
         recompute_ratings(w)
+        snapshot_ranking(w)
         playing = set()
         for md in mds:
             playing |= set(rt.busy.get(md, ()))
         competitive = [t for t in playing if nt.has(t)]
-        callup(w, competitive, today + 7, reset=False, force=True)  # teams with competitive matches choose first (and are always completed)
+        callup(w, competitive, until, reset=False, force=True)     # teams with competitive matches choose first (and are always completed)
         rest = [int(t) for t, a in zip(nt.ids(), nt.col("active")) if a and int(t) not in set(competitive)]
-        got = callup(w, rest, today + 7, reset=False)               # then the others; friendlies only for teams with a squad
-        schedule_friendlies(w, rt, mds, window_starts(year).index(today) + 1, set(got))
+        got = callup(w, rest, until, reset=False)                  # then the others; friendlies only for teams with a squad
+        # friendlies on the first two matchdays, never for a team whose squad belongs to a finals tournament (its block)
+        in_tournament = {int(t) for t, u in zip(sq.col("team_id"), sq.col("until")) if int(u) > until}
+        schedule_friendlies(w, rt, mds[:2], window_starts(d.year).index(today) + 1, set(got) - in_tournament)
