@@ -52,4 +52,4 @@ None yet (Sofascore not started).
   Champions League winner used as labelled APPROXIMATION for ICC/CWC after 2026.
 
 ## Next concrete action
-Football DNA Engine (plan §5) on the local Transfermarkt data; data sources document (§3).
+DNA dna-1 done and pushed. Waiting for the owner's approval to download the Wyscout open dataset (docs/PLAYER_DATA_SOURCES.md).

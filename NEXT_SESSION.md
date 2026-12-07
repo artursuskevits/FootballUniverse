@@ -15,7 +15,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_S
 
 **2026-12-07: Competition Engine E4-E7 DONE (supersedes the E-stage remarks above and in section 2). Next per
 `docs/WEEKEND_PLAN.md` (owner: continue despite the deadline, hourly schedule stays OFF): data sources research, identity
-resolution, Football DNA Engine, Browser attributes, realism checks. Sofascore automated collection is NOT permitted (D-068).**
+resolution, Football DNA Engine (dna-1 DONE, no statistics yet), Browser attributes (DONE), realism checks (first pass in WEEKEND_REPORT). Sofascore automated collection is NOT permitted (D-068).**
 
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).

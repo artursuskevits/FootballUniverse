@@ -27,6 +27,7 @@ GOALKEEPING = ("reflexes", "handling", "gk_positioning", "aerial_command", "one_
 HIDDEN = ("professionalism", "ambition", "consistency", "adaptability", "loyalty", "injury_proneness", "pressure")
 VISIBLE = TECHNICAL + MENTAL + PHYSICAL + GOALKEEPING
 _IX = {a: i for i, a in enumerate(VISIBLE)}
+_GK_COL = np.array([a in GOALKEEPING for a in VISIBLE])
 
 ROLES = ("GK", "CB", "FB", "DM", "CM", "AM", "W", "ST")
 _GROUP_ROLES = {0: ("GK",), 1: ("CB", "CB", "FB", "FB"), 2: ("DM", "CM", "CM", "AM", "W"), 3: ("W", "ST", "ST")}
@@ -196,7 +197,10 @@ def profiles(w, person_ids) -> dict:
         if name == "ST":                                            # height pulls a forward toward or away from target man
             share[1] *= float(np.clip((height[i] - 178) / 6.0, 0.1, 2.5))
         share = share / share.sum()
-        v = off + noise[i]
+        # penalties for skills outside the role shrink with the level (a weak centre-back is not a 1 at finishing); an
+        # outfield player's goalkeeping stays near the floor
+        shrink = float(np.clip(ability[i] / 130.0, 0.35, 1.0))
+        v = np.where((off < 0) & ~_GK_COL, off * shrink, off) + noise[i] * np.sqrt(shrink)
         for s, (_, delta) in zip(share, kinds):
             for a, d in delta.items():
                 v[_IX[a]] += s * d * 1.4
