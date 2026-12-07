@@ -140,3 +140,8 @@ table.data th.num, table.data td.num { text-align: right; font-variant-numeric: 
 table.data td.win { color: var(--win); } table.data td.loss { color: var(--loss); }
 .attr-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s-4); align-items: start; }
 .attr-cols th { text-transform: capitalize; }
+table.data.compare { table-layout: fixed; }
+table.data.compare th { position: static; text-transform: capitalize; text-align: left; }
+table.data.compare thead th { text-transform: none; }
+table.data.compare td.win { font-weight: 700; }
+table.data.compare td.win { box-shadow: inset 3px 0 0 var(--win); color: inherit; }

@@ -430,6 +430,8 @@ function ProfileCard({ p }: { p: J }) {
     <Card title="Attributes (public estimate, 1-20)" right={<span className="chip">{p.model}</span>}>
       <p className="muted small">{p.note} Margin about ±{p.uncertainty}. Data: {p.data_tier}.</p>
       <p>Role <b>{p.role}</b> · style <b>{p.styles.join(" / ")}</b> · foot {p.foot}{p.height_cm ? <> · {p.height_cm} cm</> : null} · outlook {p.outlook[0]}–{p.outlook[1]}</p>
+      {p.observed && <p className="small">Match record: {p.observed.source}, season ending {p.observed.season_ended}, {p.observed.minutes} minutes
+        {p.observed.performance_percentile != null && <>, performance rank {p.observed.performance_percentile}/100 in the role</>}. <span className="muted">{p.observed.note}</span></p>}
       <div className="attr-cols">
         {Object.entries(p.attributes as Record<string, Record<string, number>>).map(([block, attrs]) => (
           <table className="data" key={block}><thead><tr><th>{block}</th><th style={{ textAlign: "right" }}></th></tr></thead>
@@ -448,7 +450,7 @@ export function PersonPage() {
   return (
     <div>
       <PageHeader title={p.name} crumbs={[{ label: "Players", to: "/players" }, ...(p.club_id ? [{ label: p.club, to: `/club/${p.club_id}` }] : []), { label: p.name }]}
-                  chips={<><span className="pill">{isPlayer ? "Player" : p.role}</span><span className="pill">{p.status}</span><ClubLink id={p.club_id} name={p.club} /><span>·</span><AssocLink id={p.nation_id} name={p.nation} /><span className="chip">{p.origin}</span></>} />
+                  chips={<><span className="pill">{isPlayer ? "Player" : p.role}</span><span className="pill">{p.status}</span><ClubLink id={p.club_id} name={p.club} /><span>·</span><AssocLink id={p.nation_id} name={p.nation} /><span className="chip">{p.origin}</span>{isPlayer && <Link to={`/compare?ids=${id}`}>Compare</Link>}</>} />
       <Facts items={[[`Age (born ${p.born})`, p.age], [isPlayer ? "Position" : "Role", isPlayer ? p.position : p.role], ["Nationality", p.nation],
         ...(isPlayer ? [["Perceived rating ±3", <Rating value={p.perceived} />] as [string, any]] : []),
         ...(p.retired_on ? [["Retired from playing", p.retired_on] as [string, any]] : [])]} />

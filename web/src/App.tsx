@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api, J } from "./api";
+import { ComparePage } from "./compare";
 import {
   AssociationPage, Associations, ClubPage, CompetitionPage, Home, NationalTeamPage, NationalTeamsPage, HistoryPage, PersonPage, PlayersPage, Setup, StaffPage,
 } from "./pages";
@@ -27,7 +28,7 @@ function Palette({ onClose, status, advance, prefs }: { onClose: () => void; sta
     { label: "Advance 1 month", run: () => advance(30) },
     { label: "Toggle compact tables", run: () => prefs.setDensity(prefs.density === "compact" ? "normal" : "compact") },
     { label: "Toggle light/dark theme", run: () => prefs.setTheme(prefs.theme === "light" ? "dark" : "light") },
-    { label: "Go to National teams", run: () => nav("/national-teams") }, { label: "Go to International", run: () => nav("/international") }, { label: "Go to Players", run: () => nav("/players") }, { label: "Go to Associations", run: () => nav("/associations") },
+    { label: "Go to National teams", run: () => nav("/national-teams") }, { label: "Go to International", run: () => nav("/international") }, { label: "Go to Players", run: () => nav("/players") }, { label: "Compare players", run: () => nav("/compare") }, { label: "Go to Associations", run: () => nav("/associations") },
     { label: "Go to World", run: () => nav("/") }, { label: "Go to Data coverage", run: () => nav("/coverage") }, { label: "Go to Worlds & saves", run: () => nav("/setup") },
   ], [advance, prefs, nav]);
   useEffect(() => {
@@ -193,6 +194,7 @@ function Shell() {
                 <NavLink to="/history"><span className="t">History</span></NavLink>
                 <NavLink to="/coverage"><span className="t">Data coverage</span></NavLink>
                 <NavLink to="/players"><span className="t">Players</span></NavLink>
+                <NavLink to="/compare"><span className="t">Compare</span></NavLink>
                 <NavLink to="/staff"><span className="t">Staff</span></NavLink>
                 <NavLink to="/setup"><span className="t">Worlds &amp; saves</span></NavLink>
               </nav>
@@ -244,13 +246,14 @@ function Shell() {
                     <Route path="/national-team/:id" element={<NationalTeamPage />} />
                     <Route path="/players" element={<PlayersPage />} />
                     <Route path="/staff" element={<StaffPage />} />
+                    <Route path="/compare" element={<ComparePage />} />
                     <Route path="/person/:id" element={<PersonPage />} />
                     <Route path="*" element={<div className="notice error">Page not found.</div>} />
                   </Routes>
                 )}
                 <footer className="data-credit">
                   Data: <a href="https://www.transfermarkt.com" target="_blank" rel="noreferrer">Transfermarkt</a> (club, squad and player data, non-commercial use with permission),
-                  Wikidata (CC0), Wikipedia (CC BY-SA), OpenFootball (CC0). Ratings are estimates; synthetic data is labelled.
+                  Wikidata (CC0), Wikipedia (CC BY-SA), OpenFootball (CC0), Wyscout open event data by Pappalardo et al. (CC BY 4.0, season 2017/18, modified: aggregated per player). Ratings are estimates; synthetic data is labelled.
                 </footer>
               </main>
             </div>

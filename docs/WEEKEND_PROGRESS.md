@@ -53,3 +53,5 @@ None yet (Sofascore not started).
 
 ## Next concrete action
 DNA dna-1 done and pushed. Waiting for the owner's approval to download the Wyscout open dataset (docs/PLAYER_DATA_SOURCES.md).
+
+2026-12-07: Wyscout approved and imported; Football DNA v2 done (see NEXT_SESSION.md). Nothing waits for download approval.

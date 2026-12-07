@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("FU_TM_SNAPSHOT", "off")
+os.environ.setdefault("FU_WYSCOUT_DIR", os.path.join(tempfile.gettempdir(), "fu-no-wyscout"))   # never local data
 os.environ.setdefault("FU_NET_STATE", str(Path(tempfile.mkdtemp(prefix="fu_test_net_")) / "host_state.sqlite"))
 
 # modules whose tests (or module fixtures) build the real / hybrid world, the full global synthetic world or a served world

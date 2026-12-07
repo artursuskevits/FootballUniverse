@@ -1,7 +1,6 @@
 # Player statistics sources (checked 2026-12-07)
 
-Nothing from this list is imported yet. Licence statements below come from search results and listing pages; read the
-licence file of a source before importing it. An open repository is not by itself permission for third-party data in it.
+Imported: the Wyscout set (below) and the facts already in the world. For other sources, read the licence before importing. An open repository is not by itself permission for third-party data in it.
 
 | Source | Data | Coverage | Licence as seen | Use for us |
 |---|---|---|---|---|
@@ -14,7 +13,29 @@ licence file of a source before importing it. An open repository is not by itsel
 
 Not used: Football Manager or EA FC databases; paid APIs.
 
-## Next step
-With the owner's approval, download the Wyscout players and matches/events files into `data/` (not committed), match its
-players to ours by external id where possible, otherwise by name AND birth date (never by name alone), and measure precision
-on a hand-checked sample before any estimate uses it.
+## Imported: Wyscout open data (2026-12-07, owner's approval)
+Files in `data/wyscout/raw` (not in Git): players, matches, events, playerank, teams, competitions, eventid2name, tags2name.
+Authors, DOI, version, URL and checksums of every file: `data/wyscout/SOURCE.json`. Licence: CC BY 4.0 as stated on the
+dataset pages. Required attribution (also shown in the Browser footer and player profile):
+
+> Wyscout soccer match event dataset: L. Pappalardo, P. Cintia, A. Rossi, E. Massucco et al., figshare collection 4415000,
+> CC BY 4.0. Pappalardo et al., "A public data set of spatio-temporal match events in soccer competitions", Scientific Data
+> 6:236, 2019. PlayeRank: Pappalardo et al., ACM TIST 10(5), 2019. Modified here: aggregated per player.
+
+Coverage: season 2017/18 of ENG, ESP, ITA, GER, FRA, Euro 2016, World Cup 2018. Historical, men only.
+
+Rebuild on a new machine:
+```powershell
+$env:PYTHONPATH="src"; .venv\Scripts\python.exe -m footballuniverse.db.wyscout aggregate
+```
+```powershell
+$env:PYTHONPATH="src"; .venv\Scripts\python.exe -m footballuniverse.dna_stats calibrate
+```
+
+## Candidates, not downloaded (need the owner's approval)
+- StatsBomb Open Data (repository now served as github.com/hudl/open-data). README: public use for research and analytics
+  interest, name StatsBomb as the source and use its logo. LICENSE.pdf text NOT read. Men's data from 2020 on includes Euro
+  2020 and 2024, Copa America 2024, AFCON 2023, World Cup 2022, Bundesliga 2023/24, Ligue 1 2021-23, La Liga 2020/21, MLS 2023,
+  Indian Super League 2021/22 (some of these are partial). This is the best way to get RECENT observations. Size not checked.
+- SkillCorner sample: too small for player estimates.
+No open source found so far with player event data for Japan or Korea.

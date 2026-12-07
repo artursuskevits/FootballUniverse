@@ -77,3 +77,16 @@
 | D-066 | 2026-12-07 | Лига наций: вниз уходит столько же команд, сколько поднимается, размеры лиг сохраняются. Тест размеров турниров не требует равенства только для отборочных: хозяева не играют, поэтому там проверяется «все команды конфедерации минус автоматические участники». | Competition Engine E6 |
 | D-067 | 2026-12-07 | Планирование до создания мира (импортёры, генератор) закрывает клубам окна FIFA и турниры только своей конфедерации (и гостевые), как это делает сам мир. | Competition Engine E6 |
 | D-068 | 2026-12-07 | Автоматический сбор из Sofascore не включается: подтверждённого разрешения нет (присланные изображения писем не принимаются как подтверждение). Возможен только адаптер на синтетических тестовых данных. | WEEKEND_PLAN §2 |
+
+## D-069 Identity resolution across sources
+A link needs the same known birth date plus a compatible name; weaker names need nationality/height/foot/position. Never by
+name alone; ambiguous or contested cases stay candidates (`db/identity.py`).
+
+## D-070 Observations shape style, not level
+Match statistics become z-scores inside the role (shrunk, strength chosen on held-out matches). They move attributes inside
+the profile and fade (half-life 8 years, physical 4); the role-weighted level stays at the simulated ability (`dna-2`, save v8).
+PlayeRank is shown as a percentile and adjusts the level only of linked players without a market value, by a few points.
+
+## D-071 Level without a market value
+Median of the competition's valued players; else the association's top division or a fit on continental berths; lower tiers
+one observed step down; age adjustment and deterministic noise (`db/levels.py`). Estimate, applied at world creation only.

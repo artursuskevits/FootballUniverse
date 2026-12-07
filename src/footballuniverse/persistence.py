@@ -73,7 +73,12 @@ def _v6_to_v7(meta: dict) -> dict:
     return {**meta, "schema_version": 7}
 
 
-MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7}
+def _v7_to_v8(meta: dict) -> dict:
+    # v8 adds the dna_obs table (historical statistics signals); an older world has none
+    return {**meta, "schema_version": 8}
+
+
+MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8}
 
 
 def new_world(seed: int, start_day: int) -> World:

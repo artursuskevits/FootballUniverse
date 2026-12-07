@@ -1,12 +1,13 @@
-"""Football DNA Engine, model ``dna-1``: 1-20 attributes, hidden traits, role and archetype mix for every player.
+"""Football DNA Engine, model ``dna-2``: 1-20 attributes, hidden traits, role and archetype mix for every player.
 
 A profile is a pure function of (world seed, person id, model version) and of the simulated state (ability, age) plus the few
 facts a source gave (detailed position, height, foot: table ``dna``). Nothing else is stored, so every player has a profile,
 saves stay small and a later data update never silently changes a player of a running career.
 
-This is a MODEL, not measurement: no match statistics are used yet (no permitted statistics source is imported). Attribute
-values are probabilistic estimates around the player's simulated level; hidden traits are game values drawn at random and say
-nothing about the real person.
+This is a MODEL, not measurement. Where historical match statistics exist for a player (table ``dna_obs``, stage v2, see
+``dna_stats``) they shape the profile inside the role and fade with their age; they never set the current level. Everything
+else is a probabilistic estimate around the simulated level; hidden traits are game values drawn at random and say nothing
+about the real person.
 
 The position-weighted mean of the attributes of a role equals ability/10 (CA consistency, up to the 1..20 limits).
 ``public_profile`` is the only view for the game API: it is distorted by a persistent per-person error, so that neither the
@@ -14,9 +15,13 @@ true attributes nor ability/potential can be recovered from it.
 """
 from __future__ import annotations
 
+import datetime as _dt
+
 import numpy as np
 
-MODEL_VERSION = "dna-1"
+from . import dna_stats
+
+MODEL_VERSION = "dna-2"
 _SALT = 0x444E4131
 
 TECHNICAL = ("finishing", "long_shots", "passing", "first_touch", "dribbling", "technique", "crossing", "tackling", "heading", "set_pieces")
@@ -145,6 +150,120 @@ def attach_facts(w, cat) -> int:
     return len(rows)
 
 
+STYLE_HALF_LIFE, PHYSICAL_HALF_LIFE = 8.0, 4.0        # years after which an observation counts half
+SIGNAL_POINTS = 2.0                                   # attribute points for one standard deviation of a fresh, long record
+_FAST = ("pace", "acceleration", "jumping", "strength", "work_rate")
+
+
+def attach_observations(w, cat, agg: dict | None = None) -> dict:
+    """Link the statistics source to the world's real players (``db.identity``: never by name alone) and store their style
+    signals. No local aggregate = nothing happens. Returns a report."""
+    from .db import identity, wyscout
+    agg = agg or wyscout.load()
+    if not agg:
+        return {"available": False}
+    pt = w.tables["persons"]
+    sources = []
+    for ext, e in sorted(agg["players"].items()):
+        p = e["profile"]
+        full = " ".join(x for x in (p.get("first"), p.get("middle"), p.get("last")) if x)
+        try:
+            birth = _dt.date.fromisoformat(p.get("birth") or "").toordinal()
+        except ValueError:
+            birth = 0
+        nations = tuple(" ".join(identity.tokens(x)) for x in (p.get("passport"), p.get("birth_area")) if x)
+        sources.append(identity.SourcePerson(ext, (p.get("short") or "", full, f"{p.get('first')} {p.get('last')}"), birth, nations,
+                                             int(p.get("height") or 0), (p.get("foot") or "").lower(),
+                                             {"GK": "GK", "DF": "DEF", "MD": "MID", "FW": "FWD"}.get(p.get("role"), "")))
+    births = {s.birth_day for s in sources if s.birth_day}
+    names = dict(cat.conn.execute("SELECT id, name FROM associations"))
+    cits: dict = {}
+    for pid, aid in cat.conn.execute("SELECT person_id, assoc_id FROM citizenships"):
+        cits.setdefault(pid, set()).add(" ".join(identity.tokens(names.get(aid, ""))))
+    persons = []
+    for pid, name, birth, aid, pos, height, foot, estimated in cat.conn.execute(
+            "SELECT p.id, p.name, p.birth_day, p.nation_assoc_id, p.position, e.height_cm, e.foot, e.birth_estimated FROM persons p "
+            "JOIN person_extra e ON e.person_id = p.id WHERE p.role = 'player' AND p.origin NOT LIKE 'synthetic%' ORDER BY p.id"):
+        if birth in births and not estimated and pt.has(int(pid)):
+            nat = cits.get(pid, set()) | ({" ".join(identity.tokens(names.get(aid, "")))} if aid else set())
+            persons.append(identity.Person(int(pid), name, int(birth), tuple(sorted(nat)), int(height or 0), (foot or "").lower(),
+                                           {0: "GK", 1: "DEF", 2: "MID", 3: "FWD"}.get(int(pt.cols["position"][pt.row(int(pid))]), "")))
+    res = identity.resolve(sources, persons)
+    by_role: dict = {}
+    for entry in agg["players"].values():
+        r = dna_stats.source_role(entry)
+        if r and entry.get("playerank") is not None:
+            by_role.setdefault(r, []).append(entry["playerank"])
+    by_role = {r: np.sort(v) for r, v in by_role.items()}
+    rows, refs = [], []
+    t = w.tables["dna"]
+    for link in res.links:
+        e = agg["players"][link.external_id]
+        role = dna_stats.source_role(e)
+        if not role:
+            continue
+        if t.has(link.internal_id):                       # today's detailed position decides the role the signals are read in
+            code = int(t.cols["role"][t.row(link.internal_id)])
+            if code and (ROLES[code - 1] == "GK") != (role == "GK"):
+                continue
+        sig = dna_stats.signals(e, role)
+        rank = -1
+        if e.get("playerank") is not None and role in by_role:
+            rank = int(round(100 * np.searchsorted(by_role[role], e["playerank"]) / len(by_role[role])))
+        total = dna_stats.wyscout.total(e)
+        rows.append((link.internal_id, int(total.get("minutes", 0)), _dt.date.fromisoformat(e["last_match"]).toordinal(), rank,
+                     [int(round(sig.get(a, 0.0) * 40)) for a in dna_stats.SIGNALS]))
+        refs.append((wyscout.SOURCE, "person", link.external_id, link.internal_id, f"identity:{link.confidence}",
+                     0.95 if link.confidence == "high" else 0.85))
+    if rows:
+        cat.insert_refs(refs)
+        sig = np.array([r[4] for r in rows], dtype=np.int64)
+        w.tables["dna_obs"].append(np.array([r[0] for r in rows], dtype=np.int64), minutes=np.array([r[1] for r in rows]),
+                                   last_day=np.array([r[2] for r in rows]), rank=np.array([r[3] for r in rows]),
+                                   **{f"s_{a}": sig[:, i] for i, a in enumerate(dna_stats.SIGNALS)})
+    nudged = _performance_nudge(w, cat, rows)
+    w.meta["statistics"] = {"performance_adjusted": nudged,
+                            "source": agg["source"], "attribution": agg["attribution"], "players_in_source": len(sources),
+                            "linked": len(rows), "high": sum(1 for x in res.links if x.confidence == "high"),
+                            "candidates": len(res.candidates), "unmatched": len(res.unmatched)}
+    return {"available": True, **w.meta["statistics"], "links": res.links}
+
+
+RANK_POINTS, RANK_HALF_LIFE = 8.0, 5.0     # largest level correction from a fresh performance rank (internal 1-200 scale)
+
+
+def _performance_nudge(w, cat, rows: list) -> int:
+    """PlayeRank as a weak, ageing second opinion, only where the level has no market value behind it."""
+    from .db.realdata import estimate_potential
+    valued = {r[0] for r in cat.conn.execute("SELECT person_id FROM person_extra WHERE market_value > 0")}
+    pt = w.tables["persons"]
+    n = 0
+    for pid, minutes, last_day, rank, _sig in rows:
+        if rank < 0 or pid in valued:
+            continue
+        years = max(0.0, (w.calendar.today - last_day) / 365.25)
+        delta = round((rank - 50) / 50 * RANK_POINTS * minutes / (minutes + 900) * 0.5 ** (years / RANK_HALF_LIFE))
+        if delta:
+            r = pt.row(pid)
+            ab = int(np.clip(int(pt.cols["ability"][r]) + delta, 15, 190))
+            age = int((w.calendar.today - int(pt.cols["birth_day"][r])) / 365.25)
+            pt.cols["ability"][r] = ab
+            pt.cols["potential"][r] = estimate_potential(ab, max(15, age))
+            n += 1
+    return n
+
+
+def _observed(w, pid: int):
+    """(signals {attr: z}, minutes, years since the last observed match, rank percentile) or None."""
+    t = w.tables["dna_obs"]
+    if not t.has(pid):
+        return None
+    r = t.row(pid)
+    sig = {a: int(t.cols[f"s_{a}"][r]) / 40.0 for a in dna_stats.SIGNALS}
+    years = max(0.0, (w.calendar.today - int(t.cols["last_day"][r])) / 365.25)
+    return sig, int(t.cols["minutes"][r]), years, int(t.cols["rank"][r])
+
+
 def _facts(w, ids: np.ndarray) -> tuple:
     """(role code, height cm, foot, data tier) per person; zeros where no source fact is stored."""
     t = w.tables["dna"]
@@ -188,6 +307,7 @@ def profiles(w, person_ids) -> dict:
     values = np.zeros((n, m))
     weights = np.zeros((n, m))
     arche = []
+    priors = dna_stats.calibration().get("archetype_priors", {})
     mix_u = u[:, -16:-12]
     for i in range(n):
         name = ROLES[int(role[i])]
@@ -197,10 +317,26 @@ def profiles(w, person_ids) -> dict:
         if name == "ST":                                            # height pulls a forward toward or away from target man
             share[1] *= float(np.clip((height[i] - 178) / 6.0, 0.1, 2.5))
         share = share / share.sum()
+        prior = priors.get(dna_stats.calibration_role(name))
+        if prior and len(prior) == len(kinds):                      # how common each style is among observed players
+            share = share * np.array(prior)
+            share = share / share.sum()
+        seen = _observed(w, int(ids[i]))
+        extra = np.zeros(m)
+        if seen:
+            sig, minutes, years, _rank = seen
+            reliability = minutes / (minutes + 900.0)
+            fit = dna_stats.archetype_fit(sig, kinds)
+            a = reliability * 0.5 ** (years / STYLE_HALF_LIFE)
+            share = (1 - a) * share + a * fit
+            for attr, z in sig.items():
+                half = PHYSICAL_HALF_LIFE if attr in _FAST else STYLE_HALF_LIFE
+                extra[_IX[attr]] = SIGNAL_POINTS * z * reliability * 0.5 ** (years / half)
         # penalties for skills outside the role shrink with the level (a weak centre-back is not a 1 at finishing); an
         # outfield player's goalkeeping stays near the floor
         shrink = float(np.clip(ability[i] / 130.0, 0.35, 1.0))
         v = np.where((off < 0) & ~_GK_COL, off * shrink, off) + noise[i] * np.sqrt(shrink)
+        v = v + extra * shrink
         for s, (_, delta) in zip(share, kinds):
             for a, d in delta.items():
                 v[_IX[a]] += s * d * 1.4
@@ -252,9 +388,19 @@ def public_profile(w, person_id: int, public_error: float) -> dict:
     blocks = {"technical": TECHNICAL, "mental": MENTAL, "physical": PHYSICAL}
     if role == "GK":
         blocks = {"goalkeeping": GOALKEEPING, "mental": MENTAL, "physical": PHYSICAL}
-    return {"model": MODEL_VERSION, "role": role, "foot": _FEET[int(p["foot"][0])],
+    seen = _observed(w, int(person_id))
+    observed = None
+    if seen:
+        _sig, minutes, years, rank = seen
+        observed = {"source": "Wyscout open data (CC BY 4.0)", "season_ended": int(_dt.date.fromordinal(
+                        int(w.tables["dna_obs"].cols["last_day"][w.tables["dna_obs"].row(int(person_id))])).year),
+                    "minutes": minutes, "years_ago": round(years, 1),
+                    "performance_percentile": rank if rank >= 0 else None,
+                    "note": "Historical: it shapes the style of the profile, it is not the current ability. PlayeRank percentile within the role."}
+    return {"observed": observed, "model": MODEL_VERSION, "role": role, "foot": _FEET[int(p["foot"][0])],
             "height_cm": int(p["height"][0]) if p["height_known"][0] else None,
             "styles": [name for name, share in p["archetypes"][0] if share >= 0.25][:2],
             "attributes": {k: {a: int(shown[_IX[a]]) for a in names} for k, names in blocks.items()},
-            "data_tier": TIERS[tier], "uncertainty": round(_SPREAD[tier] + 1.0, 1),
-            "note": "Modelled estimate, not measured: no match statistics are used. Values are the public view and can be wrong."}
+            "data_tier": "B: detailed statistics from one source (historical)" if seen else TIERS[tier], "uncertainty": round(_SPREAD[tier] + 1.0, 1),
+            "note": ("Modelled estimate; the style is informed by historical match statistics." if seen else
+                     "Modelled estimate: no match statistics for this player.") + " Values are the public view and can be wrong."}

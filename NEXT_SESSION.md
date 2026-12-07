@@ -1,56 +1,30 @@
 # NEXT_SESSION — start here
 
-Football Universe = simulation FOUNDATION, not a finished game. Historical session reports: `docs/DEV_JOURNAL.md`.
-**Database stage CLOSED 2026-12-04 (checkpoint after 31e4414 + closing audit). Results and limits: `docs/OVERNIGHT_DATA_IMPORT_REPORT.md`
-(section 'Closing audit'); commands/state: `docs/OVERNIGHT_PLAN.md`. Real world: 138 associations with a league, 400 divisions
-(155 regional groups), 7,359 clubs, 196,033 real players (all 16,285 live answers integrated). Importer finished, NOT running; hourly task
-paused. Next stage not started (owner decides). Known engine bottleneck: lineup selection (85 % of season time).**
-**Competition Engine E1+E2 DONE and pushed (d24f1c4). E3 DONE 2026-12-04, accepted by the owner (local commits, NOT pushed;
-push only after separate permission): CONMEBOL (Libertadores, Sudamericana, Recopa) and Concacaf (Champions Cup, Central
-American Cup, Caribbean Cup, CFU Club Shield, Leagues Cup) on the SAME generic engine (D-060..D-064, `docs/COMPETITION_ENGINE.md`
-section E3; all PARTIAL, official PDFs 403/404 not bypassed). Full suite 375 green; stress 4/4 on the full pinned snapshot
-(7,359 clubs, 196,033 real persons, three confederations, three seasons). International matches moved off regulation dates in
-3 full-world seasons: 249 before E3 -> 2 after (cause UNCONFIRMED, see section 6). Next: E4 (AFC) only after the owner's go-ahead.**
-Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-064), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
+Football Universe = simulation FOUNDATION, not a finished game. Historical reports: `docs/DEV_JOURNAL.md`, `docs/WEEKEND_REPORT.md`.
+Read first: `CLAUDE.md`, `AGENTS.md`, this file, `docs/DECISIONS.md`, `docs/PLAYER_DATA_SOURCES.md`, `DESIGN.md` (UI).
 
-**2026-12-07: Competition Engine E4-E7 DONE (supersedes the E-stage remarks above and in section 2). Next per
-`docs/WEEKEND_PLAN.md` (owner: continue despite the deadline, hourly schedule stays OFF): data sources research, identity
-resolution, Football DNA Engine (dna-1 DONE, no statistics yet), Browser attributes (DONE), realism checks (first pass in WEEKEND_REPORT). Sofascore automated collection is NOT permitted (D-068).**
+## 1. Repository
+`C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
+The owner allows push after successful checks. Legacy `FootballGame` is never modified. One agent per repository at a time.
+Hourly scheduled task stays OFF.
 
-## 1. Commit
-- Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
-- Pushed with the user's permission: up to `b1c39cf`, then the Global Data Service v3 commits (see `git log`). Push again only with permission.
-
-## 2. Status (2026-12-04)
-Stage 1 "Foundation", Universal Competition Engine: **A, B, C, D (10 pilots, all PARTIAL), Browser pages for formats done**;
-E1+E2 done (UEFA as data, calendar priority); E3 done (CONMEBOL, Concacaf); E4-E7 not started. No economy, transfers, personalities or career gameplay (out of scope until stage 2+).
-
-**Temporary main priority: Global Football Data Service v3** (`docs/DATA_SERVICE_AUDIT_2026-12.md`, D-046..D-049):
-- A done: Docker/FDS/upstream/terms audit. Core network = `db/net.py` over the FDS shared limiter (no direct curl/urllib anywhere).
-- B partial: `python -m footballuniverse.db.discovery run seasons` (resumable FDS job, adapter `core:wikidata`) — **paused on HTTP 429
-  at 35/185** (resume continues at CHN; job and cool-down in `data/fds/host_state.sqlite`). 34 of 35 fetched associations have NO dated
-  season items in Wikidata: growth comes from membership and level chains, not season files.
-- C done on local data: membership used without season files (D-048), chain-root check + no artificial groups (D-047), loanee dedupe.
-- D/E not started: no new squads (TM/Sofascore live access not permitted, terms unconfirmed); Sofascore = design + permitted packs only.
-- Transfermarkt (D-050, priority set by the owner): `python -m footballuniverse.db.tm_global crosswalk|status|discover|queue|run`.
-  Global discovery without a league list (Wikidata TM ids -> club -> league -> clubs), reads BOTH legacy caches, persistent queue
-  (11,924 requests pending: 5,954 club profiles, 24 competition lists, 5,946 squads). Docker `footballgame-transfermarkt-api` (bee4c49)
-  runs on 8002. Live collection only by the owner (`FU_LIVE_ALLOWED` + `--live --tos-acknowledged`); the AI agent does not run it
-  (tmapi robots `Disallow: /`, www license.xml `ai-all` prohibited). Real world: 498 clubs got TM ids; 2 duplicate candidates (GRE).
-- F done: coverage matrix (`db/coverage.py`, `/api/coverage`, Browser "Data coverage", `docs/GLOBAL_COVERAGE.md`).
-- Before/after (real world, `experiments/results/coverage_metrics_before_v3.json` / `_after_v3.json`): associations with a real league
-  83 -> 110; real players in own clubs 55 -> 55; divisions 114 -> 161; regional groups 2 -> 4; clubs 1,771 -> 2,520; players 42,693 -> 57,601;
-  unique real players 25,703 -> 25,631 (loanee double entries removed); duplicates 0 -> 0; integrity issues 0 -> 0; known leagues 532
-  (+470 minor items); save 3.2 -> 4.3 MB; world creation 6.1 -> 5.5-8.3 s; 0.42 -> 0.39 s per 1,000 matches.
-- Clean install verified in a fresh venv + fresh clone: `pip install -e .[api,dev]`, tests, `fu-serve`, `npm ci && npm run build`,
-  `datasetup fetch` + `verify`, real world (open data only and with `FU_LEGACY_DATA`), save/load hash, 14 days after load.
-  Note: the private cache is found by default only as the sibling `../FootballGame/data`; otherwise set `FU_LEGACY_DATA`.
+## 2. Status (2026-12-07)
+- Competition Engine A-E7 done (UEFA, CONMEBOL, Concacaf, AFC, CAF, OFC, world club and national-team tournaments; PARTIAL
+  regulations): `docs/COMPETITION_ENGINE.md`.
+- Football DNA Engine v2 (`dna-2`) done: `dna.py`, `dna_stats.py`, `db/wyscout.py`, `db/identity.py`, `db/levels.py`,
+  calibration `src/footballuniverse/data/dna_calibration_v2.json`, tests `tests/test_dna*.py` (D-065..D-071).
+- Full real world (pinned snapshot): 1,124 of 3,037 Wyscout players linked (1,074 high confidence, 34 left as candidates);
+  96,288 players without a market value re-estimated; J1 median ability 86 -> about 97 (internal 1-200).
+- Browser: player attributes and `/compare` (up to four players), checked dark 1440x900 and light 1024x768.
+- No economy, transfers, personalities or career gameplay yet.
 
 ## 3. Save schema
-`state.SCHEMA_VERSION = 6` (v4 and v5 saves migrate on load). v6 added `standings.pscheme`, `clubs.org_id / team_type / region`
-and the `zones` table. Meta keys of the engine: `format_registry`, `comp_formats`, `season_formats`, `pyramid_registry`,
-`assoc_pyramids`, `season_pyramids`, `licences`, `rest_waivers`, `nt_pool_fill`, `real_formats`, `season_end` (per-association
-season end from data), `intl` (international editions, history, comp index), `intl_sanctions`, `intl_licences`.
+`state.SCHEMA_VERSION = 8` (older saves migrate on load; v7 added `dna`, v8 `dna_obs`). Worlds saved before v2 keep their old
+abilities and have no observations: create a new world to get them.
+
+## 3a. Real data (local only, never in Git)
+Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 clubs, 196,033 real persons). Statistics:
+`data/wyscout/` (rebuild commands in `docs/PLAYER_DATA_SOURCES.md`; tests ignore it through `FU_WYSCOUT_DIR`).
 
 ## 4. Mechanics (implemented and tested)
 - Core: SoA world, deterministic RNG streams, event log, snapshots (reload = continuous run, state hash), invariants.
@@ -96,21 +70,19 @@ season end from data), `intl` (international editions, history, comp index), `in
 - World data differs from the pilot seasons (recorded per competition): ENG League One 22/24 and League Two 23/24 clubs, BEL 16/18,
   SUI Promotion League 6/18, JPN calendar Feb -> Aug and NGA Oct -> Aug in the world data, no lower tiers for EST/SCO/ARG/NGA.
 - Domestic dates are a slot calendar, not the real fixture list (England now ends by 31 May, play-offs 19-30 May: D-058).
-- International club competitions: only UEFA is data; the other confederations still run the SYNTHETIC continental cup (E3-E5).
-  Real AFCON / Gold Cup / Asian Cup dates are not world tournaments yet (E6); tournament blocks come from the world's own editions.
 - Japanese regional leagues (tier 5) are simulated but outside the J.League pyramid (no promotion to the JFL).
 - Ability/potential in real mode are estimates from market value (labelled). Synthetic mode gives Liechtenstein a league (documented
   fiction); real/hybrid modes have 7 LIE clubs and no league (D-032).
 - Clean install was checked statically only (no network, no setuptools in `.venv`): dependencies declared in `pyproject.toml`
   (`.[api,dev]`, `httpx` for the API tests; data JSON packaged).
 
-## 7. Current tasks (open in this stage)
-- Data v3 B: resume `discovery run seasons` after the 429 cool-down (it pauses itself on the next refusal; never loop around it).
-- Data v3: 598 known leagues lack a Wikidata level chain (main gap); 98 associations have no league in the local data; 1,597 clubs
-  have labelled synthetic squads. Iceland's lower tiers refused by the chain-root check (0.25 shared clubs, name forms).
-- Data v3 D/E: Transfermarkt discovery is built (D-050); live squads only if the owner runs `tm_global run --live` personally; merge the
-  2 Greek duplicate candidates by TM id; Sofascore packs.
-- Wikidata pilot squads (`wikisquads build ...`) in the order of `docs/DEV_JOURNAL.md` ("Stopped on purpose"), through the limiter.
+## 7. Open for DNA (owner decides the order)
+- More recent statistics: StatsBomb open data, needs approval and reading its licence (`docs/PLAYER_DATA_SOURCES.md`).
+- Level of Japan/Korea is still anchored only by AFC leagues with market values (the highest median there is below the likely
+  J1 level): J1 is probably still underestimated. Needs a real anchor (values or recent statistics).
+- Identity precision was checked on 40 random links only (40/40 plausible: same name, birth date, nationality).
+- DM/AM have no own calibration (read as CM); goalkeepers have few signals.
+- Sofascore: no automated collection (D-068).
 
 **Tech debt (recorded, not fixed now; only blockers of import/simulation are fixed):**
 - E3 (not critical, recorded 2026-12-04): cause of the drop of `IntlMatchMoved` from 249 to 2 per 3 full-world seasons is an
@@ -126,16 +98,8 @@ season end from data), `intl` (international editions, history, comp index), `in
   separate limiter state files by design.
 - `All Japan Senior Football Championship` is classified as women/youth by the name filter ("senior"); it is a cup (unplaced either way).
 
-## 8. Next tasks (priority order)
-1. E4-E5 (after the owner's go-ahead): AFC, CAF, OFC, Club World Cup, Intercontinental Cup as data files for the same engine;
-   then E6 national teams, E7 Browser pages for international competitions; before closing E: the UEFA remaining-limits list.
-2. More real national regulations beyond the 10 pilots; verify the PARTIAL sections from official documents that were not read.
-3. Real fixture-date calendars where known.
-4. Japanese regional leagues -> JFL promotion (needs the regional play-off format); Nigeria lower tiers (no local data yet).
-5. Historical archive (active vs history tables), medium 30y / large 10y runs.
-
 ## 9. User rules
-Free/offline only, local AI; push only with permission; no live Transfermarkt/Sofascore scraping without approval; hidden attributes
+Free/offline only, local AI; push after successful checks; ask before any new download; no live Transfermarkt/Sofascore scraping without approval; hidden attributes
 (true ability/potential) never in API/UI; no fake data for unimplemented mechanics; synthetic/estimated data labelled; do not delete
 saves or data; imported real data stays out of Git; "unknown is not absent"; registration / pyramid / international qualification
 are separate; regulations are versioned data with VERIFIED/PARTIAL/UNKNOWN/SYNTHETIC; never change test expectations only to pass;
@@ -144,7 +108,7 @@ network processes until lifted, never bypass limits.
 
 ## 10. Commands (PowerShell; always `.venv`, plain `python` lacks numpy)
 ```powershell
-.venv\Scripts\python.exe -m pytest tests -q          # ~30 min: run in the background, log to a file, check the exit code
+.venv\Scripts\python.exe scripts\test.py full -- -n 4 --dist loadfile   # run in the background; once per finished stage
 cd web; npm run build; cd ..                         # frontend (tsc + vite)
 .venv\Scripts\fu-serve --saves saves --port 8000     # Browser at http://127.0.0.1:8000
 .venv\Scripts\python.exe experiments\real_formats_run.py 2 out.json
