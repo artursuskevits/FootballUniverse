@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 class EntityTable:
@@ -192,6 +192,8 @@ def make_tables() -> dict:
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
                                 "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1"},
                                str_columns=("name",), hidden=("ability", "potential")),
+        # facts a source gave about a player, used by the attribute model (dna.py); no row = nothing known
+        "dna": EntityTable("dna", Kind.PERSON, {"role": "i1", "height": "i2", "foot": "i1", "tier": "i1"}),
     }
 
 

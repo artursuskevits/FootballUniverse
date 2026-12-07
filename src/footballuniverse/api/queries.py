@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .. import dna
 from ..calendar import age_years, day_to_date, format_day
 from ..calendars import season_label
 from ..competitions import FORM_NAMES, season_label_for
@@ -1133,6 +1134,11 @@ def person_profile(w: World, pid: int) -> dict:
         base["position"] = POSITIONS[int(pt.cols["position"][r])]
         base["perceived"] = int(perceived_rating(pt.ids()[r:r + 1], pt.col("ability")[r:r + 1])[0])
         base["perceived_note"] = "Public perceived rating (1-20, margin of error about 3). Not the true ability."
+        shown = base["perceived"]
+        base["profile"] = dna.public_profile(w, pid, shown - float(pt.cols["ability"][r]) / 10.0)
+        age = (w.calendar.today - int(pt.cols["birth_day"][r])) / 365.25
+        # an outlook from PUBLIC facts only (age and public rating): the hidden potential is not an input
+        base["profile"]["outlook"] = [shown, int(min(20, shown + max(0.0, round((24 - age) * 0.8))))]
         if status == RETIRED or role == ROLE_FORMER_PLAYER:
             base["retired_on"] = format_day(int(pt.cols["retired_day"][r])) if pt.cols["retired_day"][r] else None
     return base

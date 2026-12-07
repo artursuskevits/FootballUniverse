@@ -423,6 +423,22 @@ export function StaffPage() {
   );
 }
 
+const words = (k: string) => k.replace(/^gk_/, "").replace(/_/g, " ");
+
+function ProfileCard({ p }: { p: J }) {
+  return (
+    <Card title="Attributes (public estimate, 1-20)" right={<span className="chip">{p.model}</span>}>
+      <p className="muted small">{p.note} Margin about ±{p.uncertainty}. Data: {p.data_tier}.</p>
+      <p>Role <b>{p.role}</b> · style <b>{p.styles.join(" / ")}</b> · foot {p.foot}{p.height_cm ? <> · {p.height_cm} cm</> : null} · outlook {p.outlook[0]}–{p.outlook[1]}</p>
+      <div className="attr-cols">
+        {Object.entries(p.attributes as Record<string, Record<string, number>>).map(([block, attrs]) => (
+          <table className="data" key={block}><thead><tr><th>{block}</th><th style={{ textAlign: "right" }}></th></tr></thead>
+            <tbody>{Object.entries(attrs).map(([k, v]) => (<tr key={k}><td>{words(k)}</td><td style={{ textAlign: "right" }}><Rating value={v} /></td></tr>))}</tbody></table>))}
+      </div>
+    </Card>
+  );
+}
+
 export function PersonPage() {
   const { id } = useParams();
   const { tick } = useWorld();
@@ -443,6 +459,7 @@ export function PersonPage() {
         </Card>
         <Card title="Scouting report"><NotImplemented>{p.scouting.note}</NotImplemented></Card>
       </div>
+      {p.profile && <ProfileCard p={p.profile} />}
       <div className="grid2">
         <Card title="Citizenships">
           <ul className="plain">{p.citizenships?.map((c: J, i: number) => (<li key={i}><AssocLink id={c.assoc_id} name={c.nation} /> <span className="muted small">({c.basis})</span></li>))}</ul>

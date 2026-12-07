@@ -138,3 +138,5 @@ table.data th.num, table.data td.num { text-align: right; font-variant-numeric: 
 
 /* international (E7): rank movement */
 table.data td.win { color: var(--win); } table.data td.loss { color: var(--loss); }
+.attr-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s-4); align-items: start; }
+.attr-cols th { text-transform: capitalize; }
