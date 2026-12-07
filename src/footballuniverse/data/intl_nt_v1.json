@@ -110,7 +110,7 @@
       "group_rounds": "double",
       "group_windows": [9, 10, 11],
       "finals": {"teams": "A", "qf_month": 3, "final_four_month": 6, "qf_legs": 2},
-      "promotion": "group winners of B, C, D go up; group last places of A, B, C go down (the A/B and B/C play-outs of the real format are not modelled: SIMPLIFIED)",
+      "promotion": "group winners of B, C, D go up and as many last places of A, B, C go down (C/D: the two best C-D movements; the A/B and B/C play-outs of the real format are not modelled: SIMPLIFIED)",
       "first_edition_rule": "The real 2026-27 league composition is not in the data: leagues are filled by rating (ESTIMATED). Later editions use simulated promotion and relegation.",
       "editions": {
         "2026": {"status": "PARTIAL", "note": "Group matchdays 24 Sep - 17 Nov 2026, quarter-finals 25-30 Mar 2027, finals 9-13 Jun 2027, leagues of 16/16/16/6 VERIFIED; composition ESTIMATED by rating."}
@@ -122,7 +122,7 @@
       "group_rounds": "single",
       "group_windows": [9, 10],
       "finals": {"teams": "A", "qf_month": 11, "final_four_month": 3, "qf_legs": 2},
-      "promotion": "group winners of B and C go up; group last places of A and B go down (SIMPLIFIED)",
+      "promotion": "group winners of B and C go up and as many last places of A and B go down, so league sizes are kept (SIMPLIFIED)",
       "first_edition_rule": "The real 2026-27 league composition is not in the data: leagues are filled by rating (ESTIMATED).",
       "feeds": "GOLD",
       "editions": {

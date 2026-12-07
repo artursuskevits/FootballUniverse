@@ -93,9 +93,28 @@ def _describe(w, rep, capsys, title):
               ", ".join(f"{c} ({st['confeds'][c]['data']})" for c in st.get("confeds", {})))
 
 
+def _national_teams_clean(w):
+    """E6: every finals tournament of 2027-2028 has a winner, the qualifiers decided the Euro field before its draw."""
+    import numpy as np
+    from footballuniverse import nations
+    ed, cu, nq, ct = (w.tables[k] for k in ("nt_edition", "cups", "nt_qual", "comps"))
+    played = []
+    for c, s, e in zip(ed.col("comp_id").tolist(), ed.col("season").tolist(), ed.col("etype").tolist()):
+        if e == 0 and s in (2027, 2028):
+            r = np.nonzero((cu.col("comp_id") == c) & (cu.col("season") == s) & (cu.col("ctype") == 3))[0]
+            name = ct.str_cols["name"][ct.row(c)]
+            assert len(r) and cu.cols["winner"][r[0]], (name, s)
+            played.append(name)
+            if name == "UEFA European Championship":
+                m = (nq.col("comp_id") == c) & (nq.col("season") == s)
+                assert (nq.col("via")[m] == nations.VIA_QUAL).sum() > 0
+    assert len(played) >= 5, played
+    assert not [e for e in w.events.pending() if e.type == "QualifiersFinishedAfterFinalsDraw"]
+
+
 @needs_real
 def test_real_world_international_editions_over_three_seasons_then_reload_mid_edition(capsys):
-    """Stages E1-E3: UEFA, CONMEBOL and Concacaf in ONE real world for three seasons (consecutive editions, simulated title
+    """Stages E1-E6: all confederations, FIFA and national teams in ONE real world for three seasons (consecutive editions, simulated title
     holders, history), every season clean, at most one place per club and exclusive competition group, no rest waivers, no
     match in a FIFA window; then save/load in the middle of the next editions."""
     import collections
@@ -108,7 +127,7 @@ def test_real_world_international_editions_over_three_seasons_then_reload_mid_ed
     _seasons_clean(w, 3)
     t2 = time.time()
     eds = w.meta["intl"]["editions"]
-    assert set(w.meta["intl"]["confeds"]) == {"UEFA", "CONMEBOL", "CONCACAF"}
+    assert set(w.meta["intl"]["confeds"]) == {"UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC", "FIFA"}
     for s in (2026, 2027, 2028):
         ed = eds[f"UEFA:{s}"]
         assert ed["finished"], s
@@ -133,6 +152,10 @@ def test_real_world_international_editions_over_three_seasons_then_reload_mid_ed
                 per_group[reg["competitions"][intl.round_def(reg, e["round"])["comp"]].get("group", "main")].append(e["club"])
         for g, lst in per_group.items():
             assert len(lst) == len(set(lst)), (key, g)
+    for confed in ("AFC", "CAF", "OFC", "FIFA"):                                    # E4/E5: editions are played to the end
+        done = [k for k, ed in eds.items() if k.startswith(confed + ":") and ed["finished"]]
+        assert len(done) >= 2, (confed, done)
+    _national_teams_clean(w)                                                        # E6
     _r, status = coefficients.access_ranking(w, "UEFA", 2029)
     assert status.startswith("mixed")
     ev = collections.Counter(e.type for e in w.events.pending())

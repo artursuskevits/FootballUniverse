@@ -47,8 +47,8 @@ MAX_TABLE = 36                       # upper bound; the real bound is the associ
 
 def max_table(fifa_code: str, confed: str, start_year: int) -> int:
     """Largest single table whose double round robin fits this association's season window in each of the first four seasons
-    (a whole cycle of national-team tournaments): own start month and offset, FIFA windows and the conservative world-less
-    tournament union (nations._blackouts), season-end cap included. Derived from the calendar, not a constant (D-058)."""
+    (a whole cycle of national-team tournaments): own start month and offset, FIFA windows and the finals
+    tournaments of its own confederation (nations.blackout_for, the scope a world uses), season-end cap included. Derived from the calendar, not a constant (D-058)."""
     from .. import nations, schedule
     from ..calendars import season_start_month, start_offset_days
     m, off = season_start_month(fifa_code, confed), start_offset_days(fifa_code)
@@ -56,8 +56,7 @@ def max_table(fifa_code: str, confed: str, start_year: int) -> int:
     for y in range(start_year, start_year + 4):
         start = schedule.season_start_day(y, m, off)
         first, last = schedule.season_window(y, m, off, start)
-        b = nations._blackouts(y) | nations._blackouts(y + 1)
-        best = min(best, schedule.max_double_round_robin(first, last, m, blocked=b.__contains__))
+        best = min(best, schedule.max_double_round_robin(first, last, m, blocked=nations.blackout_for(confed)))
     return best
 
 

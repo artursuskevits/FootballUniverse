@@ -174,6 +174,24 @@ def is_blackout(day: int) -> bool:
     return day in _blackouts(_dt.date.fromordinal(int(day)).year)
 
 
+@lru_cache(maxsize=None)
+def _blackouts_for(year: int, confed: str) -> frozenset:
+    """World-less calendar of ONE confederation's clubs, the same scope as ``blocked_days`` in a world: windows, its own
+    finals tournaments, the World Cup and tournaments it is invited to as a guest."""
+    s: set = set(window_days(year))
+    lo, hi = _dt.date(year, 1, 1).toordinal(), _dt.date(year, 12, 31).toordinal()
+    for sp in tournament_specs(year - 1, year):
+        if sp["confed"] in (confed, "FIFA") or (sp["guests"] or {}).get("confed") == confed:
+            a, b = block_span(sp["start"], sp["field"])
+            s.update(range(max(a, lo), min(b, hi) + 1))
+    return frozenset(s)
+
+
+def blackout_for(confed: str):
+    """day -> True if the clubs of ``confed`` cannot play (used to plan before a world exists: importers, generator)."""
+    return lambda day: day in _blackouts_for(_dt.date.fromordinal(int(day)).year, confed)
+
+
 def tournament_blocks(w) -> list:
     """[(confed_id (0 = all), first day, last day, comp_id, season)] of the finals tournaments the world holds."""
     ed = w.tables["nt_edition"]

@@ -145,4 +145,4 @@ def association_fits(fifa_code: str, confed_code: str, rounds: int, from_day: in
     m, off = season_start_month(fifa_code, confed_code), start_offset_days(fifa_code)
     start, year = next_start_on_or_after(int(from_day), m, off)
     first, last = season_window(year, m, off, start)
-    return rounds <= capacity(first, last, m)
+    return rounds <= capacity(first, last, m, blocked=nations.blackout_for(confed_code))

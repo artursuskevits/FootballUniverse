@@ -260,16 +260,15 @@ def _finish_groups(w, rt, k: str, rec: dict) -> None:
     tables = {L: _group_tables(w, rec["leagues"][L]["comp"], rec["season"]) for L in letters}
     nxt = {L: [t for g in tables[L] for t, *_ in g] for L in letters}
     up, down = [], []
-    for i, L in enumerate(letters):
-        if i > 0:                                                  # group winners go up
-            for g in tables[L]:
-                t = g[0][0]
-                nxt[L].remove(t); nxt[letters[i - 1]].append(t); up.append(t)
-        if i < len(letters) - 1:                                   # group last places go down
-            for g in tables[L]:
-                t = g[-1][0]
-                if t in nxt[L]:
-                    nxt[L].remove(t); nxt[letters[i + 1]].append(t); down.append(t)
+    form = lambda row: (-row[1] / row[3], -row[2] / row[3], row[0])    # noqa: E731  points and goal difference per match
+    for hi, lo in zip(letters, letters[1:]):
+        # as many go down as come up, so league sizes are kept when the two leagues have different group counts
+        # (UEFA C has four groups, D two): the best group winners go up, the worst last places go down
+        k_move = min(len(tables[hi]), len(tables[lo]))
+        for row in sorted((g[0] for g in tables[lo]), key=form)[:k_move]:
+            nxt[lo].remove(row[0]); nxt[hi].append(row[0]); up.append(row[0])
+        for row in sorted((g[-1] for g in tables[hi]), key=form, reverse=True)[:k_move]:
+            nxt[hi].remove(row[0]); nxt[lo].append(row[0]); down.append(row[0])
     rec["next"], rec["promoted"], rec["relegated"] = nxt, up, down
     order = []
     for L in letters:                                              # final order: league by league, by group position then form

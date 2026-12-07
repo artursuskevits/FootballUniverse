@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from footballuniverse import nations
 from footballuniverse.competition_checks import check_competition_consistency
 from footballuniverse.competitions import (FORM_NAMES, RULES, build_lineup, league_rounds, round_robin, runtime,
                                            season_label_for)
@@ -88,7 +89,16 @@ def test_season_close_results_and_promotion_relegation(played_world):
     by_comp = {}
     for (c, s), n in per.items():
         by_comp.setdefault(c, set()).add(n)
-    assert all(len(v) == 1 for v in by_comp.values())          # competition sizes conserved across seasons
+    # competition sizes conserved across seasons. National-team qualifiers are the one exception since stage E6: the real
+    # automatic qualifiers (hosts) differ per edition and do not play, so their size is checked against that rule instead.
+    ed = w.tables["nt_edition"]
+    quals = {int(c): (int(p), int(cf)) for c, p, cf, e in zip(ed.col("comp_id"), ed.col("parent"), ed.col("confed_id"), ed.col("etype")) if e == 1}
+    assert all(len(v) == 1 for c, v in by_comp.items() if c not in quals)
+    for (c, s), n in per.items():
+        if c in quals:
+            parent, confed = quals[c]
+            auto = set(nations.edition_meta(w, parent, s).get("auto", []))
+            assert n == len(nations._active_teams(w, confed, exclude=auto)), (c, s)
 
 
 def test_formations_vary_not_only_442(played_world):
