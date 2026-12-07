@@ -13,6 +13,9 @@ section E3; all PARTIAL, official PDFs 403/404 not bypassed). Full suite 375 gre
 3 full-world seasons: 249 before E3 -> 2 after (cause UNCONFIRMED, see section 6). Next: E4 (AFC) only after the owner's go-ahead.**
 Read first: `CLAUDE.md`, `AGENTS.md`, `docs/COMPETITION_ENGINE.md`, `docs/DATA_SERVICE_AUDIT_2026-12.md`, `docs/DECISIONS.md` (D-037..D-064), `docs/TRANSFERMARKT_ACCESS.md`, `DESIGN.md` (UI).
 
+**Weekend 2026-12-04..07 CLOSED: see `docs/WEEKEND_REPORT.md` (newer than the sections below). E4/E5 local commit 7b24280, not
+pushed; E6/E7 uncommitted and unverified; data enrichment and Football DNA not started.**
+
 ## 1. Commit
 - Repo `C:\Users\DESKTOP 4\source\repos\FootballUniverse`, branch `master`, remote `origin` (GitHub artursuskevits/FootballUniverse).
 - Pushed with the user's permission: up to `b1c39cf`, then the Global Data Service v3 commits (see `git log`). Push again only with permission.

@@ -11,9 +11,9 @@ Plan: `docs/WEEKEND_PLAN.md`. Deadline: Mon 2026-12-07 08:00 Tallinn. Update thi
    synthetic data; never merge by name alone; hidden attributes never in API/UI; never weaken tests.
 
 ## Current stage
-Stage 1 — E4/E5 code + data done, tests re-running after the MemoryError fix; E6 (national teams on real data) code written
-(`data/intl_nt_v1.json`, `nations.py` data-driven editions, new `nt_leagues.py`: Nations Leagues + WC inter-confederation
-play-offs, rankings history, affiliation), `tests/test_intl_e6.py` written, first run pending. Nothing of E4-E6 committed yet.
+CLOSED: the deadline passed (checked 2026-12-07 08:33 UTC). Do not continue autonomously. Results: `docs/WEEKEND_REPORT.md`.
+E4/E5 committed locally (7b24280, not pushed). E6/E7 code is uncommitted and unverified. Plan sections 2-9 not started.
+The scheduled task could not be disabled by the unattended run (needs the owner).
 
 ## Completed
 - E1–E3 pushed (origin/master 04ce192).
@@ -27,7 +27,7 @@ play-offs, rankings history, affiliation), `tests/test_intl_e6.py` written, firs
 - Smoke: all 6 confederations + FIFA, small world, 2026-07 -> 2029-07: checks clean, ICC 2027/2028 + CWC 2029 played.
 
 ## Last working commit
-04ce192 (E3 docs). E4/E5 work is in the working tree, not committed yet.
+7b24280 (E4/E5, local only; test results for e4/e5 not recorded as green).
 
 ## Running processes
 None started by the weekend work that must survive the session (no importer yet).
@@ -53,7 +53,4 @@ None yet (Sofascore not started).
   Champions League winner used as labelled APPROXIMATION for ICC/CWC after 2026.
 
 ## Next concrete action
-Finish E4/E5 tests (MemoryError investigation), commit E4/E5, then E6 (national-team real calendars from the research notes
-in this session: WC 2030 8 Jun-21 Jul hosts MAR/POR/ESP + ARG/PAR/URU auto-qualified; Euro 2028 9 Jun-9 Jul; Asian Cup
-23 Dec 2027-21 Jan 2028 KSA; AFCON 2027 19 Jun-17 Jul KEN/TAN/UGA, biennial; Gold Cup 2027 17 Jun-11 Jul; Copa America 2028
-USA 9 Jun-9 Jul 16 teams; UEFA Nations League 2026-27 dates; CONCACAF Nations League 2026-27), then E7 Browser.
+None for the schedule (deadline passed). For the owner's next session see "Что дальше" in `docs/WEEKEND_REPORT.md`.
