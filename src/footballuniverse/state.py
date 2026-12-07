@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
                 "first_touch", "handling", "heading", "jumping", "kicking", "long_shots", "off_the_ball", "one_on_ones", "pace",
@@ -200,6 +200,7 @@ def make_tables() -> dict:
         # facts a source gave about a player, used by the attribute model (dna.py); no row = nothing known
         "dna": EntityTable("dna", Kind.PERSON, {"role": "i1", "height": "i2", "foot": "i1", "tier": "i1"}),
         # historical match statistics of a player as style signals (dna_stats.SIGNALS, z-score * 40)
+        "dna_src": EntityTable("dna_src", Kind.PERSON, {"mask": "i1"}),          # 1 Wyscout, 2 StatsBomb
         "dna_obs": EntityTable("dna_obs", Kind.PERSON, {"minutes": "i4", "last_day": "i4", "rank": "i2",
                                                         **{f"s_{a}": "i1" for a in _DNA_SIGNALS}}),
     }

@@ -94,3 +94,55 @@ def test_observations_shape_style_fade_with_age_and_survive_save_load(tmp_path):
 
 def test_no_local_statistics_is_not_an_error():
     assert wyscout.load() is None
+
+
+def test_match_skills_follow_level_and_describe_a_lineup():
+    from footballuniverse import matchskills
+    from footballuniverse.db.modes import create_world
+    w, _cat, _ = create_world("synthetic", "tiny", 3)
+    pt = w.tables["persons"]
+    cache = matchskills.SkillCache(w)
+    by_pos = [pt.id[:pt.n][(pt.col("position") == p) & (pt.col("role") == 0)] for p in range(4)]
+    ids = by_pos[3]
+    ab = pt.cols["ability"][[pt.row(int(i)) for i in ids]]
+    skill = cache.get(ids)[:, matchskills.NAMES.index("finishing")]
+    assert np.corrcoef(ab, skill)[0, 1] > 0.6 and skill.min() >= 1 and skill.max() <= 20
+    best = [sorted(p, key=lambda i: -pt.cols["ability"][pt.row(int(i))]) for p in by_pos]
+    strong = matchskills.team_ratings(cache, best[0][0], best[1][:4], best[2][:4], best[3][:2])
+    weak = matchskills.team_ratings(cache, best[0][-1], best[1][-4:], best[2][-4:], best[3][-2:])
+    assert all(strong[k] > weak[k] for k in strong)
+
+
+def test_a_source_without_birth_dates_needs_name_nationality_position_and_uniqueness():
+    p = Person(10, "John Doe", BIRTH, nations=("japan",), position="FWD")
+    s = SourcePerson("1", ("John Michael Doe",), 0, nations=("japan",), position="FWD")
+    seen = {"1": BIRTH + 27 * 365}
+    assert [x.internal_id for x in identity.resolve_undated([s], [p], seen).links] == [10]
+    twin = Person(11, "John Doe", BIRTH + 9, nations=("japan",), position="FWD")
+    assert not identity.resolve_undated([s], [p, twin], seen).links
+    other = Person(12, "John Doe", BIRTH, nations=("norway",), position="FWD")
+    assert not identity.resolve_undated([s], [other], seen).links
+    assert not identity.resolve_undated([s], [p], {"1": BIRTH + 8 * 365}).links
+
+
+def test_statsbomb_events_use_the_shared_counters():
+    from collections import defaultdict
+    from footballuniverse.db import statsbomb
+    c = defaultdict(float)
+    statsbomb.count_event(c, {"type": {"name": "Pass"}, "location": [50, 40], "pass": {"length": 40, "end_location": [95, 40], "cross": True}})
+    statsbomb.count_event(c, {"type": {"name": "Shot"}, "location": [110, 40], "shot": {"outcome": {"name": "Goal"}}})
+    statsbomb.count_event(c, {"type": {"name": "Dribble"}, "dribble": {"outcome": {"name": "Complete"}}})
+    assert (c["passes_ok"], c["crosses"], c["progressive"], c["goals"], c["box_shots"], c["take_on_won"]) == (1, 1, 1, 1, 1, 1)
+    assert statsbomb.position_of("Right Back") == ("DF", "left MF") and statsbomb.load() is None
+
+
+def test_leagues_without_values_use_results_and_transfers_and_values_alone_do_not_cap():
+    rows = [(i, code, "X", 1, ab) for i, (code, ab) in enumerate((("AAA", 130), ("BBB", 110), ("CCC", 90), ("DDD", 70), ("EEE", 60)))
+            for _ in range(levels.MIN_VALUED)]
+    rows.append((9, "JJJ", "X", 1, None))
+    elo = {"AAA": 1900, "BBB": 1750, "CCC": 1600, "DDD": 1450, "EEE": 1900, "JJJ": 1900}
+    report: dict = {}
+    out = levels.competition_levels(rows, {}, elo, {9: [0] * levels.MIN_MOVES}, report)
+    assert out[9][0] > 100 and "national team" in out[9][1]
+    assert report["lift"].get(4, 0) > 0 and 0 not in report["lift"]       # strong results, low values: up; never down
+    assert levels.national_elo([("2020-01-01", "A", "B", 3, 0, 1)])["a"] > 1500

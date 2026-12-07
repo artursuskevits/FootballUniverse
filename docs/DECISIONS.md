@@ -90,3 +90,15 @@ PlayeRank is shown as a percentile and adjusts the level only of linked players 
 ## D-071 Level without a market value
 Median of the competition's valued players; else the association's top division or a fit on continental berths; lower tiers
 one observed step down; age adjustment and deterministic noise (`db/levels.py`). Estimate, applied at world creation only.
+
+## D-072 Sources without birth dates
+A link needs a full name, shared nationality, compatible position, plausible age and exactly one fitting person (checked on
+Wyscout with its birth dates removed: 1,006 of 1,011 comparable links agree with the dated ones).
+
+## D-073 Level evidence beyond market values
+Unvalued leagues: continental berths, real national-team Elo and transfers, weighted by leave-one-out error. Valued top
+divisions that this evidence puts higher move 35 % of the way up; recent national-team players below the level expected of
+their team move part of the way up. Upward only, no ceiling for any country.
+
+## D-074 StatsBomb stays local
+Its agreement forbids redistribution and commercial use: nothing derived from it is committed; `FU_STATSBOMB=off` removes it.

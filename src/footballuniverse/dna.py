@@ -155,15 +155,10 @@ SIGNAL_POINTS = 2.0                                   # attribute points for one
 _FAST = ("pace", "acceleration", "jumping", "strength", "work_rate")
 
 
-def attach_observations(w, cat, agg: dict | None = None) -> dict:
-    """Link the statistics source to the world's real players (``db.identity``: never by name alone) and store their style
-    signals. No local aggregate = nothing happens. Returns a report."""
-    from .db import identity, wyscout
-    agg = agg or wyscout.load()
-    if not agg:
-        return {"available": False}
-    pt = w.tables["persons"]
-    sources = []
+def _source_persons(agg: dict) -> list:
+    from .db import identity
+    from .db.levels import country_key
+    out = []
     for ext, e in sorted(agg["players"].items()):
         p = e["profile"]
         full = " ".join(x for x in (p.get("first"), p.get("middle"), p.get("last")) if x)
@@ -171,62 +166,151 @@ def attach_observations(w, cat, agg: dict | None = None) -> dict:
             birth = _dt.date.fromisoformat(p.get("birth") or "").toordinal()
         except ValueError:
             birth = 0
-        nations = tuple(" ".join(identity.tokens(x)) for x in (p.get("passport"), p.get("birth_area")) if x)
-        sources.append(identity.SourcePerson(ext, (p.get("short") or "", full, f"{p.get('first')} {p.get('last')}"), birth, nations,
-                                             int(p.get("height") or 0), (p.get("foot") or "").lower(),
-                                             {"GK": "GK", "DF": "DEF", "MD": "MID", "FW": "FWD"}.get(p.get("role"), "")))
-    births = {s.birth_day for s in sources if s.birth_day}
-    names = dict(cat.conn.execute("SELECT id, name FROM associations"))
+        nations = tuple(country_key(x) for x in (p.get("passport"), p.get("birth_area")) if x)
+        out.append(identity.SourcePerson(ext, (p.get("short") or "", full, f"{p.get('first')} {p.get('last') or ''}"), birth, nations,
+                                         int(p.get("height") or 0), (p.get("foot") or "").lower(),
+                                         {"GK": "GK", "DF": "DEF", "MD": "MID", "FW": "FWD"}.get(p.get("role"), "")))
+    return out
+
+
+def _catalog_persons(w, cat) -> list:
+    from .db import identity
+    from .db.levels import country_key
+    pt = w.tables["persons"]
+    names = {i: country_key(n) for i, n in cat.conn.execute("SELECT id, name FROM associations")}
     cits: dict = {}
     for pid, aid in cat.conn.execute("SELECT person_id, assoc_id FROM citizenships"):
-        cits.setdefault(pid, set()).add(" ".join(identity.tokens(names.get(aid, ""))))
+        cits.setdefault(pid, set()).add(names.get(aid, ""))
     persons = []
-    for pid, name, birth, aid, pos, height, foot, estimated in cat.conn.execute(
-            "SELECT p.id, p.name, p.birth_day, p.nation_assoc_id, p.position, e.height_cm, e.foot, e.birth_estimated FROM persons p "
+    for pid, name, birth, aid, height, foot, estimated in cat.conn.execute(
+            "SELECT p.id, p.name, p.birth_day, p.nation_assoc_id, e.height_cm, e.foot, e.birth_estimated FROM persons p "
             "JOIN person_extra e ON e.person_id = p.id WHERE p.role = 'player' AND p.origin NOT LIKE 'synthetic%' ORDER BY p.id"):
-        if birth in births and not estimated and pt.has(int(pid)):
-            nat = cits.get(pid, set()) | ({" ".join(identity.tokens(names.get(aid, "")))} if aid else set())
-            persons.append(identity.Person(int(pid), name, int(birth), tuple(sorted(nat)), int(height or 0), (foot or "").lower(),
+        if pt.has(int(pid)):
+            nat = cits.get(pid, set()) | ({names.get(aid, "")} if aid else set())
+            persons.append(identity.Person(int(pid), name, 0 if estimated else int(birth), tuple(sorted(nat)), int(height or 0),
+                                           (foot or "").lower(),
                                            {0: "GK", 1: "DEF", 2: "MID", 3: "FWD"}.get(int(pt.cols["position"][pt.row(int(pid))]), "")))
-    res = identity.resolve(sources, persons)
-    by_role: dict = {}
-    for entry in agg["players"].values():
-        r = dna_stats.source_role(entry)
-        if r and entry.get("playerank") is not None:
-            by_role.setdefault(r, []).append(entry["playerank"])
-    by_role = {r: np.sort(v) for r, v in by_role.items()}
-    rows, refs = [], []
+    return persons
+
+
+def attach_observations(w, cat, agg: dict | None = None, extra: dict | None = None) -> dict:
+    """Link the statistics sources to the world's real players (``db.identity``: never by name alone) and store ONE merged
+    set of style signals per player. Each source is read against its own calibration (definitions differ); sources are
+    weighted by sample size and age. ``agg`` = Wyscout (birth dates), ``extra`` = StatsBomb (no birth dates). No local
+    files = nothing happens."""
+    from .db import identity, statsbomb, wyscout
+    if agg is None and extra is None:
+        agg, extra = wyscout.load(), statsbomb.load()
+    if not agg and not extra:
+        return {"available": False}
+    persons = _catalog_persons(w, cat)
+    today = w.calendar.today
     t = w.tables["dna"]
-    for link in res.links:
-        e = agg["players"][link.external_id]
-        role = dna_stats.source_role(e)
-        if not role:
+    merged: dict = {}
+    refs, report = [], {}
+    for bit, data, cal, source in ((1, agg, None, wyscout.SOURCE), (2, extra, statsbomb.calibration(), statsbomb.SOURCE)):
+        if not data or (bit == 2 and cal is None):
             continue
-        if t.has(link.internal_id):                       # today's detailed position decides the role the signals are read in
-            code = int(t.cols["role"][t.row(link.internal_id)])
-            if code and (ROLES[code - 1] == "GK") != (role == "GK"):
+        sources = _source_persons(data)
+        seen = {k: _dt.date.fromisoformat(e["last_match"]).toordinal() for k, e in data["players"].items()}
+        dated = [s for s in sources if s.birth_day]
+        births = {s.birth_day for s in dated}
+        res = identity.resolve(dated, [p for p in persons if p.birth_day in births])
+        links = list(res.links)
+        if len(dated) < len(sources):
+            links += identity.resolve_undated([s for s in sources if not s.birth_day], persons, seen).links
+        by_role: dict = {}
+        for entry in data["players"].values():
+            r = dna_stats.source_role(entry)
+            if r and entry.get("playerank") is not None:
+                by_role.setdefault(r, []).append(entry["playerank"])
+        by_role = {r: np.sort(v) for r, v in by_role.items()}
+        linked = 0
+        for link in links:
+            e = data["players"][link.external_id]
+            role = dna_stats.source_role(e)
+            if not role:
                 continue
-        sig = dna_stats.signals(e, role)
-        rank = -1
-        if e.get("playerank") is not None and role in by_role:
-            rank = int(round(100 * np.searchsorted(by_role[role], e["playerank"]) / len(by_role[role])))
-        total = dna_stats.wyscout.total(e)
-        rows.append((link.internal_id, int(total.get("minutes", 0)), _dt.date.fromisoformat(e["last_match"]).toordinal(), rank,
-                     [int(round(sig.get(a, 0.0) * 40)) for a in dna_stats.SIGNALS]))
-        refs.append((wyscout.SOURCE, "person", link.external_id, link.internal_id, f"identity:{link.confidence}",
-                     0.95 if link.confidence == "high" else 0.85))
-    if rows:
+            if t.has(link.internal_id):                   # today's detailed position decides the role the signals are read in
+                code = int(t.cols["role"][t.row(link.internal_id)])
+                if code and (ROLES[code - 1] == "GK") != (role == "GK"):
+                    continue
+            cal_used = cal or dna_stats.calibration()
+            if dna_stats.calibration_role(role) not in cal_used["roles"]:
+                continue
+            minutes = int(wyscout.total(e).get("minutes", 0))
+            last = seen[link.external_id]
+            weight = minutes / (minutes + 900.0) * 0.5 ** (max(0, today - last) / 365.25 / STYLE_HALF_LIFE)
+            m = merged.setdefault(link.internal_id, {"sig": {}, "w": 0.0, "minutes": 0, "last": 0, "rank": -1, "mask": 0, "national": {}})
+            sig = dna_stats.signals(e, role, cal_used)
+            for a in dna_stats.SIGNALS:
+                m["sig"][a] = m["sig"].get(a, 0.0) + weight * sig.get(a, 0.0)
+            m["w"] += weight
+            m["minutes"] += minutes
+            m["last"] = max(m["last"], last)
+            m["mask"] |= bit
+            for team, mins in (e.get("national") or {}).items():
+                m["national"][team] = (mins, last)
+            if e.get("playerank") is not None and role in by_role:
+                m["rank"] = int(round(100 * np.searchsorted(by_role[role], e["playerank"]) / len(by_role[role])))
+                m["rank_minutes"], m["rank_day"] = minutes, last
+            refs.append((source, "person", link.external_id, link.internal_id, f"identity:{link.confidence}",
+                         0.95 if link.confidence == "high" else 0.85))
+            linked += 1
+        report[source] = {"players_in_source": len(sources), "linked": linked}
+    if merged:
         cat.insert_refs(refs)
-        sig = np.array([r[4] for r in rows], dtype=np.int64)
-        w.tables["dna_obs"].append(np.array([r[0] for r in rows], dtype=np.int64), minutes=np.array([r[1] for r in rows]),
-                                   last_day=np.array([r[2] for r in rows]), rank=np.array([r[3] for r in rows]),
-                                   **{f"s_{a}": sig[:, i] for i, a in enumerate(dna_stats.SIGNALS)})
-    nudged = _performance_nudge(w, cat, rows)
-    w.meta["statistics"] = {"performance_adjusted": nudged,
-                            "source": agg["source"], "attribution": agg["attribution"], "players_in_source": len(sources),
-                            "linked": len(rows), "high": sum(1 for x in res.links if x.confidence == "high"),
-                            "candidates": len(res.candidates), "unmatched": len(res.unmatched)}
-    return {"available": True, **w.meta["statistics"], "links": res.links}
+        ids = sorted(merged)
+        sig = np.array([[int(round(merged[i]["sig"][a] / max(1e-9, merged[i]["w"]) * 40)) for a in dna_stats.SIGNALS] for i in ids])
+        pid = np.array(ids, dtype=np.int64)
+        w.tables["dna_obs"].append(pid, minutes=np.array([merged[i]["minutes"] for i in ids]),
+                                   last_day=np.array([merged[i]["last"] for i in ids]),
+                                   rank=np.array([merged[i]["rank"] for i in ids]),
+                                   **{f"s_{a}": sig[:, k] for k, a in enumerate(dna_stats.SIGNALS)})
+        w.tables["dna_src"].append(pid, mask=np.array([merged[i]["mask"] for i in ids]))
+    nudged = _performance_nudge(w, cat, [(i, m["rank_minutes"], m["rank_day"], m["rank"], None)
+                                         for i, m in sorted(merged.items()) if m["rank"] >= 0])
+    w.meta["statistics"] = {"sources": report, "linked": len(merged), "both_sources": sum(1 for m in merged.values() if m["mask"] == 3),
+                            "performance_adjusted": nudged, "international_adjusted": _international_nudge(w, cat, merged)}
+    return {"available": True, **w.meta["statistics"]}
+
+
+SELECTION_WEIGHT = {True: 0.35, False: 0.7}      # how far the level moves toward the evidence: with / without market value
+
+
+def _international_nudge(w, cat, merged: dict) -> int:
+    """Playing for a national team is evidence of level that does not depend on a market value. The expected level of a
+    selected player is fitted on the players who have values, against the REAL Elo of the team; a player below it moves
+    part of the way up (by minutes and recency). No upper limit, and nobody is lowered."""
+    from .db.levels import country_key, real_elo
+    from .db.realdata import estimate_potential
+    elo = real_elo()
+    pt = w.tables["persons"]
+    valued = {r[0] for r in cat.conn.execute("SELECT person_id FROM person_extra WHERE market_value > 0")}
+    rows = []
+    for pid, m in sorted(merged.items()):
+        for team, (minutes, day) in m["national"].items():
+            key = country_key(team)
+            if key in elo:
+                rows.append((pid, elo[key], minutes, day))
+    train = [(e, int(pt.cols["ability"][pt.row(p)])) for p, e, _m, _d in rows if p in valued]
+    if len(train) < 30:
+        return 0
+    x, y = np.array(train, dtype=float).T
+    slope = max(0.0, float(np.polyfit(x, y, 1)[0])) if x.std() > 0 else 0.0
+    n = 0
+    for pid, e, minutes, day in rows:
+        r = pt.row(pid)
+        ab = int(pt.cols["ability"][r])
+        expected = float(y.mean() + slope * (e - x.mean()))
+        years = max(0.0, (w.calendar.today - day) / 365.25)
+        delta = round(max(0.0, expected - ab) * SELECTION_WEIGHT[pid in valued] * minutes / (minutes + 270.0) * 0.5 ** (years / 4.0))
+        if delta:
+            age = int((w.calendar.today - int(pt.cols["birth_day"][r])) / 365.25)
+            pt.cols["ability"][r] = min(195, ab + delta)
+            pt.cols["potential"][r] = max(int(pt.cols["potential"][r]), estimate_potential(ab + delta, max(15, age)))
+            n += 1
+    return n
 
 
 RANK_POINTS, RANK_HALF_LIFE = 8.0, 5.0     # largest level correction from a fresh performance rank (internal 1-200 scale)
@@ -392,11 +476,13 @@ def public_profile(w, person_id: int, public_error: float) -> dict:
     observed = None
     if seen:
         _sig, minutes, years, rank = seen
-        observed = {"source": "Wyscout open data (CC BY 4.0)", "season_ended": int(_dt.date.fromordinal(
-                        int(w.tables["dna_obs"].cols["last_day"][w.tables["dna_obs"].row(int(person_id))])).year),
-                    "minutes": minutes, "years_ago": round(years, 1),
+        src = w.tables["dna_src"]
+        mask = int(src.cols["mask"][src.row(int(person_id))]) if src.has(int(person_id)) else 1
+        last = int(w.tables["dna_obs"].cols["last_day"][w.tables["dna_obs"].row(int(person_id))])
+        observed = {"source": " + ".join(n for b, n in ((1, "Wyscout open data (CC BY 4.0)"), (2, "StatsBomb Open Data")) if mask & b),
+                    "season_ended": _dt.date.fromordinal(last).year, "minutes": minutes, "years_ago": round(years, 1),
                     "performance_percentile": rank if rank >= 0 else None,
-                    "note": "Historical: it shapes the style of the profile, it is not the current ability. PlayeRank percentile within the role."}
+                    "note": "Historical matches: they shape the style of the profile, they are not the current ability."}
     return {"observed": observed, "model": MODEL_VERSION, "role": role, "foot": _FEET[int(p["foot"][0])],
             "height_cm": int(p["height"][0]) if p["height_known"][0] else None,
             "styles": [name for name, share in p["archetypes"][0] if share >= 0.25][:2],

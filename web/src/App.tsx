@@ -253,7 +253,7 @@ function Shell() {
                 )}
                 <footer className="data-credit">
                   Data: <a href="https://www.transfermarkt.com" target="_blank" rel="noreferrer">Transfermarkt</a> (club, squad and player data, non-commercial use with permission),
-                  Wikidata (CC0), Wikipedia (CC BY-SA), OpenFootball (CC0), Wyscout open event data by Pappalardo et al. (CC BY 4.0, season 2017/18, modified: aggregated per player). Ratings are estimates; synthetic data is labelled.
+                  Wikidata (CC0), Wikipedia (CC BY-SA), OpenFootball (CC0), Wyscout open event data by Pappalardo et al. (CC BY 4.0, season 2017/18, modified: aggregated per player), StatsBomb Open Data (local research use). Ratings are estimates; synthetic data is labelled.
                 </footer>
               </main>
             </div>

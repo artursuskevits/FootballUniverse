@@ -32,10 +32,26 @@ $env:PYTHONPATH="src"; .venv\Scripts\python.exe -m footballuniverse.db.wyscout a
 $env:PYTHONPATH="src"; .venv\Scripts\python.exe -m footballuniverse.dna_stats calibrate
 ```
 
-## Candidates, not downloaded (need the owner's approval)
-- StatsBomb Open Data (repository now served as github.com/hudl/open-data). README: public use for research and analytics
-  interest, name StatsBomb as the source and use its logo. LICENSE.pdf text NOT read. Men's data from 2020 on includes Euro
-  2020 and 2024, Copa America 2024, AFCON 2023, World Cup 2022, Bundesliga 2023/24, Ligue 1 2021-23, La Liga 2020/21, MLS 2023,
-  Indian Super League 2021/22 (some of these are partial). This is the best way to get RECENT observations. Size not checked.
-- SkillCorner sample: too small for player estimates.
-No open source found so far with player event data for Japan or Korea.
+## Imported: StatsBomb Open Data (2026-12-07, owner's approval after reading the agreement)
+463 men's matches from June 2021 on (Euro 2020 and 2024, World Cup 2022, AFCON 2023, Copa America 2024, Bundesliga 2023/24,
+Ligue 1, MLS and others, several of them partial), 2,982 players, 129 MB compressed in `data/statsbomb` (not in Git).
+Agreement (last updated 8 September 2023, copy in `data/statsbomb/licence`), what binds us:
+- research and analysis only; NO distribution or reproduction of the data to third parties; NO commercial exploitation of the
+  data or of analysis derived from it;
+- publishing analysis requires the StatsBomb logo;
+- StatsBomb asks users to register name and e-mail at statsbomb.com/resource-centre: **the owner has to do this himself or herself**.
+Consequences here: aggregate and calibration are NOT committed; `FU_STATSBOMB=off` builds a world without it. Before the game
+or any world built with it is shared or sold, switch it off (or get StatsBomb's written permission).
+
+```powershell
+$env:PYTHONPATH="src"; $env:FU_LIVE_ALLOWED="statsbomb"; .venv\Scripts\python.exe -m footballuniverse.db.statsbomb download
+```
+```powershell
+$env:PYTHONPATH="src"; .venv\Scripts\python.exe -m footballuniverse.db.statsbomb aggregate
+```
+
+## Checked and not used (2026-12-07)
+- football-data.co.uk: match-level only (includes Japan, Brazil, Argentina); its terms exclude AI and data-training use.
+- openfootball/champions-league (CC0): European club results, no player statistics.
+- SkillCorner sample (A-League 2024/25, 10 matches) and Metrica sample (anonymised): too small.
+- No permitted source of recent individual statistics for the Japanese, Korean or African domestic leagues was found among those checked.

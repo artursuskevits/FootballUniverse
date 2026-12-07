@@ -13,13 +13,15 @@ Hourly scheduled task stays OFF.
   regulations): `docs/COMPETITION_ENGINE.md`.
 - Football DNA Engine v2 (`dna-2`) done: `dna.py`, `dna_stats.py`, `db/wyscout.py`, `db/identity.py`, `db/levels.py`,
   calibration `src/footballuniverse/data/dna_calibration_v2.json`, tests `tests/test_dna*.py` (D-065..D-071).
-- Full real world (pinned snapshot): 1,124 of 3,037 Wyscout players linked (1,074 high confidence, 34 left as candidates);
-  96,288 players without a market value re-estimated; J1 median ability 86 -> about 97 (internal 1-200).
+- StatsBomb (recent matches, local only, D-074) added in `db/statsbomb.py`; undated identity matching D-072; level evidence
+  beyond market values D-073 (`db/levels.py`). Full real world: 2,915 players with observations (389 in both sources),
+  96,288 unvalued re-estimated, 17,495 valued raised in 81 divisions, 504 raised by national-team selection.
+- `matchskills.py`: attribute interface for the next stage, **the Match Engine** (`docs/MATCH_ENGINE_PLAN.md`); not wired in yet.
 - Browser: player attributes and `/compare` (up to four players), checked dark 1440x900 and light 1024x768.
 - No economy, transfers, personalities or career gameplay yet.
 
 ## 3. Save schema
-`state.SCHEMA_VERSION = 8` (older saves migrate on load; v7 added `dna`, v8 `dna_obs`). Worlds saved before v2 keep their old
+`state.SCHEMA_VERSION = 9` (older saves migrate on load; v7 added `dna`, v8 `dna_obs`, v9 `dna_src`). Worlds saved before v2 keep their old
 abilities and have no observations: create a new world to get them.
 
 ## 3a. Real data (local only, never in Git)
@@ -76,13 +78,10 @@ Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 club
 - Clean install was checked statically only (no network, no setuptools in `.venv`): dependencies declared in `pyproject.toml`
   (`.[api,dev]`, `httpx` for the API tests; data JSON packaged).
 
-## 7. Open for DNA (owner decides the order)
-- More recent statistics: StatsBomb open data, needs approval and reading its licence (`docs/PLAYER_DATA_SOURCES.md`).
-- Level of Japan/Korea is still anchored only by AFC leagues with market values (the highest median there is below the likely
-  J1 level): J1 is probably still underestimated. Needs a real anchor (values or recent statistics).
-- Identity precision was checked on 40 random links only (40/40 plausible: same name, birth date, nationality).
-- DM/AM have no own calibration (read as CM); goalkeepers have few signals.
-- Sofascore: no automated collection (D-068).
+## 7. Next stage: Match Engine (`docs/MATCH_ENGINE_PLAN.md`)
+Open DNA limits (do not spend long on them): J1 median about 96 and K League 92 on the 1-200 scale are probably low (no recent
+domestic statistics; estimates from other leagues are pulled toward the middle); StatsBomb samples per player are small in
+tournaments; DM/AM read as CM; Sofascore: no automated collection (D-068). The owner should register at StatsBomb.
 
 **Tech debt (recorded, not fixed now; only blockers of import/simulation are fixed):**
 - E3 (not critical, recorded 2026-12-04): cause of the drop of `IntlMatchMoved` from 249 to 2 per 3 full-world seasons is an

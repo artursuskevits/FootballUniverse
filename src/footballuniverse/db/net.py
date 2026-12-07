@@ -32,7 +32,7 @@ from fds.store import Store  # noqa: E402
 __all__ = ["AccessRefused", "LiveNotAllowed", "Transient", "fetch", "store", "live_allowed", "MIN_INTERVAL", "retry_after_seconds"]
 
 DEFAULT_LIVE = "wikidata,wikipedia"
-MIN_INTERVAL = {"wikidata": 3.0, "wikipedia": 1.2}
+MIN_INTERVAL = {"wikidata": 3.0, "wikipedia": 1.2, "statsbomb": 0.5}
 _stores: dict = {}
 
 

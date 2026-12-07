@@ -134,3 +134,46 @@ def resolve(sources: list, persons: list) -> Resolution:
                 res.candidates.append((ln.external_id, [iid], "two source records claim one person"))
     res.links.sort(key=lambda x: x.internal_id)
     return res
+
+
+ADJACENT = {("DEF", "MID"), ("MID", "DEF"), ("MID", "FWD"), ("FWD", "MID")}
+
+
+def resolve_undated(sources: list, persons: list, seen_on: dict) -> Resolution:
+    """For a source WITHOUT birth dates (nationality and position known). A link needs a full name (two or more parts that
+    all appear in the source's names), a shared nationality, a compatible position, a plausible age on the day the player
+    was seen (``seen_on`` {external id: day}) and exactly one such person in the whole catalog. Always "medium"."""
+    index: dict = defaultdict(list)
+    for p in persons:
+        parts = tokens(p.name)
+        if len(parts) > 1:
+            index[parts[-1]].append((p, set(parts)))
+    res = Resolution()
+    claims: dict = defaultdict(list)
+    for s in sources:
+        names = [tokens(n) for n in s.names if n]
+        words = {t for v in names for t in v}
+        day = seen_on.get(s.external_id, 0)
+        found = {}
+        for t in sorted(words):
+            for p, parts in index.get(t, ()):
+                if (parts <= words and set(p.nations) & set(s.nations)
+                        and (p.position == s.position or (p.position, s.position) in ADJACENT)
+                        and (not day or not p.birth_day or 15 * 365 <= day - p.birth_day <= 43 * 365)):
+                    found[p.internal_id] = (3 if any(set(v) == parts for v in names) else 2, p)
+        exact = {k: v for k, v in found.items() if v[0] == 3}
+        pick = exact or found
+        if len(pick) == 1:
+            iid, (level, p) = next(iter(pick.items()))
+            claims[iid].append(Link(s.external_id, iid, "medium", level, ("nationality", "position", "age", "unique")))
+        elif pick:
+            res.candidates.append((s.external_id, sorted(pick), "several people fit"))
+        else:
+            res.unmatched.append(s.external_id)
+    for iid, links in claims.items():
+        if len(links) == 1:
+            res.links.append(links[0])
+        else:
+            res.candidates.extend((ln.external_id, [iid], "two source records claim one person") for ln in links)
+    res.links.sort(key=lambda x: x.internal_id)
+    return res

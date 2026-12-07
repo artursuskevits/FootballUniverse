@@ -87,17 +87,17 @@ def shrunk(c: dict, name: str, mu: float, k: float) -> float:
     return (n + k * mu) / (e + k) if e + k > 0 else mu
 
 
-def calibrate(agg: dict) -> dict:
+def calibrate(agg: dict, min_minutes: int = MIN_MINUTES) -> dict:
     by_role: dict = {}
     for entry in agg["players"].values():
         r = source_role(entry)
         if r:
             by_role.setdefault(r, []).append(entry)
-    out: dict = {"version": "dna-calibration-2", "source": agg["attribution"], "min_minutes": MIN_MINUTES, "roles": {}}
+    out: dict = {"version": "dna-calibration-2", "source": agg["attribution"], "min_minutes": min_minutes, "roles": {}}
     for role, entries in sorted(by_role.items()):
         feats = KEEPER if role == "GK" else OUTFIELD
         used = sorted({f for w in feats.values() for f in w})
-        regular = [e for e in entries if wyscout.total(e).get("minutes", 0) >= MIN_MINUTES]
+        regular = [e for e in entries if wyscout.total(e).get("minutes", 0) >= min_minutes]
         stats = {}
         for f in used:
             tot = [_counts(wyscout.total(e), f) for e in regular]
@@ -106,6 +106,8 @@ def calibrate(agg: dict) -> dict:
             pairs = [(e["halves"][0], _counts(e["halves"][1], f)) for e in entries]
             pairs = [(h, n / x, x) for h, (n, x) in pairs if x > 0 and h.get("minutes", 0) > 0]
             wsum = sum(x for _, _, x in pairs)
+            if not wsum:                                    # the source never records this for the role
+                continue
             err = lambda pred: sum(x * (pred(h) - y) ** 2 for h, y, x in pairs) / wsum      # noqa: E731
             base = err(lambda h: mu)
             k = min(K_GRID, key=lambda k: err(lambda h: shrunk(h, f, mu, k)))
@@ -132,7 +134,7 @@ def signals(entry: dict, role: str, cal: dict | None = None) -> dict:
     out = {}
     for attr, weights in (KEEPER if r == "GK" else OUTFIELD).items():
         w = sum(abs(x) for x in weights.values())
-        out[attr] = float(np.clip(sum(z[f] * x for f, x in weights.items()) / w * min(1.4, len(weights) ** 0.5), -2.5, 2.5))
+        out[attr] = float(np.clip(sum(z.get(f, 0.0) * x for f, x in weights.items()) / w * min(1.4, len(weights) ** 0.5), -2.5, 2.5))
     return out
 
 
