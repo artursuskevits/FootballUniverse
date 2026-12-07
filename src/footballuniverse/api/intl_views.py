@@ -332,6 +332,8 @@ def nt_competition(w: World, comp: int, season: int | None = None) -> dict:
     cu = w.tables["cups"]
     c = np.nonzero((cu.col("comp_id") == comp) & (cu.col("season") == season))[0]
     out["winner"] = _club(w, int(cu.cols["winner"][c[0]])) if len(c) and cu.cols["state"][c[0]] == 1 else None
+    if out["winner"]:
+        out["phase"] = "finished"                                  # the edition row keeps "drawn"; the decided final ends it
     out["qualifiers"] = [{"comp_id": int(ed.cols["comp_id"][j]), "name": _comp_name(w, int(ed.cols["comp_id"][j])),
                           "confed": nations._confed_code(w, int(ed.cols["confed_id"][j])), "slots": int(ed.cols["slots"][j]),
                           "starts": _iso(int(ed.cols["qual_start"][j])),
