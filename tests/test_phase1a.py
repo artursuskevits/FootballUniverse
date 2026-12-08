@@ -332,7 +332,7 @@ def test_long_run_multi_seed_health(seed):
     assert 22 <= m["mean_age"] <= 29           # age structure stays plausible, not merely constant population
     assert m["max_age"] <= 45
     assert 30 <= m["mean_ability"] <= 150
-    assert m["unattached_active"] == 0
+    assert m["unattached_active"] < 0.35 * m["active"]      # free agents are a valid state, not a growing heap
 
 
 def test_no_hidden_fields_in_public_columns():

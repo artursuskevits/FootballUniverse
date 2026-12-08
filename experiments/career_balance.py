@@ -32,9 +32,10 @@ def snapshot(w, small_assocs, since: int) -> dict:
     born = (pt.col("created_day") > since) & (pt.col("academy") != 0)
     small = np.isin(pt.col("nation_assoc")[act], small_assocs)
     sizes = np.unique(pt.col("club_id")[act], return_counts=True)[1]
-    _, resist_free = None, int(((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0)
+    resist_free = int(((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0)
                                 & (pt.col("released_day") > 0)).sum())
-    return {"players": int(len(act)), "free_released": resist_free, "squad_min_mean_max": [int(sizes.min()), round(float(sizes.mean()), 1), int(sizes.max())],
+    gone_young = float((ret_age < 22).mean()) if len(retired) else None
+    return {"players": int(len(act)), "free_agents": resist_free, "exits_under_22": gone_young, "squad_min_mean_max": [int(sizes.min()), round(float(sizes.mean()), 1), int(sizes.max())],
             "age_mean": round(float(age.mean()), 2),
             "age_shares_u20_20s_30plus": [round(float((age < 20).mean()), 3), round(float(((age >= 20) & (age < 30)).mean()), 3), round(float((age >= 30).mean()), 3)],
             "ability_mean": round(float(ab.mean()), 2), "prime_ability_mean": round(float(ab[prime].mean()), 2),

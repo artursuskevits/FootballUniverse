@@ -150,3 +150,72 @@ def test_position_learning_raises_suitability():
     natural = np.array([2, 2])
     out = matchday.suitability(natural, np.array([7, 0]), np.array([100, 0]))
     assert out[0, 6] > out[1, 6] and out[0, 6] <= 0.99 + 1e-9
+
+
+def test_free_agents_stay_active_decline_and_can_be_signed():
+    w, _ = generate_world("tiny", seed=15, squad=22)
+    Simulation(w).run_days(5)
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    club = int(ct.ids()[0])
+    rows = np.nonzero((pt.col("club_id") == club) & (pt.col("role") == ROLE_PLAYER))[0][:6]
+    pt.cols["birth_day"][rows] = w.calendar.today - int(26 * 365.25)
+    pt.cols["ability"][rows] = pt.cols["potential"][rows] = 120
+    pt.cols["nation_assoc"][rows] = ct.cols["assoc_id"][0]
+    academy.release(w, rows)
+    assert np.all(pt.col("status")[rows] == ACTIVE) and np.all(academy.free_agent_mask(w)[rows])
+    assert check_invariants(w) == []
+    pace = dna.VISIBLE.index("pace")
+    before = dna.profiles(w, pt.id[rows])["values"][:, pace]
+    for _ in range(14):
+        w.calendar.advance(1)
+        while w.calendar.date.day != 1:
+            w.calendar.advance(1)
+        development.sys_development(w)
+    assert (dna.profiles(w, pt.id[rows])["values"][:, pace] - before).mean() < -0.2
+    assert np.all(pt.col("status")[rows] == ACTIVE)                      # no club is no end of a career
+    academy.sign_free_agents(w, np.array([ct.row(club)]))
+    assert (pt.col("club_id")[rows] == club).any() and academy.free_agent_mask(w)[rows].sum() < len(rows)
+
+
+def test_young_free_agents_rarely_give_up():
+    w, _ = generate_world("tiny", seed=16, squad=22)
+    pt = w.tables["persons"]
+    rows = np.nonzero(pt.col("role") == ROLE_PLAYER)[0][:3000]
+    academy.release(w, rows)
+    w.calendar.advance(365)
+    for age, limit in ((19, 0.03), (24, 0.35)):
+        pt.cols["birth_day"][rows] = w.calendar.today - int(age * 365.25)
+        hazard = academy._unemployment_hazard(w, rows, np.full(len(rows), float(age)))
+        assert hazard.mean() < limit, (age, hazard.mean())
+    old = academy._unemployment_hazard(w, rows, np.full(len(rows), 33.0))
+    assert old.mean() > 0.25
+
+
+def test_multi_year_free_agents_and_population():
+    w, _ = generate_world("tiny", seed=17, squad=22)
+    Simulation(w).run_until(ymd_to_day(2031, 8, 2))
+    pt = w.tables["persons"]
+    free = np.nonzero(academy.free_agent_mask(w))[0]
+    active = int(((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER)).sum())
+    assert len(free) and len(free) < 0.3 * active
+    assert ((w.calendar.today - pt.col("released_day")[free]) > 400).any()          # some are out for more than a season
+    assert sum(1 for e in w.events.pending() if e.type == "FreeAgentsSigned") > 0
+    gone = np.nonzero((pt.col("status") == RETIRED) & (pt.col("released_day") > 0))[0]
+    age = (pt.col("retired_day")[gone] - pt.col("birth_day")[gone]) / 365.25
+    assert len(gone) == 0 or (age < 22).mean() < 0.12
+    assert check_invariants(w) == []
+
+
+def test_reserve_teams_never_run_out_of_players():
+    """A reserve team of the real world once had nobody to field after releases: sizes are kept per team."""
+    from footballuniverse import orgs
+    w, _ = generate_world("tiny", seed=19, squad=22)
+    Simulation(w).run_days(3)
+    ct, pt = w.tables["clubs"], w.tables["persons"]
+    first = int(ct.ids()[0])
+    second = orgs.add_team(w, first, 1)
+    for p in pt.ids()[(pt.col("club_id") == first) & (pt.col("role") == ROLE_PLAYER)][:4].tolist():
+        orgs.move_player(w, p, second)
+    Simulation(w).run_until(ymd_to_day(2028, 8, 2))
+    for team in (first, second):
+        assert ((pt.col("club_id") == team) & (pt.col("role") == ROLE_PLAYER) & (pt.col("status") == ACTIVE)).sum() >= 16

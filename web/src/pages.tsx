@@ -471,7 +471,7 @@ export function PlayerTable({ fixed = {} }: { fixed?: Record<string, J> }) {
         <input className="num" placeholder="Age ≤" value={f.age_max} onChange={(e) => set("age_max", e.target.value.replace(/\D/g, ""))} />
         <input className="num" placeholder="Rating ≥" value={f.perceived_min} onChange={(e) => set("perceived_min", e.target.value.replace(/\D/g, ""))} />
         <select value={f.status} onChange={(e) => set("status", e.target.value)}>
-          <option value="active">Active</option><option value="former">Former players</option><option value="all">All</option></select>
+          <option value="active">Active</option><option value="free">Free agents</option><option value="former">Former players</option><option value="all">All</option></select>
       </div>
       <ServerTable url="/api/players" params={{ ...f, ...fixed }} columns={cols} sort={t.sort} order={t.order} onSort={t.onSort} page={t.page} onPage={t.setPage} />
     </div>
@@ -529,6 +529,7 @@ export function PersonPage() {
                   chips={<><span className="pill">{isPlayer ? "Player" : p.role}</span><span className="pill">{p.status}</span><ClubLink id={p.club_id} name={p.club} /><span>·</span><AssocLink id={p.nation_id} name={p.nation} /><span className="chip">{p.origin}</span>{isPlayer && <Link to={`/compare?ids=${id}`}>Compare</Link>}</>} />
       <Facts items={[[`Age (born ${p.born})`, p.age], [isPlayer ? "Position" : "Role", isPlayer ? p.position : p.role], ["Nationality", p.nation],
         ...(isPlayer ? [["Perceived rating ±3", <Rating value={p.perceived} />] as [string, any]] : []),
+        ...(p.free_since ? [["Without a club since", p.free_since] as [string, any]] : []),
         ...(p.retired_on ? [["Retired from playing", p.retired_on] as [string, any]] : [])]} />
       <div className="grid2">
         <Card title="Public information">

@@ -1,7 +1,7 @@
 """Player development, training and ageing. Monthly, vectorised over the whole world; the coaches decide, never the user.
 
 State of a player: ``ability`` (the level), ``potential`` (what he could reach, not what he will) and ``attr_d`` (how his
-attributes differ from his basic shape, 1/100 point). A month moves them by two processes:
+attributes differ from his basic shape, 1/100 point). A month moves them by two processes (a free agent also loses sharpness):
 
 * growth towards potential: age (with a personal timing: early and late developers), professionalism, ambition, football
   played and the level of it, training and coaching, injuries and a slowly changing form (bad spells and recoveries);
@@ -198,6 +198,11 @@ def sys_development(w) -> None:
             * (0.5 + 0.85 * exposure / 100.0) * level_factor * np.clip(1.0 + momentum / 45.0, 0.05, 2.1)
             * np.where(injured, 0.25, 1.0) * np.array([1.0, 0.9, 1.0, 1.07])[np.clip(intensity, 0, 3)]
             * np.where(focus == RECOVERY, 0.8, 1.0))
+    # free agents train alone: little growth, and sharpness goes the longer they are out
+    released = pt.cols["released_day"][act]
+    out = (club == 0) & (released > 0)
+    months_out = np.where(out, np.clip((today - released) / 30.4, 0, 36), 0.0)
+    mult = mult * np.where(out, 0.55, 1.0)
     gain = GROWTH * np.clip(potential - ability, 0, None) * capacity * mult
     # form swings: a young player can stall or leap, a bad spell can cost level
     gain += rng.normal(0, 0.55, n) * (0.15 + capacity) + np.clip(-momentum - 25, 0, None) * -0.012
@@ -221,6 +226,10 @@ def sys_development(w) -> None:
     keep = np.clip(late - 34.0, 0, None) * 0.07 / 12.0
     change[:, _MENT] -= keep[:, None]
     change[:, _GK_ATTR] -= np.where(role == T.GK, np.clip(late - 34.0, 0, None) * 0.08 / 12.0, 0.0)[:, None]
+    rust = np.where(out, np.minimum(months_out, 12) / 12.0 * np.clip((age - 19.0) / 6.0, 0.15, 1.0), 0.0) / 12.0
+    change[:, _PHYS] -= (0.55 * rust)[:, None]
+    change[:, _TECH] -= (0.20 * rust)[:, None]
+    change[:, _MENT] -= (0.10 * rust)[:, None]
     # experience: mental qualities rise until about thirty, paid from nothing but time on the pitch
     seasoning = np.where((age >= 21) & (age < 31), 0.22 / 12.0 * (exposure / 100.0), 0.0)
     shape_only = np.zeros((n, N))

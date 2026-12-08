@@ -1037,12 +1037,14 @@ def players(w: World, views: Views, q: str = "", nation: int = 0, confed: int = 
     role, st = pt.col("role"), pt.col("status")
     if status == "active":
         mask = (role == ROLE_PLAYER) & (st == ACTIVE)
+    elif status == "free":
+        mask = (role == ROLE_PLAYER) & (st == ACTIVE) & (pt.col("club_id") == 0) & (pt.col("released_day") > 0)
     elif status == "former":
         mask = role == ROLE_FORMER_PLAYER
     elif status == "all":
         mask = (role == ROLE_PLAYER) | (role == ROLE_FORMER_PLAYER)
     else:
-        raise BadRequest("status must be active|former|all")
+        raise BadRequest("status must be active|free|former|all")
     if nation:
         mask &= pt.col("nation_assoc") == nation
     if confed:
@@ -1139,6 +1141,9 @@ def person_profile(w: World, pid: int) -> dict:
                          **_line(ps, i)})
         hist.sort(key=lambda h: (h["season"], h["comp_id"]), reverse=True)
     base["season_history"] = hist
+    if role == ROLE_PLAYER and status == ACTIVE and not club and pt.cols["released_day"][r]:
+        base["status"] = "Free agent"
+        base["free_since"] = format_day(int(pt.cols["released_day"][r]))
     base["availability"] = _availability(w, r) if role == ROLE_PLAYER else None
     mp, mt = w.tables["mplayers"], w.tables["matches"]
     recent = np.nonzero(mp.col("person_id") == pid)[0]

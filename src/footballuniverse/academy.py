@@ -5,8 +5,12 @@ Everything about a country or an academy is a GAME VALUE (labelled synthetic): n
 approximate input (``data/nation_population_v1.json``). No national ceiling exists: every association has a non-zero chance
 of a world-class player each year.
 
-Not a transfer market: surplus players are released, clubs short of players take released ones of their own country in the
-same summer and the rest leave the professional game; no fees, contracts or negotiations (the hooks are ``release`` and ``_sign``).
+A FREE AGENT is an ordinary active footballer without a club (``club_id`` 0, ``released_day`` = since when). He belongs to
+the world's players and to no squad, may stay without a club for seasons, loses sharpness meanwhile (``development``) and
+ends his career by the same retirement draw as everybody, made likelier by age and time out of work (``_retire``).
+
+TEMPORARY, until a transfer market exists: surplus players are released and clubs with room sign free agents of their own
+country (``sign_free_agents``); no fees, contracts or negotiations (the hooks are ``release`` and ``_sign``).
 """
 from __future__ import annotations
 
@@ -114,16 +118,75 @@ def youth_intake(w: World, club_row: int, assoc_row: int | None, n: int, ages: t
         nation[abroad] = rng.choice(near, int(abroad.sum()))
     ids = w.ids.allocate_many(Kind.PERSON, n)
     cid = int(ct.id[club_row])
+    org = int(ct.cols["org_id"][club_row]) or cid                          # one academy per organisation
     pt.append(ids, birth_day=birth, ability=ability, potential=potential, club_id=cid, status=ACTIVE, created_day=today,
-              retired_day=0, nation_assoc=nation, role=ROLE_PLAYER, position=position, academy=cid, squad=(age < 18).astype(np.int8),
+              retired_day=0, nation_assoc=nation, role=ROLE_PLAYER, position=position, academy=org, squad=(age < 18).astype(np.int8),
               name=_names(rng, n))
     w.log_event("YouthIntake", {"club_id": cid, "person_ids": ids})
     return ids
 
 
+def free_agent_mask(w: World) -> np.ndarray:
+    pt = w.tables["persons"]
+    return ((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0) & (pt.col("released_day") > 0))
+
+
+def _unemployment_hazard(w: World, rows: np.ndarray, age: np.ndarray) -> np.ndarray:
+    """Extra yearly chance that a player without a club gives up. Grows with the time out and with age, shrinks with ambition
+    and level; the young keep trying for years."""
+    pt = w.tables["persons"]
+    free = (pt.cols["club_id"][rows] == 0) & (pt.cols["released_day"][rows] > 0)
+    years = np.where(free, (w.calendar.today - pt.cols["released_day"][rows]) / 365.25, 0.0)
+    ambition = dna.hidden_traits(w, pt.id[rows])[:, dna.HIDDEN.index("ambition")]
+    young = np.clip(0.07 * (years - 1.5), 0.0, 0.25)
+    adult = np.clip(0.06 + 0.12 * years, 0.0, 0.6) + 0.035 * np.clip(age - 28, 0, None)
+    share = np.clip((age - 21.0) / 6.0, 0.0, 1.0)                           # between 21 and 27 the two blend
+    p = (1.0 - share) * young + share * adult
+    p *= np.clip(1.5 - ambition / 22.0, 0.55, 1.45)
+    p *= np.clip(1.0 - (pt.cols["ability"][rows] - 90.0) / 160.0, 0.5, 1.3)
+    p *= 1.0 + np.minimum(pt.cols["inj_days"][rows], 900) / 1200.0
+    return np.where(free & (years >= 0.5), np.clip(p, 0.0, 0.85), 0.0)
+
+
+def sign_free_agents(w: World, club_rows: np.ndarray, emergency: bool = False) -> None:
+    """The stand-in for a transfer market. A club first covers a shortage (goalkeepers, squad size) with whoever is best;
+    with room left (``emergency`` False) it may add one free agent who is good enough for its squad."""
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    market = np.nonzero(free_agent_mask(w))[0]
+    if not len(market) or not len(club_rows):
+        return
+    value = _keep_score(w, market)
+    pools: dict = {}
+    for i in np.argsort(-value, kind="stable").tolist():
+        pools.setdefault(int(pt.cols["nation_assoc"][market[i]]), []).append((int(market[i]), float(value[i])))
+    _, squads = _club_players(w)
+    rng = w.rng.get("academy")
+    for r in club_rows[np.argsort(-ct.cols["reputation"][club_rows], kind="stable")].tolist():
+        pool = pools.get(int(ct.cols["assoc_id"][r]))
+        if not pool:
+            continue
+        rows = squads.get(int(ct.id[r]), np.zeros(0, dtype=np.int64))
+        target = int(ct.cols["squad_target"][r]) or 24
+        keepers = int((pt.cols["position"][rows] == 0).sum())
+        take = [p for p, _ in pool if pt.cols["position"][p] == 0][:max(0, 2 - keepers)]
+        floor = max(MIN_SQUAD, target - 2)
+        for p, _ in pool:
+            if len(rows) + len(take) >= floor:
+                break
+            if p not in take:
+                take.append(p)
+        if not emergency and len(rows) + len(take) < target + 2 and len(rows) and rng.random() < 0.5:
+            bar = np.sort(_keep_score(w, rows))[::-1][min(15, len(rows) - 1)]
+            take += [p for p, v in pool if v >= bar - 4 and p not in take][:1]
+        if take:
+            _sign(w, r, np.array(take, dtype=np.int64))
+            taken = set(take)
+            pools[int(ct.cols["assoc_id"][r])] = [x for x in pool if x[0] not in taken]
+
+
 def _retire(w: World, rows: np.ndarray, anchor_of: np.ndarray) -> np.ndarray:
     """Who stops playing this summer. No fixed age: age against a personal horizon moved by position, level relative to the
-    club, football played, injuries and character."""
+    club, football played, injuries and character, and for a free agent the time without a club."""
     pt = w.tables["persons"]
     if not len(rows):
         return rows
@@ -137,6 +200,7 @@ def _retire(w: World, rows: np.ndarray, anchor_of: np.ndarray) -> np.ndarray:
                + (professional - 11.0) / 12.0)
     p = np.where(age >= 27, 1.0 / (1.0 + np.exp(-(age - horizon) / 1.15)), 0.0)
     p = np.where((age >= 23) & (pt.cols["inj_days"][rows] > 650), np.maximum(p, 0.06), p)
+    p = 1.0 - (1.0 - p) * (1.0 - _unemployment_hazard(w, rows, age))
     gone = rows[rng.random(len(rows)) < p]
     _leave_game(w, gone, "age")
     return gone
@@ -180,15 +244,17 @@ def _keep_score(w: World, rows: np.ndarray) -> np.ndarray:
     return pt.cols["ability"][rows] + promise - 0.7 * np.clip(age - 31, 0, None)
 
 
-def _org_squads(w: World) -> dict:
-    """First-team club row -> person rows of every team of the organisation."""
-    ct = w.tables["clubs"]
-    _, squads = _club_players(w)
-    org = np.where(ct.col("org_id") != 0, ct.col("org_id"), ct.ids())
-    out: dict = {}
-    for cid, rows in squads.items():
-        out.setdefault(int(org[ct.row(cid)]), []).append(rows)
-    return {k: np.concatenate(v) for k, v in out.items()}
+def fill_squad(w: World, club_row: int, assoc_row: int | None, rows: np.ndarray, floor: int) -> None:
+    """A team that plays must be able to: what it still lacks comes up from the academy of its organisation."""
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    keepers = max(0, 2 - int((pt.cols["position"][rows] == 0).sum()))
+    short = floor - len(rows)
+    if keepers:
+        ids = youth_intake(w, club_row, assoc_row, keepers, ages=(17, 20))
+        pt.cols["position"][[pt.row(int(i)) for i in ids]] = 0
+        short -= keepers
+    if short > 0:
+        youth_intake(w, club_row, assoc_row, short, ages=(17, 20), have=rows)
 
 
 def squad_moves(w: World) -> None:
@@ -275,71 +341,36 @@ def yearly(w: World, month: int) -> None:
         anchors = np.where(known, ct.col("level_anchor")[order[at_ix]], pt.cols["ability"][people])
     _retire(w, people, anchors)
 
-    # --- intakes
-    squads = _org_squads(w)
-    firsts = club_rows[ct.cols["team_type"][club_rows] == orgs.FIRST]
-    for r in firsts.tolist():
-        cid = int(ct.id[r])
-        have = squads.get(cid, np.zeros(0, dtype=np.int64))
+    # --- intakes: one academy per organisation, the new players join its first team
+    _, squads = _club_players(w)
+    nothing = np.zeros(0, dtype=np.int64)
+    for r in club_rows[ct.cols["team_type"][club_rows] == orgs.FIRST].tolist():
         assoc_row = row_of.get(int(ct.cols["assoc_id"][r]))
         n = int(np.clip(rng.poisson(0.5 + ct.cols["youth_facilities"][r] / 11.0), 0, 6))
-        youth_intake(w, r, assoc_row, n, have=have)
+        youth_intake(w, r, assoc_row, n, have=squads.get(int(ct.id[r]), nothing))
 
-    # --- squads back to a workable size
+    # --- every team (first, reserve, youth team in a league) back to a workable size
     development.ensure(w)
-    squads = _org_squads(w)
-    age_all = lambda rows: (w.calendar.today - pt.cols["birth_day"][rows]) / 365.25       # noqa: E731
-    for r in firsts.tolist():
-        rows = squads.get(int(ct.id[r]), np.zeros(0, dtype=np.int64))
-        target = int(ct.cols["squad_target"][r]) or 24
-        extra = len(rows) - (target + 2)
+    _, squads = _club_players(w)
+    for r in club_rows.tolist():
+        rows = squads.get(int(ct.id[r]), nothing)
+        extra = len(rows) - ((int(ct.cols["squad_target"][r]) or 24) + 2)
         if extra <= 0:
             continue
         score = _keep_score(w, rows)
         keepers = rows[pt.cols["position"][rows] == 0]
-        safe = np.isin(rows, keepers[np.argsort(-_keep_score(w, keepers), kind="stable")][:3]) | (age_all(rows) < 18)
+        young = (w.calendar.today - pt.cols["birth_day"][rows]) / 365.25 < 18
+        safe = np.isin(rows, keepers[np.argsort(-_keep_score(w, keepers), kind="stable")][:3]) | young
         order = np.argsort(np.where(safe, 1e9, score), kind="stable")
         release(w, rows[order][:min(extra, int((~safe).sum()))])
 
-    # short squads take the best released players of their country; what is still missing comes up from the academy
-    market = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0)
-                        & (pt.col("released_day") > 0) & np.isin(pt.col("nation_assoc"), assoc_ids))[0]
-    pools: dict = {}
-    if len(market):
-        for p in market[np.argsort(-_keep_score(w, market), kind="stable")].tolist():
-            pools.setdefault(int(pt.cols["nation_assoc"][p]), []).append(p)
-    squads = _org_squads(w)
-    for r in firsts[np.argsort(-ct.cols["reputation"][firsts], kind="stable")].tolist():
-        rows = squads.get(int(ct.id[r]), np.zeros(0, dtype=np.int64))
-        target = max(MIN_SQUAD, (int(ct.cols["squad_target"][r]) or 24) - 2)
-        keepers = int((pt.cols["position"][rows] == 0).sum())
-        pool = pools.get(int(ct.cols["assoc_id"][r]), [])
-        take = []
-        if keepers < 2:
-            take = [p for p in pool if pt.cols["position"][p] == 0][:2 - keepers]
-        for p in pool:
-            if len(rows) + len(take) >= target:
-                break
-            if p not in take:
-                take.append(p)
-        if take:
-            _sign(w, r, np.array(take, dtype=np.int64))
-            taken = set(take)
-            pools[int(ct.cols["assoc_id"][r])] = [p for p in pool if p not in taken]
-        short = target - len(rows) - len(take)
-        missing_keepers = max(0, 2 - keepers - sum(int(pt.cols["position"][p] == 0) for p in take))
-        assoc_row = row_of.get(int(ct.cols["assoc_id"][r]))
-        if missing_keepers:
-            ids = youth_intake(w, r, assoc_row, missing_keepers, ages=(17, 20))
-            pt.cols["position"][[pt.row(int(i)) for i in ids]] = 0
-            short -= missing_keepers
-        if short > 0:
-            youth_intake(w, r, assoc_row, short, ages=(17, 20), have=rows)
-    # whoever was released and found no club this summer leaves the professional game (no free-agent pool until there is a
-    # transfer market)
-    unsigned = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0)
-                          & (pt.col("released_day") == w.calendar.today))[0]
-    _leave_game(w, unsigned, "released")
+    # free agents first; what a squad still lacks comes up from the academy
+    sign_free_agents(w, club_rows)
+    _, squads = _club_players(w)
+    for r in club_rows.tolist():
+        rows = squads.get(int(ct.id[r]), nothing)
+        floor = max(MIN_SQUAD, (int(ct.cols["squad_target"][r]) or 24) - 2)
+        fill_squad(w, r, row_of.get(int(ct.cols["assoc_id"][r])), rows, floor)
     development.ensure(w)
 
 
@@ -351,4 +382,15 @@ def sys_careers(w: World) -> None:
         return
     yearly(w, w.calendar.date.month)
     squad_moves(w)
+    # every month: shortages left by moves or retirements elsewhere are covered
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    playing = np.nonzero((ct.col("alive") == 1) & (ct.col("comp_id") != 0))[0]
+    sign_free_agents(w, playing, emergency=True)
+    _, squads = _club_players(w)
+    for r in playing.tolist():
+        rows = squads.get(int(ct.id[r]), np.zeros(0, dtype=np.int64))
+        if len(rows) < 16:
+            a = int(ct.cols["assoc_id"][r])
+            fill_squad(w, r, at.row(a) if a and at.has(a) else None, rows, MIN_SQUAD)
+    development.ensure(w)
     w.version += 1
