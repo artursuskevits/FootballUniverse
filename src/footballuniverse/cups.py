@@ -170,6 +170,7 @@ def _league_entrants(w, assoc_id: int) -> tuple:
     at = w.tables["assocs"]
     if not regulations.entry(regulations.snapshot(w), at.str_cols["code"][at.row(assoc_id)]).get("cup_reserve_teams", False):
         m &= cl.col("team_type") == 0        # reserve/B/youth teams enter the national cup only where the regulation says so
+    m &= cl.col("borrowed") == 0
     ids = cl.ids()[m]
     # cup membership is registration with the association, NOT league membership; a club whose division is missing from the
     # data (comp_id 0) still enters its national cup, seeded below every placed club

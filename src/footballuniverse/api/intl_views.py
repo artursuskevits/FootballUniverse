@@ -15,6 +15,8 @@ import datetime as _dt
 
 import numpy as np
 
+from .. import archive
+
 from .. import intl, nations
 from ..state import World
 from .queries import _assoc_name, _club_name
@@ -40,7 +42,7 @@ def _club(w: World, cid: int) -> dict:
 
 
 def _matches(w: World, rows) -> list:
-    mt = w.tables["matches"]
+    mt = archive.view(w, "matches")
     out = []
     for r in sorted(rows, key=lambda r: (int(mt.cols["day"][r]), r)):
         played = int(mt.cols["status"][r]) == 1
@@ -165,7 +167,7 @@ def club_competition(w: World, confed: str, code: str, season: int | None = None
         out["note"] = "No edition of this competition exists in the world yet."
         return out
     rounds = [r for r in reg["rounds"] if r["comp"] == code]
-    mt = w.tables["matches"]
+    mt = archive.view(w, "matches")
     sd = w.tables["standings"]
     for r in rounds:
         rd = ed["rounds"].get(r["id"], {})
@@ -343,7 +345,7 @@ def nt_competition(w: World, comp: int, season: int | None = None) -> dict:
 
 
 def _tie_rows(w: World, tie: int) -> list:
-    mt = w.tables["matches"]
+    mt = archive.view(w, "matches")
     return np.nonzero(mt.col("tie") == int(tie))[0].tolist()
 
 
@@ -354,7 +356,7 @@ def nations_league(w: World, key: str, season: int | None = None) -> dict:
     season = season if season in recs else max(recs)
     rec = recs[season]
     spec = nations.nt_data()["nations_leagues"][key]
-    sd, mt = w.tables["standings"], w.tables["matches"]
+    sd, mt = w.tables["standings"], archive.view(w, "matches")
     leagues = []
     for L, v in rec["leagues"].items():
         gm = (sd.col("comp_id") == v["comp"]) & (sd.col("season") == season)

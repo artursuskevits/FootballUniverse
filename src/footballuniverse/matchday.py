@@ -106,11 +106,13 @@ def suitability(natural: np.ndarray, alt: np.ndarray, familiarity: np.ndarray) -
     return out
 
 
-def select(rt, teams: np.ndarray, comps: np.ndarray) -> dict:
+def select(rt, teams: np.ndarray, comps: np.ndarray, youth: bool = False) -> dict:
     """Every coach of the day picks formation, XI and bench at once. Returns (teams, SQUAD) person rows (-1 = empty)."""
     w = rt.w
     pt = w.tables["persons"]
     groups = [rt.grp.get(int(t), np.zeros(0, dtype=np.int64)) for t in teams]
+    if youth:                                                # nobody plays twice on one day
+        groups = [g[pt.cols["fit_day"][g] != w.calendar.today] if len(g) else g for g in groups]
     n, width = len(teams), max(11, max((len(g) for g in groups), default=11))
     R = np.full((n, width), -1, dtype=np.int64)
     for i, g in enumerate(groups):
@@ -133,11 +135,11 @@ def select(rt, teams: np.ndarray, comps: np.ndarray) -> dict:
     # the injured play only when the club cannot field eleven without them
     open_ = real & ~banned & (~injured | (fit_count < 11)[:, None])
 
-    alt, fam, youth = (np.zeros((n, width), dtype=np.int64) for _ in range(3))
-    alt[real], fam[real], youth[real] = pt.cols["alt_role"][flat], pt.cols["alt_fam"][flat], pt.cols["squad"][flat]
+    alt, fam, in_youth = (np.zeros((n, width), dtype=np.int64) for _ in range(3))
+    alt[real], fam[real], in_youth[real] = pt.cols["alt_role"][flat], pt.cols["alt_fam"][flat], pt.cols["squad"][flat]
     suit = suitability(prole, alt, fam)                                       # (n, width, 8)
     value = (skill @ ROLE_VALUE.T) * suit
-    value -= (4.0 * np.clip(fat - 0.15, 0, None) + 50.0 * injured + 3.0 * youth)[:, :, None]    # youth squad: only if needed
+    value -= (4.0 * np.clip(fat - 0.15, 0, None) + 50.0 * injured + (0.0 if youth else 3.0) * in_youth)[:, :, None]    # senior sides use the youth squad only if needed
     value = np.where(open_[:, :, None], value, -1e9)
 
     coaches = np.array([rt.mgr.get(int(t), 0) for t in teams], dtype=np.int64)
@@ -225,7 +227,7 @@ def ratings(res: dict, home_goals: np.ndarray, away_goals: np.ndarray) -> np.nda
     return np.clip(6.4 + (mark - 6.4) * weight, 3.0, 10.0)
 
 
-def play(w, rt, rows: np.ndarray) -> tuple:
+def play(w, rt, rows: np.ndarray, youth: bool = False) -> tuple:
     """Play the day's matches. Returns (home goals, away goals)."""
     mt, pt = w.tables["matches"], w.tables["persons"]
     n = len(rows)
@@ -240,7 +242,7 @@ def play(w, rt, rows: np.ndarray) -> tuple:
             # a national team without a squad for this match: emergency call-up instead of a forfeit (nations, D-039)
             nations.callup(w, [int(t)], w.calendar.today + 7, reset=False, force=True)
             rt.refresh()
-    pick = select(rt, teams, np.repeat(comp, 2))
+    pick = select(rt, teams, np.repeat(comp, 2), youth)
     shape = (n, 2)
     sq_rows = pick["rows"].reshape(n, 2, E.SQUAD)
     max_subs, et_subs, bench = matchrules.arrays(w, comp)
@@ -293,14 +295,13 @@ def _record(w, rt, rows, home, away, comp, season, sq_rows, res, hg, ag, form, t
     stat = res["stat"]
     used = res["used"] & (sq_rows >= 0)
     # bans served by this match (before new ones are given): every banned player of both squads for this competition
-    team_comp = {}
+    ban, ban_comp = pt.cols["ban"], pt.cols["ban_comp"]
     for i in range(n):
-        team_comp[int(home[i])] = team_comp[int(away[i])] = int(comp[i])
-    serving = np.nonzero(pt.col("ban") > 0)[0]
-    for r in serving.tolist():
-        club = int(pt.cols["club_id"][r])
-        if team_comp.get(club) == int(pt.cols["ban_comp"][r]):
-            pt.cols["ban"][r] -= 1
+        for t in (int(home[i]), int(away[i])):              # the squad of the team, borrowed players included
+            g = rt.grp.get(t)
+            if g is not None and len(g):
+                due = g[(ban[g] > 0) & (ban_comp[g] == comp[i])]
+                ban[due] -= 1
     m_i, side_i, slot_i = np.nonzero(used)
     prow = sq_rows[m_i, side_i, slot_i]
     pid = pt.id[prow].copy()

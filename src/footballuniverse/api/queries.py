@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .. import archive
+
 from .. import dna
 from ..calendar import age_years, day_to_date, format_day
 from ..calendars import season_label
@@ -16,7 +18,7 @@ from ..state import (ACTIVE, POSITIONS, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER
                      STAFF_MANAGER, STAFF_SCOUT, World)
 
 STAFF_ROLE_NAMES = {STAFF_MANAGER: "Manager", STAFF_SCOUT: "Scout", STAFF_DIRECTOR: "Director of football", 4: "National team head coach"}
-KIND_NAMES = ("league", "cup", "continental", "international", "play-off")
+KIND_NAMES = {0: "league", 1: "cup", 2: "continental", 3: "international", 4: "play-off", 8: "youth league", 9: "reserve league"}
 SORTS = {"name", "age", "perceived", "position"}          # whitelist: nothing hidden can be sorted on
 HIDDEN = ("ability", "potential")
 ORIGIN_LABELS = ("synthetic", "real", "real (birth date estimated)")
@@ -107,7 +109,7 @@ def world_status(w: World) -> dict:
             "counts": {"confederations": w.tables["confeds"].n, "associations": w.tables["assocs"].n,
                        "competitions": w.tables["comps"].n, "clubs": w.tables["clubs"].n, "persons": pt.n,
                        "players_active": int(((pt.col("role") == ROLE_PLAYER) & (pt.col("status") == ACTIVE)).sum()),
-                       "matches_played": int((w.tables["matches"].col("status") == 1).sum()),
+                       "matches_played": int((w.tables["matches"].col("status") == 1).sum()) + int(w.meta.get("archived_matches", 0)),
                        "matches_scheduled": int((w.tables["matches"].col("status") == 0).sum())},
             "poisoned": w.poisoned}
 
@@ -185,7 +187,7 @@ def association_profile(w: World, aid: int) -> dict:
     for cr in np.nonzero(ct.col("assoc_id") == aid)[0].tolist():
         cid = int(ct.id[cr])
         comps.append({"id": cid, "name": ct.str_cols["name"][cr], "kind": KIND_NAMES[int(ct.cols["kind"][cr])],
-                      "tier": int(ct.cols["tier"][cr]), "simulated": bool(ct.cols["kind"][cr] in (0, 1, 4)),
+                      "tier": int(ct.cols["tier"][cr]), "simulated": bool(ct.cols["kind"][cr] in (0, 1, 4, 8, 9)),
                       "clubs": int((cl.col("comp_id") == cid).sum())})
     comps.sort(key=lambda c: (c["kind"] != "league", c["tier"]))
     nat = pt.col("nation_assoc") == aid
@@ -213,7 +215,7 @@ def competition_profile(w: World, cid: int) -> dict:
     aid = int(ct.cols["assoc_id"][r])
     out = {"id": cid, "name": ct.str_cols["name"][r], "kind": KIND_NAMES[kind], "tier": int(ct.cols["tier"][r]),
            "assoc_id": aid or None, "assoc": _assoc_name(w, aid), "simulated": kind in (0, 1, 2) or (kind in (3, 4) and _has_matches(w, cid)),
-           "layout": {0: "league", 1: "cup", 2: "groups_cup", 4: "playoff"}.get(kind, "matches"),
+           "layout": {0: "league", 1: "cup", 2: "groups_cup", 4: "playoff", 8: "league", 9: "league"}.get(kind, "matches"),
            "origin": ORIGIN_LABELS[int(ct.cols["origin"][r])]}
     # existence of the real competition and reliability of its game format are different things
     out["existence"] = ("exists in reality (from imported league data)" if int(ct.cols["origin"][r]) == 1 and kind == 0 else
@@ -223,7 +225,7 @@ def competition_profile(w: World, cid: int) -> dict:
         out["format"] = format_info(w, cid)
         out["format_reliability"] = out["format"]["summary"]
     if kind == 4:
-        mt = w.tables["matches"]
+        mt = archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
         seasons = sorted({int(x) for x in mt.col("season")[mt.col("comp_id") == cid].tolist()}) if mt.n else []
         out["seasons"] = [{"season": x, "label": str(x)} for x in seasons]
         out["champions"] = []
@@ -237,7 +239,7 @@ def competition_profile(w: World, cid: int) -> dict:
         # international club competition (stage E): data-driven regulation; its dedicated page arrives with E7
         confed, code = w.meta["intl"]["comp_index"][str(cid)]
         reg = intl.regulation(w, confed)
-        mt = w.tables["matches"]
+        mt = archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
         seasons = sorted({int(x) for x in mt.col("season")[mt.col("comp_id") == cid].tolist()}) if mt.n else []
         label = lambda x: intl.season_label(reg, code, x)            # noqa: E731
         out["seasons"] = [{"season": x, "label": label(x)} for x in seasons]
@@ -273,10 +275,13 @@ def competition_profile(w: World, cid: int) -> dict:
         return out
     if kind == 3:
         return _international_profile(w, cid, out)
-    if kind != 0:
+    if kind in (8, 9):
+        from ..youth import ORIGIN
+        out["existence"], out["format_reliability"] = "synthetic competition", ORIGIN
+    elif kind != 0:
         out["note"] = "This competition type is not simulated yet. No fixtures, tables or statistics exist for it."
         return out
-    sd, sr, mt = w.tables["standings"], w.tables["season_results"], w.tables["matches"]
+    sd, sr, mt = w.tables["standings"], w.tables["season_results"], archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
     seasons = sorted({int(s) for s in sd.col("season")[sd.col("comp_id") == cid].tolist()}) if sd.n else []
     out["seasons"] = [{"season": s, "label": season_label_for(w, cid, s)} for s in seasons]
     out["clubs_now"] = int((w.tables["clubs"].col("comp_id") == cid).sum())
@@ -292,13 +297,13 @@ def competition_profile(w: World, cid: int) -> dict:
 
 
 def _has_matches(w: World, cid: int) -> bool:
-    mt = w.tables["matches"]
+    mt = archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
     return bool(mt.n and (mt.col("comp_id") == cid).any())
 
 
 def _international_profile(w: World, cid: int, out: dict) -> dict:
     """World Championship / continental championships (groups + knockout), their qualifiers, and friendlies."""
-    ct, cu, mt = w.tables["comps"], w.tables["cups"], w.tables["matches"]
+    ct, cu, mt = w.tables["comps"], w.tables["cups"], archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
     tier = int(ct.cols["tier"][ct.row(cid)])
     if not _has_matches(w, cid):
         out["note"] = ("Not played yet. Editions are planned from the calendar; the competition appears here once its qualifiers or "
@@ -361,7 +366,7 @@ def national_teams(w: World, confed_id: int = 0, q: str = "", page: int = 1, siz
 
 
 def national_team_profile(w: World, tid: int) -> dict:
-    nt, at, pt, mt, ct = w.tables["nteams"], w.tables["assocs"], w.tables["persons"], w.tables["matches"], w.tables["comps"]
+    nt, at, pt, mt, ct = w.tables["nteams"], w.tables["assocs"], w.tables["persons"], archive.view(w, "matches", where=lambda c: (c["home"] == tid) | (c["away"] == tid)), w.tables["comps"]
     if not nt.n or not nt.has(tid):
         raise KeyError("team")
     r = nt.row(tid)
@@ -396,7 +401,7 @@ def national_team_profile(w: World, tid: int) -> dict:
         squad.sort(key=lambda p: (-p["perceived"], p["name"]))
     out["squad"] = squad
     out["squad_note"] = "Current call-up (international windows only); players stay registered with their clubs." if squad else "No squad is called up right now (outside an international window)."
-    ps = w.tables["pstats"]
+    ps = archive.view(w, "pstats", where=lambda c: c["club_id"] == tid)
     sc = []
     if ps.n:
         idx = np.nonzero(ps.col("club_id") == tid)[0]
@@ -443,7 +448,7 @@ def national_team_profile(w: World, tid: int) -> dict:
 def bracket(w: World, cid: int, season: int | None = None) -> dict:
     """Knockout rounds of one cup season: ties with legs, aggregate, extra time and penalties (all from match rows)."""
     from ..cups import round_name
-    ct, cu, mt = w.tables["comps"], w.tables["cups"], w.tables["matches"]
+    ct, cu, mt = w.tables["comps"], w.tables["cups"], archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
     if not ct.has(cid):
         raise KeyError("competition")
     sel = np.nonzero(cu.col("comp_id") == cid)[0] if cu.n else np.zeros(0, dtype=int)
@@ -564,7 +569,7 @@ def standings(w: World, cid: int, season: int | None = None, stage: int | None =
                      "pts": int(sd.cols["pts"][i]), "carried_pts": int(sd.cols["c_pts"][i]), "carried_played": int(sd.cols["c_played"][i])})
     if len({r["group"] for r in rows}) > 1:
         rows.sort(key=lambda r: (r["group"], r["pos"]))
-    mt = w.tables["matches"]
+    mt = archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
     msel = (mt.col("comp_id") == cid) & (mt.col("season") == season)
     total_rounds = int(mt.col("round")[msel].max()) if msel.any() else 0
     zones, zstate = _row_zones(w, cid, season, spec)
@@ -709,7 +714,7 @@ def format_info(w: World, cid: int) -> dict:
 def stage_bracket(w: World, cid: int, season: int | None = None, stage: int | None = None) -> dict:
     """Knockout stage(s) of a stage-based competition (liguilla, conference brackets, inter-division play-offs)."""
     from .. import stages as _stages
-    ct, mt = w.tables["comps"], w.tables["matches"]
+    ct, mt = w.tables["comps"], archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
     if not ct.has(cid):
         raise KeyError("competition")
     m = mt.col("comp_id") == cid if mt.n else np.zeros(0, dtype=bool)
@@ -723,7 +728,7 @@ def stage_bracket(w: World, cid: int, season: int | None = None, stage: int | No
         if st["type"] != "knockout" or (stage is not None and si != stage):
             continue
         idx = np.nonzero(m & (mt.col("season") == season) & (mt.col("stage") == si) & (mt.col("tie") != 0))[0]
-        rounds = _tie_rounds(w, idx)
+        rounds = _tie_rounds(w, mt, idx)
         rn = sorted(rounds)
         out.append({"index": si, "id": st["id"], "legs": st["legs"], "final_legs": st["final_legs"], "seeding": st["seeding"],
                     "partial_rounds": st.get("rounds") or None,
@@ -740,8 +745,7 @@ def _ko_round_name(st: dict, i: int, ties: int) -> str:
     return {1: "Final", 2: "Semi-finals", 4: "Quarter-finals"}.get(ties, f"Round of {2 * ties}")
 
 
-def _tie_rounds(w: World, idx) -> dict:
-    mt = w.tables["matches"]
+def _tie_rounds(w: World, mt, idx) -> dict:
     byround: dict = {}
     for i in idx[np.argsort(mt.col("day")[idx], kind="stable")].tolist():
         byround.setdefault(int(mt.cols["round"][i]), {}).setdefault(int(mt.cols["tie"][i]), []).append(i)
@@ -827,7 +831,7 @@ def pyramid_view(w: World, aid: int) -> dict:
 
 
 def matches(w: World, cid: int, season: int | None = None, rnd: int = 0, club: int = 0, page: int = 1, size: int = 50) -> dict:
-    mt = w.tables["matches"]
+    mt = archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
     if not mt.n:
         return {"total": 0, "rows": [], "page": 1, "size": size}
     sel = mt.col("comp_id") == cid
@@ -856,7 +860,7 @@ def matches(w: World, cid: int, season: int | None = None, rnd: int = 0, club: i
 
 
 def scorers(w: World, cid: int, season: int | None = None, limit: int = 20) -> dict:
-    ps, mt = w.tables["pstats"], w.tables["matches"]
+    ps, mt = archive.view(w, "pstats", where=lambda c: c["comp_id"] == cid), archive.view(w, "matches", where=lambda c: c["comp_id"] == cid)
     sel = ps.col("comp_id") == cid
     if season is None:
         ss = ps.col("season")[sel]
@@ -946,7 +950,7 @@ def club_profile(w: World, cid: int, views: Views) -> dict:
 
 
 def _club_matches(w: World, cid: int, limit: int) -> list:
-    mt = w.tables["matches"]
+    mt = archive.view(w, "matches", where=lambda c: (c["home"] == cid) | (c["away"] == cid))
     if not mt.n:
         return []
     played = np.nonzero(((mt.col("home") == cid) | (mt.col("away") == cid)) & (mt.col("status") == 1))[0]
@@ -984,7 +988,7 @@ def _availability(w: World, r: int) -> dict:
 
 
 def _stats_for(w: World, pids: np.ndarray) -> dict:
-    ps = w.tables["pstats"]
+    ps = archive.view(w, "pstats", where=lambda c: np.isin(c["person_id"], pids))
     out: dict = {}
     if not ps.n or not len(pids):
         return out
@@ -1130,7 +1134,7 @@ def person_profile(w: World, pid: int) -> dict:
             "kind": "staff" if role == ROLE_STAFF else "player", "data_origin": w.meta.get("data_origin", "unknown"),
             "origin": ORIGIN_LABELS[int(pt.cols["origin"][r])],
             "origin_note": ORIGIN_NOTES[int(pt.cols["origin"][r])]}
-    ps = w.tables["pstats"]
+    ps = archive.view(w, "pstats", where=lambda c: c["person_id"] == pid)
     hist = []
     if ps.n:
         for i in np.nonzero(ps.col("person_id") == pid)[0].tolist():

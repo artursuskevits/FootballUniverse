@@ -109,7 +109,7 @@ def _fill_manager_vacancies(world: World) -> None:
     """Every alive club keeps a manager. Preference: a former player aged 35+ without a post (same identity),
     otherwise a newly created coach (no playing history)."""
     pt, ct = world.tables["persons"], world.tables["clubs"]
-    alive = ct.ids()[ct.col("alive") == 1]
+    alive = ct.ids()[(ct.col("alive") == 1) & (ct.col("borrowed") == 0)]
     sel = (pt.col("role") == ROLE_STAFF) & (pt.col("status") == ACTIVE) & (pt.col("staff_role") == STAFF_MANAGER)
     has = pt.col("club_id")[sel]
     vacant = alive[~np.isin(alive, has)]
@@ -165,8 +165,9 @@ def sys_season_rollover(world: World) -> None:
 
 
 from .academy import sys_careers  # noqa: E402
+from .archive import sys_history  # noqa: E402
 from .competitions import sys_competitions  # noqa: E402
 from .development import sys_development  # noqa: E402
 from .nations import sys_nations  # noqa: E402
 
-SYSTEMS = (sys_development, sys_careers, sys_nations, sys_competitions, sys_finance, sys_season_rollover)
+SYSTEMS = (sys_history, sys_development, sys_careers, sys_nations, sys_competitions, sys_finance, sys_season_rollover)

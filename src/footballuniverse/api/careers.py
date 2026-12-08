@@ -20,7 +20,7 @@ def attribute_history(w, pid: int) -> list:
     for chunk in w.archive:
         if chunk["kind"] != "attrs":
             continue
-        c = archive.unpack(chunk["blob"])
+        c = archive.unpack(archive.blob(chunk))
         hit = np.nonzero(c["person_id"] == pid)[0]
         if len(hit):
             i = int(hit[0])
@@ -38,7 +38,7 @@ def attribute_history(w, pid: int) -> list:
 
 def development_view(w, pid: int) -> dict:
     from .queries import _club_name
-    pt, ps = w.tables["persons"], w.tables["pstats"]
+    pt, ps = w.tables["persons"], archive.view(w, "pstats", where=lambda c: c["person_id"] == pid)
     r = pt.row(pid)
     mine = np.nonzero(ps.col("person_id") == pid)[0]
     total = {k: int(ps.col(k)[mine].sum()) for k in ("apps", "starts", "minutes", "goals", "assists", "yellow", "red", "clean_sheets")}
@@ -62,7 +62,8 @@ def development_view(w, pid: int) -> dict:
 
 def _person_rows(w, rows: np.ndarray) -> list:
     from .queries import _player_rows
-    pt, ps = w.tables["persons"], w.tables["pstats"]
+    pt = w.tables["persons"]
+    ps = archive.view(w, "pstats", where=lambda c: np.isin(c["person_id"], pt.ids()[rows]))
     out = _player_rows(w, rows)
     if not out:
         return out
@@ -80,7 +81,9 @@ def _person_rows(w, rows: np.ndarray) -> list:
 
 
 def academy_view(w, cid: int) -> dict:
-    cl, pt, ps = w.tables["clubs"], w.tables["persons"], w.tables["pstats"]
+    cl, pt = w.tables["clubs"], w.tables["persons"]
+    mine = pt.ids()[pt.col("academy") == cid]
+    ps = archive.view(w, "pstats", where=lambda c: np.isin(c["person_id"], mine) | (c["club_id"] == cid))
     if not cl.has(cid):
         raise KeyError("club")
     r = cl.row(cid)

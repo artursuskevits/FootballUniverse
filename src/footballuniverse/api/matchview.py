@@ -19,7 +19,7 @@ def _num(name: str, value) -> float | int:
 
 def match_profile(w, mid: int) -> dict:
     from .queries import _club_name
-    mt = w.tables["matches"]
+    mt = archive.view(w, "matches", where=lambda c: c["id"] == mid)
     found = np.nonzero(mt.ids() == mid)[0]
     if not len(found):
         raise KeyError("match")
@@ -36,7 +36,7 @@ def match_profile(w, mid: int) -> dict:
     if not played:
         out["note"] = "Not played yet."
         return out
-    ms = w.tables["mstats"]
+    ms = archive.view(w, "mstats", where=lambda c: c["match_id"] == mid)
     s = np.nonzero(ms.col("match_id") == mid)[0]
     if not len(s):
         out["note"] = "Played before match statistics were recorded: only the score is known."

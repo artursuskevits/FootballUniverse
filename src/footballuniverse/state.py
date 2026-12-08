@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 N_ATTRS = 37                      # len(dna.VISIBLE); tested
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
@@ -216,7 +216,7 @@ def make_tables() -> dict:
                               # organisation: org_id = the first team's id for a reserve/B/youth team, 0 = an independent first
                               # team (its own organisation); team_type 0 first team, see orgs.TEAM_TYPES; region = regional key
                               # inside the association for regional divisions (0 = unknown)
-                              "org_id": "i8", "team_type": "i1", "region": "i2",
+                              "org_id": "i8", "team_type": "i1", "region": "i2", "borrowed": "i1",   # youth entry without own players
                               # training and academy (1-20; 0 = not set yet), recruitment reach 0 local 1 national 2 abroad,
                               # usual squad size and the level the club's own youth work is anchored to (ability scale)
                               "facilities": "i1", "coaching": "i1", "youth_facilities": "i1", "youth_coaching": "i1",

@@ -42,6 +42,7 @@ class Runtime:
         self.version = -1
         self.grp = {}                 # club id -> person rows (active players)
         self.mgr = {}                 # club id -> manager person id
+        self.youth_own = {}           # youth team -> its own player rows
         self.pidx = {}                # (person, club, comp, season) -> pstats row (current seasons only)
         self.comps_of_assoc = {}      # assoc id -> list of comp ids (leagues, by tier)
         self.tie_rows = {}            # tie id -> match rows (knockout)
@@ -250,6 +251,8 @@ class Runtime:
         mg = np.nonzero((role == ROLE_STAFF) & (st == ACTIVE) & (pt.col("staff_role") == STAFF_MANAGER) & (club != 0))[0]
         self.mgr = {int(c): int(i) for c, i in zip(club[mg], pt.ids()[mg])}
         nations.overlay_squads(self)
+        from . import youth
+        youth.overlay_squads(self)
         self.version = self.w.version
 
     def pstat_rows(self, keys: list) -> list:
@@ -315,7 +318,8 @@ def start_season(w: World, assoc_row: int) -> None:
     last_day = max(last_day, pyramid.start(w, rt, assoc_row, season, window, month))
     cup_end = cups.start_national_cup(w, rt, assoc_row, season, start)
     sc = cups.start_supercup(w, rt, aid, season, start)
-    last_day = max(last_day, cup_end, sc)
+    from . import youth
+    last_day = max(last_day, cup_end, sc, youth.start_season(w, rt, assoc_row, season, start, window[1]))
     at.cols["state"][assoc_row] = 1
     at.cols["season_year"][assoc_row] = season
     at.cols["season_end"][assoc_row] = last_day
@@ -346,6 +350,8 @@ def close_season(w: World, assoc_row: int) -> None:
         tiers.append((cid, base, k, sd.col("club_id")[order]))
         champs[cid] = int(sd.col("club_id")[order[0]])
         stages.record_zones(w, cid, season, [(int(c), int(r)) for c, r in zip(sd.col("club_id")[order], order)])
+    from . import youth
+    youth.close_season(w, aid, season)
     from . import pyramid
     orders = {cid: [(int(c), -1) for c in cl] for cid, _, _, cl in tiers}
     moves, denied = pyramid.close(w, assoc_row, season, orders)
@@ -380,7 +386,16 @@ def play_day(w: World) -> None:
     from . import matchday
     mt, sd = w.tables["matches"], w.tables["standings"]
     n = len(rows)
-    hg, ag = matchday.play(w, rt, rows)
+    from . import youth
+    young = youth.is_youth_match(w, mt.cols["comp_id"][rows])
+    hg, ag = np.zeros(n, dtype=np.int64), np.zeros(n, dtype=np.int64)
+    if (~young).any():                                      # senior football first
+        hg[~young], ag[~young] = matchday.play(w, rt, rows[~young])
+    if young.any():
+        mine = rows[young]
+        youth.ensure_fieldable(w, rt, np.concatenate([mt.cols["home"][mine], mt.cols["away"][mine]]),
+                               np.concatenate([mt.cols["comp_id"][mine]] * 2))
+        hg[young], ag[young] = matchday.play(w, rt, mine, youth=True)
     # standings (league matches only)
     lg = (mt.cols["tie"][rows] == 0) & (mt.cols["hrow"][rows] >= 0)      # friendlies have no standings rows
     hr, ar = mt.cols["hrow"][rows][lg], mt.cols["arow"][rows][lg]

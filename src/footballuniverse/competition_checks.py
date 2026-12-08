@@ -29,9 +29,10 @@ def check_competition_consistency(w: World) -> list:
         np.add.at(exp["lost"], rr, f < a)
         pw, pdw, pl = tables.points_arrays(w, rr)
         np.add.at(exp["pts"], rr, np.where(f > a, pw, np.where(f == a, pdw, pl)))
+    live = sd.col("season") >= w.meta.get("cold_season", 0)      # older seasons' matches are in the archive
     for k, e in exp.items():
         # a stage may start with a record carried over from an earlier stage (c_*); only the rest comes from its matches
-        if not np.array_equal(e, sd.col(k).astype(np.int64) - sd.col("c_" + k).astype(np.int64)):
+        if not np.array_equal(e[live], (sd.col(k).astype(np.int64) - sd.col("c_" + k).astype(np.int64))[live]):
             v.append(f"standings.{k} differs from match history")
     if np.any(sd.col("won") + sd.col("drawn") + sd.col("lost") != sd.col("played")):
         v.append("standings: W+D+L != played")

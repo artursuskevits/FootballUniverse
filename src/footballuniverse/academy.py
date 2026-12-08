@@ -270,7 +270,7 @@ def squad_moves(w: World) -> None:
         rank = np.empty(len(rows), dtype=np.int64)
         rank[order] = np.arange(len(rows))
         pt.cols["squad"][rows] = ((age < 20) & (rank >= MIN_SQUAD) & (ct.cols["team_type"][r] == orgs.FIRST)).astype(np.int8)
-    for t in np.nonzero((ct.col("org_id") != 0) & (ct.col("alive") == 1))[0].tolist():
+    for t in np.nonzero((ct.col("org_id") != 0) & (ct.col("alive") == 1) & (ct.col("borrowed") == 0))[0].tolist():
         team, first = int(ct.id[t]), int(ct.cols["org_id"][t])
         senior, second = squads.get(first), squads.get(team)
         if team == first or senior is None or len(senior) <= MIN_SQUAD:
@@ -307,7 +307,7 @@ def yearly(w: World, month: int) -> None:
     mine = np.isin(ct.col("assoc_id"), assoc_ids) & alive
     if month == 7:
         mine |= (ct.col("assoc_id") == 0) & alive                    # minimal worlds without associations
-    club_rows = np.nonzero(mine)[0]
+    club_rows = np.nonzero(mine & (ct.col("borrowed") == 0))[0]
     player = (pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER)
     nations_here = np.isin(pt.col("nation_assoc"), assoc_ids)
     if month == 7:

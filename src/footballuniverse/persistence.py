@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import archive
 from .events import EventStore, GENESIS_HASH
 from .ids import IdAllocator
 from .rng import RngStreams
@@ -93,7 +94,12 @@ def _v10_to_v11(meta: dict) -> dict:
     return {**meta, "schema_version": 11}
 
 
-MIGRATIONS: dict = {10: _v10_to_v11, 1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8, 8: _v8_to_v9, 9: _v9_to_v10}
+def _v11_to_v12(meta: dict) -> dict:
+    # v12 adds youth entry teams (clubs.borrowed) and season-level history chunks: both start empty
+    return {**meta, "schema_version": 12}
+
+
+MIGRATIONS: dict = {11: _v11_to_v12, 10: _v10_to_v11, 1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8, 8: _v8_to_v9, 9: _v9_to_v10}
 
 
 def new_world(seed: int, start_day: int) -> World:
@@ -254,9 +260,9 @@ def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> s
         (root / "archive").mkdir(exist_ok=True)
     for c in w.archive:
         target = root / "archive" / f"{c['sha']}.bin"
-        if not target.is_file() or target.stat().st_size != len(c["blob"]):
+        if not target.is_file() or target.stat().st_size != c["size"]:
             part = target.with_suffix(".tmp")
-            part.write_bytes(c["blob"])
+            part.write_bytes(archive.blob(c))
             _fsync_file(part)
             os.replace(part, target)
 
@@ -274,7 +280,7 @@ def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> s
         "schema_version": w.schema_version, "seed": w.seed, "day_counter": w.day_counter,
         "calendar": w.calendar.to_dict(), "ids": w.ids.to_dict(), "rng": w.rng.export_state(),
         "meta": w.meta, "strings": strs,
-        "archive": [{k: c[k] for k in ("kind", "first", "last", "sha")} for c in w.archive],
+        "archive": [{k: c[k] for k in ("kind", "first", "last", "sha", "size")} for c in w.archive],
         "events": {"last_seq": w.events.last_seq, "last_hash": w.events.last_hash, "counts": w.events.counts},
         "state_hash": w.state_hash(),
     }
@@ -313,6 +319,8 @@ def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> s
     os.replace(cur_tmp, root / "CURRENT")
     _fsync_dir(root)
 
+    for c in w.archive:                       # on disk now: free the memory, read back on demand
+        c["path"], c["blob"] = str(root / "archive" / f"{c['sha']}.bin"), None
     w.events.mark_persisted()
     for old in list_snapshots(root)[keep_last:]:
         shutil.rmtree(root / "snapshots" / old, ignore_errors=True)
@@ -353,10 +361,11 @@ def _restore(snap: Path, meta: dict, root: Path) -> World:
             t.load_arrays(arrs, meta["strings"])
     for c in meta.get("archive", []):
         path = root / "archive" / f"{c['sha']}.bin"
-        blob = path.read_bytes()
-        if hashlib.sha1(blob).hexdigest() != c["sha"]:
+        # presence and size are checked here; the content is verified against its sha1 whenever it is read
+        size = path.stat().st_size if path.is_file() else -1
+        if size < 0 or size != c.get("size", size):
             raise SaveError(f"archive chunk damaged: {c['sha']}")
-        w.archive.append({**c, "blob": blob})
+        w.archive.append({**c, "size": size, "path": str(path), "blob": None})
     ev = meta["events"]
     w.events.last_seq, w.events.last_hash = ev["last_seq"], ev["last_hash"]
     w.events.persisted_seq = ev["last_seq"]
