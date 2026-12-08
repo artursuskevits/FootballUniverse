@@ -14,7 +14,7 @@ def client(tmp_path):
         yield c
 
 
-def advance(client, days, timeout=120):
+def advance(client, days, timeout=600):       # hang guard only; youth football and the market made seasons slower
     r = client.post("/api/time/advance", json={"days": days})
     assert r.status_code == 200, r.text
     t0 = time.time()

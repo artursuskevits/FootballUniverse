@@ -80,7 +80,7 @@ def test_season_close_results_and_promotion_relegation(played_world):
     for rows in top.values():
         rows.sort()
         assert rows[0][1] == max(p for _, p in rows)
-    assert (cl.col("comp_id") != 0).all()
+    assert (cl.col("comp_id")[cl.col("borrowed") == 0] != 0).all()      # youth entry teams are not league clubs
     sd = w.tables["standings"]
     per = {}
     for c, s in zip(sd.col("comp_id").tolist(), sd.col("season").tolist()):
@@ -92,7 +92,10 @@ def test_season_close_results_and_promotion_relegation(played_world):
     # automatic qualifiers (hosts) differ per edition and do not play, so their size is checked against that rule instead.
     ed = w.tables["nt_edition"]
     quals = {int(c): (int(p), int(cf)) for c, p, cf, e in zip(ed.col("comp_id"), ed.col("parent"), ed.col("confed_id"), ed.col("etype")) if e == 1}
-    assert all(len(v) == 1 for c, v in by_comp.items() if c not in quals)
+    # youth and reserve entry is decided each season (who can field an eligible squad), so their size is not conserved
+    ct = w.tables["comps"]
+    open_entry = {int(c) for c, k in zip(ct.ids(), ct.col("kind")) if k in (8, 9)}
+    assert all(len(v) == 1 for c, v in by_comp.items() if c not in quals and c not in open_entry)
     for (c, s), n in per.items():
         if c in quals:
             parent, confed = quals[c]

@@ -99,12 +99,14 @@ def _fill_pools(w, rt, teams: list, assoc_row: int) -> None:
 def _schedule(w, rt, comp: int, season: int, teams: list, first: int, last: int) -> int:
     """Weekly rounds on one weekday; double round robin when it fits the window, otherwise single."""
     first += (-day_to_date(first).weekday()) % 7                          # Monday
-    slots = (last - first) // 7 + 1
+    closed = rt.blocker(teams)                     # no youth football in international windows or finals blocks
+    days = [d for d in range(first, last + 1, 7) if not closed(d)]
+    slots = len(days)
     n = len(teams)
     rounds = league_rounds(n, double=True)
     if len(rounds) > slots:
         rounds = league_rounds(n, double=False)
-    rounds = rounds[:max(0, slots)]
+    rounds = rounds[:slots]
     if not rounds:
         return 0
     sd, mt = w.tables["standings"], w.tables["matches"]
@@ -116,7 +118,7 @@ def _schedule(w, rt, comp: int, season: int, teams: list, first: int, last: int)
     for k, pairs in enumerate(rounds):
         if not len(pairs):
             continue
-        day = first + 7 * k
+        day = days[k]
         m0, m = mt.n, len(pairs)
         mt.append(w.ids.allocate_many(Kind.MATCH, m), comp_id=comp, season=season, round=k + 1, day=np.full(m, day),
                   home=ids[pairs[:, 0]], away=ids[pairs[:, 1]], hg=0, ag=0, status=0, hrow=base + pairs[:, 0],

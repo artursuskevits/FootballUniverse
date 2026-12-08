@@ -26,7 +26,8 @@ def test_staff_do_not_retire_by_player_rules():
     assert check_invariants(w) == []
     # every alive club still has exactly one active manager
     mg = (role == 1) & (st == 0) & (pt.col("staff_role") == 1)
-    assert len(np.unique(pt.col("club_id")[mg])) == w.tables["clubs"].n == mg.sum()
+    clubs = int((w.tables["clubs"].col("borrowed") == 0).sum())          # youth entry teams have no manager of their own
+    assert len(np.unique(pt.col("club_id")[mg])) == clubs == mg.sum()
 
 
 def test_former_player_can_become_staff_keeping_identity():

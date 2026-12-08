@@ -60,7 +60,7 @@ def test_liechtenstein_gets_no_fictional_league_and_clubs_stay_unique(lie_world)
     w, lie, sui, low, n_clubs = lie_world
     assert _league_comps(w, lie) == []
     cl = w.tables["clubs"]
-    assert cl.n == n_clubs and len(set(cl.ids().tolist())) == cl.n                   # no duplicate clubs created
+    assert int((cl.col("borrowed") == 0).sum()) == n_clubs and len(set(cl.ids().tolist())) == cl.n                   # no duplicate clubs created
     assert all(int(cl.cols["assoc_id"][cl.row(c)]) == lie for c in low)
 
 
