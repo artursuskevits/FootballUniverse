@@ -128,6 +128,9 @@ def _entrants(w, comp_id: int, season: int, spec: dict, st: dict) -> np.ndarray:
 def start_competition(w, rt, comp_id: int, season: int, members: np.ndarray, window: tuple, start_month: int, tier: int) -> int:
     """Plan the whole season of one league competition inside ``window`` and start its first phase.
     Returns the last reserved day. Raises schedule.ScheduleInfeasible / formats.FormatError instead of overrunning."""
+    crowded = w.meta.get("comp_formats", {}).get(str(int(comp_id))) == formats.CROWDED["key"]
+    if crowded:
+        del w.meta["comp_formats"][str(int(comp_id))]          # decided anew each season
     spec = assigned(w, comp_id)
     n = len(members)
     rounds = formats.phase_rounds(spec, n)
@@ -138,8 +141,18 @@ def start_competition(w, rt, comp_id: int, season: int, members: np.ndarray, win
 
     name = w.tables["comps"].str_cols["name"][w.tables["comps"].row(comp_id)]
     closed = rt.blocker(members.tolist())
-    plan = _plan_avoiding_intl(w, rt, rounds, window, start_month, tier, usable, closed, members.tolist(),
-                               f"{name} {season} ({n} clubs, {spec['key']})")
+    what = f"{name} {season} ({n} clubs, {spec['key']})"
+    try:
+        plan = _plan_avoiding_intl(w, rt, rounds, window, start_month, tier, usable, closed, members.tolist(), what)
+    except schedule.ScheduleInfeasible:
+        aid = int(w.tables["comps"].cols["assoc_id"][w.tables["comps"].row(comp_id)])
+        # a regulated format or pyramid is never changed: only a country entirely on engine defaults may play one round
+        if spec["key"] != formats.DEFAULT_KEY or str(aid) in w.meta.get("assoc_pyramids", {}):
+            raise
+        assign(w, comp_id, formats.CROWDED)
+        spec = assigned(w, comp_id)
+        rounds = formats.phase_rounds(spec, n)
+        plan = _plan_avoiding_intl(w, rt, rounds, window, start_month, tier, usable, closed, members.tolist(), what)
     sizes = formats.sizes(spec, n)
     if spec["key"] != formats.DEFAULT_KEY:
         w.meta.setdefault("season_formats", {})[f"{comp_id}:{season}"] = {"key": spec["key"], "plan": [p.tolist() for p in plan],

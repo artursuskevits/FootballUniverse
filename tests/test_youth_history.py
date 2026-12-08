@@ -69,3 +69,18 @@ def test_season_archive_keeps_everything_and_survives_save(saved, tmp_path):
     Simulation(w).run_days(20)
     Simulation(loaded).run_days(20)
     assert loaded.state_hash() == w.state_hash()
+
+
+def test_a_division_too_large_for_two_rounds_plays_one_instead_of_stopping_the_world():
+    from footballuniverse import formats, stages
+    from footballuniverse.competitions import runtime
+    from footballuniverse.calendar import ymd_to_day
+    from footballuniverse.db.modes import create_world
+
+    w = create_world("synthetic", "small", seed=5)[0]
+    cl, ct = w.tables["clubs"], w.tables["comps"]
+    comp = int(ct.ids()[ct.col("kind") == 0][0])
+    aid = int(ct.cols["assoc_id"][ct.row(comp)])
+    members = cl.ids()[(cl.col("assoc_id") != aid) & (cl.col("comp_id") != 0)][:38]
+    stages.start_competition(w, runtime(w), comp, 2031, members, (ymd_to_day(2031, 8, 1), ymd_to_day(2032, 3, 15)), 8, 1)
+    assert stages.season_spec(w, comp, 2031)["key"] == formats.CROWDED["key"]

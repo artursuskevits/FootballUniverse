@@ -57,6 +57,10 @@ def league_rounds(n: int, double: bool = True) -> list:
 DEFAULT_KEY = "engine-default:double-round-robin"
 DEFAULT = {"key": DEFAULT_KEY, "name": "Double round robin", "origin": "engine default (format not taken from a regulation)",
            "stages": [{"id": "league", "type": "league", "legs": 2}]}
+# used only when a division on the engine default is too large to play everyone twice inside its season window
+CROWDED = {"key": "engine-default:single-round-robin", "name": "Single round robin",
+           "origin": "engine default for a division too large for a double round robin (SYNTHETIC)",
+           "stages": [{"id": "league", "type": "league", "legs": 1}]}
 TYPES = ("league", "knockout", "aggregate")
 CARRY = ("none", "full", "points", "half_points")
 SEEDINGS = ("table", "reseed", "random", "pots")
