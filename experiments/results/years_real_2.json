@@ -1,0 +1,40 @@
+{
+ "mode": "real",
+ "years": 2,
+ "per_year": [
+  {
+   "year": 1,
+   "seconds": 334.746,
+   "matches": 117831,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 254372,
+   "active_players": 233893,
+   "clubs_alive": 9890,
+   "rss_mb": 1270
+  },
+  {
+   "year": 2,
+   "seconds": 389.666,
+   "matches": 138326,
+   "invariants": 0,
+   "invariant_examples": [],
+   "consistency": 0,
+   "consistency_examples": [],
+   "persons": 271600,
+   "active_players": 241163,
+   "clubs_alive": 9986,
+   "rss_mb": 1476
+  }
+ ],
+ "events": {
+  "NationalPoolRepaired": 2,
+  "PromotionDenied": 4,
+  "SyntheticNationalPoolPlayers": 6,
+  "ReserveTeamForcedDown": 1
+ },
+ "total_invariant_issues": 0,
+ "total_consistency_issues": 0
+}

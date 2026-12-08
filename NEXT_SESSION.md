@@ -10,8 +10,8 @@ Hourly scheduled task stays OFF.
 
 ## 2. Status (2026-12-08)
 - **Living Football World, blocks A-F implemented** (youth competitions, history chunks, economy, owners, contracts, transfer
-  market, Browser pages, news): `docs/LIVING_WORLD.md` (SYNTHETIC rules and limits to review). Block G (integration, multi-year
-  checks, balancing, full + stress, real-world performance) is next.
+  market, Browser pages, news): `docs/LIVING_WORLD.md` (SYNTHETIC rules and limits to review). Block G checks done and measured
+  (see `docs/LIVING_WORLD.md`, section G); balancing is only preliminary.
 - **Player Development & Youth Engine done** (D-079..D-083): `docs/DEVELOPMENT_ENGINE.md`. Next stage waits for the owner.
 - Competition Engine A-E7 done (UEFA, CONMEBOL, Concacaf, AFC, CAF, OFC, world club and national-team tournaments; PARTIAL
   regulations): `docs/COMPETITION_ENGINE.md`.
@@ -85,7 +85,7 @@ Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 club
 - Clean install was checked statically only (no network, no setuptools in `.venv`): dependencies declared in `pyproject.toml`
   (`.[api,dev]`, `httpx` for the API tests; data JSON packaged).
 
-## 7. Next stage: block G (see `docs/LIVING_WORLD.md`, limits)
+## 7. Next stage: owner's decision. Candidates: performance (+70% per season), economic balancing (`docs/LIVING_WORLD.md`)
 Not started on purpose: career gameplay, owner/federation/agent modes, editor.
 Match Engine debt: `docs/MATCH_ENGINE_PLAN.md`. Open DNA limits (do not spend long on them): too little statistics coverage;
 J1 median about 96 and K League 92 on the 1-200 scale are probably low; StatsBomb samples per player are small in

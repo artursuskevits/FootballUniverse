@@ -49,4 +49,13 @@ release clauses, owners' wealth and character, scouting opinions and talks in pr
 - Calibration is preliminary. Five-year small synthetic world, seed 11: wages 22bn -> 29bn and debt 0.07bn -> 2.4bn still rising,
   mean ability 87.7 -> 90.4, free agents about 8,000 (far above the pre-economy level), one bankruptcy, 1,900-2,400 paid
   transfers a year.
-- No performance or memory measurement of the full real world with youth and economy yet.
+- **Slower**: full real world 335 s and 390 s a season (195 s and 230 s before this task, about +70%), resident memory 1.5 GB
+  after two seasons (peak before: 1.98 GB, not measured as a peak now). Most test runs got longer for the same reason.
+- No multi-year economic balancing of the full real world: only integrity was checked there.
+
+## G. Verification (2026-12-08)
+- Full suite: 476 passed, 4 failed (youth matches in international windows: fixed in code; three checks counted youth entry
+  teams as league clubs: adapted); the affected files were then rerun and pass. The full suite was not repeated afterwards.
+- Stress on the full pinned snapshot: 3 passed; the hybrid medium world failed on a calendar crash that also happens on
+  `c1fd9ba` (36-club default division). **SYNTHETIC** fix: such a division plays one round; rerun passed.
+- Full real world, two seasons (`experiments/results/years_real_2.json`): 256,157 matches, 0 invariant and 0 consistency issues.
