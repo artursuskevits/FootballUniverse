@@ -115,3 +115,20 @@ Line-up, formation, instructions, substitutions and reactions belong to the (AI)
 
 ## D-078 Match history retention
 Team statistics and season totals are permanent; player lines and timelines are a 21-day window plus followed competitions.
+
+## D-079 Development changes the attributes themselves
+Monthly development moves ability and a stored per-attribute shape; the role-weighted mean stays equal to ability.
+
+## D-080 A free agent is a player
+Lack of a club never ends a career by itself and is not an integrity violation. A temporary autonomous signing step stands in
+for the transfer market. (Replaces a rejected fix that retired unsigned players.)
+
+## D-081 Nothing in match history is dropped
+Supersedes the retention part of D-078: old player lines and timelines move to the compressed archive saved with the world.
+
+## D-082 Squad sizes are kept per team
+Reserve teams of an organisation are filled separately, so a scheduled team can always field players.
+
+## D-083 Strength gap is a data question
+The narrow gap between clubs comes from the compressed market value -> ability estimate, not from the engine. No favourite
+bonus; the mapping is to be recalibrated in a data stage.

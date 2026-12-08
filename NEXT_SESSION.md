@@ -8,7 +8,8 @@ Read first: `CLAUDE.md`, `AGENTS.md`, this file, `docs/DECISIONS.md`, `docs/PLAY
 The owner allows push after successful checks. Legacy `FootballGame` is never modified. One agent per repository at a time.
 Hourly scheduled task stays OFF.
 
-## 2. Status (2026-12-07)
+## 2. Status (2026-12-08)
+- **Player Development & Youth Engine done** (D-079..D-083): `docs/DEVELOPMENT_ENGINE.md`. Next stage waits for the owner.
 - Competition Engine A-E7 done (UEFA, CONMEBOL, Concacaf, AFC, CAF, OFC, world club and national-team tournaments; PARTIAL
   regulations): `docs/COMPETITION_ENGINE.md`.
 - Football DNA Engine v2 (`dna-2`) done: `dna.py`, `dna_stats.py`, `db/wyscout.py`, `db/identity.py`, `db/levels.py`,
@@ -19,11 +20,11 @@ Hourly scheduled task stays OFF.
 - **Match Engine done** (2026-12-07, D-075..D-078): `matchengine.py`, `tactics.py`, `matchday.py`; match page `/match/:id`.
   Mechanics, calibration and limits: `docs/MATCH_ENGINE_PLAN.md`.
 - Browser: player attributes and `/compare` (up to four players), checked dark 1440x900 and light 1024x768.
-- No economy, transfers, personalities or career gameplay yet.
+- No economy, transfers, career gameplay yet (free agents are signed by a temporary step).
 
 ## 3. Save schema
-`state.SCHEMA_VERSION = 10` (older saves migrate on load; v7 `dna`, v8 `dna_obs`, v9 `dna_src`, v10 match records, player
-condition and extended `pstats`). Worlds saved before DNA v2 keep their old abilities: create a new world to get them.
+`state.SCHEMA_VERSION = 11` (older saves migrate on load; v7 `dna`, v8 `dna_obs`, v9 `dna_src`, v10 match records, player
+condition and extended `pstats`; v11 development, academy columns and the archive). Worlds saved before DNA v2 keep their old abilities: create a new world to get them.
 
 ## 3a. Real data (local only, never in Git)
 Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 clubs, 196,033 real persons). Statistics:

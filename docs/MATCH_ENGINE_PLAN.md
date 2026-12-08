@@ -39,6 +39,14 @@ Equal squads on neutral ground, advantage in attribute points -> win/draw/loss: 
 91,018 matches in 196 s (2.15 s per 1,000; matchday 157 s of it, squad selection 18 s), peak memory 0.94 GB, no invariant
 violations. The old score model took about 0.4-0.5 s per 1,000: the engine is about four times dearer by design.
 
+## Follow-up 2026-12-08
+- Defender goals: about 21 % of all goals before; 10.7 % in the synthetic world after separate aerial / set-piece / target weights.
+- Strength gap: caused by the compressed market value -> ability estimate (XI spread inside a league 2-11 points of 200),
+  not by the engine (D-083).
+- FIFA match moved 29 days: a late first round left no regulation date for the next one and the fallback skipped past the
+  following round without freeing a day. Fixed; largest move in a two-season real run is 4 days.
+- Substitution limits per competition (`matchrules.py`); old lines and events are archived (D-081).
+
 ## Known limits (tech debt)
 - Synthetic leagues: draws low, away wins and spread high. Real leagues: fewer goals and flatter tables than the target,
   mostly because estimated abilities inside a real league lie close together. Not fitted per league.
