@@ -1,0 +1,7 @@
+{
+"status": "ESTIMATE",
+"note": "GDP per head (thousand, euro-like units) rounded from general knowledge and football interest as a game value; not data from a source.",
+"gdp_thousand": {"ENG":46,"SCO":42,"WAL":34,"NIR":34,"GER":49,"FRA":42,"ITA":36,"ESP":31,"POR":26,"NED":57,"BEL":50,"SUI":92,"AUT":52,"DEN":63,"SWE":52,"NOR":85,"FIN":50,"ISL":73,"IRL":95,"POL":22,"CZE":29,"SVK":24,"HUN":22,"ROU":18,"BUL":15,"GRE":22,"CRO":21,"SRB":12,"SVN":31,"BIH":8,"MKD":8,"ALB":8,"MNE":12,"UKR":5,"RUS":13,"BLR":8,"TUR":13,"ISR":52,"CYP":34,"MLT":36,"LUX":125,"EST":29,"LVA":22,"LTU":27,"GEO":8,"ARM":8,"AZE":7,"KAZ":13,"MDA":6,"KVX":6,"LIE":170,"AND":42,"SMR":50,"FRO":65,"GIB":80,"USA":78,"CAN":52,"MEX":13,"CRC":16,"PAN":18,"HON":3,"GUA":5,"SLV":5,"JAM":7,"HAI":2,"TRI":19,"CUB":10,"BRA":10,"ARG":12,"URU":22,"CHI":16,"COL":7,"PER":8,"ECU":6,"PAR":6,"BOL":4,"VEN":4,"JPN":33,"KOR":33,"CHN":12,"KSA":30,"QAT":80,"UAE":48,"KUW":32,"BHR":28,"OMA":22,"IRN":5,"IRQ":6,"JOR":4,"IND":2.5,"IDN":5,"THA":7,"VIE":4,"MAS":12,"SGP":82,"HKG":50,"UZB":3,"AUS":62,"NZL":47,"EGY":4,"MAR":4,"ALG":5,"TUN":4,"RSA":6,"NGA":1.6,"GHA":2.3,"CIV":2.5,"SEN":1.8,"CMR":1.7,"COD":0.7,"ANG":3,"KEN":2,"ETH":1.2,"TAN":1.2,"UGA":1,"ZAM":1.4,"ZIM":2},
+"gdp_default": {"UEFA":20,"CONMEBOL":8,"CONCACAF":10,"AFC":6,"CAF":2,"OFC":5},
+"interest": {"ENG":1.05,"BRA":1.1,"ARG":1.1,"ESP":0.95,"ITA":0.95,"GER":0.95,"URU":1.05,"POR":1.0,"NED":0.9,"TUR":0.95,"FRA":0.8,"MEX":0.85,"USA":0.25,"CAN":0.3,"CHN":0.25,"IND":0.15,"AUS":0.35,"NZL":0.25,"JPN":0.5,"KOR":0.45,"PAK":0.15,"CUB":0.3,"PHI":0.2,"TPE":0.2}
+}

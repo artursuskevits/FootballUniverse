@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 13
 N_ATTRS = 37                      # len(dna.VISIBLE); tested
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
@@ -137,6 +137,35 @@ STAFF_NONE, STAFF_MANAGER, STAFF_SCOUT, STAFF_DIRECTOR, STAFF_NT_COACH = 0, 1, 2
 POSITIONS = ("GK", "DEF", "MID", "FWD", "")   # index 4 = not applicable (staff)
 
 
+def _records(name: str, **columns) -> EntityTable:
+    return EntityTable(name, Kind.RECORD, columns, indexed=False)
+
+
+def _business_tables() -> dict:
+    ids = lambda *n: {k: "i8" for k in n}  # noqa: E731
+    econ = dict(assoc_id="i8", population="f8", gdp="f8", interest="f4", infrastructure="f4", investment="f4", appeal="f4",
+                league_rep="f4", market="f8")
+    tables = (
+        _records("economy", **econ), _records("econ_hist", year="i2", **econ),
+        _records("owners", club_id="i8", since="i4", until="i4", wealth="f8", ambition="i1", patience="i1", risk="i1",
+                 generosity="i1", strategy="i1", misses="i1"),
+        _records("ledger", club_id="i8", day="i4", cat="i1", amount="i8", ref="i8"),
+        _records("projects", club_id="i8", kind="i1", start="i4", end="i4", cost="i8", monthly="i8", paid="i8", done="i1"),
+        _records("contracts", **ids("person_id", "club_id", "wage", "appearance_bonus", "signing", "clause", "loan_to"),
+                 start="i4", end="i4", ended="i4", role="i1", kind="i1", option="i1", origin="i1", state="i1", talks="i1",
+                 loan_share="i2"),
+        _records("deals", **ids("person_id", "buyer", "seller", "wage", "value", "asking", "offer", "option", "addon", "swap"),
+                 day="i4", next_day="i4", share="i2", role="i1", stage="i1", kind="i1", obligation="i1", clause_used="i1",
+                 installments="i1", sellon="i1", rounds="i1", reason="i1"),
+        _records("transfers", **ids("person_id", "from_club", "to_club", "fee", "value", "addon"), day="i4", kind="i1",
+                 sellon="i1", installments="i1"),
+        _records("loans", **ids("person_id", "parent", "host", "option"), obligation="i1", state="i1"),
+        _records("obligations", **ids("payer", "payee", "amount", "person_id"), due="i4", apps="i2", paid="i1"),
+        _records("news", **ids("person_id", "club_id", "other_id", "comp_id", "number"), day="i4", etype="i1", note="i2"),
+    )
+    return {t.name: t for t in tables}
+
+
 def make_tables() -> dict:
     return {
         "confeds": EntityTable("confeds", Kind.CONFEDERATION, {}, str_columns=("code", "name")),
@@ -220,7 +249,12 @@ def make_tables() -> dict:
                               # training and academy (1-20; 0 = not set yet), recruitment reach 0 local 1 national 2 abroad,
                               # usual squad size and the level the club's own youth work is anchored to (ability scale)
                               "facilities": "i1", "coaching": "i1", "youth_facilities": "i1", "youth_coaching": "i1",
-                              "scouting": "i1", "reach": "i1", "squad_target": "i2", "level_anchor": "f4"}, str_columns=("name",)),
+                              "scouting": "i1", "reach": "i1", "squad_target": "i2", "level_anchor": "f4",
+                              # business (finance.py, owners.py): money in whole euros; booked = sum of all ledger lines
+                              "capacity": "i4", "ticket": "f4", "booked": "i8", "debt": "i8", "wage_budget": "i8",
+                              "transfer_budget": "i8", "crisis": "i1", "crisis_months": "i2", "att_sum": "i8", "att_n": "i2",
+                              "form": "i1", "tv": "i8", "sponsor": "i8", "merch": "i8", "revenue": "i8", "owner": "i4",
+                              "last_pos": "i1"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
                                 "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1",
@@ -233,8 +267,11 @@ def make_tables() -> dict:
                                 "min_month": "i2", "lvl_month": "f4", "inj_days": "i2",
                                 # training: squad 0 first team / 1 youth squad, focus, intensity, learned position
                                 "squad": "i1", "focus": "i1", "intensity": "i1", "alt_role": "i1", "alt_fam": "i1",
-                                "academy": "i8", "released_day": "i4"},
+                                "academy": "i8", "released_day": "i4",
+                                # market: row of the active contract + 1, loan parent and end, day of the last move
+                                "contract": "i4", "loan_from": "i8", "loan_until": "i4", "moved_day": "i4"},
                                str_columns=("name",), hidden=("ability", "potential")),
+        **_business_tables(),
         # facts a source gave about a player, used by the attribute model (dna.py); no row = nothing known
         "dna": EntityTable("dna", Kind.PERSON, {"role": "i1", "height": "i2", "foot": "i1", "tier": "i1"}),
         # historical match statistics of a player as style signals (dna_stats.SIGNALS, z-score * 40)

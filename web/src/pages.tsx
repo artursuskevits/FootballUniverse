@@ -5,6 +5,7 @@ import {
   AssocLink, Card, ClubLink, Col, CompLink, fmt, Loading, MONTHS, NotImplemented, PlayerLink, Rating, ServerTable,
   Tabs, useTable, useWorld, Facts, PageHeader } from "./ui";
 import { ClubInternational, TeamInternational } from "./international";
+import { ClubContractsView, ClubFinanceView, ClubTransfersView, NewsList, PersonBusiness } from "./business";
 import { FormatPanel, KnockoutView, PyramidView, StageBar, StageTable, StatusPill } from "./formats";
 
 // ------------------------------------------------------------------------------------------------ world setup
@@ -416,8 +417,12 @@ export function ClubPage() {
       {c.completeness && <p className="small"><span className="chip">{c.completeness.category}</span> {c.completeness.real_players} real / {c.completeness.synthetic_players} synthetic players. <span className="muted">{c.completeness.note}</span></p>}
       {c.coverage && <Card title="Incomplete data coverage"><p className="small">{c.coverage.note}</p>
         <p className="muted small">Club source: {c.coverage.source}. Squad: {c.coverage.squad} (labelled synthetic).</p></Card>}
-      <Tabs tabs={["Overview", "Academy"]} active={view} onChange={setView} />
+      <Tabs tabs={["Overview", "Academy", "Finances", "Contracts", "Transfers", "News"]} active={view} onChange={setView} />
       {view === "Academy" && <AcademyView id={String(id)} />}
+      {view === "Finances" && <ClubFinanceView id={String(id)} />}
+      {view === "Contracts" && <ClubContractsView id={String(id)} />}
+      {view === "Transfers" && <ClubTransfersView id={String(id)} />}
+      {view === "News" && <NewsList club={Number(id)} />}
       {view === "Overview" && <div className="grid2">
         <Card title="Squad" right={<span className="muted small">Sort by </span>}>
           <div className="toolbar">{["position", "name", "age", "perceived"].map((k) => (
@@ -439,7 +444,6 @@ export function ClubPage() {
                   <td style={{ textAlign: "center" }}><Link to={`/match/${m.id}`}><b>{m.hg} – {m.ag}</b></Link></td><td><ClubLink id={m.away_id} name={m.away} /></td></tr>))}</tbody></table>}
           </Card>
           <ClubInternational id={String(id)} />
-          <Card title="Finances & transfers"><NotImplemented>{c.finance.note} Transfers are planned for Phase 1E.</NotImplemented></Card>
         </div>
       </div>}
     </div>
@@ -556,6 +560,7 @@ export function PersonPage() {
           <tbody>{p.recent_matches.map((m: J) => (<tr key={m.id}><td>{m.date}</td><td><Link to={`/match/${m.id}`}>{m.home} {m.hg} – {m.ag} {m.away}</Link></td>
             <td>{m.minutes}</td><td>{m.goals}</td><td>{m.assists}</td><td><b>{m.rating.toFixed(1)}</b></td></tr>))}</tbody></table>
       </Card>}
+      {isPlayer && <PersonBusiness id={String(id)} />}
       <Card title="Season statistics (by club, competition and season)">
         {p.season_history.length === 0 ? <div className="muted">No recorded appearances yet.</div> :
           <div className="wide-table"><table className="data"><thead><tr><th>Season</th><th>Club</th><th>Competition</th>

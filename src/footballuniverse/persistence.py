@@ -99,7 +99,12 @@ def _v11_to_v12(meta: dict) -> dict:
     return {**meta, "schema_version": 12}
 
 
-MIGRATIONS: dict = {11: _v11_to_v12, 10: _v10_to_v11, 1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8, 8: _v8_to_v9, 9: _v9_to_v10}
+def _v12_to_v13(meta: dict) -> dict:
+    # v13 adds the economy, owners, contracts, the transfer market and news: all start empty and are opened on the next day
+    return {**meta, "schema_version": 13}
+
+
+MIGRATIONS: dict = {12: _v12_to_v13, 11: _v11_to_v12, 10: _v10_to_v11, 1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8, 8: _v8_to_v9, 9: _v9_to_v10}
 
 
 def new_world(seed: int, start_day: int) -> World:

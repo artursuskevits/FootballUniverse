@@ -67,6 +67,8 @@ def check_invariants(w: World) -> list:
             v.append("clubs: more than one active manager")
     from .competition_checks import check_competition_consistency
     v.extend(check_competition_consistency(w))
+    from . import contracts, finance, market
+    v.extend(finance.check(w) + contracts.check(w) + market.check(w))
     if w.events.last_seq < 0:
         v.append("events: negative sequence")
     return v

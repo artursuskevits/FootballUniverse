@@ -92,19 +92,6 @@ def register_commands(world: World) -> None:
     world.bus.register("RetirePerson", cmd_retire_person)
 
 
-def sys_finance(world: World) -> None:
-    if world.calendar.date.day != 1:
-        return
-    t = world.tables["clubs"]
-    alive = np.nonzero(t.col("alive") == 1)[0]
-    if not len(alive):
-        return
-    rng = world.rng.get("finance")
-    rep = t.cols["reputation"][alive].astype(np.int64)
-    delta = (rep * 1000 + rng.integers(-40_000, 40_000, len(alive))).astype(np.int64)
-    t.cols["balance"][alive] += delta
-
-
 def _fill_manager_vacancies(world: World) -> None:
     """Every alive club keeps a manager. Preference: a former player aged 35+ without a post (same identity),
     otherwise a newly created coach (no playing history)."""
@@ -168,6 +155,11 @@ from .academy import sys_careers  # noqa: E402
 from .archive import sys_history  # noqa: E402
 from .competitions import sys_competitions  # noqa: E402
 from .development import sys_development  # noqa: E402
+from .finance import sys_finance  # noqa: E402
+from .market import sys_market  # noqa: E402
+from .news import sys_news  # noqa: E402
 from .nations import sys_nations  # noqa: E402
 
-SYSTEMS = (sys_history, sys_development, sys_careers, sys_nations, sys_competitions, sys_finance, sys_season_rollover)
+# money and contracts come before development: wages and bonuses are paid on the month just played
+SYSTEMS = (sys_history, sys_finance, sys_market, sys_development, sys_careers, sys_nations, sys_competitions,
+           sys_season_rollover, sys_news)

@@ -396,11 +396,13 @@ def overlay_squads(rt) -> None:
     away = set(rows[ok].tolist())
     if away:
         clubs = pt.cols["club_id"][rows[ok]]
+        gone = np.zeros(pt.n, dtype=bool)                   # one mask: squads are rebuilt on every day with a transfer
+        gone[rows[ok]] = True
         for c in np.unique(clubs).tolist():
             g = rt.grp.get(int(c))
             if g is None:
                 continue
-            keep = g[~np.isin(g, rows[ok])]
+            keep = g[~gone[g]]
             if len(keep) >= MIN_CLUB_SQUAD:
                 rt.grp[int(c)] = keep
 

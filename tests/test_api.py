@@ -57,7 +57,7 @@ def test_full_navigation_confederation_to_player(client):
     assert len(st["rows"]) == clubs["total"] > 0
     club_id = st["rows"][0]["club_id"]
     cp = client.get(f"/api/clubs/{club_id}").json()
-    assert cp["staff"] and cp["finance"]["implemented"] is False
+    assert cp["staff"] and cp["finance"]["implemented"] is True   # requirement changed: the economy block implements club finances
     squad = client.get(f"/api/clubs/{club_id}/squad").json()["rows"]
     assert len(squad) >= 14
     pid = squad[0]["id"]

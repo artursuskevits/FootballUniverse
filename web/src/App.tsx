@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { CountryEconomyPage, EconomyPage, NewsPage, TransferCentre, YouthPage } from "./business";
 import { api, J } from "./api";
 import { ComparePage } from "./compare";
 import {
@@ -194,6 +195,10 @@ function Shell() {
                 <NavLink to="/national-teams"><span className="t">National teams</span></NavLink>
                 <NavLink to="/history"><span className="t">History</span></NavLink>
                 <NavLink to="/coverage"><span className="t">Data coverage</span></NavLink>
+                <NavLink to="/transfers"><span className="t">Transfer centre</span></NavLink>
+                <NavLink to="/economy"><span className="t">Economy</span></NavLink>
+                <NavLink to="/youth"><span className="t">Youth football</span></NavLink>
+                <NavLink to="/news"><span className="t">News</span></NavLink>
                 <NavLink to="/players"><span className="t">Players</span></NavLink>
                 <NavLink to="/compare"><span className="t">Compare</span></NavLink>
                 <NavLink to="/staff"><span className="t">Staff</span></NavLink>
@@ -250,6 +255,11 @@ function Shell() {
                     <Route path="/staff" element={<StaffPage />} />
                     <Route path="/compare" element={<ComparePage />} />
                     <Route path="/person/:id" element={<PersonPage />} />
+                    <Route path="/transfers" element={<TransferCentre />} />
+                    <Route path="/economy" element={<EconomyPage />} />
+                    <Route path="/economy/:id" element={<CountryEconomyPage />} />
+                    <Route path="/youth" element={<YouthPage />} />
+                    <Route path="/news" element={<NewsPage />} />
                     <Route path="*" element={<div className="notice error">Page not found.</div>} />
                   </Routes>
                 )}

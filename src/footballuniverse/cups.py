@@ -340,6 +340,10 @@ def advance_cups(w, rt) -> None:
             sr.append(w.ids.allocate_many(Kind.RECORD, 2), comp_id=comp, season=season, club_id=np.array([win, lose]),
                       pos=np.array([1, 2]), pts=0, gf=np.array([results[0][2], results[0][3]]), ga=np.array([results[0][3], results[0][2]]), move=0)
             w.log_event("CupWon", {"comp_id": comp, "season": season, "winner": win, "runner_up": lose, "decided_by": results[0][4]})
+            co = w.tables["comps"]
+            if int(cups.cols["ctype"][ci]) == CUP_NATIONAL and co.cols["tier"][co.row(comp)] == 1:
+                from . import finance
+                finance.cup_prize(w, int(co.cols["assoc_id"][co.row(comp)]), win, lose)
             if int(cups.cols["ctype"][ci]) == CUP_CONT:
                 from . import continental
                 continental.award_final(w, comp, season, win, lose)

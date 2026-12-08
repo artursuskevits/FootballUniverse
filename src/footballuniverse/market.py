@@ -1,0 +1,610 @@
+"""The autonomous transfer market. Clubs buy what their squad needs, from what they can see and afford; negotiations take
+days; sellers and players can say no.
+
+Search never scans the world per club: once per pass the players are indexed by position (and by country) and a club draws a
+bounded sample from the slice it can reach. No club knows true ability or potential: it sees an estimate whose error shrinks
+with its scouting (``perceived``).
+
+Registration rules: real foreign-player limits and work permits are UNKNOWN and not applied unless set in
+``meta["foreign_limit"]``; international moves of minors are limited by a simplified SYNTHETIC rule.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from . import contracts, dna, finance, owners
+from .ids import Kind
+from .state import ACTIVE, ROLE_PLAYER, World
+
+TRANSFER, LOAN, FREE, PRE_CONTRACT, LOAN_RETURN, SWAP = 0, 1, 2, 3, 4, 5
+KIND_NAMES = ("transfer", "loan", "free transfer", "end of contract move", "return from loan", "player exchange")
+BID, TERMS, DONE, FAILED = 0, 1, 2, 3
+REASONS = ("", "seller refused", "price too high", "player refused", "player chose another club", "no longer available",
+           "not affordable", "registration rule")
+NEED = np.array([3, 8, 8, 5])
+XI = np.array([1, 4, 4, 2])
+SAMPLE = 48
+
+
+def market_value(w: World, rows: np.ndarray, perceived_ability=None) -> np.ndarray:
+    """Public estimate of what a player is worth: level, age, years left on the contract and (for the young) promise."""
+    pt, co = w.tables["persons"], w.tables["contracts"]
+    today = w.calendar.today
+    seen = perceived(w, rows, 0, 10) if perceived_ability is None else perceived_ability
+    age = (today - pt.cols["birth_day"][rows]) / 365.25
+    young = np.clip((24.0 - age) / 6.0, 0, 1)
+    value = 250_000.0 * np.exp((seen + 14.0 * young - 100.0) * 0.075)
+    value *= np.interp(age, [16, 19, 23, 27, 30, 33, 36], [0.7, 0.95, 1.1, 1.0, 0.65, 0.3, 0.1])
+    c = pt.cols["contract"][rows] - 1
+    left = np.where(c >= 0, (co.cols["end"][np.maximum(c, 0)] - today) / 365.25, 0.0) if co.n else np.zeros(len(rows))
+    return value * np.clip(0.35 + 0.33 * left, 0.2, 1.25)
+
+
+def perceived(w: World, rows: np.ndarray, club_id: int, scouting: int) -> np.ndarray:
+    """Level as a club (id 0 = public opinion) believes it to be; the same club keeps the same opinion."""
+    pt = w.tables["persons"]
+    u = dna._uniform(w.seed ^ 0x5CAB ^ (int(club_id) & 0xFFFFFF), pt.id[rows], 2)
+    return pt.cols["ability"][rows] + (11.0 - 0.4 * scouting) * dna._normal(u[:, 0], u[:, 1])
+
+
+# -------------------------------------------------------------------------------------------------------------- windows
+def open_months(start_month: int) -> tuple:
+    """(main window, mid-season window) of a country whose season starts in ``start_month`` (SYNTHETIC calendar)."""
+    wrap = lambda m: (m - 1) % 12 + 1  # noqa: E731
+    return (wrap(start_month - 1), wrap(start_month), wrap(start_month + 1)), (wrap(start_month + 6),)
+
+
+def window_open(w: World, assoc_row: int) -> bool:
+    month = int(w.tables["assocs"].cols["start_month"][assoc_row]) or 7
+    main, mid = open_months(month)
+    return w.calendar.date.month in main + mid
+
+
+def may_register(w: World, person_row: int, club_row: int, squads: dict) -> bool:
+    """May this club field the player at all? Separate from contract and from club membership."""
+    pt, ct, at = w.tables["persons"], w.tables["clubs"], w.tables["assocs"]
+    aid = int(ct.cols["assoc_id"][club_row])
+    nation = int(pt.cols["nation_assoc"][person_row])
+    if nation == aid or not at.has(aid):
+        return True
+    age = (w.calendar.today - pt.cols["birth_day"][person_row]) / 365.25
+    if age < 18:
+        confed = lambda a: int(at.cols["confed_id"][at.row(a)]) if at.has(a) else 0  # noqa: E731
+        code = w.tables["confeds"].str_cols["code"][w.tables["confeds"].row(confed(aid))]
+        if age < 16 or code != "UEFA" or confed(nation) != confed(aid):
+            return False
+    limit = w.meta.get("foreign_limit", {}).get(at.str_cols["code"][at.row(aid)])
+    if limit is not None:
+        rows = squads.get(int(ct.id[club_row]), np.zeros(0, dtype=np.int64))
+        if int((pt.cols["nation_assoc"][rows] != aid).sum()) >= limit:
+            return False
+    return True
+
+
+# ----------------------------------------------------------------------------------------------------------------- index
+class Index:
+    """Players by position, ordered by public value; the home list of each country. Built once per market day."""
+
+    def __init__(self, w: World):
+        pt, ct = w.tables["persons"], w.tables["clubs"]
+        rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("position") < 4))[0]
+        self.value = np.zeros(pt.n)
+        self.value[rows] = market_value(w, rows)
+        club = contracts.rows_of_clubs(w, pt.cols["club_id"][rows])
+        assoc = np.where(club >= 0, ct.cols["assoc_id"][np.maximum(club, 0)], pt.cols["nation_assoc"][rows])
+        self.world, self.home = [], []
+        for pos in range(4):
+            sel = pt.cols["position"][rows] == pos
+            r, a = rows[sel], assoc[sel]
+            order = np.argsort(self.value[r], kind="stable")
+            self.world.append((r[order], self.value[r[order]]))
+            by = np.lexsort((self.value[r], a))
+            ids, start = np.unique(a[by], return_index=True)
+            stop = np.append(start[1:], len(by))
+            self.home.append({int(i): (r[by[s:e]], self.value[r[by[s:e]]]) for i, s, e in zip(ids, start, stop)})
+        free = rows[(pt.cols["club_id"][rows] == 0)]
+        self.free = [free[pt.cols["position"][free] == p] for p in range(4)]
+
+    def candidates(self, rng, pos: int, assoc: int, reach: int, ceiling: float) -> np.ndarray:
+        """A bounded sample of players a club could look at: mostly the upper part of what it can pay for."""
+        out = []
+        lists = [(self.home[pos].get(assoc), SAMPLE if reach == 0 else SAMPLE // 2)]
+        if reach > 0:
+            lists.append((self.world[pos], SAMPLE // (2 if reach == 2 else 4)))
+        for entry, k in lists:
+            if entry is None:
+                continue
+            rows, values = entry
+            hi = int(np.searchsorted(values, ceiling, "right"))
+            if hi:
+                lo = int(hi * 0.5) if hi > 4 * k else 0
+                out.append(rows[rng.integers(lo, hi, min(k, hi))])
+        if len(self.free[pos]):
+            out.append(self.free[pos][rng.integers(0, len(self.free[pos]), min(8, len(self.free[pos])))])
+        return np.unique(np.concatenate(out)) if out else np.zeros(0, dtype=np.int64)
+
+
+# ------------------------------------------------------------------------------------------------------------- planning
+def squad_needs(w: World, club_row: int, rows: np.ndarray) -> list:
+    """[(urgency, position, level to beat)] from numbers, quality of the first choices, age and expiring contracts."""
+    pt, ct, co = w.tables["persons"], w.tables["clubs"], w.tables["contracts"]
+    anchor = float(ct.cols["level_anchor"][club_row])
+    today = w.calendar.today
+    pos = pt.cols["position"][rows]
+    ability = pt.cols["ability"][rows].astype(float)
+    age = (today - pt.cols["birth_day"][rows]) / 365.25
+    c = pt.cols["contract"][rows] - 1
+    leaving = (c >= 0) & (co.cols["end"][np.maximum(c, 0)] < today + 200) if co.n else np.zeros(len(rows), dtype=bool)
+    out = []
+    for p in range(4):
+        mine = pos == p
+        staying = mine & ~leaving
+        best = np.sort(ability[staying])[::-1][:XI[p]]
+        short = int(NEED[p] - staying.sum())
+        gap = anchor - (best.mean() if len(best) == XI[p] else anchor - 25)
+        old = len(best) and age[staying][np.argsort(-ability[staying])][:XI[p]].mean() > 31.5
+        urgency = 1.4 * max(short, 0) + max(gap, 0) / 6.0 + (0.8 if old else 0.0)
+        if urgency > 0.6:
+            level = anchor - 14 if short >= 2 else (best.min() if len(best) else anchor - 20)
+            out.append((urgency, p, float(level)))
+    return sorted(out, reverse=True)
+
+
+def _attraction(w: World, person_row: int, club_row: int, role: int) -> float:
+    """How much a player likes the move itself, money aside (0 = indifferent)."""
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    h = dna.hidden_traits(w, pt.id[person_row:person_row + 1])[0]
+    ambition, adapt = h[dna.HIDDEN.index("ambition")], h[dna.HIDDEN.index("adaptability")]
+    cur = contracts.rows_of_clubs(w, pt.cols["club_id"][person_row:person_row + 1])[0]
+    here = float(ct.cols["reputation"][cur]) if cur >= 0 else 25.0
+    step = (float(ct.cols["reputation"][club_row]) - here) / 40.0 * (0.5 + ambition / 20.0)
+    abroad = int(ct.cols["assoc_id"][club_row]) != int(pt.cols["nation_assoc"][person_row])
+    already = cur >= 0 and ct.cols["assoc_id"][cur] != pt.cols["nation_assoc"][person_row]
+    move = -(14.0 - adapt) / 40.0 if abroad and not already else 0.0
+    minutes = {1: 0.25, 2: 0.15, 3: 0.0, 4: -0.2, 5: -0.1}.get(role, 0.0)
+    return float(step + move + minutes)
+
+
+def asking_price(w: World, person_row: int, seller_row: int, squads: dict, value: float) -> float:
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    rows = squads.get(int(ct.id[seller_row]), np.zeros(0, dtype=np.int64))
+    better = int((pt.cols["ability"][rows] > pt.cols["ability"][person_row]).sum())
+    importance = 1.8 if better < 5 else 1.4 if better < 11 else 1.1 if better < 18 else 0.8
+    sell = owners.of(w, seller_row)["plan"]["sell"]
+    crisis = (1.0, 0.9, 0.75, 0.65)[int(ct.cols["crisis"][seller_row])]
+    return value * importance * (1.35 - 0.5 * sell) * crisis
+
+
+def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: set) -> bool:
+    """One planning session: the most urgent need, the best target within reach, an opening bid. Returns True if a talk
+    started."""
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    rng = w.rng.get("market")
+    cid = int(ct.id[club_row])
+    rows = squads.get(cid, np.zeros(0, dtype=np.int64))
+    rows = rows[(w.calendar.today - pt.cols["birth_day"][rows]) >= 19 * 365]          # the academy is not the senior squad
+    if len(rows) >= (int(ct.cols["squad_target"][club_row]) or 24) + 4:
+        return False
+    plan = owners.of(w, club_row)
+    needs = squad_needs(w, club_row, rows)
+    if not needs:
+        # an ambitious or trading club may still improve its weakest first choice
+        if rng.random() > 0.015 * plan["ambition"] / 10.0 + 0.04 * plan["plan"]["resale"]:
+            return False
+        p = int(rng.integers(0, 4))
+        mine = np.sort(pt.cols["ability"][rows[pt.cols["position"][rows] == p]])[::-1]
+        needs = [(0.5, p, float(mine[:XI[p]].min()) if len(mine) else 40.0)]
+    _, pos, level = needs[0]
+    budget = float(ct.cols["transfer_budget"][club_row])
+    # look at players of the club's own level, not at everybody the money could theoretically buy
+    sensible = 250_000.0 * np.exp((float(ct.cols["level_anchor"][club_row]) + 10.0 - 100.0) * 0.075)
+    ceiling = max(min(budget * 1.1, sensible), 20_000.0)
+    cands = index.candidates(rng, pos, int(ct.cols["assoc_id"][club_row]), int(ct.cols["reach"][club_row]), ceiling)
+    cands = cands[(pt.cols["club_id"][cands] != cid) & (pt.cols["loan_from"][cands] == 0) & (pt.cols["status"][cands] == ACTIVE)]
+    cands = cands[w.calendar.today - pt.cols["moved_day"][cands] > 200]
+    if not len(cands):
+        return False
+    seen = perceived(w, cands, cid, int(ct.cols["scouting"][club_row]))
+    age = (w.calendar.today - pt.cols["birth_day"][cands]) / 365.25
+    low, high = plan["plan"]["age"]
+    fit = seen - level
+    fit -= np.clip(low - age, 0, None) * 3.0 + np.clip(age - high, 0, None) * 3.0
+    fit += plan["plan"]["resale"] * np.clip(23 - age, 0, None) * 2.5
+    fit += plan["plan"]["local"] * 8.0 * (pt.cols["nation_assoc"][cands] == ct.cols["assoc_id"][club_row])
+    fit -= np.clip(seen - (float(ct.cols["level_anchor"][club_row]) + 20), 0, None) * 2.0          # out of reach
+    cost = index.value[cands] / max(budget, 20_000.0)
+    idle = np.where(pt.cols["club_id"][cands] == 0, (w.calendar.today - pt.cols["released_day"][cands]) / 365.25, 0.0)
+    fit -= np.where(pt.cols["club_id"][cands] == 0, 4.0 + 4.0 * np.clip(idle, 0, 2), 0.0)     # nobody has seen him play lately
+    fit -= 6.0 * cost * (1.0 if plan["strategy"] != 0 else 2.0)
+    for i in np.argsort(-fit, kind="stable")[:10].tolist():
+        p = int(cands[i])
+        if fit[i] < -4.0 or int(pt.id[p]) in open_deals:
+            continue
+        role = int(np.clip(np.rint(2.5 - (seen[i] - float(ct.cols["level_anchor"][club_row])) / 10.0), 1, 4))
+        wage = float(contracts.demand(w, np.array([p]), np.array([club_row]))[0])
+        if wage > max(ct.cols["wage_budget"][club_row] * 0.2, contracts.market_wage(w, [level + 10], np.array([club_row]))[0] * 1.8):
+            continue
+        if not may_register(w, p, club_row, squads):
+            continue
+        if _start_deal(w, index, p, club_row, role, wage, budget, squads, rows):
+            open_deals.add(int(pt.id[p]))
+            return True
+    return False
+
+
+def _start_deal(w, index, p: int, buyer: int, role: int, wage: float, budget: float, squads: dict, own: np.ndarray) -> bool:
+    pt, ct, co, deals = w.tables["persons"], w.tables["clubs"], w.tables["contracts"], w.tables["deals"]
+    rng = w.rng.get("market")
+    today = w.calendar.today
+    seller = int(contracts.rows_of_clubs(w, pt.cols["club_id"][p:p + 1])[0])
+    value = float(index.value[p])
+    c = contracts.current(w, p)
+    base = dict(person_id=int(pt.id[p]), buyer=int(ct.id[buyer]), day=today, next_day=today + int(rng.integers(2, 7)), wage=int(wage),
+                role=role, value=int(value), stage=BID)
+    if seller < 0:                                                     # a free agent: talk to the player at once
+        base.update(kind=FREE, stage=TERMS)
+    else:
+        if int(ct.cols["org_id"][seller]) or ct.cols["owner"][seller] == 0:
+            return False
+        left = (int(co.cols["end"][c]) - today) if c >= 0 else 0
+        if 0 < left < 183 and rng.random() < 0.6:
+            if (w.tables["contracts"].col("state") == contracts.FUTURE).any() and np.any(
+                    co.col("person_id")[co.col("state") == contracts.FUTURE] == pt.id[p]):
+                return False
+            base.update(kind=PRE_CONTRACT, stage=TERMS, seller=int(ct.id[seller]))
+        else:
+            asking = asking_price(w, p, seller, squads, value)
+            age = (today - pt.cols["birth_day"][p]) / 365.25
+            better = int((pt.cols["ability"][squads.get(int(ct.id[seller]), own)] > pt.cols["ability"][p]).sum())
+            clause = int(co.cols["clause"][c]) if c >= 0 else 0
+            if better >= 15 and age < 24 and (budget < asking or rng.random() < 0.4):
+                base.update(kind=LOAN, seller=int(ct.id[seller]), asking=int(value * 0.06), offer=int(min(budget, value * 0.05)),
+                            share=int(rng.integers(3, 11) * 10),
+                            option=int(value * 1.3) if rng.random() < 0.35 else 0, obligation=int(rng.random() < 0.15))
+            elif clause and clause <= budget:
+                base.update(kind=TRANSFER, stage=TERMS, seller=int(ct.id[seller]), asking=clause, offer=clause, clause_used=1)
+            else:
+                offer = min(budget, asking * rng.uniform(0.7, 1.02))
+                if offer < asking * 0.6:
+                    return False
+                extra = dict()
+                if offer > ct.cols["balance"][buyer] * 0.5 and rng.random() < 0.8:
+                    extra["installments"] = int(rng.integers(2, 4))
+                if rng.random() < 0.25:
+                    extra["addon"] = int(offer * 0.1)
+                if age < 23 and rng.random() < 0.3:
+                    extra["sellon"] = int(rng.integers(1, 5) * 5)
+                swap = _swap_candidate(w, own, squads.get(int(ct.id[seller])), pt.cols["position"][p])
+                if swap is not None and rng.random() < 0.06:
+                    extra.update(swap=int(pt.id[swap]))
+                    offer = max(0.0, offer - 0.7 * float(index.value[swap]))
+                base.update(kind=TRANSFER, seller=int(ct.id[seller]), asking=int(asking), offer=int(offer), **extra)
+    deals.append(w.ids.allocate_many(Kind.RECORD, 1), **base)
+    return True
+
+
+def _swap_candidate(w, own: np.ndarray, theirs, wanted_pos: int):
+    """A surplus player of the buyer who fills a position the seller is short of."""
+    pt = w.tables["persons"]
+    if theirs is None or len(own) < 22:
+        return None
+    for pos in range(4):
+        mine = own[pt.cols["position"][own] == pos]
+        if pos != wanted_pos and len(mine) > NEED[pos] and int((pt.cols["position"][theirs] == pos).sum()) < NEED[pos]:
+            return int(mine[np.argsort(pt.cols["ability"][mine], kind="stable")][len(mine) // 3])
+    return None
+
+
+# ---------------------------------------------------------------------------------------------------------- negotiation
+def _fail(w, d: int, reason: str) -> None:
+    deals = w.tables["deals"]
+    deals.cols["stage"][d] = FAILED
+    deals.cols["reason"][d] = REASONS.index(reason)
+
+
+def negotiate(w: World, squads: dict) -> None:
+    """Today's steps of every open talk: sellers answer, then players choose among the offers they hold."""
+    deals, pt, ct = w.tables["deals"], w.tables["persons"], w.tables["clubs"]
+    if not deals.n:
+        return
+    today = w.calendar.today
+    rng = w.rng.get("market")
+    due = np.nonzero((deals.col("stage") <= TERMS) & (deals.col("next_day") <= today))[0]
+    for d in due[deals.cols["stage"][due] == BID].tolist():
+        asking, offer = float(deals.cols["asking"][d]), float(deals.cols["offer"][d])
+        buyer = ct.row(int(deals.cols["buyer"][d]))
+        if deals.cols["kind"][d] == LOAN:
+            ok = rng.random() < 0.75
+        else:
+            ok = offer >= asking * 0.97
+        if ok:
+            deals.cols["stage"][d], deals.cols["next_day"][d] = TERMS, today + int(rng.integers(1, 5))
+        elif deals.cols["kind"][d] == TRANSFER and offer >= asking * 0.7 and deals.cols["rounds"][d] < 3:
+            counter = (offer + asking) / 2.0                          # counter-offer; the buyer may raise
+            raised = min(float(ct.cols["transfer_budget"][buyer]), max(offer * 1.08, counter * rng.uniform(0.95, 1.05)))
+            if raised <= offer:
+                _fail(w, d, "price too high")
+                continue
+            deals.cols["offer"][d], deals.cols["asking"][d] = int(raised), int(max(counter, asking * 0.93))
+            deals.cols["rounds"][d] += 1
+            deals.cols["next_day"][d] = today + int(rng.integers(2, 6))
+        else:
+            _fail(w, d, "seller refused")
+    ready = due[deals.cols["stage"][due] == TERMS]
+    ready = ready[deals.cols["next_day"][ready] <= today]
+    by_player: dict = {}
+    for d in ready.tolist():
+        by_player.setdefault(int(deals.cols["person_id"][d]), []).append(d)
+    for pid, talks in by_player.items():
+        p = pt.row(pid)
+        if pt.cols["status"][p] != ACTIVE or pt.cols["loan_from"][p]:
+            for d in talks:
+                _fail(w, d, "no longer available")
+            continue
+        scores = []
+        for d in talks:
+            buyer = ct.row(int(deals.cols["buyer"][d]))
+            ask = float(contracts.demand(w, np.array([p]), np.array([buyer]))[0])
+            money = float(deals.cols["wage"][d]) / max(ask, 1.0) - 1.0
+            score = money + _attraction(w, p, buyer, int(deals.cols["role"][d])) + rng.normal(0, 0.18)
+            if pt.cols["club_id"][p] == 0:
+                score += min((today - int(pt.cols["released_day"][p])) / 365.25, 1.0) * 0.5 + 0.15
+            elif deals.cols["kind"][d] == LOAN:
+                score += 0.15
+            scores.append(score)
+        best = int(np.argmax(scores))
+        for k, d in enumerate(talks):
+            if scores[best] < -0.12:
+                _fail(w, d, "player refused")
+            elif k != best:
+                _fail(w, d, "player chose another club")
+        if scores[best] >= -0.12:
+            _complete(w, talks[best], p, squads)
+
+
+def record(w: World, person_id: int, old: int, new: int, kind: int, fee: int, value: int = 0, sellon: int = 0,
+           installments: int = 0, addon: int = 0) -> None:
+    tr, pt = w.tables["transfers"], w.tables["persons"]
+    tr.append(w.ids.allocate_many(Kind.RECORD, 1), person_id=person_id, from_club=old, to_club=new, day=w.calendar.today,
+              kind=kind, fee=fee, value=value, sellon=sellon, installments=installments, addon=addon)
+    pt.cols["moved_day"][pt.row(person_id)] = w.calendar.today
+    w.version += 1
+    w.log_event("PlayerTransferred", {"person_id": int(person_id), "from": int(old), "to": int(new), "kind": KIND_NAMES[kind],
+                                      "fee": int(fee)})
+
+
+def _owe(w, payer: int, payee: int, amount: int, due: int, person: int, apps: int = 0) -> None:
+    ob = w.tables["obligations"]
+    ob.append(w.ids.allocate_many(Kind.RECORD, 1), payer=payer, payee=payee, amount=amount, due=due, person_id=person, apps=apps)
+
+
+def _pay(w, payer_row: int, payee_row: int, amount: float, person: int) -> None:
+    """A transfer payment between two clubs: it leaves one ledger and arrives in the other."""
+    if amount <= 0:
+        return
+    finance.post(w, payer_row, "transfer fees paid", -amount, ref=person)
+    finance.post(w, payee_row, "transfer income", amount, ref=person)
+
+
+def _sell_on(w, person: int, seller: int, fee: float) -> None:
+    """A club that sold with a share of the next sale gets it from the seller."""
+    tr, ct = w.tables["transfers"], w.tables["clubs"]
+    mine = np.nonzero((tr.col("person_id") == person) & (tr.col("to_club") == seller) & (tr.col("sellon") > 0))[0]
+    if len(mine) and fee > 0:
+        i = int(mine[-1])
+        old = int(tr.cols["from_club"][i])
+        if ct.has(old):
+            _pay(w, ct.row(seller), ct.row(old), fee * int(tr.cols["sellon"][i]) / 100.0, person)
+
+
+def _complete(w: World, d: int, p: int, squads: dict) -> None:
+    deals, pt, ct, co = w.tables["deals"], w.tables["persons"], w.tables["clubs"], w.tables["contracts"]
+    rng = w.rng.get("market")
+    today = w.calendar.today
+    kind = int(deals.cols["kind"][d])
+    buyer = ct.row(int(deals.cols["buyer"][d]))
+    pid, new = int(pt.id[p]), int(ct.id[buyer])
+    old = int(pt.cols["club_id"][p])
+    seller_id = int(deals.cols["seller"][d])
+    if seller_id and old != seller_id:
+        return _fail(w, d, "no longer available")
+    if not may_register(w, p, buyer, squads):
+        return _fail(w, d, "registration rule")
+    age = (today - pt.cols["birth_day"][p]) / 365.25
+    years = 1 if age >= 33 else 2 if age >= 30 else int(rng.integers(2, 5))
+    wage, role = float(deals.cols["wage"][d]), int(deals.cols["role"][d])
+    fee = int(deals.cols["offer"][d])
+    signing = wage * (0.25 if kind == FREE else 0.1)
+    if kind != LOAN and (fee + signing) > max(ct.cols["balance"][buyer], 0) * (1.0 if deals.cols["installments"][d] == 0 else 3.0) + ct.cols["revenue"][buyer] * 0.1:
+        return _fail(w, d, "not affordable")
+    deals.cols["stage"][d] = DONE
+    if kind == PRE_CONTRACT:
+        old_row = contracts.current(w, p)
+        if old_row < 0 or np.any(co.col("person_id")[co.col("state") == contracts.FUTURE] == pid):
+            return _fail(w, d, "no longer available")
+        rows = contracts.sign(w, [p], [buyer], wage, years + 1, role)           # agreed now, starts when the old one ends
+        co.cols["state"][old_row], co.cols["ended"][old_row] = contracts.ACTIVE_C, 0
+        co.cols["state"][rows] = contracts.FUTURE
+        co.cols["start"][rows] = co.cols["end"][old_row] + 1
+        pt.cols["contract"][p] = old_row + 1
+        w.log_event("PreContractSigned", {"person_id": pid, "club_id": new, "from": old})
+        return
+    squads[new] = np.append(squads.get(new, np.zeros(0, dtype=np.int64)), p)
+    if old in squads:
+        squads[old] = squads[old][squads[old] != p]
+    if kind == LOAN:
+        seller = ct.row(old)
+        c = contracts.current(w, p)
+        if c < 0:
+            return
+        _pay(w, buyer, seller, fee, pid)
+        co.cols["loan_to"][c], co.cols["loan_share"][c] = new, deals.cols["share"][d]
+        month = int(w.tables["assocs"].cols["start_month"][w.tables["assocs"].row(int(ct.cols["assoc_id"][buyer]))]) or 7
+        from .calendar import ymd_to_day
+        y = w.calendar.date.year
+        until = min(x for x in (ymd_to_day(y, month, 1), ymd_to_day(y + 1, month, 1), ymd_to_day(y + 2, month, 1)) if x > today + 120) - 1
+        pt.cols["loan_from"][p], pt.cols["loan_until"][p] = old, min(until, int(co.cols["end"][c]))
+        pt.cols["club_id"][p], pt.cols["squad"][p] = new, 0
+        w.tables["loans"].append(w.ids.allocate_many(Kind.RECORD, 1), person_id=pid, parent=old, host=new,
+                                 option=deals.cols["option"][d], obligation=deals.cols["obligation"][d], state=0)
+        record(w, pid, old, new, LOAN, fee, int(deals.cols["value"][d]))
+        return
+    if old and seller_id:
+        seller = ct.row(old)
+        parts = max(1, int(deals.cols["installments"][d]))
+        _pay(w, buyer, seller, fee / parts, pid)
+        for k in range(1, parts):
+            _owe(w, new, old, int(fee / parts), today + 365 * k, pid)
+        if deals.cols["addon"][d]:
+            _owe(w, new, old, int(deals.cols["addon"][d]), today + 360, pid, apps=15)
+        _sell_on(w, pid, old, fee)
+        at_home = int(ct.cols["assoc_id"][seller])
+        if at_home != int(ct.cols["assoc_id"][buyer]):
+            exports = w.meta.setdefault("exports", {})
+            exports[str(at_home)] = exports.get(str(at_home), 0) + fee
+        c = contracts.current(w, p)
+        if c >= 0:
+            contracts.end(w, np.array([c]), contracts.TERMINATED)
+    contracts.sign(w, [p], [buyer], wage, years, role, signing=signing)
+    finance.post(w, buyer, "signing bonuses and compensation", -signing, ref=pid)
+    ct.cols["transfer_budget"][buyer] = max(0, int(ct.cols["transfer_budget"][buyer]) - fee)
+    pt.cols["club_id"][p], pt.cols["released_day"][p], pt.cols["squad"][p] = new, 0, 0
+    swap = int(deals.cols["swap"][d])
+    record(w, pid, old, new, SWAP if swap else kind, fee, int(deals.cols["value"][d]), int(deals.cols["sellon"][d]),
+           int(deals.cols["installments"][d]), int(deals.cols["addon"][d]))
+    if swap and pt.has(swap):
+        q = pt.row(swap)
+        if pt.cols["club_id"][q] == new and pt.cols["status"][q] == ACTIVE and not pt.cols["loan_from"][q] and old:
+            seller = ct.row(old)
+            c = contracts.current(w, q)
+            swapped = float(co.cols["wage"][c]) if c >= 0 else float(contracts.demand(w, np.array([q]), np.array([seller]))[0])
+            contracts.sign(w, [q], [seller], swapped, 3, 3)
+            pt.cols["club_id"][q] = old
+            record(w, swap, new, old, SWAP, 0)
+
+
+def loan_returns(w: World) -> None:
+    pt, co, ct, loans = w.tables["persons"], w.tables["contracts"], w.tables["clubs"], w.tables["loans"]
+    if not loans.n:
+        return
+    today = w.calendar.today
+    for i in np.nonzero(loans.col("state") == 0)[0].tolist():
+        pid = int(loans.cols["person_id"][i])
+        p = pt.row(pid)
+        if pt.cols["status"][p] != ACTIVE:
+            loans.cols["state"][i] = 1
+            pt.cols["loan_from"][p] = 0
+            continue
+        if pt.cols["loan_until"][p] >= today:
+            continue
+        parent, host = int(loans.cols["parent"][i]), int(loans.cols["host"][i])
+        loans.cols["state"][i] = 1
+        pt.cols["loan_from"][p] = pt.cols["loan_until"][p] = 0
+        c = contracts.current(w, p)
+        if c >= 0:
+            co.cols["loan_to"][c] = co.cols["loan_share"][c] = 0
+        option = int(loans.cols["option"][i])
+        h = ct.row(host)
+        buys = option and (loans.cols["obligation"][i] or (option <= ct.cols["transfer_budget"][h]
+                                                            and pt.cols["ability"][p] >= ct.cols["level_anchor"][h] - 3))
+        if buys:
+            wage = float(contracts.demand(w, np.array([p]), np.array([h]))[0])
+            _pay(w, h, ct.row(parent), option, pid)
+            if c >= 0:
+                contracts.end(w, np.array([c]), contracts.TERMINATED)
+            contracts.sign(w, [p], [h], wage, 3, 2)
+            record(w, pid, parent, host, TRANSFER, option)
+            loans.cols["state"][i] = 2
+        elif c >= 0:
+            pt.cols["club_id"][p] = parent
+            record(w, pid, host, parent, LOAN_RETURN, 0)
+        else:
+            pt.cols["club_id"][p], pt.cols["released_day"][p] = 0, today
+            w.version += 1
+
+
+def pay_obligations(w: World) -> None:
+    """Instalments and conditional add-ons that fall due."""
+    ob, ct, ps = w.tables["obligations"], w.tables["clubs"], w.tables["pstats"]
+    if not ob.n:
+        return
+    due = np.nonzero((ob.col("paid") == 0) & (ob.col("due") <= w.calendar.today))[0]
+    for i in due.tolist():
+        payer, payee = int(ob.cols["payer"][i]), int(ob.cols["payee"][i])
+        need = int(ob.cols["apps"][i])
+        ob.cols["paid"][i] = 1
+        if need:
+            mine = (ps.col("person_id") == ob.cols["person_id"][i]) & (ps.col("club_id") == payer)
+            if int(ps.col("apps")[mine].sum()) < need:
+                ob.cols["paid"][i] = 2                              # condition not met
+                continue
+        _pay(w, ct.row(payer), ct.row(payee), float(ob.cols["amount"][i]), int(ob.cols["person_id"][i]))
+
+
+def market_day(w: World) -> None:
+    """Daily: open talks move; clubs whose window is open plan on their own weekday (fortnightly); free agents are
+    approached all year by clubs that are short."""
+    from . import academy
+    ct, at, deals = w.tables["clubs"], w.tables["assocs"], w.tables["deals"]
+    today = w.calendar.today
+    open_assoc = np.array([int(at.id[r]) for r in range(at.n) if window_open(w, r)], dtype=np.int64)
+    rows = finance.business_clubs(w)
+    rows = rows[(ct.cols["owner"][rows] > 0) & (ct.cols["comp_id"][rows] != 0)]
+    turn = rows[(rows % 14 == today % 14) & np.isin(ct.cols["assoc_id"][rows], open_assoc)]
+    due = bool(deals.n) and bool(((deals.col("stage") <= TERMS) & (deals.col("next_day") <= today)).any())
+    if not len(turn) and not due:
+        return
+    _, squads = academy._club_players(w)
+    if due:
+        negotiate(w, squads)
+    if len(turn):
+        index = Index(w)
+        talking: dict = {}                                    # a club does not bid twice for the same player
+        if deals.n:
+            live = deals.col("stage") <= TERMS
+            for b, p in zip(deals.col("buyer")[live].tolist(), deals.col("person_id")[live].tolist()):
+                talking.setdefault(b, set()).add(p)
+        for r in turn.tolist():
+            plan_club(w, index, r, squads, talking.get(int(ct.id[r]), set()))
+    _prune_deals(w)
+
+
+def _prune_deals(w: World) -> None:
+    """Closed talks are kept for 120 days (the browser shows them), then dropped; completed moves stay in ``transfers``."""
+    from . import archive
+    deals = w.tables["deals"]
+    if deals.n and w.calendar.date.day == 1:
+        archive._drop(deals, (deals.col("stage") >= DONE) & (deals.col("day") < w.calendar.today - 120))
+
+
+def check(w: World) -> list:
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    out = []
+    loaned = np.nonzero(pt.col("loan_from") != 0)[0]
+    if len(loaned) and np.any(pt.col("club_id")[loaned] == pt.col("loan_from")[loaned]):
+        out.append("market: loaned player still at the parent club")
+    ob = w.tables["obligations"]
+    if ob.n and np.any(ob.col("amount") < 0):
+        out.append("market: negative obligation")
+    return out
+
+
+def sys_market(w: World) -> None:
+    """The business day: contracts, wages, loans, instalments and the market."""
+    if not finance.enabled(w) or not w.tables["economy"].n:
+        return
+    today, date = w.calendar.today, w.calendar.date
+    if today == w.calendar.start_day:
+        contracts.cover(w)
+        return
+    contracts.close_inactive(w)
+    if date.day == 1:
+        contracts.cover(w)
+        contracts.monthly_wages(w)
+        contracts.renewals(w)
+        if date.month == 7:
+            contracts.compact(w)
+    loan_returns(w)
+    contracts.expire(w)
+    pay_obligations(w)
+    market_day(w)

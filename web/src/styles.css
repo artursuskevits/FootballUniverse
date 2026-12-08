@@ -149,3 +149,9 @@ table.data.compare td.win { box-shadow: inset 3px 0 0 var(--win); color: inherit
 /* wide statistic tables scroll sideways; a sticky header inside the scroller would cover the first row */
 .wide-table { overflow-x: auto; }
 .wide-table table.data thead th { position: static; }
+.bar-key { width: 8px; height: 8px; border-radius: 2px; }
+.bar-label { white-space: nowrap; width: 1%; }
+.bar-row { display: flex; align-items: center; gap: var(--s-2); padding: 1px 0; }
+.bar-track { flex: 1; height: 8px; }
+.bar-track i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.bar-value { min-width: 72px; text-align: right; font-size: var(--fs-small); color: var(--text-2); }

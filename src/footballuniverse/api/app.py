@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from . import business as B
 from ..db.generator import SCALES
 from ..db.modes import available_modes, create_world
 from ..invariants import check_invariants
@@ -315,6 +316,50 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.get("/api/persons/{pid}")
     def person(pid: int):
         return guarded(lambda: Q.person_profile(w(), pid))
+
+    @app.get("/api/clubs/{cid}/finance")
+    def club_finance(cid: int):
+        return guarded(lambda: B.club_finance(w(), cid))
+
+    @app.get("/api/clubs/{cid}/contracts")
+    def club_contracts(cid: int):
+        return guarded(lambda: B.club_contracts(w(), cid))
+
+    @app.get("/api/clubs/{cid}/transfers")
+    def club_transfers(cid: int):
+        return guarded(lambda: B.club_transfers(w(), cid))
+
+    @app.get("/api/persons/{pid}/business")
+    def person_business(pid: int):
+        return guarded(lambda: B.person_business(w(), pid))
+
+    @app.get("/api/transfers")
+    def transfers(page: int = 1, size: int = 25, assoc: int = 0, kind: str = "", sort: str = "date"):
+        return guarded(lambda: B.transfers(w(), page, size, assoc, kind, sort))
+
+    @app.get("/api/free-agents")
+    def free_agents(page: int = 1, size: int = 25, position: str = ""):
+        return guarded(lambda: B.free_agents(w(), page, size, position))
+
+    @app.get("/api/expiring-contracts")
+    def expiring_contracts(page: int = 1, size: int = 25, months: int = 6):
+        return guarded(lambda: B.expiring(w(), page, size, months))
+
+    @app.get("/api/economy")
+    def economy():
+        return guarded(lambda: B.countries(w()))
+
+    @app.get("/api/economy/{aid}")
+    def economy_country(aid: int):
+        return guarded(lambda: B.country(w(), aid))
+
+    @app.get("/api/youth")
+    def youth_competitions():
+        return guarded(lambda: B.youth_competitions(w()))
+
+    @app.get("/api/news")
+    def news(page: int = 1, size: int = 30, category: str = "", club: int = 0):
+        return guarded(lambda: B.news_feed(w(), page, size, category, club))
 
     @app.get("/api/search")
     def search(q: str = Query("", max_length=80)):

@@ -24,7 +24,7 @@ CATEGORIES = {"ENG": (21, 3), "NED": (21, 3), "ITA": (20, 4), "GER": (19, 2), "E
 DEFAULT_CATEGORY = (19, 3)
 OVERAGE_SPAN = 3            # an over-age player is at most this many years above the limit
 CORE = 16                   # the best players of a first team do not play youth football
-MIN_POOL, MAX_GROUP = 14, 20
+MIN_POOL, MAX_GROUP = 12, 20
 _TYPE_OF_LIMIT = {19: 5, 20: 4, 21: 4}
 _YOUTH_TYPES = (3, 4, 5, 6, 7)
 
@@ -89,7 +89,7 @@ def _fill_pools(w, rt, teams: list, assoc_row: int) -> None:
         if short <= 0:
             continue
         org = orgs.org_of(w, t)
-        ids = academy.youth_intake(w, cl.row(org), assoc_row, short, ages=(15, 18), have=have)
+        ids = academy.youth_intake(w, cl.row(org), assoc_row, short, ages=(15, 17), have=have)
         rows = np.array([pt.row(int(i)) for i in ids], dtype=np.int64)
         pt.cols["squad"][rows] = 1
         pt.cols["position"][rows[:max(0, 2 - keepers)]] = 0
@@ -271,7 +271,7 @@ def ensure_fieldable(w, rt, teams: np.ndarray, comps: np.ndarray) -> None:
             continue
         r = cl.row(int(t))
         org = orgs.org_of(w, int(t))
-        ids = academy.youth_intake(w, cl.row(org), at.row(int(cl.cols["assoc_id"][r])), short + 1, ages=(15, 18), have=have)
+        ids = academy.youth_intake(w, cl.row(org), at.row(int(cl.cols["assoc_id"][r])), short, ages=(15, 17), have=have)
         rows = np.array([pt.row(int(i)) for i in ids], dtype=np.int64)
         pt.cols["squad"][rows] = 1
         if str(t) in entries:

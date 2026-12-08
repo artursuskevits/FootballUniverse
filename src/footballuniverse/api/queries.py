@@ -927,7 +927,7 @@ def club_profile(w: World, cid: int, views: Views) -> dict:
            "assoc": _assoc_name(w, int(cl.cols["assoc_id"][r])), "comp_id": comp or None,
            "competition": ct.str_cols["name"][ct.row(comp)] if comp and ct.has(comp) else None,
            "reputation": int(cl.cols["reputation"][r]), "staff": staff, "origin": ORIGIN_LABELS[int(cl.cols["origin"][r])],
-           "finance": {"implemented": False, "note": "Club finances are a placeholder and are not shown."},
+           "finance": {"implemented": True, "note": "See the Finances tab."},
            "transfers": {"implemented": False}}
     sq = np.nonzero((pt.col("club_id") == cid) & (pt.col("role") == ROLE_PLAYER) & (pt.col("status") == ACTIVE))[0]
     n_real = int((pt.col("origin")[sq] != 0).sum())

@@ -352,6 +352,8 @@ def close_season(w: World, assoc_row: int) -> None:
         stages.record_zones(w, cid, season, [(int(c), int(r)) for c, r in zip(sd.col("club_id")[order], order)])
     from . import youth
     youth.close_season(w, aid, season)
+    from . import finance
+    finance.season_prizes(w, aid, {cid: cl.tolist() for cid, _, _, cl in tiers})
     from . import pyramid
     orders = {cid: [(int(c), -1) for c in cl] for cid, _, _, cl in tiers}
     moves, denied = pyramid.close(w, assoc_row, season, orders)
@@ -410,6 +412,8 @@ def play_day(w: World) -> None:
         pw, pdw, pl = tables.points_arrays(w, rr)              # each row's regulation points scheme
         np.add.at(sd.cols["pts"], rr, np.where(f > a, pw, np.where(f == a, pdw, pl)).astype(np.int16))
     nations.after_matches(w, rows, hg, ag)
+    from . import finance
+    finance.match_income(w, rows[~young])
     w.log_event("MatchdayPlayed", {"matches": int(n), "goals": int(hg.sum() + ag.sum())})
 
 
