@@ -36,8 +36,12 @@ _W = {
     "create": (.03, .25, 1.3, .8, 1.8, 3.0, 2.4, 1.0),
     "dribble": (.0, .30, 1.6, .9, 1.9, 2.4, 2.5, .7),
     "cross": (.0, .05, 2.6, .3, .8, 1.4, 3.0, .4),
-    "shoot": (.0, .24, .30, .65, 1.45, 2.3, 2.1, 3.6),
+    "shoot": (.0, .13, .22, .65, 1.45, 2.3, 2.1, 3.6),
+    # aerial = the defenders' side of every ball in the air; setpiece = who attacks a corner or free kick (some centre-backs go
+    # forward, the rest of the line stays); target = who attacks an open-play cross (centre-backs stay back)
     "aerial": (.0, 1.8, .6, .8, .7, .5, .5, 2.6),
+    "setpiece": (.0, .55, .18, .7, .7, .6, .6, 3.0),
+    "target": (.0, .08, .20, .35, .8, 1.3, 1.1, 3.4),
     "press": (.02, .8, 1.1, 1.8, 1.7, 1.3, 1.3, 1.1),
     "defend": (.02, 3.0, 2.2, 2.0, 1.3, .6, .6, .25),
 }
@@ -77,6 +81,7 @@ class Squads:
     tactics: np.ndarray         # (matches, 2, 8)
     neutral: np.ndarray         # (matches,) bool
     max_subs: np.ndarray        # (matches,) int
+    et_subs: np.ndarray | None = None   # (matches,) extra substitutions allowed in extra time; None = one
 
 
 class MatchBatch:
@@ -84,6 +89,7 @@ class MatchBatch:
         self.sq, self.rng = sq, rng
         M = sq.skill.shape[0]
         self.M = M
+        self.et_subs = np.ones(M, dtype=np.int64) if sq.et_subs is None else sq.et_subs
         self.on = np.zeros((M, 2, SQUAD), dtype=bool)
         self.on[:, :, :11] = sq.present[:, :, :11]
         self.used = self.on.copy()                  # has been on the pitch
@@ -151,7 +157,7 @@ class MatchBatch:
         self.eff[m] = eff
         on, role = self.on[m], self.role[m]
         col = lambda n: eff[..., K[n]]                                      # noqa: E731
-        quality = {"build": col("buildup"), "create": col("creation"), "dribble": col("carrying"), "cross": col("crossing"),
+        quality = {"setpiece": col("aerial"), "target": col("aerial"), "build": col("buildup"), "create": col("creation"), "dribble": col("carrying"), "cross": col("crossing"),
                    "shoot": (col("movement") + col("finishing")) * 0.5, "aerial": col("aerial"), "press": col("pressing"),
                    "defend": (col("tackling") + col("marking")) * 0.5}
         short = np.clip(11 - on.sum(2), 0, None) * 0.9                       # points every unit loses per missing player
@@ -246,10 +252,10 @@ class MatchBatch:
         self._event(EV_BIG_CHANCE, m[big], a[big], shooter[big])
         return ~goal & (rng.random(len(m)) < np.where(on_target, 0.28, 0.14)), goal
 
-    def _header(self, m, a, creator, base_xg):
+    def _header(self, m, a, creator, base_xg, who="setpiece"):
         """A cross or set piece in the air: an aerial duel, then possibly a header."""
         rng, d = self.rng, 1 - a
-        target = self._pick("aerial", m, a, exclude=creator)
+        target = self._pick(who, m, a, exclude=creator)
         marker = self._pick("aerial", m, d)
         p = _sig(_logit(0.40) + K_DUEL * (self._sk("aerial", m, a, target) - self._sk("aerial", m, d, marker))
                  + K_UNIT * (self._u("aerial", m, a) - self._u("aerial", m, d))
@@ -444,7 +450,7 @@ class MatchBatch:
         crossed = has & (method == 2)
         if crossed.any():
             i = np.nonzero(crossed)[0]
-            c = self._header(m[i], a[i], actor[i], 0.11)
+            c = self._header(m[i], a[i], actor[i], 0.11, "target")
             self._corners(m[i][c], a[i][c])
         i = np.nonzero(has & (method != 2))[0]
         if not len(i):
@@ -523,7 +529,7 @@ class MatchBatch:
             mm, slot = m[rows], hit[rows].argmax(1)
             self.injured[mm, side, slot] = True
             self._event(EV_INJURY, mm, np.full(len(mm), side), slot, during=False)
-            can = self.subs[mm, side] < self.sq.max_subs[mm]
+            can = self.subs[mm, side] < self.sq.max_subs[mm] + np.where(self.minute[mm] >= 90, self.et_subs[mm], 0)
             done = self._substitute(mm[can], side, slot[can], injury=True)
             off = ~np.isin(mm, done)                          # no substitute left: the team plays with one fewer
             self.on[mm[off], side, slot[off]] = False
@@ -548,7 +554,7 @@ class MatchBatch:
         want = {45: 0.35, 60: 1.6, 70: 1.7, 80: 1.2, 105: 0.8}[minute]
         for side in (0, 1):
             extra = minute > 90
-            left = self.sq.max_subs[m] + (1 if extra else 0) - self.subs[m, side]
+            left = self.sq.max_subs[m] + (self.et_subs[m] if extra else 0) - self.subs[m, side]
             k = np.minimum(rng.poisson(want, len(m)), np.minimum(left, 3))
             for j in range(3):
                 s = m[k > j]

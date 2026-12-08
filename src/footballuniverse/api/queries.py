@@ -1175,6 +1175,8 @@ def person_profile(w: World, pid: int) -> dict:
         base["role"] = STAFF_ROLE_NAMES.get(int(pt.cols["staff_role"][r]), "Staff")
     else:
         base["position"] = POSITIONS[int(pt.cols["position"][r])]
+        from .careers import development_view
+        base["development"] = development_view(w, pid)
         base["perceived"] = int(perceived_rating(pt.ids()[r:r + 1], pt.col("ability")[r:r + 1])[0])
         base["perceived_note"] = "Public perceived rating (1-20, margin of error about 3). Not the true ability."
         shown = base["perceived"]

@@ -1,11 +1,11 @@
 """Between the world and the match engine: the coaches pick squads and instructions, the engine plays, the results go back
 (score, standings, per-player statistics and ratings, fatigue, injuries, suspensions, match records).
 
-Detail of STORAGE differs, never the simulation: every match gets team statistics for good and updates every player's
-season totals; the full player lines and the timeline are kept for ``DETAIL_DAYS`` days, and for ever for the competitions in
-``meta["followed_comps"]``.
+Detail of STORAGE differs, never the simulation: every match gets team statistics and every player's season totals for good;
+player lines and timelines stay in the live tables for ``DETAIL_DAYS`` days and then move to the compressed ``archive``
+(nothing is dropped).
 
-Substitutions: five (a sixth in extra time) in every competition; per-competition limits are not in the regulation data.
+Substitutions and bench size come from ``matchrules`` per competition.
 Suspensions: a sending-off or five bookings in one season bar the next match(es) of THAT competition. Registration limits
 exist only for national squads (``nations``).
 """
@@ -13,15 +13,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import cups, dna, matchengine as E, nations, tables, tactics as T
+from . import archive, cups, development, dna, matchengine as E, matchrules, nations, tables, tactics as T
 from .ids import Kind
 from .matchskills import NAMES, _M
 
 DETAIL_DAYS = 21
-MAX_SUBS = 5
+_LOAD = np.array([1.0, 0.9, 1.0, 1.12])          # injury risk by training intensity (0 = not set)
 YELLOWS_FOR_BAN = 5
 K = {n: i for i, n in enumerate(NAMES)}
-_PHYSICAL = [K[n] for n in ("pace", "stamina", "carrying", "pressing")]
+_MD = (_M.T / 100.0).astype(np.float32)          # stored shape (1/100 point per attribute) -> composites
 _ROLE_SKILLS = {
     T.GK: {"shot_stopping": 3, "keeper_command": 1, "keeper_distribution": .7},
     T.CB: {"tackling": 2, "marking": 2, "aerial": 1.5, "buildup": .7},
@@ -65,7 +65,7 @@ class PlayerCache:
         todo = np.unique(rows[~self.done[rows]])
         if not len(todo):
             return
-        p = dna.profiles(self.w, pt.id[todo], level=100, day=self.w.calendar.start_day)
+        p = dna.profiles(self.w, pt.id[todo], level=100, neutral=True)
         self.dev[todo] = p["values"][:, :len(dna.VISIBLE)] @ _M.T - 10.0
         self.role[todo] = p["role"]
         h = dna.HIDDEN.index
@@ -78,8 +78,7 @@ class PlayerCache:
         pt = self.w.tables["persons"]
         level = pt.cols["ability"][rows].astype(np.float32) / 10.0
         out = level[:, None] + self.dev[rows] * np.clip(level / 10.0, 0.5, 1.2)[:, None]
-        age = (self.w.calendar.today - pt.cols["birth_day"][rows]) / 365.25
-        out[:, _PHYSICAL] -= (0.35 * np.clip(age - 31.0, 0, None)).astype(np.float32)[:, None]
+        out += pt.cols["attr_d"][rows].astype(np.float32) @ _MD          # development and age (development.py)
         return np.clip(out, 1.0, 20.0)
 
 
@@ -93,6 +92,18 @@ def fatigue_now(pt, rows: np.ndarray, today: int) -> np.ndarray:
     """0..1: what is left of the last matches' load (about 15 points of 100 come back per day)."""
     days = np.maximum(0, today - pt.cols["fit_day"][rows])
     return np.clip(pt.cols["fatigue"][rows] - 15.0 * days, 0, 100) / 100.0
+
+
+def suitability(natural: np.ndarray, alt: np.ndarray, familiarity: np.ndarray) -> np.ndarray:
+    """(..., roles): how much of himself a player brings to each role, including a position he has been learning."""
+    out = T.SUITABILITY[natural].copy()
+    learned = alt > 0
+    if learned.any():
+        i = np.nonzero(learned)
+        role = alt[learned] - 1
+        base = out[(*i, role)]
+        out[(*i, role)] = base + np.clip(familiarity[learned] / 100.0, 0, 1) * np.clip(0.99 - base, 0, None)
+    return out
 
 
 def select(rt, teams: np.ndarray, comps: np.ndarray) -> dict:
@@ -122,8 +133,11 @@ def select(rt, teams: np.ndarray, comps: np.ndarray) -> dict:
     # the injured play only when the club cannot field eleven without them
     open_ = real & ~banned & (~injured | (fit_count < 11)[:, None])
 
-    value = (skill @ ROLE_VALUE.T) * T.SUITABILITY[prole]                     # (n, width, 8)
-    value -= (4.0 * np.clip(fat - 0.15, 0, None) + 50.0 * injured)[:, :, None]
+    alt, fam, youth = (np.zeros((n, width), dtype=np.int64) for _ in range(3))
+    alt[real], fam[real], youth[real] = pt.cols["alt_role"][flat], pt.cols["alt_fam"][flat], pt.cols["squad"][flat]
+    suit = suitability(prole, alt, fam)                                       # (n, width, 8)
+    value = (skill @ ROLE_VALUE.T) * suit
+    value -= (4.0 * np.clip(fat - 0.15, 0, None) + 50.0 * injured + 3.0 * youth)[:, :, None]    # youth squad: only if needed
     value = np.where(open_[:, :, None], value, -1e9)
 
     coaches = np.array([rt.mgr.get(int(t), 0) for t in teams], dtype=np.int64)
@@ -178,7 +192,8 @@ def select(rt, teams: np.ndarray, comps: np.ndarray) -> dict:
     natural = prole[row[:, None], c]
     role = natural.copy()
     role[:, :11] = T.FORM_SLOTS[form]
-    sk = skill[row[:, None], c] * (T.SUITABILITY[natural, role] * have)[:, :, None].astype(np.float32)
+    chosen = suit[row[:, None], c]
+    sk = skill[row[:, None], c] * (np.take_along_axis(chosen, role[:, :, None], 2)[:, :, 0] * have)[:, :, None].astype(np.float32)
     h = np.zeros((n, E.SQUAD, 3), dtype=np.float32)
     h[have] = cache.hidden[rows[have]]
     return {"rows": rows, "role": role.astype(np.int8), "skill": sk.astype(np.float32), "fatigue": np.where(have, fat[row[:, None], c], 0.0),
@@ -228,6 +243,8 @@ def play(w, rt, rows: np.ndarray) -> tuple:
     pick = select(rt, teams, np.repeat(comp, 2))
     shape = (n, 2)
     sq_rows = pick["rows"].reshape(n, 2, E.SQUAD)
+    max_subs, et_subs, bench = matchrules.arrays(w, comp)
+    sq_rows[np.broadcast_to(np.arange(E.SQUAD)[None, None, :] >= 11 + bench[:, None, None], sq_rows.shape)] = -1
     present = sq_rows >= 0
     rng = w.rng.get("match")
     skill = pick["skill"].reshape(n, 2, E.SQUAD, len(NAMES)).copy()
@@ -237,13 +254,15 @@ def play(w, rt, rows: np.ndarray) -> tuple:
     form = rng.standard_normal((n, 2, E.SQUAD)) * (21.0 - hidden[..., 0]) * 0.055
     form += (hidden[..., 2] - 11.0) * 0.04 * knockout[:, None, None]
     skill = np.clip(skill + (form * present)[..., None].astype(np.float32), 0.0, 20.0).astype(np.float32)
+    load = _LOAD[np.clip(pt.cols["intensity"][:pt.n], 0, 3)]
     quality = pick["quality"].reshape(shape)
     gap = quality - quality[:, ::-1]
     tac = T.adapt(pick["tactics"], gap.ravel()).reshape(n, 2, 8)
     squads = E.Squads(skill=skill, role=pick["role"].reshape(n, 2, E.SQUAD).copy(), present=present,
                       fatigue=pick["fatigue"].reshape(n, 2, E.SQUAD).astype(np.float32),
-                      injury_prone=np.where(present, 0.4 + hidden[..., 1] / 18.0, 0.0).astype(np.float32), tactics=tac.copy(),
-                      neutral=mt.cols["neutral"][rows] == 1, max_subs=np.full(n, MAX_SUBS))
+                      injury_prone=np.where(present, (0.4 + hidden[..., 1] / 18.0) * load[np.maximum(sq_rows, 0)], 0.0).astype(np.float32),
+                      tactics=tac.copy(),
+                      neutral=mt.cols["neutral"][rows] == 1, max_subs=max_subs, et_subs=et_subs)
     batch = E.MatchBatch(squads, rng)
     batch.play(0, 90)
     et = np.zeros(n, dtype=np.int8)
@@ -301,6 +320,11 @@ def _record(w, rt, rows, home, away, comp, season, sq_rows, res, hg, ag, form, t
     np.add.at(ps.cols["clean_sheets"], srow, (back & (minutes >= 60) & (col("conceded") == 0)).astype(np.int16))
     np.add.at(ps.cols["rating_sum"], srow, marks.astype(np.float32))
     np.add.at(ps.cols["rated"], srow, 1)
+    # experience: minutes and the level of the match they were played at
+    ability = pt.cols["ability"][np.maximum(sq_rows, 0)].astype(np.float64) * (sq_rows >= 0)
+    level = ability[:, :, :11].sum((1, 2)) / np.maximum((sq_rows[:, :, :11] >= 0).sum((1, 2)), 1)
+    np.add.at(pt.cols["min_month"], prow, minutes.astype(np.int16))
+    np.add.at(pt.cols["lvl_month"], prow, (minutes * level[m_i]).astype(np.float32))
     # condition
     end = res["fatigue"][m_i, side_i, slot_i]
     pt.cols["fatigue"][prow] = np.clip(np.rint(end * 110.0), 0, 100).astype(np.int8)
@@ -309,6 +333,7 @@ def _record(w, rt, rows, home, away, comp, season, sq_rows, res, hg, ag, form, t
     if hurt.any():
         days = np.clip(np.rint(np.exp(rng.normal(np.log(15.0), 0.95, int(hurt.sum())))), 3, 270).astype(np.int64)
         pt.cols["inj_until"][prow[hurt]] = today + days
+        development.injury_damage(w, prow[hurt], days)
     # discipline
     yellow, red = col("yellow") > 0, col("red") > 0
     for k in np.nonzero(yellow | red)[0].tolist():
@@ -351,16 +376,19 @@ def _record(w, rt, rows, home, away, comp, season, sq_rows, res, hg, ag, form, t
 
 
 def prune(w) -> None:
-    """Drop player lines and timelines older than ``DETAIL_DAYS`` outside followed competitions (team statistics and season
-    totals stay)."""
+    """Move player lines and timelines older than ``DETAIL_DAYS`` into the compressed archive (followed competitions stay
+    live). Nothing is lost: the match page reads either place."""
     followed = np.array(w.meta.get("followed_comps", []), dtype=np.int64)
-    for name in ("mplayers", "mevents"):
+    for name, kind in (("mplayers", "lines"), ("mevents", "events")):
         t = w.tables[name]
         if not t.n:
             continue
-        keep = np.nonzero((t.col("day") >= w.calendar.today - DETAIL_DAYS) | np.isin(t.col("comp_id"), followed))[0]
-        if len(keep) == t.n:
+        stay = (t.col("day") >= w.calendar.today - DETAIL_DAYS) | np.isin(t.col("comp_id"), followed)
+        old, keep = np.nonzero(~stay)[0], np.nonzero(stay)[0]
+        if not len(old):
             continue
+        day = t.col("day")[old]
+        archive.add(w, kind, day.min(), day.max(), {k: a[old] for k, a in t.cols.items() if k not in ("day", "comp_id")})
         t.id[:len(keep)] = t.id[keep]
         for a in t.cols.values():
             a[:len(keep)] = a[keep]

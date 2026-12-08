@@ -18,6 +18,7 @@ from ..invariants import check_invariants
 from ..persistence import SaveError, WorldLocked, list_snapshots, load_world, save_world
 from ..sim import Simulation
 from . import queries as Q
+from .careers import academy_view
 from .matchview import match_profile
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,40}$")
@@ -287,6 +288,10 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.get("/api/clubs/{cid}")
     def club(cid: int):
         return guarded(lambda: Q.club_profile(w(), cid, sess.views))
+
+    @app.get("/api/clubs/{cid}/academy")
+    def club_academy(cid: int):
+        return guarded(lambda: academy_view(w(), cid))
 
     @app.get("/api/clubs/{cid}/squad")
     def club_squad(cid: int):

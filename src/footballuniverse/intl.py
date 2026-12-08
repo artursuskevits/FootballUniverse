@@ -452,6 +452,12 @@ def _book(w, rt, clubs, cands: list, earliest: int, limit: int, what: str) -> in
         if not closed(d) and make_room(w, rt, clubs, d) and _free(rt, clubs, d):
             return d
     start = max(cands[0] if cands else earliest, earliest, today + 1)
+    # the regulation dates are gone (often because the round before was itself played late): the international match still
+    # has priority over league matches, so look for the first day within two weeks that is free or can be freed
+    for d in range(start, min(start + 14, max(limit, start + 7)) + 1):
+        if not closed(d) and (_free(rt, clubs, d) or (make_room(w, rt, clubs, d) and _free(rt, clubs, d))):
+            w.log_event("IntlMatchMoved", {"what": what, "planned": cands, "day": d, "reason": "clubs not free on the regulation dates"})
+            return d
     for d in range(start, max(limit, start) + 1):
         if not closed(d) and _free(rt, clubs, d):
             w.log_event("IntlMatchMoved", {"what": what, "planned": cands, "day": d, "reason": "clubs not free on the regulation dates"})

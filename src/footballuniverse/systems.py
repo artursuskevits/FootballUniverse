@@ -92,26 +92,6 @@ def register_commands(world: World) -> None:
     world.bus.register("RetirePerson", cmd_retire_person)
 
 
-def sys_development(world: World) -> None:
-    """Monthly: ability moves toward potential while young, declines after ~30."""
-    if world.calendar.date.day != 1:
-        return
-    world.version += 1
-    t = world.tables["persons"]
-    act = np.nonzero((t.col("status") == ACTIVE) & (t.col("role") == ROLE_PLAYER))[0]
-    if not len(act):
-        return
-    rng = world.rng.get("development")
-    age = age_years(t.col("birth_day")[act], world.calendar.today).astype(np.int64)
-    ab = t.cols["ability"][act].astype(np.int64)
-    pot = t.cols["potential"][act].astype(np.int64)
-    noise = rng.normal(0.0, 0.8, len(act))
-    young_gain = np.clip((pot - ab) * 0.06, 0, None) * (age < 26)
-    decline = np.where(age >= 30, 0.25 * (age - 29), 0.0)
-    new = np.clip(np.rint(ab + young_gain - decline + noise), 1, 200)
-    t.cols["ability"][act] = new.astype(np.int16)
-
-
 def sys_finance(world: World) -> None:
     if world.calendar.date.day != 1:
         return
@@ -161,27 +141,15 @@ def _fill_manager_vacancies(world: World) -> None:
 
 
 def sys_season_rollover(world: World) -> None:
-    """Jul 1: aging retirements and youth intake. Retired persons keep their ids and rows forever.
+    """Jul 1: staff retirements and manager vacancies (players: ``academy``, by national calendar).
+    Retired persons keep their ids and rows forever.
     Not on the world's first day: a world created on Jul 1 is a snapshot of squads registered for the season that starts then (real
     data: the Transfermarkt squads of 2026/27), so the rollover that ENDS a season must not run before any of it is played
     (2026-12-04: it retired 10,820 real players on day one)."""
     if not _is_season_rollover(world.calendar.today) or world.calendar.today == world.calendar.start_day:
         return
     world.version += 1
-    pt, ct = world.tables["persons"], world.tables["clubs"]
-    rng = world.rng.get("retirement")
-    # players retire from playing by the player ageing curve and become FORMER players (identity and history kept)
-    act = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER))[0]
-    if len(act):
-        age = age_years(pt.col("birth_day")[act], world.calendar.today).astype(np.int64)
-        p_ret = np.clip((age - 31) * 0.18, 0.0, 1.0)
-        gone = act[rng.random(len(act)) < p_ret]
-        for r in gone.tolist():
-            pt.cols["status"][r] = RETIRED
-            pt.cols["role"][r] = ROLE_FORMER_PLAYER
-            pt.cols["club_id"][r] = 0
-            pt.cols["retired_day"][r] = world.calendar.today
-            world.log_event("PlayerRetired", {"person_id": int(pt.id[r]), "reason": "age"})
+    pt = world.tables["persons"]
     # staff retire by their own (much later) curve and never by the footballer rule
     srng = world.rng.get("staff")
     sact = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_STAFF))[0]
@@ -194,22 +162,11 @@ def sys_season_rollover(world: World) -> None:
             pt.cols["retired_day"][r] = world.calendar.today
             world.log_event("StaffRetired", {"person_id": int(pt.id[r])})
     _fill_manager_vacancies(world)
-    alive = np.nonzero(ct.col("alive") == 1)[0]
-    yr = world.rng.get("youth")
-    for r in alive.tolist():
-        n = int(yr.integers(1, 4))
-        ids = world.ids.allocate_many(Kind.PERSON, n)
-        birth = world.calendar.today - (16 * 365 + yr.integers(0, 365, n))
-        pot = np.clip(yr.normal(95, 22, n), 40, 190).astype(np.int16)
-        ab = np.clip(pot - yr.integers(25, 60, n), 20, 150).astype(np.int16)
-        pt.append(ids, birth_day=birth, ability=ab, potential=pot, club_id=int(ct.id[r]), status=ACTIVE,
-                  created_day=world.calendar.today, retired_day=0, nation_assoc=int(ct.cols["assoc_id"][r]),
-                  role=0, position=yr.choice(4, n, p=[0.10, 0.35, 0.35, 0.20]).astype(np.int8),
-                  name=[f"Youth {int(i) & 0xFFFFFFFF}" for i in ids])
-        world.log_event("YouthIntake", {"club_id": int(ct.id[r]), "person_ids": ids})
 
 
+from .academy import sys_careers  # noqa: E402
 from .competitions import sys_competitions  # noqa: E402
+from .development import sys_development  # noqa: E402
 from .nations import sys_nations  # noqa: E402
 
-SYSTEMS = (sys_nations, sys_competitions, sys_development, sys_finance, sys_season_rollover)
+SYSTEMS = (sys_development, sys_careers, sys_nations, sys_competitions, sys_finance, sys_season_rollover)

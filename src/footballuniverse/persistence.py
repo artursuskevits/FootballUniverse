@@ -88,7 +88,12 @@ def _v9_to_v10(meta: dict) -> dict:
     return {**meta, "schema_version": 10}
 
 
-MIGRATIONS: dict = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8, 8: _v8_to_v9, 9: _v9_to_v10}
+def _v10_to_v11(meta: dict) -> dict:
+    # v11 adds development, training and academy columns and the archive: zero = "not set yet", filled on the next day
+    return {**meta, "schema_version": 11}
+
+
+MIGRATIONS: dict = {10: _v10_to_v11, 1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8, 8: _v8_to_v9, 9: _v9_to_v10}
 
 
 def new_world(seed: int, start_day: int) -> World:
@@ -244,6 +249,17 @@ def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> s
     finally:
         store.close()
 
+    # archive chunks are immutable: written once beside the snapshots, listed by every snapshot that includes them
+    if w.archive:
+        (root / "archive").mkdir(exist_ok=True)
+    for c in w.archive:
+        target = root / "archive" / f"{c['sha']}.bin"
+        if not target.is_file() or target.stat().st_size != len(c["blob"]):
+            part = target.with_suffix(".tmp")
+            part.write_bytes(c["blob"])
+            _fsync_file(part)
+            os.replace(part, target)
+
     tmp.mkdir()
     arrays = {}
     strs = {}
@@ -258,6 +274,7 @@ def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> s
         "schema_version": w.schema_version, "seed": w.seed, "day_counter": w.day_counter,
         "calendar": w.calendar.to_dict(), "ids": w.ids.to_dict(), "rng": w.rng.export_state(),
         "meta": w.meta, "strings": strs,
+        "archive": [{k: c[k] for k in ("kind", "first", "last", "sha")} for c in w.archive],
         "events": {"last_seq": w.events.last_seq, "last_hash": w.events.last_hash, "counts": w.events.counts},
         "state_hash": w.state_hash(),
     }
@@ -334,6 +351,12 @@ def _restore(snap: Path, meta: dict, root: Path) -> World:
     with np.load(snap / "arrays.npz", allow_pickle=False) as arrs:
         for t in w.tables.values():
             t.load_arrays(arrs, meta["strings"])
+    for c in meta.get("archive", []):
+        path = root / "archive" / f"{c['sha']}.bin"
+        blob = path.read_bytes()
+        if hashlib.sha1(blob).hexdigest() != c["sha"]:
+            raise SaveError(f"archive chunk damaged: {c['sha']}")
+        w.archive.append({**c, "blob": blob})
     ev = meta["events"]
     w.events.last_seq, w.events.last_hash = ev["last_seq"], ev["last_hash"]
     w.events.persisted_seq = ev["last_seq"]

@@ -360,10 +360,71 @@ def _facts(w, ids: np.ndarray) -> tuple:
     return tuple(out)
 
 
-def profiles(w, person_ids, level: float | None = None, day: int | None = None) -> dict:
+_HIDDEN_AT = 2 * len(VISIBLE)
+
+
+def hidden_traits(w, ids: np.ndarray) -> np.ndarray:
+    """(n, len(HIDDEN)) TRUE hidden traits, the same numbers as ``profiles`` but cheap for the whole world."""
+    h0, h = _HIDDEN_AT, len(HIDDEN)
+    u = _uniform(w.seed, np.asarray(ids, dtype=np.int64), h0 + 2 * h)
+    return np.clip(np.rint(11 + 3.2 * _normal(u[:, h0:h0 + h], u[:, h0 + h:])), 1, 20)
+
+
+def roles_of(w, rows: np.ndarray) -> np.ndarray:
+    """Role code (index into ROLES) of the persons at table rows ``rows``; same rule as ``profiles``."""
+    pt, t = w.tables["persons"], w.tables["dna"]
+    ids = pt.id[rows]
+    group = pt.cols["position"][rows].astype(np.int64)
+    group = np.where((group >= 0) & (group <= 3), group, 2)
+    # the last of the 2m + 2h + 16 uniforms of ``profiles``
+    k = _HIDDEN_AT + 2 * len(HIDDEN) + 15
+    with np.errstate(over="ignore"):
+        x = (ids.astype(np.uint64) * np.uint64(0x9E3779B97F4A7C15)
+             + np.uint64((int(w.seed) ^ _SALT) & 0xFFFFFFFFFFFF) * np.uint64(0xD1B54A32D192ED03)
+             + np.uint64(k + 1) * np.uint64(0x94D049BB133111EB))
+        x ^= x >> np.uint64(30)
+        x *= np.uint64(0xBF58476D1CE4E5B9)
+        x ^= x >> np.uint64(27)
+        x *= np.uint64(0x94D049BB133111EB)
+        x ^= x >> np.uint64(31)
+    u = (x >> np.uint64(11)).astype(np.float64) / float(1 << 53)
+    out = np.zeros(len(rows), dtype=np.int64)
+    for g, opts in _GROUP_ROLES.items():
+        sel = group == g
+        out[sel] = np.array([ROLES.index(o) for o in opts])[(u[sel] * len(opts)).astype(np.int64)]
+    if t.n:
+        order = np.argsort(t.ids(), kind="stable")
+        keys = t.ids()[order]
+        at = np.minimum(np.searchsorted(keys, ids), len(keys) - 1)
+        known = (keys[at] == ids) & (t.col("role")[order[at]] > 0)
+        out[known] = t.col("role")[order[at]][known] - 1
+    return out
+
+
+def role_weights() -> np.ndarray:
+    """(roles, attributes): the weights of the current-ability mean, each row summing to 1."""
+    w = np.stack([_ROLE_DEF[r][1] for r in ROLES])
+    return w / w.sum(1, keepdims=True)
+
+
+def age_shape(age: np.ndarray) -> np.ndarray:
+    """(n, attributes) points a player of this age differs from his 25-year-old shape; used to start the stored shape."""
+    age = np.asarray(age, dtype=np.float64)
+    out = np.zeros((len(age), len(VISIBLE)))
+    ix = lambda *names: [_IX[a] for a in names]                    # noqa: E731
+    old, young = np.clip(age - 30, 0, None), np.clip(21 - age, 0, 5)
+    out[:, ix("pace", "acceleration", "agility", "stamina")] -= (0.45 * old)[:, None]
+    out[:, ix("anticipation", "decisions", "positioning", "composure", "leadership")] += np.clip((age - 25) * 0.25, -2, 2)[:, None]
+    out[:, ix("strength", "stamina")] -= (0.5 * young)[:, None]
+    return out
+
+
+def profiles(w, person_ids, level: float | None = None, day: int | None = None, neutral: bool = False,
+             shape: np.ndarray | None = None) -> dict:
     """Full TRUE profiles (simulation use only, never the API): arrays over ``person_ids``. ``level`` / ``day`` replace the
-    current ability and date: the match engine takes the SHAPE of a player at a fixed reference, so it never depends on when
-    it was first computed."""
+    current ability and date; ``neutral`` leaves out age and development (the match engine takes this fixed SHAPE and adds
+    the stored development itself, so it never depends on when it was first computed); ``shape`` (n, attributes, points)
+    replaces the stored development (attribute history)."""
     pt = w.tables["persons"]
     ids = np.asarray(person_ids, dtype=np.int64)
     rows = np.array([pt.row(int(p)) for p in ids], dtype=np.int64)
@@ -431,10 +492,11 @@ def profiles(w, person_ids, level: float | None = None, day: int | None = None) 
         arche.append([(kinds[j][0], round(float(share[j]), 3)) for j in np.argsort(-share, kind="stable")])
 
     ix = lambda *names: [_IX[a] for a in names]                    # noqa: E731
-    old, young = np.clip(age - 30, 0, None), np.clip(21 - age, 0, None)
-    values[:, ix("pace", "acceleration", "agility", "stamina")] -= (0.45 * old)[:, None]
-    values[:, ix("anticipation", "decisions", "positioning", "composure", "leadership")] += np.clip((age - 25) * 0.25, -2, 2)[:, None]
-    values[:, ix("strength", "stamina")] -= (0.5 * young)[:, None]
+    if shape is not None:
+        values += shape
+    elif not neutral:
+        developed = pt.cols["dev_on"][rows] == 1
+        values += np.where(developed[:, None], pt.cols["attr_d"][rows] / 100.0, age_shape(age))
     tall = (height - 181) / 6.0
     values[:, ix("jumping", "heading", "strength", "aerial_command")] += (0.7 * tall)[:, None]
     values[:, ix("agility", "balance", "acceleration")] -= (0.4 * tall)[:, None]
@@ -462,11 +524,12 @@ _SPREAD = {1: 0.7, 2: 1.0, 3: 1.5, 4: 2.0, 5: 1.5}
 _FEET = {1: "left", 2: "right", 3: "both"}
 
 
-def public_profile(w, person_id: int, public_error: float) -> dict:
+def public_profile(w, person_id: int, public_error: float, level: float | None = None, shape: np.ndarray | None = None,
+                   day: int | None = None) -> dict:
     """What the game may show. ``public_error``: the persistent error of the person's public rating on the 1-20 scale
     (the same one the rating uses, so the two agree); each attribute gets a further persistent error that grows with the
     uncertainty of the data tier. No hidden trait, ability or potential is included."""
-    p = profiles(w, [person_id])
+    p = profiles(w, [person_id], level=level, shape=shape, day=day)
     tier = int(p["tier"][0])
     u = _uniform(w.seed ^ 0x5EE, p["ids"], 2 * len(VISIBLE))
     err = float(public_error) + _SPREAD[tier] * _normal(u[:, :len(VISIBLE)], u[:, len(VISIBLE):])[0]

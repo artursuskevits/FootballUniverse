@@ -318,6 +318,73 @@ export function CompetitionPage() {
 }
 
 // ------------------------------------------------------------------------------------------------ club
+function AcademyTable({ rows, retired }: { rows: J[]; retired?: boolean }) {
+  return (
+    <div className="wide-table"><table className="data"><thead><tr><th>Name</th><th>Pos</th><th>Age</th><th title="Public perceived rating">Rating</th>
+      <th>Career apps</th><th>Goals</th><th>{retired ? "Retired" : "Now at"}</th></tr></thead>
+      <tbody>{rows.map((p: J) => (<tr key={p.id}><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.position}</td><td>{p.age}</td>
+        <td><Rating value={p.perceived} /></td><td>{p.career_apps}</td><td>{p.career_goals}</td>
+        <td>{retired || p.retired_on ? p.retired_on : p.club_id ? <ClubLink id={p.club_id} name={p.club} /> : "no club"}</td></tr>))}</tbody></table></div>
+  );
+}
+
+function AcademyView({ id }: { id: string }) {
+  const { tick } = useWorld();
+  const { data: a, error } = useApi(`/api/clubs/${id}/academy`, undefined, [tick]);
+  const [year, setYear] = useState<number>();
+  if (!a) return <Loading error={error} loading />;
+  const intake = a.intakes.find((i: J) => i.year === year) ?? a.intakes[0];
+  return (
+    <div>
+      <Card title="Academy and facilities">
+        <p className="muted small">{a.note}</p>
+        <Facts items={[...Object.entries(a.facilities).map(([k, v]) => [k, v ?? "not set yet"] as [string, any]), ["Recruitment reach", a.reach]]} />
+      </Card>
+      <Card title="Youth intakes">
+        {!intake ? <div className="muted">No youth intake yet: it comes when the national season turns over.</div> : <>
+          <div className="toolbar">{a.intakes.map((i: J) => (
+            <button key={i.year} className={intake.year === i.year ? "on" : ""} onClick={() => setYear(i.year)}>{i.year} ({i.count})</button>))}</div>
+          <AcademyTable rows={intake.players} />
+        </>}
+      </Card>
+      <Card title={`Academy graduates with senior appearances (${a.graduates_total})`}>
+        {a.graduates.length === 0 ? <div className="muted">None yet.</div> : <AcademyTable rows={a.graduates} />}
+      </Card>
+      <Card title={`Retired players of the club (${a.retired_total})`}>
+        {a.retired.length === 0 ? <div className="muted">None yet.</div> : <AcademyTable rows={a.retired} retired />}
+      </Card>
+    </div>
+  );
+}
+
+const ATTR_BLOCKS = ["technical", "goalkeeping", "mental", "physical"];
+
+function DevelopmentCard({ d }: { d: J }) {
+  const h: J[] = d.history;
+  const shown = h.length > 9 ? [h[0], ...h.slice(h.length - 8)] : h;
+  const last = h[h.length - 1];
+  const blocks = last ? ATTR_BLOCKS.filter((b) => last.attributes[b]) : [];
+  const mean = (o: Record<string, number>) => Object.values(o).reduce((s, v) => s + v, 0) / Object.values(o).length;
+  const c = d.career, t = d.training;
+  return (
+    <Card title="Career and development">
+      <Facts items={[["Seasons", c.seasons], ["Apps (starts)", `${c.apps} (${c.starts})`], ["Minutes", fmt(c.minutes)], ["Goals", c.goals], ["Assists", c.assists],
+        ["Cards", `${c.yellow}/${c.red}`], ["Clean sheets", c.clean_sheets], ["Average rating", c.rating?.toFixed(2) ?? "–"]]} />
+      {c.clubs.length > 0 && <p className="small">Clubs: {c.clubs.map((x: J, i: number) => <span key={x.id}>{i > 0 && ", "}<ClubLink id={x.id} name={x.name} /></span>)}</p>}
+      {d.academy && <p className="small">Academy: <ClubLink id={d.academy.club_id} name={d.academy.club} />, joined {d.academy.joined}</p>}
+      {t && <p className="small">{t.squad} · training: {t.focus}, {t.intensity} load{t.learning && <> · {t.learning.stage} position {t.learning.role}</>}</p>}
+      {shown.length < 2 ? <div className="muted small">The attribute history grows with each season (one record a year).</div> :
+        <div className="wide-table"><table className="data"><thead><tr><th>Public estimate</th>{shown.map((x) => <th key={x.date}>{x.date.slice(0, 7)}<div className="muted">age {x.age}</div></th>)}</tr></thead>
+          <tbody>
+            <tr><td><b>Perceived rating</b></td>{shown.map((x) => <td key={x.date}><Rating value={x.rating} /></td>)}</tr>
+            {blocks.map((b) => (<tr key={b}><td>{b} (average)</td>{shown.map((x) => <td key={x.date}>{mean(x.attributes[b]).toFixed(1)}</td>)}</tr>))}
+            {blocks.flatMap((b) => Object.keys(last.attributes[b]).map((a) => (<tr key={b + a}><td className="muted">{words(a)}</td>
+              {shown.map((x) => <td key={x.date}>{x.attributes[b][a]}</td>)}</tr>)))}
+          </tbody></table></div>}
+    </Card>
+  );
+}
+
 function Availability({ a }: { a?: J }) {
   if (!a) return null;
   return <>{a.injured_until && <span className="chip" title={`Injured until ${a.injured_until}`}>injured</span>}
@@ -333,6 +400,7 @@ export function ClubPage() {
   if (isTeam) { navigate(`/national-team/${id}`, { replace: true }); return null; }
   const squad = useApi(`/api/clubs/${id}/squad`, undefined, [tick]);
   const [sortKey, setSortKey] = useState("position");
+  const [view, setView] = useState("Overview");
   if (!c) return <Loading error={error} loading />;
   const order: J = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
   const rows = [...(squad.data?.rows ?? [])].sort((a: J, b: J) =>
@@ -348,7 +416,9 @@ export function ClubPage() {
       {c.completeness && <p className="small"><span className="chip">{c.completeness.category}</span> {c.completeness.real_players} real / {c.completeness.synthetic_players} synthetic players. <span className="muted">{c.completeness.note}</span></p>}
       {c.coverage && <Card title="Incomplete data coverage"><p className="small">{c.coverage.note}</p>
         <p className="muted small">Club source: {c.coverage.source}. Squad: {c.coverage.squad} (labelled synthetic).</p></Card>}
-      <div className="grid2">
+      <Tabs tabs={["Overview", "Academy"]} active={view} onChange={setView} />
+      {view === "Academy" && <AcademyView id={String(id)} />}
+      {view === "Overview" && <div className="grid2">
         <Card title="Squad" right={<span className="muted small">Sort by </span>}>
           <div className="toolbar">{["position", "name", "age", "perceived"].map((k) => (
             <button key={k} className={sortKey === k ? "on" : ""} onClick={() => setSortKey(k)}>{k}</button>))}</div>
@@ -371,7 +441,7 @@ export function ClubPage() {
           <ClubInternational id={String(id)} />
           <Card title="Finances & transfers"><NotImplemented>{c.finance.note} Transfers are planned for Phase 1E.</NotImplemented></Card>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -468,6 +538,7 @@ export function PersonPage() {
         <Card title="Scouting report"><NotImplemented>{p.scouting.note}</NotImplemented></Card>
       </div>
       {p.profile && <ProfileCard p={p.profile} />}
+      {p.development && <DevelopmentCard d={p.development} />}
       <div className="grid2">
         <Card title="Citizenships">
           <ul className="plain">{p.citizenships?.map((c: J, i: number) => (<li key={i}><AssocLink id={c.assoc_id} name={c.nation} /> <span className="muted small">({c.basis})</span></li>))}</ul>

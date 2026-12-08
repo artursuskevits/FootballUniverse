@@ -12,7 +12,8 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
+N_ATTRS = 37                      # len(dna.VISIBLE); tested
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
                 "first_touch", "handling", "heading", "jumping", "kicking", "long_shots", "off_the_ball", "one_on_ones", "pace",
@@ -51,7 +52,7 @@ class EntityTable:
         nid[:self._cap] = self.id[:self._cap]
         self.id = nid
         for k, a in self.cols.items():
-            b = np.zeros(cap, dtype=a.dtype)
+            b = np.zeros(cap, dtype=self.dtypes[k])    # dtypes may be vectors (cap, n)
             b[:self._cap] = a[:self._cap]
             self.cols[k] = b
         self._cap = cap
@@ -141,7 +142,8 @@ def make_tables() -> dict:
         "confeds": EntityTable("confeds", Kind.CONFEDERATION, {}, str_columns=("code", "name")),
         "assocs": EntityTable("assocs", Kind.ASSOCIATION,
                               {"confed_id": "i8", "strength": "f4", "start_month": "i1", "start_offset": "i2",
-                               "next_start": "i4", "season_year": "i2", "state": "i1", "season_end": "i4"},
+                               "next_start": "i4", "season_year": "i2", "state": "i1", "season_end": "i4",
+                               "youth_index": "f4"},     # how well the country raises players just now (academy.py)
                               str_columns=("code", "name")),
         "comps": EntityTable("comps", Kind.COMPETITION,
                              {"assoc_id": "i8", "confed_id": "i8", "tier": "i1", "kind": "i1", "strength": "f4", "origin": "i1"},
@@ -214,13 +216,24 @@ def make_tables() -> dict:
                               # organisation: org_id = the first team's id for a reserve/B/youth team, 0 = an independent first
                               # team (its own organisation); team_type 0 first team, see orgs.TEAM_TYPES; region = regional key
                               # inside the association for regional divisions (0 = unknown)
-                              "org_id": "i8", "team_type": "i1", "region": "i2"}, str_columns=("name",)),
+                              "org_id": "i8", "team_type": "i1", "region": "i2",
+                              # training and academy (1-20; 0 = not set yet), recruitment reach 0 local 1 national 2 abroad,
+                              # usual squad size and the level the club's own youth work is anchored to (ability scale)
+                              "facilities": "i1", "coaching": "i1", "youth_facilities": "i1", "youth_coaching": "i1",
+                              "scouting": "i1", "reach": "i1", "squad_target": "i2", "level_anchor": "f4"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
                                 "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1",
                                 # condition: load left from the last match (0-100) and its day, injury, suspension, bookings
                                 "fatigue": "i1", "fit_day": "i4", "inj_until": "i4", "ban": "i1", "ban_comp": "i8",
-                                "bookings": "i1", "book_season": "i2"},
+                                "bookings": "i1", "book_season": "i2",
+                                # development (development.py): attribute shape in 1/100 point, rounding carry, form of the
+                                # last months, share of football played (0-100), minutes and opposition level of the month
+                                "attr_d": ("i2", N_ATTRS), "dev_on": "i1", "dev_carry": "f4", "momentum": "i1", "exposure": "i1",
+                                "min_month": "i2", "lvl_month": "f4", "inj_days": "i2",
+                                # training: squad 0 first team / 1 youth squad, focus, intensity, learned position
+                                "squad": "i1", "focus": "i1", "intensity": "i1", "alt_role": "i1", "alt_fam": "i1",
+                                "academy": "i8", "released_day": "i4"},
                                str_columns=("name",), hidden=("ability", "potential")),
         # facts a source gave about a player, used by the attribute model (dna.py); no row = nothing known
         "dna": EntityTable("dna", Kind.PERSON, {"role": "i1", "height": "i2", "foot": "i1", "tier": "i1"}),
@@ -241,6 +254,7 @@ class World:
         self.events = EventLog()
         self.bus = CommandBus()
         self.tables = make_tables()
+        self.archive: list = []      # immutable compressed history chunks (archive.py)
         self.meta = {}
         self.poisoned = False
         self.day_counter = 0
@@ -259,5 +273,7 @@ class World:
         h.update(json.dumps(self.meta, sort_keys=True, default=str).encode())
         for name in sorted(self.tables):
             self.tables[name].feed_hash(h)
+        for c in self.archive:
+            h.update(c["sha"].encode())
         h.update(f"{self.events.last_seq}|{self.events.last_hash}".encode())
         return h.hexdigest()

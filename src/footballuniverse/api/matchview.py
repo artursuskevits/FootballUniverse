@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .. import matchengine as E, tactics as T
+from .. import archive, matchengine as E, tactics as T
 from ..calendar import format_day
 from ..competitions import season_label_for
 from ..dna import ROLES
@@ -46,22 +46,31 @@ def match_profile(w, mid: int) -> dict:
     out["stats"] = {"home": side("h"), "away": side("a")}
     out["formations"] = {"home": T.FORM_NAMES[int(ms.cols["h_form"][j])], "away": T.FORM_NAMES[int(ms.cols["a_form"][j])]}
     name = lambda pid: pt.str_cols["name"][pt.row(pid)] if pid else None   # noqa: E731
-    mp = w.tables["mplayers"]
-    rows = np.nonzero(mp.col("match_id") == mid)[0]
-    for r in rows[np.lexsort((mp.col("slot")[rows], mp.col("side")[rows]))].tolist():
-        pid = int(mp.cols["person_id"][r])
-        out["players"].append({"person_id": pid, "name": name(pid), "side": int(mp.cols["side"][r]),
-                               "role": ROLES[int(mp.cols["role"][r])], "started": bool(mp.cols["started"][r]),
-                               "on": int(mp.cols["on_min"][r]), "off": int(mp.cols["off_min"][r]),
-                               "minutes": int(mp.cols["minutes"][r]), "rating": round(int(mp.cols["rating"][r]) / 10, 1),
-                               **{n: _num(n, mp.cols[n][r]) for n in _SHOWN}})
-    ev = w.tables["mevents"]
-    for r in np.nonzero(ev.col("match_id") == mid)[0].tolist():
-        p1, p2 = int(ev.cols["person_id"][r]), int(ev.cols["person2_id"][r])
-        out["events"].append({"minute": int(ev.cols["minute"][r]), "type": E.EVENT_NAMES[int(ev.cols["kind"][r])],
-                              "side": int(ev.cols["side"][r]), "person_id": p1, "name": name(p1),
-                              "other_id": p2 or None, "other": name(p2)})
+
+    def records(table: str, kind: str):
+        t = w.tables[table]
+        sel = t.col("match_id") == mid
+        if sel.any():
+            return {k: t.col(k)[sel] for k in t.cols}
+        return archive.match_rows(w, kind, mid, c("day"))
+
+    mp = records("mplayers", "lines")
+    if mp is not None:
+        for r in np.lexsort((mp["slot"], mp["side"])).tolist():
+            pid = int(mp["person_id"][r])
+            out["players"].append({"person_id": pid, "name": name(pid), "side": int(mp["side"][r]),
+                                   "role": ROLES[int(mp["role"][r])], "started": bool(mp["started"][r]),
+                                   "on": int(mp["on_min"][r]), "off": int(mp["off_min"][r]),
+                                   "minutes": int(mp["minutes"][r]), "rating": round(int(mp["rating"][r]) / 10, 1),
+                                   **{n: _num(n, mp[n][r]) for n in _SHOWN}})
+    ev = records("mevents", "events")
+    if ev is not None:
+        for r in range(len(ev["minute"])):
+            p1, p2 = int(ev["person_id"][r]), int(ev["person2_id"][r])
+            out["events"].append({"minute": int(ev["minute"][r]), "type": E.EVENT_NAMES[int(ev["kind"][r])],
+                                  "side": int(ev["side"][r]), "person_id": p1, "name": name(p1),
+                                  "other_id": p2 or None, "other": name(p2)})
     out["events"].sort(key=lambda e: e["minute"])
-    if not len(rows):
-        out["note"] = "Player lines and the timeline of older matches are not kept (team statistics and season totals are)."
+    if mp is None:
+        out["note"] = "Player lines and the timeline of this match were not kept (played before the match archive)."
     return out
