@@ -107,3 +107,23 @@ def test_unemployed_start_and_taking_a_post():
     assert D.user_club_id(w) == cid and staff.check(w) == []
     D.leave(w, "resigned")
     assert D.user_club_id(w) == 0 and staff.check(w) == []
+
+
+def test_workspace_and_squad_planner_show_only_public_values(started):
+    import json
+
+    from footballuniverse.api import workspace as WS
+    w, _, cid = started
+    h = WS.workspace(w)
+    s = WS.squad_plan(w)
+    assert h["club"]["id"] == cid and s["groups"]["first"]
+    p = s["groups"]["first"][0]
+    assert WS.set_plan(w, p["id"], "keep") == {"ok": True}
+    assert WS.set_note(w, p["id"], "likes the left side") == {"ok": True}
+    assert WS.move_team(w, p["id"], "youth") == {"ok": True}
+    assert WS.move_team(w, p["id"], "first") == {"ok": True}
+    text = json.dumps([h, WS.squad_plan(w)])
+    for secret in ("potential", "\"ability\"", "\"true", "hidden"):
+        assert secret not in text, secret
+    with pytest.raises(D.DirectorError):
+        WS.set_plan(w, int(w.tables["persons"].id[0]), "sell")               # not his player

@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from . import business as B
 from . import management as M
 from .. import director as D
+from . import workspace as WS
 from ..db.generator import SCALES
 from ..db.modes import available_modes, create_world
 from ..invariants import check_invariants
@@ -257,6 +258,26 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.post("/api/career/settings")
     def career_settings(body: dict):
         return user(lambda: D.settings_update(w(), body.get("stops"), body.get("autosave")))
+
+    @app.get("/api/director/workspace")
+    def ws_home():
+        return user(lambda: WS.workspace(w()))
+
+    @app.get("/api/director/squad")
+    def ws_squad():
+        return user(lambda: WS.squad_plan(w()))
+
+    @app.post("/api/director/plan")
+    def ws_plan(body: dict):
+        return user(lambda: WS.set_plan(w(), int(body["player_id"]), str(body.get("status", ""))))
+
+    @app.post("/api/director/note")
+    def ws_note(body: dict):
+        return user(lambda: WS.set_note(w(), int(body["person_id"]), str(body.get("text", ""))))
+
+    @app.post("/api/director/move-team")
+    def ws_move(body: dict):
+        return user(lambda: WS.move_team(w(), int(body["player_id"]), str(body.get("team", ""))))
 
     @app.get("/api/inbox")
     def inbox_get(kind: str = "", state: str = "inbox", q: str = "", limit: int = 200):

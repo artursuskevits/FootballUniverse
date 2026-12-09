@@ -1,4 +1,4 @@
-import { CareerStart, ContinueMenu, DirectorHome, Inbox } from "./director";
+import { CareerStart, ContinueMenu, DirectorHome, Inbox, SquadPlanner } from "./director";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { CountryEconomyPage, EconomyPage, NewsPage, TransferCentre, YouthPage } from "./business";
@@ -245,6 +245,7 @@ function Shell() {
                     <Route path="/career/new" element={<CareerStart />} />
                     <Route path="/inbox" element={<Inbox />} />
                     <Route path="/director" element={<DirectorHome />} />
+                    <Route path="/director/squad" element={<SquadPlanner />} />
                     <Route path="/associations" element={<Associations />} />
                     <Route path="/confederation/:id" element={<Associations />} />
                     <Route path="/association/:id" element={<AssociationPage />} />

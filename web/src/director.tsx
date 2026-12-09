@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, J, useApi } from "./api";
-import { Card, ClubLink, Loading, fmt, useWorld } from "./ui";
+import { money } from "./business";
+import { Card, ClubLink, Facts, Loading, PlayerLink, Rating, Tabs, fmt, useWorld } from "./ui";
 
 const STOP_LABELS: Record<string, string> = {
   offer: "Transfer offer for my player", negotiation: "Reply in a negotiation", offer_expiry: "Offer about to expire", coach: "Head coach request",
@@ -175,10 +176,131 @@ export function ContinueMenu({ running, go, cancel, club }: { running: boolean; 
   );
 }
 
+
+function Bar({ value, max, warn }: { value: number; max: number; warn?: boolean }) {
+  const pct = Math.max(0, Math.min(100, (value / Math.max(max, 1)) * 100));
+  return <div className="meter" title={`${fmt(value)} of ${fmt(max)}`}><div className={warn ? "warn" : ""} style={{ width: `${pct}%` }} /></div>;
+}
+
 export function DirectorHome() {
-  const { status } = useWorld();
+  const { status, tick } = useWorld();
   const c = status?.career;
+  const d = useApi<J>(c?.active && c?.club ? "/api/director/workspace" : null, undefined, [tick, c?.club?.id]);
   if (!c?.active) return <CareerStart />;
-  if (c.club) return <Navigate to={`/club/${c.club.id}`} replace />;
-  return <Navigate to="/inbox" replace />;
+  if (!c.club) return <JobsPage />;
+  if (!d.data) return <Loading error={d.error} loading />;
+  const x = d.data, f = x.finance;
+  const wagePct = f.wage_budget ? Math.round((f.wage_bill / f.wage_budget) * 100) : 0;
+  return (
+    <div>
+      <div className="page-head"><h1>{x.club.name} <span className="muted small">· sporting director {x.director.name} ({x.director.reputation})</span></h1>
+        <div className="toolbar"><Link to="/director/squad"><button>Squad planner</button></Link> <Link to="/director/transfers"><button>Transfers</button></Link>
+          <Link to={`/club/${x.club.id}`}><button>Club page</button></Link></div></div>
+      <div className="grid3">
+        <Card title="Finances" right={<span className={`chip ${f.crisis ? "warn" : ""}`}>{f.crisis_label}</span>}>
+          <Facts items={[["Balance", money(f.balance)], ["Transfer budget", money(f.transfer_budget)], ["Wage budget", money(f.wage_budget)],
+            ["Wage bill", `${money(f.wage_bill)} (${wagePct}%)`], ["Room under the budget", money(f.wage_room)], ["Revenue forecast", money(f.revenue)]]} />
+          <Bar value={f.wage_bill} max={f.wage_budget} warn={wagePct > 95} />
+        </Card>
+        <Card title="Squad">
+          <Facts items={[["Players", `${x.squad.size} / ${x.squad.target}`], ["Average age", x.squad.average_age], ["Injured", x.squad.injured],
+            ["Not registered", x.squad.unregistered], ["Transfer window", x.window]]} />
+          <table className="data"><thead><tr><th>Needs</th><th style={{ textAlign: "right" }}>Urgency</th></tr></thead><tbody>
+            {x.needs.length === 0 && <tr><td colSpan={2} className="muted">No position is short.</td></tr>}
+            {x.needs.map((n: J) => <tr key={n.position}><td>{n.position}</td><td style={{ textAlign: "right" }}>{n.urgency}</td></tr>)}</tbody></table>
+        </Card>
+        <Card title="Management">
+          <Facts items={[["Owner's view of you", x.owner.attitude], ["Head coach", x.manager ? <Link to={`/person/${x.manager.id}`}>{x.manager.name}</Link> : "vacant"],
+            ["League position", x.league_position ? `#${x.league_position}` : "–"], ["In post since", x.director.since]]} />
+        </Card>
+      </div>
+      <div className="grid2">
+        <Card title={`Needs a decision (${x.todo})`}>
+          {x.decisions.length === 0 ? <div className="muted">Nothing is waiting for you.</div> :
+            <table className="data"><tbody>{x.decisions.map((m: J) => <tr key={m.id}><td className="muted nowrap">{m.date}</td>
+              <td>{linkTo(m.link) ? <Link to={linkTo(m.link)!}>{m.title}</Link> : m.title}<div className="muted small">{m.body}</div></td></tr>)}</tbody></table>}
+          <div className="toolbar"><Link to="/inbox">Open inbox</Link></div>
+        </Card>
+        <Card title="Contracts running out">
+          {x.expiring.length === 0 ? <div className="muted">No contracts end in the next six months.</div> :
+            <table className="data"><thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>Rating</th><th style={{ textAlign: "right" }}>Months</th></tr></thead><tbody>
+              {x.expiring.map((p: J) => <tr key={p.id}><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.position}</td><td>{p.age}</td>
+                <td><Rating value={p.perceived} /></td><td style={{ textAlign: "right" }}>{p.months}</td></tr>)}</tbody></table>}
+        </Card>
+        <Card title="Negotiations">
+          {x.negotiations.length === 0 ? <div className="muted">No talks are open.</div> :
+            <table className="data"><thead><tr><th>Player</th><th>Side</th><th>Stage</th><th>Fee</th><th>Next</th></tr></thead><tbody>
+              {x.negotiations.map((n: J) => <tr key={n.id}><td><PlayerLink id={n.player_id} name={n.player} /></td><td>{n.side}</td><td>{n.stage}</td>
+                <td>{money(n.fee)}</td><td className="muted">{n.next}</td></tr>)}</tbody></table>}
+        </Card>
+        <Card title="Results and fixtures">
+          <table className="data"><tbody>
+            {x.last.map((m: J) => <tr key={m.match_id}><td className="muted">{m.date}</td><td><ClubLink id={m.opponent_id} name={`${m.home ? "vs" : "at"} ${m.opponent}`} /></td>
+              <td><Link to={`/match/${m.match_id}`}>{m.score}</Link></td><td><span className={`chip res-${m.result}`}>{m.result}</span></td></tr>)}
+            {x.next.map((m: J, i: number) => <tr key={i}><td className="muted">{m.date}</td><td colSpan={3}><ClubLink id={m.opponent_id} name={`${m.home ? "vs" : "at"} ${m.opponent}`} /></td></tr>)}
+            {!x.last.length && !x.next.length && <tr><td className="muted">No fixtures yet.</td></tr>}</tbody></table>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+const PLAN = ["", "keep", "sell", "loan out", "key player", "prospect"];
+
+export function SquadPlanner() {
+  const { tick, refresh } = useWorld();
+  const [n, setN] = useState(0);
+  const [tab, setTab] = useState("first");
+  const [sort, setSort] = useState("pos");
+  const d = useApi<J>("/api/director/squad", undefined, [tick, n]);
+  if (!d.data) return <Loading error={d.error} loading />;
+  const g = d.data.groups;
+  const act = async (url: string, body: J) => { try { await api(url, { body }); setN((x) => x + 1); refresh(); } catch (e: J) { window.alert(e.message); } };
+  const rows: J[] = [...g[tab]].sort((a, b) => sort === "age" ? a.age - b.age : sort === "rating" ? b.perceived - a.perceived : sort === "value" ? b.value - a.value
+    : sort === "contract" ? a.contract_months - b.contract_months : 0);
+  const tabs = [["first", "First team"], ["reserve", "Reserve"], ["youth", "Youth"], ["loaned_out", "Loaned out"], ["loaned_in", "Loaned in"], ["unregistered", "Not registered"]];
+  return (
+    <div>
+      <div className="page-head"><h1>Squad planner</h1>
+        <div className="toolbar"><Link to="/director"><button>Workspace</button></Link> <Link to="/director/transfers"><button>Transfers</button></Link></div></div>
+      <div className="grid4">
+        {Object.entries(d.data.depth).map(([pos, v]: [string, J]) => (
+          <Card key={pos} title={`${pos} — ${v.count} / ${v.want}`}>
+            <div className="small">{v.best.map((p: J) => <div key={p.id}><Link to={`/person/${p.id}`}>{p.name}</Link> <span className="muted">{p.age} · {p.perceived}</span></div>)}</div>
+            <div className="muted small">{v.ageing} ageing · {v.expiring} expiring</div>
+          </Card>))}
+      </div>
+      <div className="toolbar">
+        <div className="tabs" style={{ margin: 0 }}>{tabs.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l} ({g[k].length})</button>)}</div>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="pos">By position</option><option value="rating">By rating</option>
+          <option value="age">By age</option><option value="value">By value</option><option value="contract">By contract end</option></select>
+      </div>
+      <table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Nation</th><th>Rating</th><th>Value</th><th>Wage</th><th>Contract</th><th>Apps</th><th>Form</th>
+        <th>Status</th><th>Plan</th><th /></tr></thead>
+        <tbody>
+          {rows.map((p) => (
+            <tr key={p.id} className={p.registered ? "" : "muted"}>
+              <td>{p.position}</td><td><PlayerLink id={p.id} name={p.name} />{p.availability.injured_until && <span className="chip warn"> injured until {p.availability.injured_until}</span>}
+                {p.note && <div className="muted small">{p.note}</div>}</td>
+              <td>{p.age}</td><td>{p.nation}</td><td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td>{money(p.wage)}</td>
+              <td>{p.contract_end ?? "–"} <span className="muted">({p.contract_months}m)</span></td>
+              <td>{p.stats ? p.stats.apps : "–"}</td><td>{p.stats?.rating ?? "–"}</td>
+              <td>{!p.registered && <span className="chip">not registered</span>}{p.listed && <span className="chip">for sale</span>}{p.loan_listed && <span className="chip">for loan</span>}
+                {p.host && <span className="muted small"> at {p.host}</span>}</td>
+              <td><select value={p.plan} onChange={(e) => act("/api/director/plan", { player_id: p.id, status: e.target.value })} aria-label="Plan">
+                {PLAN.map((x) => <option key={x} value={x}>{x || "–"}</option>)}</select></td>
+              <td className="nowrap">
+                {tab === "first" && p.age < 22 && <button onClick={() => act("/api/director/move-team", { player_id: p.id, team: "youth" })}>To youth</button>}
+                {tab === "youth" && <button onClick={() => act("/api/director/move-team", { player_id: p.id, team: "first" })}>To first team</button>}
+                <button onClick={() => { const t = window.prompt("Note on this player:", p.note); if (t !== null) act("/api/director/note", { person_id: p.id, text: t }); }}>Note</button>
+                {(tab === "first" || tab === "reserve") && <Link to={`/director/sell/${p.id}`}><button>Sell / loan</button></Link>}
+              </td>
+            </tr>))}
+        </tbody></table>
+    </div>
+  );
+}
+
+export function JobsPage() {
+  return <div className="notice todo"><b>Job market.</b> Vacancies and offers arrive in the inbox; applications are added in block F.</div>;
 }
