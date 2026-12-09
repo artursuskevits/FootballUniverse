@@ -103,3 +103,21 @@ def watchlist(w) -> dict:
                         "club": Q._club_name(w, club) if club else None, "club_id": club or None, "perceived": int(a["perceived"][i]), "value": int(a["value"][i]),
                         "note": c["notes"].get(str(int(pt.id[r])), "")})
     return {"rows": out}
+
+
+def compare(w, ids: list) -> dict:
+    """Side by side: public values and the club's own scouting range. Never true ability."""
+    from .. import scouting
+    pt = w.tables["persons"]
+    rows = [pt.row(int(i)) for i in ids[:4] if pt.has(int(i))]
+    out = []
+    if rows:
+        a = _arrays(w, np.array(rows, dtype=np.int64))
+        for k, r in enumerate(rows):
+            club = int(pt.cols["club_id"][r])
+            v = scouting.view(w, int(pt.id[r]))
+            out.append({"id": int(pt.id[r]), "name": pt.str_cols["name"][r], "age": int(a["age"][k]), "position": Q.POSITIONS[int(pt.cols["position"][r])],
+                        "club": Q._club_name(w, club) if club else "free agent", "perceived": int(a["perceived"][k]), "value": int(a["value"][k]), "wage": int(a["wage"][k]),
+                        "months": int(a["months"][k]) if a["months"][k] >= 0 else None,
+                        "scouted": v and {"level": v["range"], "potential": v["potential"], "confidence": v["confidence"], "views": v["views"]}})
+    return {"players": out}

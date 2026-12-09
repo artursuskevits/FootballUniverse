@@ -17,10 +17,11 @@ export function TransferHub() {
   return (
     <div>
       <div className="page-head"><h1>Transfers</h1><div className="toolbar"><Link to="/director"><button>Workspace</button></Link> <Link to="/director/squad"><button>Squad planner</button></Link> <Link to="/director/scouting"><button>Scouting</button></Link></div></div>
-      <Tabs tabs={["Search", "Negotiations", "Shortlist"]} active={tab} onChange={setTab} />
+      <Tabs tabs={["Search", "Negotiations", "Shortlist", "Compare"]} active={tab} onChange={setTab} />
       {tab === "Search" && <PlayerSearch />}
       {tab === "Negotiations" && <Negotiations />}
       {tab === "Shortlist" && <Shortlist />}
+      {tab === "Compare" && <CompareTab />}
     </div>
   );
 }
@@ -89,6 +90,29 @@ function Watchlist() {
       {d.data.rows.map((p: J) => <tr key={p.id}><td>{p.position}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td>
         <td>{p.club_id ? <ClubLink id={p.club_id} name={p.club} /> : "free agent"}</td><td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td className="muted">{p.note}</td></tr>)}
     </tbody></table>
+  );
+}
+
+function CompareTab() {
+  const wl = useApi<J>("/api/director/watchlist", undefined, []);
+  const [sel, setSel] = useState<number[]>([]);
+  const d = useApi<J>(sel.length ? "/api/director/compare" : null, { ids: sel.join(",") }, [sel.join(",")]);
+  const rows: J[] = d.data?.players ?? [];
+  const line = (label: string, f: (p: J) => any) => <tr><th>{label}</th>{rows.map((p) => <td key={p.id}>{f(p)}</td>)}</tr>;
+  return (
+    <div>
+      <div className="muted small">Pick up to four players from your shortlist. Scouted ranges are your own scouts' estimates and can differ from the public rating.</div>
+      <div className="toolbar">{(wl.data?.rows ?? []).map((p: J) => <label key={p.id} className="check"><input type="checkbox" checked={sel.includes(p.id)} disabled={!sel.includes(p.id) && sel.length >= 4}
+        onChange={(e) => setSel(e.target.checked ? [...sel, p.id] : sel.filter((x) => x !== p.id))} />{p.name}</label>)}</div>
+      {rows.length > 0 && <table className="data"><tbody>
+        <tr><th /> {rows.map((p) => <th key={p.id}><PlayerLink id={p.id} name={p.name} /></th>)}</tr>
+        {line("Position", (p) => p.position)}{line("Age", (p) => p.age)}{line("Club", (p) => p.club)}{line("Public rating ±3", (p) => <Rating value={p.perceived} />)}
+        {line("Scouted level", (p) => p.scouted ? `${p.scouted.level[0]}–${p.scouted.level[1]} (${p.scouted.confidence})` : "not scouted")}
+        {line("Scouted potential", (p) => p.scouted ? `${p.scouted.potential[0]}–${p.scouted.potential[1]}` : "–")}
+        {line("Value", (p) => money(p.value))}{line("Wage", (p) => (p.wage ? money(p.wage) : "–"))}{line("Contract left", (p) => (p.months !== null ? `${p.months} months` : "–"))}
+      </tbody></table>}
+      <Loading error={wl.error || d.error} />
+    </div>
   );
 }
 
@@ -223,6 +247,7 @@ export function DirectorActions({ p }: { p: J }) {
             <button onClick={ask}>Ask about availability</button>
             {p.club_id ? <button onClick={() => setOpen(open === "offer" ? "" : "offer")}>Make an offer…</button> : <button className="primary" onClick={talk}>Talk to the player</button>}
             <button onClick={() => run(() => api("/api/director/watch", { body: { person_id: p.id, on: true } }))}>Add to shortlist</button>
+            <button onClick={() => run(() => api("/api/director/coach/advise", { body: { kind: "sign", player_id: p.id } }))}>Recommend to the coach</button>
             <button onClick={() => { const t = window.prompt("Note on this player:"); if (t !== null) run(() => api("/api/director/note", { body: { person_id: p.id, text: t } })); }}>Note</button>
           </div>
           {info && info.status !== "free agent" && <Facts items={[["Club says", info.status], ["Indicative price", money(info.fee)], ["Public value", money(info.value)], ["Months left", info.months_left],

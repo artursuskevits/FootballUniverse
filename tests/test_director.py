@@ -321,3 +321,25 @@ def test_coach_owner_staff_and_job_market():
         RL.accept_offer(w, offers[0]["club_id"])
         assert D.summary(w)["club"]
     assert check_invariants(w) == []
+
+
+def test_search_compare_and_saved_searches_use_public_values_only():
+    from footballuniverse.api import search as SR
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Browser", 41, "ENG", "scout", cid)
+    sim.run_days(10)
+    r = SR.search(w, {"positions": ["MID"], "age_max": 25, "sort": "rating"})
+    assert r["total"] and all(x["age"] <= 25 for x in r["rows"])
+    ids = [x["id"] for x in r["rows"][:3]]
+    for i in ids:
+        D.watch(w, i, True)
+    c = SR.compare(w, ids)
+    assert len(c["players"]) == 3 and all(p["scouted"] is None for p in c["players"])
+    assert "ability" not in str(c) and "potential_true" not in str(r)
+    D.save_search(w, "young mids", {"positions": ["MID"], "age_max": 25})
+    assert D.career(w)["searches"][-1]["name"] == "young mids"
+    assert len(SR.watchlist(w)["rows"]) == 3
+    D.save_search(w, "young mids", {}, delete=True)
+    assert not D.career(w)["searches"]

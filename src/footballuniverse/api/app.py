@@ -335,6 +335,10 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def dir_decline(body: dict):
         return user(lambda: RL.decline_offer(w(), int(body["club_id"])))
 
+    @app.get("/api/director/compare")
+    def dir_compare(ids: str):
+        return user(lambda: SR.compare(w(), [int(x) for x in ids.split(",") if x.strip().isdigit()]))
+
     @app.get("/api/director/watchlist")
     def dir_watchlist():
         return user(lambda: SR.watchlist(w()))
