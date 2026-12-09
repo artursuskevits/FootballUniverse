@@ -65,3 +65,11 @@ class GameCalendar:
         c = cls(d["start_day"])
         c.today = int(d["today"])
         return c
+
+
+def parse_day(text: str) -> int:
+    """'YYYY-MM-DD' -> day number (ValueError otherwise)."""
+    y, m, d = (int(x) for x in str(text).strip().split("-"))
+    if not (1 <= m <= 12 and 1 <= d <= 31):
+        raise ValueError(text)
+    return ymd_to_day(y, m, d)

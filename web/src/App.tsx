@@ -1,3 +1,4 @@
+import { CareerStart, ContinueMenu, DirectorHome, Inbox } from "./director";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { CountryEconomyPage, EconomyPage, NewsPage, TransferCentre, YouthPage } from "./business";
@@ -83,7 +84,7 @@ function Palette({ onClose, status, advance, prefs }: { onClose: () => void; sta
   );
 }
 
-function TimeControls({ status, refresh, advance, msg }: { status: J; refresh: () => void; advance: (d: number) => void; msg: string }) {
+function TimeControls({ status, refresh, advance, msg }: { status: J; refresh: () => void; advance: (d: number, mode?: string, date?: string) => void; msg: string }) {
   const job = status?.job;
   const running = job?.state === "running";
   const save_ = async () => {
@@ -97,10 +98,12 @@ function TimeControls({ status, refresh, advance, msg }: { status: J; refresh: (
       <div className="date" title="Current game date">{status.date}</div>
       {[["1d", 1], ["1w", 7], ["1m", 30], ["3m", 91], ["1y", 365]].map(([l, d]) => (
         <button key={l as string} disabled={running} onClick={() => advance(d as number)} aria-label={`Advance ${l}`}>{l}</button>))}
+      <ContinueMenu running={running} club={!!status?.career?.club} go={(mode, date) => advance(1, mode, date)}
+        cancel={() => { api("/api/time/cancel", { body: {} }).catch(() => {}); }} />
       {job && job.state !== "idle" && (
         <div className="progress" title={job.error || ""} aria-live="polite">
           <div className={`bar ${job.state}`} style={{ width: `${pct}%` }} />
-          <span>{job.state === "running" ? `${job.done}/${job.total} d · ${job.date}` : job.state === "done" ? `Done: ${job.total} d, ${fmt(job.matches)} matches, ${job.elapsed}s` : `FAILED: ${job.error}`}</span>
+          <span>{job.state === "running" ? `${job.done}/${job.total} d · ${job.date}` : job.state === "done" ? `${job.reason ? job.reason + " · " : ""}${job.total} d, ${fmt(job.matches)} matches, ${job.elapsed}s` : `FAILED: ${job.error}`}</span>
         </div>)}
       <button disabled={running} onClick={save_}>Save</button>
       {msg && <span className="muted small">{msg}</span>}
@@ -142,9 +145,9 @@ function Shell() {
   }, [wname]);
 
   const refresh = useCallback(() => { api("/api/status").then(setStatus).catch(() => {}); }, []);
-  const advance = useCallback(async (days: number) => {
+  const advance = useCallback(async (days: number, mode = "days", date = "") => {
     setMsg("");
-    try { await api("/api/time/advance", { body: { days } }); refresh(); } catch (e: J) { setMsg(e.message); }
+    try { await api("/api/time/advance", { body: { days, mode, date } }); refresh(); } catch (e: J) { setMsg(e.message); }
   }, [refresh]);
 
   const jobKey = status?.job ? `${status.job.state}:${status.job.started}` : "none";
@@ -189,6 +192,10 @@ function Shell() {
             <aside aria-label="Primary">
               <Link to="/" className="brand"><span className="mark">FU</span><span>Football Universe</span></Link>
               <nav>
+                {status?.career?.active && <>
+                  <NavLink to="/director"><span className="t">{status.career.club ? "Director" : "My career"}</span></NavLink>
+                  <NavLink to="/inbox"><span className="t">Inbox{status.career.todo ? ` · ${status.career.todo}` : status.career.unread ? ` (${status.career.unread})` : ""}</span></NavLink>
+                </>}
                 <NavLink to="/" end><span className="t">World</span></NavLink>
                 <NavLink to="/associations"><span className="t">Associations</span></NavLink>
                 <NavLink to="/international"><span className="t">International</span></NavLink>
@@ -235,6 +242,9 @@ function Shell() {
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/setup" element={<Setup />} />
+                    <Route path="/career/new" element={<CareerStart />} />
+                    <Route path="/inbox" element={<Inbox />} />
+                    <Route path="/director" element={<DirectorHome />} />
                     <Route path="/associations" element={<Associations />} />
                     <Route path="/confederation/:id" element={<Associations />} />
                     <Route path="/association/:id" element={<AssociationPage />} />

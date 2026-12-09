@@ -157,5 +157,12 @@ def sys_staff(world: World) -> None:
 
 
 # money and contracts come before development: wages and bonuses are paid on the month just played
+def sys_director(world: World) -> None:
+    """Daily: the user's director gets his messages (no effect without a career)."""
+    if world.meta.get("career"):
+        from . import director
+        director.daily(world)
+
+
 SYSTEMS = (sys_history, sys_finance, sys_market, sys_development, sys_careers, sys_nations, sys_competitions,
-           sys_season_rollover, sys_staff, sys_news)
+           sys_season_rollover, sys_staff, sys_director, sys_news)

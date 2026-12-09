@@ -174,6 +174,15 @@ def _year_end(w: World) -> None:
 
 
 # -------------------------------------------------------------------------------------------------------------- jobs
+def _not_user(w: World, rows) -> np.ndarray:
+    """The user's director is not run by the engine: he is excluded from reviews, moves, hiring and retirement."""
+    c = w.meta.get("career")
+    rows = np.asarray(rows, dtype=np.int64)
+    if not (c and c.get("active")) or not len(rows):
+        return rows
+    return rows[w.tables["persons"].id[rows] != int(c["person_id"])]
+
+
 def _open_job(w: World, person: int, club: int, role: int) -> None:
     w.tables["staff_jobs"].append(w.ids.allocate_many(Kind.RECORD, 1), person_id=person, club_id=club, role=role,
                                   start=w.calendar.today, end=0, reason=0, pos=0)
@@ -245,8 +254,8 @@ def _new_person(w: World, club_id: int, club_row: int, role: int, rng) -> int:
 
 def _seekers(w: World, role: int) -> np.ndarray:
     pt = w.tables["persons"]
-    return np.nonzero((pt.col("role") == ROLE_STAFF) & (pt.col("status") == ACTIVE) & (pt.col("club_id") == 0)
-                      & (pt.col("staff_role") == role))[0]
+    return _not_user(w, np.nonzero((pt.col("role") == ROLE_STAFF) & (pt.col("status") == ACTIVE) & (pt.col("club_id") == 0)
+                                   & (pt.col("staff_role") == role))[0])
 
 
 def _utility_for_candidate(w: World, cand: np.ndarray, club_row: int, role: int, idle: np.ndarray) -> np.ndarray:
@@ -392,6 +401,7 @@ def review(w: World) -> None:
     for role in (STAFF_MANAGER, STAFF_DIRECTOR):
         rows = np.nonzero((pt.col("role") == ROLE_STAFF) & (pt.col("status") == ACTIVE) & (pt.col("staff_role") == role)
                           & (pt.col("club_id") != 0))[0]
+        rows = _not_user(w, rows)
         if not len(rows):
             continue
         club = contracts_rows(w, pt.cols["club_id"][rows])
@@ -467,6 +477,7 @@ def _resign(w: World, rng) -> None:
     for role in (STAFF_MANAGER, STAFF_DIRECTOR):
         rows = np.nonzero((pt.col("role") == ROLE_STAFF) & (pt.col("status") == ACTIVE) & (pt.col("staff_role") == role)
                           & (pt.col("club_id") != 0))[0]
+        rows = _not_user(w, rows)
         s = rows_of(w, pt.id[rows]) if len(rows) else np.zeros(0, dtype=np.int64)
         ok = s >= 0
         rows, s = rows[ok], s[ok]
@@ -493,6 +504,7 @@ def poach(w: World) -> None:
             rep = float(ct.cols["reputation"][club_row])
             comp = [r for (c, ro), rs in have.items() if ro == role for r in rs
                     if pt.cols["club_id"][r] != 0 and pt.cols["status"][r] == ACTIVE]
+            comp = _not_user(w, comp).tolist()
             if not comp:
                 continue
             cand = np.array(comp, dtype=np.int64)
@@ -550,6 +562,7 @@ def new_careers(w: World) -> None:
             w.log_event("NewCareerStarted", {"person_id": int(pt.id[r]), "staff_role": role})
     idle = np.nonzero((pt.col("role") == ROLE_STAFF) & (pt.col("status") == ACTIVE) & (pt.col("club_id") == 0)
                       & np.isin(pt.col("staff_role"), tuple(ROLE_NAMES)))[0]
+    idle = _not_user(w, idle)
     if len(idle):
         years = (today - np.maximum(pt.cols["moved_day"][idle], pt.cols["created_day"][idle])) / 365.25
         quit_ = idle[(years > 2.5) & (rng.random(len(idle)) < 0.3)]

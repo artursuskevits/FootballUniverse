@@ -20,7 +20,7 @@ export function Setup() {
   const scales: J = status?.scales ?? {};
   const create = async () => {
     setBusy("Generating world…"); setErr("");
-    try { await api("/api/world/new", { body: { mode, scale, seed } }); refresh(); nav("/"); }
+    try { await api("/api/world/new", { body: { mode, scale, seed } }); refresh(); nav("/career/new"); }
     catch (e: J) { setErr(e.message); } finally { setBusy(""); }
   };
   const load = async (name: string) => {

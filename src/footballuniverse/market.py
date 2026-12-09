@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import contracts, dna, finance, owners, registration, staff
+from . import director, contracts, dna, finance, owners, registration, staff
 from .ids import Kind
 from .state import ACTIVE, ROLE_PLAYER, World
 
@@ -179,6 +179,8 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
     pt, ct = w.tables["persons"], w.tables["clubs"]
     rng = w.rng.get("market")
     cid = int(ct.id[club_row])
+    if director.is_user_club(w, cid):
+        return False                                            # the user's director plans for his club
     rows = squads.get(cid, np.zeros(0, dtype=np.int64))
     rows = rows[(w.calendar.today - pt.cols["birth_day"][rows]) >= 19 * 365]          # the academy is not the senior squad
     if len(rows) >= (int(ct.cols["squad_target"][club_row]) or 24) + 4:

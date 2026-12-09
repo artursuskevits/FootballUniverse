@@ -146,3 +146,12 @@ cd web; npm run build; cd ..                         # frontend (tsc + vite)
 Tool quirk: bash heredocs with apostrophes fail; write such files with the Write tool.
 
 - **D checkpoint 1**: wage scale tied to the wage budget (`contracts.refresh_wage_scale`, `clubs.wage_unit`) and one-off academy seeding. Tiny 10y seeds 11/12: wages/revenue 0.61 (was 0.77), debt 0.1bn (was 3.2bn), mean club CA flat ~87.5, free agents ~400 stable. Next: small-world runs, CA drift by cohort, club-strength spread (DNA debt), transfers analytics, 30y/100y runs, E, F.
+
+## 2b. Football Director gameplay v1 (started 2026-12-09)
+- **A done**: `director.py` (career in `w.meta["career"]`, the user is an ordinary STAFF director person; inbox with idempotent keys; `TimePlan`
+  modes days/date/match/window/event/season_end; stops configurable per kind), `/api/career*`, `/api/inbox*`, `/api/time/advance` modes +
+  `/api/time/cancel`, autosave `<name>-auto` after advances >= 14 days. UI: career wizard (`web/src/director.tsx`), Inbox, Continue menu.
+  The staff engine never reviews/sacks/poaches/retires the user (`staff._not_user`); AI market planning and contract renewals skip the
+  user's club (the user decides). Tests `tests/test_director.py`.
+- Known limitation A: start-date scenarios are only the world's own start (synthetic worlds accept `start_year` in the API only).
+- Next: B workspace + Squad Planner, C user transfers (deals table gets `user` flag), D scouting, E coach/owner/staff, F jobs, G inbox/browser, H scenarios.

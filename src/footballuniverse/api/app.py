@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from . import business as B
 from . import management as M
+from .. import director as D
 from ..db.generator import SCALES
 from ..db.modes import available_modes, create_world
 from ..invariants import check_invariants
@@ -40,6 +41,17 @@ class NameBody(BaseModel):
 
 class AdvanceBody(BaseModel):
     days: int = 1
+    mode: str = "days"            # days | date | match | window | event | season_end
+    date: str = ""                # YYYY-MM-DD for mode "date"
+
+
+class CareerBody(BaseModel):
+    name: str
+    age: int = 40
+    nation: str = "ENG"
+    experience: str = "none"
+    club_id: int | None = None
+    settings: dict = {}
 
 
 class Session:
@@ -87,6 +99,7 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
             return {"loaded": False, "scales": {k: {"clubs": v[0], "players_per_club": v[1], "approx_persons": v[0] * (v[1] + 1)} for k, v in SCALES.items()},
                     "saves": _saves(sess), "job": job, "modes": available_modes()}
         return {"loaded": True, "name": sess.name, **guarded(lambda: Q.world_status(sess.world)), "job": job, "saves": _saves(sess),
+                "career": guarded(lambda: D.summary(sess.world)),
                 "modes": available_modes(), "scales": {k: {"clubs": v[0], "players_per_club": v[1], "approx_persons": v[0] * (v[1] + 1)} for k, v in SCALES.items()}}
 
     @app.post("/api/world/new")
@@ -147,25 +160,58 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.post("/api/time/advance")
     def advance(body: AdvanceBody):
         world = w()
-        if not 1 <= body.days <= MAX_ADVANCE_DAYS:
+        if body.mode == "days" and not 1 <= body.days <= MAX_ADVANCE_DAYS:
             raise HTTPException(400, f"days must be 1..{MAX_ADVANCE_DAYS}")
         if sess.job and sess.job["state"] == "running":
             raise HTTPException(409, "already advancing")
-        job = {"state": "running", "total": body.days, "done": 0, "started": time.time(), "from": Q.format_day(world.calendar.today),
-               "date": Q.format_day(world.calendar.today), "matches": 0, "error": ""}
+        try:
+            with sess.lock:
+                if body.mode == "date":
+                    from ..calendar import parse_day
+                    arg = parse_day(body.date)
+                else:
+                    arg = body.days
+                plan = D.TimePlan(world, body.mode, arg) if (body.mode != "days" or D.active(world)) else None
+        except D.DirectorError as e:
+            raise HTTPException(400, str(e))
+        except ValueError:
+            raise HTTPException(400, "bad date, use YYYY-MM-DD")
+        total = plan.total() if plan else body.days
+        job = {"state": "running", "total": total, "done": 0, "started": time.time(), "from": Q.format_day(world.calendar.today),
+               "date": Q.format_day(world.calendar.today), "matches": 0, "error": "", "reason": "", "cancel": False, "mode": body.mode}
         sess.job = job
 
         def run():
             try:
                 m0 = int((world.tables["matches"].col("status") == 1).sum())
-                for i in range(body.days):
+                i = 0
+                while True:
                     with sess.lock:
                         sess.sim.step_day()
-                    job["done"] = i + 1
+                    i += 1
+                    job["done"] = min(i, total)
                     job["date"] = Q.format_day(world.calendar.today)
+                    if plan:
+                        if plan.done(world):
+                            job["reason"] = plan.reason
+                            break
+                        if i >= plan.limit + 400:
+                            job["reason"] = "Stopped after a long time without events"
+                            break
+                    elif i >= body.days:
+                        break
+                    if job["cancel"]:
+                        job["reason"] = "Stopped by you"
+                        break
                     time.sleep(0.002)          # RLock is not fair: let readers (UI polls) in between days
                 with sess.lock:
                     job["matches"] = int((world.tables["matches"].col("status") == 1).sum()) - m0
+                    job["total"] = i
+                    if D.active(world) and D.career(world)["settings"].get("autosave") and i >= 14 and sess.name:
+                        try:
+                            save_world(world, sess.saves / (re.sub(r"[^A-Za-z0-9_\-]", "", sess.name)[:34] + "-auto"))
+                        except Exception as e:           # an autosave must never lose the run
+                            job["reason"] = (job["reason"] + " ").strip() + f"(autosave failed: {e})"
                 job["state"] = "done"
             except BaseException as e:      # surfaced to the UI; the world is poisoned and must be reloaded
                 job["state"] = "failed"
@@ -174,6 +220,51 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
 
         threading.Thread(target=run, daemon=True).start()
         return job
+
+    @app.post("/api/time/cancel")
+    def cancel():
+        if sess.job and sess.job["state"] == "running":
+            sess.job["cancel"] = True
+        return {"ok": True}
+
+    # ---------------------------------------------------------------- the director's career
+    def user(fn):
+        try:
+            with sess.lock:
+                return fn()
+        except D.DirectorError as e:
+            raise HTTPException(400, str(e))
+
+    @app.get("/api/career")
+    def career_get():
+        return guarded(lambda: D.summary(w()))
+
+    @app.post("/api/career/new")
+    def career_new(body: CareerBody):
+        if sess.job and sess.job["state"] == "running":
+            raise HTTPException(409, "time is being advanced")
+        return user(lambda: D.create(w(), body.name, body.age, body.nation, body.experience, body.club_id, body.settings))
+
+    @app.get("/api/career/options")
+    def career_options():
+        world = w()
+        at = world.tables["assocs"]
+        return {"experience": [{"key": k, "label": v[3], "reputation": D.reputation_label(v[0])} for k, v in D.EXPERIENCE.items()],
+                "nations": sorted([{"code": str(at.str_cols["code"][r]), "name": str(at.str_cols["name"][r])} for r in range(at.n)],
+                                  key=lambda x: x["name"]),
+                "stops": list(D.DEFAULT_STOPS), "date": Q.format_day(world.calendar.today)}
+
+    @app.post("/api/career/settings")
+    def career_settings(body: dict):
+        return user(lambda: D.settings_update(w(), body.get("stops"), body.get("autosave")))
+
+    @app.get("/api/inbox")
+    def inbox_get(kind: str = "", state: str = "inbox", q: str = "", limit: int = 200):
+        return guarded(lambda: D.inbox(w(), kind, state, q, min(limit, 500)))
+
+    @app.post("/api/inbox/mark")
+    def inbox_mark(body: dict):
+        return user(lambda: {"changed": D.mark(w(), body.get("ids", []), body.get("read"), body.get("archived"))})
 
     @app.get("/api/time/job")
     def get_job():

@@ -155,3 +155,13 @@ table.data.compare td.win { box-shadow: inset 3px 0 0 var(--win); color: inherit
 .bar-track { flex: 1; height: 8px; }
 .bar-track i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
 .bar-value { min-width: 72px; text-align: right; font-size: var(--fs-small); color: var(--text-2); }
+
+/* director: continue menu, checklists, inbox */
+.menu-wrap { position: relative; display: inline-flex; gap: 2px; }
+.menu { position: absolute; top: 100%; right: 0; z-index: 30; min-width: 230px; margin-top: 4px; padding: 4px; display: flex; flex-direction: column; gap: 2px;
+  background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--rad-2); box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.menu button { text-align: left; border: 0; background: none; height: 28px; } .menu button:hover:not(:disabled) { background: var(--surface-3); }
+.menu-date { display: flex; gap: 4px; padding: 4px; border-top: 1px solid var(--line); margin-top: 2px; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } label.check { flex-direction: row; align-items: center; gap: 6px; margin: 3px 0; } label.check input { width: auto; height: auto; flex: none; }
+button.on { background: var(--surface-3); border-color: var(--text-2); } button.warn { border-color: var(--warn); color: var(--warn); }
+table.inbox tr.unread td { font-weight: 600; } .nowrap { white-space: nowrap; } .chip.warn { border-color: var(--warn); color: var(--text); }

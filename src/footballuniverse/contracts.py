@@ -261,7 +261,10 @@ def renewals(w: World) -> None:
     rng = w.rng.get("contracts")
     p = np.array([pt.row(int(i)) for i in co.cols["person_id"][due]], dtype=np.int64)
     club = rows_of_clubs(w, co.cols["club_id"][due])
+    from . import director
     ok = (pt.cols["status"][p] == ACTIVE) & (club >= 0)
+    if director.active(w):                                       # the user's director renews (or not) the players of his own club
+        ok &= co.cols["club_id"][due] != director.user_club_id(w)
     due, p, club = due[ok], p[ok], club[ok]
     co.cols["talks"][due] = 1
     age = (today - pt.cols["birth_day"][p]) / 365.25
