@@ -16,7 +16,7 @@ export function TransferHub() {
   const [tab, setTab] = useState("Search");
   return (
     <div>
-      <div className="page-head"><h1>Transfers</h1><div className="toolbar"><Link to="/director"><button>Workspace</button></Link> <Link to="/director/squad"><button>Squad planner</button></Link></div></div>
+      <div className="page-head"><h1>Transfers</h1><div className="toolbar"><Link to="/director"><button>Workspace</button></Link> <Link to="/director/squad"><button>Squad planner</button></Link> <Link to="/director/scouting"><button>Scouting</button></Link></div></div>
       <Tabs tabs={["Search", "Negotiations", "Shortlist"]} active={tab} onChange={setTab} />
       {tab === "Search" && <PlayerSearch />}
       {tab === "Negotiations" && <Negotiations />}
@@ -303,6 +303,79 @@ export function SellPage() {
           <button onClick={() => { if (window.confirm("Release this player? Compensation is paid at once.")) run("/api/director/release", { player_id: id }); }}>Release…</button>
         </Card>
       </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------------------ scouting
+const lvl = (a: number[]) => `${a[0]}–${a[1]}`;
+
+export function ScoutReport({ p }: { p: J }) {
+  const { status, refresh } = useWorld();
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const sc = useApi<J>(status?.career?.active ? "/api/director/scouting" : null, undefined, [msg]);
+  if (!status?.career?.active) return <NotImplementedCard note={p.scouting.note} />;
+  const r = p.scouting.report;
+  const give = async (scout: number) => { setErr(""); try { const x = await api("/api/director/scouting/assign", { body: { kind: "player", scout, target: p.id } }); setMsg(x.message); refresh(); } catch (e: J) { setErr(e.message); } };
+  return (
+    <Card title="Scouting report">
+      {r ? <>
+        <Facts items={[["Level (your scouts)", <b>{lvl(r.range)}</b>], ["Potential", lvl(r.potential)], ["Confidence", r.confidence], ["Viewings", r.views], ["Last seen", r.last]]} />
+        {!r.agree && <div className="notice">Your scouts disagree about him: their ranges do not overlap. Another look may help.</div>}
+        <table className="data"><thead><tr><th>Scout</th><th>Date</th><th>Looks</th><th>Level</th><th>Potential</th><th>Confidence</th></tr></thead><tbody>
+          {r.reports.map((x: J) => <tr key={x.scout_id}><td>{x.scout}</td><td>{x.date}</td><td>{x.views}</td><td>{x.lo}–{x.hi}</td><td>{x.plo}–{x.phi}</td><td>{x.confidence}</td></tr>)}
+        </tbody></table></> : <p className="muted">No report yet. Only the public rating is known.</p>}
+      <div className="toolbar"><span className="muted small">Send a scout to watch him:</span>
+        {(sc.data?.scouts ?? []).map((s: J) => <button key={s.id} onClick={() => give(s.id)}>{s.name} ({s.skill})</button>)}</div>
+      {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
+    </Card>
+  );
+}
+
+function NotImplementedCard({ note }: { note: string }) { return <Card title="Scouting report"><p className="muted">{note}</p></Card>; }
+
+export function ScoutingPage() {
+  const { tick, refresh } = useWorld();
+  const [n, setN] = useState(0);
+  const d = useApi<J>("/api/director/scouting", undefined, [tick, n]);
+  const assocs = useApi<J>("/api/associations", { size: 200 }, []);
+  const [f, setF] = useState<J>({ kind: "region", scout: 0, target: 0, pos: "", age_max: "", rating_min: "", weeks: "6" });
+  const [err, setErr] = useState("");
+  const [msg, setMsg] = useState("");
+  if (!d.data) return <Loading error={d.error} loading />;
+  const go = async (path: string, body: J) => { setErr(""); setMsg(""); try { const x = await api(path, { body }); setMsg(x.message); setN(n + 1); refresh(); } catch (e: J) { setErr(e.message); } };
+  const scout = f.scout || d.data.scouts[0]?.id;
+  return (
+    <div>
+      <div className="page-head"><h1>Scouting</h1><div className="toolbar"><Link to="/director/transfers"><button>Transfers</button></Link></div></div>
+      <div className="muted small">Scouts give estimates, not facts: each has his own blind spots, young players and distant leagues are harder, and every extra viewing narrows the range.
+        Reports from different scouts can disagree.</div>
+      {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
+      <div className="grid2">
+        <Card title="Your scouts"><table className="data"><thead><tr><th>Name</th><th>Skill</th><th>Knows best</th><th>Tasks</th></tr></thead><tbody>
+          {d.data.scouts.map((s: J) => <tr key={s.id}><td>{s.name}</td><td>{s.skill}</td><td>{s.region}</td><td>{s.busy}</td></tr>)}</tbody></table>
+          <p className="muted small">More scouts: hire them on the Staff page.</p></Card>
+        <Card title="New assignment">
+          <div className="grid3">
+            <label>Scout<select value={scout} onChange={(e) => setF({ ...f, scout: Number(e.target.value) })}>{d.data.scouts.map((s: J) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+            <label>Task<select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="region">Scout a country</option><option value="profile">Search for a profile</option></select></label>
+            {f.kind === "region" && <label>Country<select value={f.target} onChange={(e) => setF({ ...f, target: Number(e.target.value) })}><option value={0}>Choose…</option>
+              {(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}
+            <label>Position<select value={f.pos} onChange={(e) => setF({ ...f, pos: e.target.value })}><option value="">Any</option>{POS.map((p) => <option key={p}>{p}</option>)}</select></label>
+            <Money label="Max age" value={f.age_max} set={(v) => setF({ ...f, age_max: v })} />
+            <Money label="Min public rating" value={f.rating_min} set={(v) => setF({ ...f, rating_min: v })} />
+            <Money label="Weeks" value={f.weeks} set={(v) => setF({ ...f, weeks: v })} />
+          </div>
+          <button className="primary" onClick={() => go("/api/director/scouting/assign", { ...f, scout, age_max: num(f.age_max), rating_min: num(f.rating_min), weeks: num(f.weeks) })}>Send</button>
+        </Card>
+      </div>
+      <Card title="Assignments"><table className="data"><thead><tr><th>Scout</th><th>Task</th><th>Target</th><th>Progress</th><th>Found</th><th /></tr></thead><tbody>
+        {d.data.assignments.length === 0 && <tr><td colSpan={6} className="muted">No assignments.</td></tr>}
+        {d.data.assignments.map((a: J) => <tr key={a.id}><td>{a.scout}</td><td>{a.kind}{a.pos ? ` · ${a.pos}` : ""}</td><td>{a.player_id ? <PlayerLink id={a.player_id} name={a.target} /> : a.target || "–"}</td>
+          <td>{a.done ? "finished" : `week ${a.week}${a.weeks ? `/${a.weeks}` : ""}`}</td><td>{a.found}</td><td>{!a.done && <button onClick={() => go("/api/director/scouting/cancel", { id: a.id })}>End</button>}</td></tr>)}</tbody></table></Card>
+      <Card title="Players you have studied"><table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Club</th><th>Level</th><th>Potential</th><th>Confidence</th><th>Looks</th><th>Last</th></tr></thead><tbody>
+        {d.data.studied.map((s: J) => <tr key={s.id}><td>{s.position}</td><td><PlayerLink id={s.id} name={s.name} /></td><td>{s.age}</td><td>{s.club ?? "free agent"}</td><td>{lvl(s.range)}</td><td>{lvl(s.potential)}</td><td>{s.confidence}</td><td>{s.views}</td><td className="muted">{s.last}</td></tr>)}</tbody></table></Card>
     </div>
   );
 }

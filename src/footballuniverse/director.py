@@ -446,7 +446,9 @@ def daily(w: World) -> None:
              "The club's finances have deteriorated. Budgets will be cut.", {"type": "club", "id": cid, "tab": "Finances"},
              action=False, key=f"crisis{crisis}{today // 30}")
     c["crisis"] = crisis
-    if w.calendar.date.day % 7 == 1:                              # weekly: contracts and injuries
+    if w.calendar.date.day % 7 == 1:                              # weekly: scouting, contracts and injuries
+        from . import scouting
+        scouting.weekly(w)
         squad = squad_rows(w, cid)
         sq = squad[pt.cols["loan_from"][squad] == 0]
         cr = pt.cols["contract"][sq] - 1

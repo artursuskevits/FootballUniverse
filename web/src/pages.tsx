@@ -1,4 +1,4 @@
-import { DirectorActions } from "./transfers";
+import { DirectorActions, ScoutReport } from "./transfers";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, J, useApi } from "./api";
@@ -549,7 +549,7 @@ export function PersonPage() {
           <p className="muted small">{p.perceived_note ?? "Public profile."} Data origin: <b>{p.origin}</b> — {p.origin_note}</p>
           <p>Club: <ClubLink id={p.club_id} name={p.club} /> <Availability a={p.availability} /></p>
         </Card>
-        <Card title="Scouting report"><NotImplemented>{p.scouting.note}</NotImplemented></Card>
+        <ScoutReport p={p} />
       </div>
       <DirectorActions p={p} />
       {p.profile && <ProfileCard p={p.profile} />}

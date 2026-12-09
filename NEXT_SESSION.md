@@ -160,3 +160,7 @@ Tool quirk: bash heredocs with apostrophes fail; write such files with the Write
   release clause), seller counters, player terms (wage, years, status, signing/appearance bonus, clause, option; player may counter), incoming offers held
   for the user (lapse after 8 days), transfer/loan lists (clubs notice listed players, no buyer is created), "offer to club" (club answers from need/budget),
   renewals, release. Search `api/search.py` (public values only). Pages `web/src/transfers.tsx`. Limit: scouting reports/attribute filters come in D.
+- **D done**: `scouting.py` — estimates = truth + per-(scout,player) bias + noise shrinking with viewings; ranges with confidence, scouts can disagree,
+  assignments (player/country/profile) with weekly viewings and inbox reports, candidates go to the shortlist. UI `/director/scouting`, report card on player page.
+  Search/sort/API expose only public ratings (test checks no `ability` in scouting payloads). Limit: own-squad players are not scouted (public view only);
+  attribute-level scout opinions not yet.

@@ -1,4 +1,4 @@
-import { NegotiationPage, SellPage, TransferHub } from "./transfers";
+import { ScoutingPage, NegotiationPage, SellPage, TransferHub } from "./transfers";
 import { CareerStart, ContinueMenu, DirectorHome, Inbox, SquadPlanner } from "./director";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
@@ -247,6 +247,7 @@ function Shell() {
                     <Route path="/inbox" element={<Inbox />} />
                     <Route path="/director" element={<DirectorHome />} />
                     <Route path="/director/squad" element={<SquadPlanner />} />
+                    <Route path="/director/scouting" element={<ScoutingPage />} />
                     <Route path="/director/transfers" element={<TransferHub />} />
                     <Route path="/director/negotiation/:id" element={<NegotiationPage />} />
                     <Route path="/director/sell/:pid" element={<SellPage />} />

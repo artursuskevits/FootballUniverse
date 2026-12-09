@@ -1180,7 +1180,12 @@ def person_profile(w: World, pid: int) -> dict:
     if role == ROLE_STAFF and int(pt.cols["staff_role"][r]) == 4 and nt.n:
         s = np.nonzero(nt.col("coach") == pid)[0]
         base["coach_of"] = {"team_id": int(nt.id[s[0]]), "nation": _club_name(w, int(nt.id[s[0]]))} if len(s) else None
-    base["scouting"] = {"implemented": False, "note": "Scouting reports are not implemented yet; only public information is shown."}
+    from .. import scouting as _sc, director as _D
+    if _D.career(w) is not None and _D.user_club_id(w):
+        v = _sc.view(w, pid)
+        base["scouting"] = {"implemented": True, "report": v, "note": "Your scouts' estimates. They can be wrong and can disagree; more viewings narrow the range but never remove a scout's own bias."}
+    else:
+        base["scouting"] = {"implemented": False, "note": "Start a career to get scouting reports; only public information is shown."}
     if role == ROLE_STAFF:
         base["role"] = STAFF_ROLE_NAMES.get(int(pt.cols["staff_role"][r]), "Staff")
     else:

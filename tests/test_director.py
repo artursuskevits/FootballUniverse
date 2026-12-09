@@ -225,3 +225,52 @@ def test_renewal_listing_and_release():
     out = DL.release(w, p)
     assert pt.cols["club_id"][pt.row(p)] == 0 and out["cost"] >= 0
     assert check_invariants(w) == []
+
+
+# ---------------------------------------------------------------------------------------------------- scouting
+def test_scouting_is_uncertain_not_leaky():
+    from footballuniverse import scouting as SC
+    from footballuniverse.api import queries as Q
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Scout Boss", 41, "ENG", "scout", cid)
+    sim.run_days(10)
+    pt = w.tables["persons"]
+    me = D.user_person_id(w)
+    from footballuniverse.state import ROLE_PLAYER
+    other = [int(pt.id[r]) for r in np.nonzero((pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") != cid) & (pt.col("club_id") != 0))[0][:60]]
+    errs1, errs9, wrong = [], [], 0
+    for pid in other:
+        ca = float(pt.cols["ability"][pt.row(pid)]) / 10
+        e1 = SC.estimate(w, me, pid, 1, 1)
+        e9 = SC.estimate(w, me, pid, 9, 9)
+        errs1.append(abs(e1["mid"] - ca)); errs9.append(abs(e9["mid"] - ca))
+        wrong += not (e9["lo"] <= ca <= e9["hi"])
+    assert np.mean(errs9) < np.mean(errs1)                  # more viewings help ...
+    assert np.mean(errs9) > 0.3                              # ... but never reveal the truth
+    assert wrong > 0                                         # a range can miss the real value
+    assert SC.estimate(w, me, other[0], 3, 3) == SC.estimate(w, me, other[0], 3, 3)     # deterministic
+    r = SC.assign(w, "player", me, other[0])
+    sim.run_days(30)
+    v = SC.view(w, other[0])
+    assert v and v["views"] >= 3
+    blob = str(SC.overview(w)) + str(v)
+    assert "ability" not in blob and "potential_true" not in blob
+    assert check_invariants(w) == []
+
+
+def test_region_assignment_reports_candidates():
+    from footballuniverse import scouting as SC
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Scout Boss", 41, "ENG", "scout", cid)
+    ct = w.tables["clubs"]
+    aid = int(ct.cols["assoc_id"][ct.row(cid)])
+    SC.assign(w, "region", D.user_person_id(w), aid, weeks=3)
+    with pytest.raises(D.DirectorError):
+        SC.assign(w, "region", D.user_person_id(w), aid)           # one task at a time
+    sim.run_days(40)
+    assert SC.overview(w)["studied"]
+    assert any(m["kind"] == "scouting" for m in D.inbox(w, limit=50)["messages"])

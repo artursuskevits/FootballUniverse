@@ -17,6 +17,7 @@ from . import management as M
 from .. import director as D
 from . import workspace as WS
 from . import search as SR
+from .. import scouting as SC
 from .. import dealing as DL
 from ..db.generator import SCALES
 from ..db.modes import available_modes, create_world
@@ -271,6 +272,19 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
                  age_max=age_max, rating_min=rating_min, rating_max=rating_max, value_min=value_min, value_max=value_max, wage_min=wage_min, wage_max=wage_max,
                  months_min=months_min, months_max=months_max, sort=sort, order=order)
         return user(lambda: SR.search(w(), f, page, min(size, 100)))
+
+    @app.get("/api/director/scouting")
+    def dir_scouting():
+        return user(lambda: SC.overview(w()))
+
+    @app.post("/api/director/scouting/assign")
+    def dir_assign(body: dict):
+        return user(lambda: SC.assign(w(), str(body.get("kind", "")), int(body.get("scout", 0)), int(body.get("target", 0)), str(body.get("pos", "")),
+                                      int(body.get("age_max", 0)), int(body.get("rating_min", 0)), int(body.get("weeks", 6))))
+
+    @app.post("/api/director/scouting/cancel")
+    def dir_assign_cancel(body: dict):
+        return user(lambda: SC.cancel(w(), int(body["id"])))
 
     @app.get("/api/director/watchlist")
     def dir_watchlist():
