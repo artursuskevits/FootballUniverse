@@ -48,14 +48,14 @@ Director endpoints answer in about 0.2 s (search, workspace, squad, scouting, ow
 Search itself takes about 1 ms on a small world (vectorised). A simulated year with the user in the loop takes 15–25 s on tiny.
 
 ## Known bugs and limits
-- Coach advice changes his answer and his trust only, not the line-up; no manual tactics by design.
-- The director has no contract or wage of his own; "dismissed" comes from the owner review, not from contract expiry.
+- Coach advice (alpha update): accepted advice now tilts selection for 8 weeks (`relations.coach_nudges` in `matchday.select`); the coach stays autonomous and may drop it. No manual tactics by design.
+- Alpha update: the director has a contract (wage, term, renewal, resignation, dismissal pay); a new appointment gets 2 years.
 - Start date in the wizard: only the start year for synthetic worlds; simulation parameters are not exposed in the new-game UI.
-- Real/hybrid worlds were not played in the browser (real data stays out of Git); scenarios ran on synthetic tiny only.
+- Alpha update: real worlds were played in the browser (see `docs/ALPHA_RELEASE_NOTES.md` and `NEXT_SESSION.md` §2c); hybrid mode was not played separately.
 - Public values of the top synthetic players in the tiny world are extreme (e.g. 1.7bn for a 19-year-old rated 20): the value curve is steep for the synthetic scale.
 - A tiny-world club was seen with no goalkeeper at day 20 (generator/market, not changed).
 - Availability enquiries post one inbox message each; many enquiries clutter the inbox.
-- No free agents exist at the start of a tiny world, so the free-agent route appears only later.
+- Free agents: none at the start of a tiny world; the real small world has ≈ 370 at the start.
 - Academy tools are the planner's youth group plus renew/release; there is no separate academy-focus control.
 - Competition lost / player counter / expiry flows are covered by the market logic and the one end-to-end test; the competing-bid case has no dedicated test.
 

@@ -89,6 +89,9 @@
 ## 4. Football Director Gameplay
 Игрок-директор: игровой цикл, UI, трансферы/кадры/стратегия, переговоры, скаутинг и неопределённость информации, характеры персонажей, смена работодателя.
 
+**ЭТАП (2026-12-09):** Alpha stabilization завершена — v0.1 Alpha играбельна (`docs/ALPHA_RELEASE_NOTES.md`, `docs/WORLD_BALANCING_REPORT.md`).
+Следующий этап — личное игровое тестирование; новых профессий (Owner/Federation/Agent) не добавлять до его результатов.
+
 ## 5. Owner / Federation / дальнейшие расширения
 Owner, Federation, World Simulator, Empire, Agent, моды и редактор — архитектурно не блокировать, не реализовывать.
 
