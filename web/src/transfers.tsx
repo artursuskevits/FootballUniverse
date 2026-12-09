@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, J, useApi } from "./api";
 import { money } from "./business";
+import { ConfirmButton, TextButton } from "./dialogs";
 import { Card, ClubLink, Facts, Loading, PlayerLink, Rating, Tabs, fmt, useWorld } from "./ui";
 
 const POS = ["GK", "DEF", "MID", "FWD"];
@@ -37,7 +38,7 @@ function PlayerSearch() {
   const d = useApi<J>("/api/director/search", params, [JSON.stringify(applied), page, tick, n]);
   const set = (k: string, v: J) => setF({ ...f, [k]: v });
   const apply = () => { setApplied(f); setPage(1); };
-  const save = async () => { const name = window.prompt("Name this search:"); if (name) { await api("/api/director/searches", { body: { name, filters: f } }); setN(n + 1); } };
+  const save = async (name: string) => { if (name) { await api("/api/director/searches", { body: { name, filters: f } }); setN(n + 1); } };
   const watch = async (id: number, on: boolean) => { await api("/api/director/watch", { body: { person_id: id, on } }); setN(n + 1); };
   const rows: J[] = d.data?.rows ?? [];
   const assocs = useApi<J>("/api/associations", { size: 300 }, []);
@@ -59,7 +60,7 @@ function PlayerSearch() {
         <select value={f.sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort"><option value="rating">Rating</option><option value="value">Value</option><option value="age">Age</option>
           <option value="wage">Wage</option><option value="contract">Contract end</option><option value="name">Name</option></select>
         <select value={f.order} onChange={(e) => set("order", e.target.value)} aria-label="Order"><option value="desc">High first</option><option value="asc">Low first</option></select>
-        <button className="primary" onClick={apply}>Search</button><button onClick={save}>Save search</button>
+        <button className="primary" onClick={apply}>Search</button><TextButton label="Save search" prompt="Name this search" onDone={save} />
         {(saved.data ?? []).length > 0 && <select value="" onChange={(e) => { const s = saved.data.find((x: J) => x.name === e.target.value); if (s) { const g = { positions: [], sort: "rating", order: "desc", ...s.filters }; setF(g); setApplied(g); setPage(1); } }} aria-label="Saved searches">
           <option value="">Saved searches…</option>{saved.data.map((s: J) => <option key={s.name}>{s.name}</option>)}</select>}
       </div>
@@ -244,7 +245,7 @@ export function DirectorActions({ p }: { p: J }) {
       {own ? (
         <div className="toolbar">
           <Link to={`/director/sell/${p.id}`}><button>Sell, loan or renew…</button></Link>
-          <button onClick={() => { const t = window.prompt("Note on this player:"); if (t !== null) run(() => api("/api/director/note", { body: { person_id: p.id, text: t } })); }}>Note</button>
+          <TextButton label="Note" prompt="Note on this player" onDone={(t) => run(() => api("/api/director/note", { body: { person_id: p.id, text: t } }))} />
         </div>
       ) : (
         <>
@@ -253,7 +254,7 @@ export function DirectorActions({ p }: { p: J }) {
             {p.club_id ? <button onClick={() => setOpen(open === "offer" ? "" : "offer")}>Make an offer…</button> : <button className="primary" onClick={talk}>Talk to the player</button>}
             <button onClick={() => run(() => api("/api/director/watch", { body: { person_id: p.id, on: true } }))}>Add to shortlist</button>
             <button onClick={() => run(() => api("/api/director/coach/advise", { body: { kind: "sign", player_id: p.id } }))}>Recommend to the coach</button>
-            <button onClick={() => { const t = window.prompt("Note on this player:"); if (t !== null) run(() => api("/api/director/note", { body: { person_id: p.id, text: t } })); }}>Note</button>
+            <TextButton label="Note" prompt="Note on this player" onDone={(t) => run(() => api("/api/director/note", { body: { person_id: p.id, text: t } }))} />
           </div>
           {info && <Facts items={[["Club says", info.status], ["Indicative price", money(info.fee)], ["Public value", money(info.value)], ["Months left", info.months_left], ["Expected wage here", money(info.wage_hint)], ["Wage room", money(info.wage_room)],
             ...(info.clause ? [["Release clause", money(info.clause)] as [string, J]] : [])]} />}
@@ -330,7 +331,7 @@ export function SellPage() {
         </Card>
         <Card title="End his contract">
           <p className="muted small">By mutual agreement: you pay the remaining wages up to one year and he becomes a free agent.</p>
-          <button onClick={() => { if (window.confirm("Release this player? Compensation is paid at once.")) run("/api/director/release", { player_id: id }); }}>Release…</button>
+          <ConfirmButton label="Release…" question="Release this player? Compensation is paid at once." onYes={() => run("/api/director/release", { player_id: id })} />
         </Card>
       </div>
     </div>

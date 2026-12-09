@@ -410,3 +410,16 @@ def test_save_under_another_name_keeps_the_whole_event_log(tmp_path):
     save_world(w, tmp_path / "second")                      # and the same folder again afterwards
     loaded, _ = load_world(tmp_path / "second")
     assert loaded.state_hash() == w.state_hash()
+
+
+def test_any_listed_opening_can_be_applied_for_not_only_the_first_sixty(tmp_path):
+    """The job list shows the best 60 (or a search result); applying must accept every club the search can show."""
+    from footballuniverse import relations
+    w = create_world("synthetic", "tiny", seed=7)[0]
+    D.create(w, "Job Seeker", 45, "ENG", "scout", None)
+    full = relations.openings(w, limit=0)
+    capped = relations.openings(w)
+    assert len(full) >= len(capped)
+    target = full[-1]["club_id"]
+    relations.apply(w, target)                              # must not raise "no vacancy" for a club beyond the capped list
+    assert any(a["club_id"] == target for a in D.career(w)["apps"])

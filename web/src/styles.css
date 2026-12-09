@@ -170,3 +170,7 @@ table.inbox tr.unread td { font-weight: 600; } .nowrap { white-space: nowrap; } 
 @media (max-width: 1100px) { .grid3, .grid4 { grid-template-columns: 1fr 1fr; } }
 .meter { height: 6px; border-radius: 3px; background: var(--surface-3); margin-top: 6px; overflow: hidden; } .meter > div { height: 100%; background: var(--accent); } .meter > div.warn { background: var(--warn); }
 .chip.res-W { border-color: var(--ok, #3a8); } .chip.res-L { border-color: var(--err); }
+
+.inline-confirm { display: inline-flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; }
+.inline-confirm input { min-width: 14rem; }
+button.danger { background: var(--danger, #c0392b); color: #fff; border-color: transparent; }

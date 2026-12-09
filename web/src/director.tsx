@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, J, useApi } from "./api";
 import { money } from "./business";
+import { TextButton } from "./dialogs";
 import { JobsPage } from "./relations";
 import { Card, ClubLink, Facts, Loading, PlayerLink, Rating, Tabs, fmt, useWorld } from "./ui";
 
@@ -253,15 +254,17 @@ export function SquadPlanner() {
   const [n, setN] = useState(0);
   const [tab, setTab] = useState("first");
   const [sort, setSort] = useState("pos");
+  const [err, setErr] = useState("");
   const d = useApi<J>("/api/director/squad", undefined, [tick, n]);
   if (!d.data) return <Loading error={d.error} loading />;
   const g = d.data.groups;
-  const act = async (url: string, body: J) => { try { await api(url, { body }); setN((x) => x + 1); refresh(); } catch (e: J) { window.alert(e.message); } };
+  const act = async (url: string, body: J) => { try { setErr(""); await api(url, { body }); setN((x) => x + 1); refresh(); } catch (e: J) { setErr(e.message); } };
   const rows: J[] = [...g[tab]].sort((a, b) => sort === "age" ? a.age - b.age : sort === "rating" ? b.perceived - a.perceived : sort === "value" ? b.value - a.value
     : sort === "contract" ? a.contract_months - b.contract_months : 0);
   const tabs = [["first", "First team"], ["reserve", "Reserve"], ["youth", "Youth"], ["loaned_out", "Loaned out"], ["loaned_in", "Loaned in"], ["unregistered", "Not registered"]];
   return (
     <div>
+      {err && <div className="notice error" role="alert">{err}</div>}
       <div className="page-head"><h1>Squad planner</h1>
         <div className="toolbar"><Link to="/director"><button>Workspace</button></Link> <Link to="/director/transfers"><button>Transfers</button></Link></div></div>
       <div className="grid4">
@@ -294,7 +297,7 @@ export function SquadPlanner() {
               <td className="nowrap">
                 {tab === "first" && p.age < 22 && <button onClick={() => act("/api/director/move-team", { player_id: p.id, team: "youth" })}>To youth</button>}
                 {tab === "youth" && <button onClick={() => act("/api/director/move-team", { player_id: p.id, team: "first" })}>To first team</button>}
-                <button onClick={() => { const t = window.prompt("Note on this player:", p.note); if (t !== null) act("/api/director/note", { person_id: p.id, text: t }); }}>Note</button>
+                <TextButton label="Note" prompt="Note on this player" initial={p.note ?? ""} onDone={(t) => act("/api/director/note", { person_id: p.id, text: t })} />
                 {(tab === "first" || tab === "reserve") && <Link to={`/director/sell/${p.id}`}><button>Sell / loan</button></Link>}
               </td>
             </tr>))}

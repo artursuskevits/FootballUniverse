@@ -386,7 +386,7 @@ def _pressured(w: World) -> set:
     return out
 
 
-def openings(w: World, q: str = "") -> list:
+def openings(w: World, q: str = "", limit: int = 60) -> list:
     """Clubs that could take a director now: the post is vacant, or the owner is looking for a change."""
     ct = w.tables["clubs"]
     hold = staff.holders(w)
@@ -410,7 +410,7 @@ def openings(w: World, q: str = "") -> list:
     out.sort(key=lambda x: (-x["_m"] if x["_m"] < 0 else 0, -x["reputation"]) if False else (-min(x["_m"], 8.0), -x["reputation"]))
     for o in out:
         o.pop("_m")
-    return out[:60]
+    return out[:limit] if limit else out
 
 
 def apply(w: World, club_id: int) -> dict:
@@ -420,7 +420,7 @@ def apply(w: World, club_id: int) -> dict:
         raise D.DirectorError("no such club")
     if any(o["club_id"] == club_id for o in c.get("offers", [])):
         raise D.DirectorError("this club has already made you an offer")
-    if not any(o["club_id"] == club_id for o in openings(w)):
+    if not any(o["club_id"] == club_id for o in openings(w, limit=0)):
         raise D.DirectorError("the club has no vacancy for a director")
     if any(a["club_id"] == club_id and a["state"] == "pending" for a in c.setdefault("apps", [])):
         raise D.DirectorError("you have already applied")

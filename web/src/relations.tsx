@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, J, useApi } from "./api";
 import { money } from "./business";
+import { ConfirmButton } from "./dialogs";
 import { Card, ClubLink, Facts, Loading, PlayerLink, Tabs, useWorld } from "./ui";
 
 function useAct(refresh: () => void) {
@@ -75,7 +76,7 @@ function StaffTab() {
       {d.data.vacancies.length > 0 && <div className="notice">Vacant: {d.data.vacancies.join(", ")}. Without a head coach the owner appoints a caretaker.</div>}
       <Card title="Your staff"><table className="data"><thead><tr><th>Name</th><th>Role</th><th>Skill</th><th>Wage</th><th>Contract</th><th /></tr></thead><tbody>
         {d.data.staff.map((s: J) => <tr key={s.id}><td>{s.you ? s.name + " (you)" : <PlayerLink id={s.id} name={s.name} />}</td><td>{s.role}</td><td>{s.skill}</td><td>{money(s.wage)}</td><td>{s.until ?? "–"}</td>
-          <td>{!s.you && <button onClick={() => { if (window.confirm(`Dismiss ${s.name}? Compensation is paid at once.`)) act("/api/director/staff/fire", { person_id: s.id }); }}>Dismiss</button>}</td></tr>)}</tbody></table></Card>
+          <td>{!s.you && <ConfirmButton label="Dismiss" question={`Dismiss ${s.name}? Compensation is paid at once.`} onYes={() => act("/api/director/staff/fire", { person_id: s.id })} />}</td></tr>)}</tbody></table></Card>
       <Card title="Hire">
         <div className="toolbar"><select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role">{Object.entries(d.data.roles).map(([k, v]) => <option key={k} value={k}>{String(v)}</option>)}</select></div>
         <table className="data"><thead><tr><th>Name</th><th>Age</th><th>Skill</th><th>Standing</th><th>Asks</th><th /></tr></thead><tbody>
@@ -104,7 +105,7 @@ function MyContract() {
         <div className="toolbar"><label className="inline">Years<select value={years} onChange={(e) => setYears(e.target.value)}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
           <label className="inline">Wage (€)<input type="number" value={wage} onChange={(e) => setWage(e.target.value)} placeholder={String(c.wage)} /></label>
           <button className="primary" disabled={!wage} onClick={() => act("/api/director/contract/renew", { years: Number(years), wage: Number(wage) })}>Ask for a new contract</button>
-          <button onClick={() => { if (window.confirm("Resign? No compensation is paid.")) act("/api/director/resign"); }}>Resign…</button></div>
+          <ConfirmButton label="Resign…" question="Resign? No compensation is paid." onYes={() => act("/api/director/resign")} /></div>
         {c.log.map((l: J, i: number) => <div key={i} className="muted small">{l.date}: {l.text}</div>)}</>}
     </Card>
   );

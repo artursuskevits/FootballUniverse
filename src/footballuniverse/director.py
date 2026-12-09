@@ -247,6 +247,9 @@ def take_post(w: World, club_id: int) -> None:
     c["history"].append({"club_id": club_id, "from": w.calendar.today, "to": 0, "reason": ""})
     from . import contracts
     contracts.cover(w)
+    k = int(pt.cols["contract"][prow]) - 1
+    if k >= 0:                                                         # a new appointment is a proper contract, not what remained of the old one
+        w.tables["contracts"].cols["end"][k] = max(int(w.tables["contracts"].cols["end"][k]), w.calendar.today + 2 * 365)
     c["inbox"] = c.get("inbox", [])
     post(w, "owner", f"Welcome to {ct.str_cols['name'][crow]}", "The owner expects you to run the club's sporting side. Open your workspace.",
          {"type": "club", "id": club_id}, key=f"start{club_id}{w.calendar.today}")
