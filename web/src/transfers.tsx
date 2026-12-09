@@ -40,6 +40,7 @@ function PlayerSearch() {
   const save = async () => { const name = window.prompt("Name this search:"); if (name) { await api("/api/director/searches", { body: { name, filters: f } }); setN(n + 1); } };
   const watch = async (id: number, on: boolean) => { await api("/api/director/watch", { body: { person_id: id, on } }); setN(n + 1); };
   const rows: J[] = d.data?.rows ?? [];
+  const assocs = useApi<J>("/api/associations", { size: 300 }, []);
   const range = (k: string, label: string) => (
     <label className="inline">{label}<input style={{ width: 70 }} type="number" value={f[`${k}_min`] ?? ""} onChange={(e) => set(`${k}_min`, e.target.value)} placeholder="min" />
       <input style={{ width: 70 }} type="number" value={f[`${k}_max`] ?? ""} onChange={(e) => set(`${k}_max`, e.target.value)} placeholder="max" /></label>);
@@ -49,6 +50,8 @@ function PlayerSearch() {
         <input placeholder="Name…" value={f.q ?? ""} onChange={(e) => set("q", e.target.value)} />
         {POS.map((p) => <label key={p} className="check"><input type="checkbox" checked={(f.positions ?? []).includes(p)}
           onChange={(e) => set("positions", e.target.checked ? [...(f.positions ?? []), p] : (f.positions ?? []).filter((x: string) => x !== p))} />{p}</label>)}
+        <select value={f.assoc ?? ""} onChange={(e) => set("assoc", e.target.value)} aria-label="Country of the club">
+          <option value="">Any country</option>{(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
         <select value={f.status ?? ""} onChange={(e) => set("status", e.target.value)} aria-label="Status">
           <option value="">Any status</option><option value="free">Free agents</option><option value="expiring">Contract ends within 6 months</option><option value="employed">Under contract</option><option value="loan">On loan</option></select>
       </div>

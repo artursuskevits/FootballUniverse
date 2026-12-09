@@ -140,6 +140,18 @@ def intake_scale(w: World, club_rows: np.ndarray) -> np.ndarray:
     return base * (0.55 + 0.9 * youth) * poor
 
 
+def _labour_pressure(w: World) -> float:
+    """Academies take on fewer boys when many trained players cannot find a club (parents, agents and clubs all see the queue):
+    1 up to about 5% of the players without a club, falling to a quarter. A feedback on supply, not a cap."""
+    pt = w.tables["persons"]
+    act = (pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER)
+    n = int(act.sum())
+    if not n:
+        return 1.0
+    share = float((act & (pt.col("club_id") == 0) & (pt.col("scope") < 2)).sum()) / n
+    return float(np.clip(1.0 - 6.0 * (share - 0.05), 0.25, 1.0))
+
+
 def free_agent_mask(w: World) -> np.ndarray:
     pt = w.tables["persons"]
     return ((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0) & (pt.col("released_day") > 0)
@@ -364,7 +376,7 @@ def yearly(w: World, month: int) -> None:
     _, squads = _club_players(w)
     nothing = np.zeros(0, dtype=np.int64)
     firsts = club_rows[ct.cols["team_type"][club_rows] == orgs.FIRST]
-    scale = intake_scale(w, firsts)
+    scale = intake_scale(w, firsts) * _labour_pressure(w)
     for r, f in zip(firsts.tolist(), scale.tolist()):
         assoc_row = row_of.get(int(ct.cols["assoc_id"][r]))
         n = int(np.clip(rng.poisson((0.5 + ct.cols["youth_facilities"][r] / 11.0) * f), 0, 6))

@@ -214,6 +214,9 @@ def create(w: World, name: str, age: int, nation: str, experience: str, club_id:
         take_post(w, int(club_id))
     else:
         post(w, "news", "You are a free agent", "Browse the world, apply for vacancies or wait for offers.", {"type": "jobs"})
+    if w.day_counter == 0:
+        from .sim import Simulation
+        Simulation(w).step_day()                  # opening day: contracts, budgets and the first monthly systems exist before the director looks at the books
     w.version += 1
     return summary(w)
 
