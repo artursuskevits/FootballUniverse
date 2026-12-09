@@ -467,6 +467,8 @@ def _complete(w: World, d: int, p: int, squads: dict) -> None:
     seller_id = int(deals.cols["seller"][d])
     if seller_id and old != seller_id:
         return _fail(w, d, "no longer available")
+    if int(pt.cols["role"][p]) != ROLE_PLAYER or int(pt.cols["status"][p]) != ACTIVE:
+        return _fail(w, d, "no longer available")                      # retired during the talks (and perhaps already on a staff career)
     if not may_register(w, p, buyer, squads):
         return _fail(w, d, "registration rule")
     age = (today - pt.cols["birth_day"][p]) / 365.25
