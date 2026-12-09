@@ -174,6 +174,11 @@ def _year_end(w: World) -> None:
 
 
 # -------------------------------------------------------------------------------------------------------------- jobs
+def _is_user_club(w: World, club_row: int) -> bool:
+    c = w.meta.get("career")
+    return bool(c and c.get("active") and int(c.get("club_id", 0)) and int(w.tables["clubs"].id[club_row]) == int(c["club_id"]))
+
+
 def _not_user(w: World, rows) -> np.ndarray:
     """The user's director is not run by the engine: he is excluded from reviews, moves, hiring and retirement."""
     c = w.meta.get("career")
@@ -303,6 +308,8 @@ def fill(w: World, roles: tuple | None = None) -> int:
     for club_row, role in vacancies(w):
         if roles is not None and role not in roles:
             continue
+        if role != STAFF_MANAGER and _is_user_club(w, club_row):
+            continue                                               # the user hires his own staff; only a caretaker coach is appointed for him
         club_id = int(ct.id[club_row])
         if role not in pools:
             pools[role] = list(_seekers(w, role))

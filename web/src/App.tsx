@@ -1,3 +1,4 @@
+import { JobsPage as JobsRoute, PeoplePage } from "./relations";
 import { ScoutingPage, NegotiationPage, SellPage, TransferHub } from "./transfers";
 import { CareerStart, ContinueMenu, DirectorHome, Inbox, SquadPlanner } from "./director";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -248,6 +249,8 @@ function Shell() {
                     <Route path="/director" element={<DirectorHome />} />
                     <Route path="/director/squad" element={<SquadPlanner />} />
                     <Route path="/director/scouting" element={<ScoutingPage />} />
+                    <Route path="/director/people" element={<PeoplePage />} />
+                    <Route path="/director/jobs" element={<JobsRoute />} />
                     <Route path="/director/transfers" element={<TransferHub />} />
                     <Route path="/director/negotiation/:id" element={<NegotiationPage />} />
                     <Route path="/director/sell/:pid" element={<SellPage />} />

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, J, useApi } from "./api";
 import { money } from "./business";
+import { JobsPage } from "./relations";
 import { Card, ClubLink, Facts, Loading, PlayerLink, Rating, Tabs, fmt, useWorld } from "./ui";
 
 const STOP_LABELS: Record<string, string> = {
@@ -194,7 +195,7 @@ export function DirectorHome() {
   return (
     <div>
       <div className="page-head"><h1>{x.club.name} <span className="muted small">· sporting director {x.director.name} ({x.director.reputation})</span></h1>
-        <div className="toolbar"><Link to="/director/squad"><button>Squad planner</button></Link> <Link to="/director/transfers"><button>Transfers</button></Link>
+        <div className="toolbar"><Link to="/director/squad"><button>Squad planner</button></Link> <Link to="/director/transfers"><button>Transfers</button></Link> <Link to="/director/people"><button>Coach, staff, owner</button></Link> <Link to="/director/jobs"><button>Jobs</button></Link>
           <Link to={`/club/${x.club.id}`}><button>Club page</button></Link></div></div>
       <div className="grid3">
         <Card title="Finances" right={<span className={`chip ${f.crisis ? "warn" : ""}`}>{f.crisis_label}</span>}>
@@ -299,8 +300,4 @@ export function SquadPlanner() {
         </tbody></table>
     </div>
   );
-}
-
-export function JobsPage() {
-  return <div className="notice todo"><b>Job market.</b> Vacancies and offers arrive in the inbox; applications are added in block F.</div>;
 }

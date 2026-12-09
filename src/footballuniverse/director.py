@@ -425,7 +425,13 @@ def squad_rows(w: World, club_id: int) -> np.ndarray:
 def daily(w: World) -> None:
     """Daily system: things in the user's club that call for his attention become messages (idempotent by key)."""
     c = career(w)
-    if c is None or not c["club_id"]:
+    if c is None:
+        return
+    from . import relations
+    relations.daily(w)
+    if w.calendar.date.day == 1:
+        relations.review(w)
+    if not c["club_id"]:
         return
     cid = int(c["club_id"])
     ct, pt, co = w.tables["clubs"], w.tables["persons"], w.tables["contracts"]

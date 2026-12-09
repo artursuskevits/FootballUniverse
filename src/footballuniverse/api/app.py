@@ -18,6 +18,7 @@ from .. import director as D
 from . import workspace as WS
 from . import search as SR
 from .. import scouting as SC
+from .. import relations as RL
 from .. import dealing as DL
 from ..db.generator import SCALES
 from ..db.modes import available_modes, create_world
@@ -285,6 +286,54 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.post("/api/director/scouting/cancel")
     def dir_assign_cancel(body: dict):
         return user(lambda: SC.cancel(w(), int(body["id"])))
+
+    @app.get("/api/director/staff")
+    def dir_staff():
+        return user(lambda: RL.staff_view(w()))
+
+    @app.get("/api/director/staff/candidates")
+    def dir_staff_cands(role: int):
+        return user(lambda: RL.candidates(w(), role))
+
+    @app.post("/api/director/staff/hire")
+    def dir_hire(body: dict):
+        return user(lambda: RL.hire(w(), int(body["person_id"]), int(body["role"])))
+
+    @app.post("/api/director/staff/fire")
+    def dir_fire(body: dict):
+        return user(lambda: RL.fire(w(), int(body["person_id"])))
+
+    @app.get("/api/director/coach")
+    def dir_coach():
+        return user(lambda: RL.coach_view(w()))
+
+    @app.post("/api/director/coach/advise")
+    def dir_advise(body: dict):
+        return user(lambda: RL.advise(w(), str(body.get("kind", "")), int(body["player_id"])))
+
+    @app.get("/api/director/owner")
+    def dir_owner():
+        return user(lambda: RL.owner_view(w()))
+
+    @app.post("/api/director/owner/request")
+    def dir_owner_req(body: dict):
+        return user(lambda: RL.request(w(), str(body.get("kind", "")), int(body.get("amount", 0)), str(body.get("reason", ""))))
+
+    @app.get("/api/director/jobs")
+    def dir_jobs(q: str = ""):
+        return user(lambda: RL.jobs_view(w(), q))
+
+    @app.post("/api/director/jobs/apply")
+    def dir_apply(body: dict):
+        return user(lambda: RL.apply(w(), int(body["club_id"])))
+
+    @app.post("/api/director/jobs/accept")
+    def dir_accept(body: dict):
+        return user(lambda: RL.accept_offer(w(), int(body["club_id"])))
+
+    @app.post("/api/director/jobs/decline")
+    def dir_decline(body: dict):
+        return user(lambda: RL.decline_offer(w(), int(body["club_id"])))
 
     @app.get("/api/director/watchlist")
     def dir_watchlist():

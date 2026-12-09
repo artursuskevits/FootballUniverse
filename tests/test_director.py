@@ -274,3 +274,50 @@ def test_region_assignment_reports_candidates():
     sim.run_days(40)
     assert SC.overview(w)["studied"]
     assert any(m["kind"] == "scouting" for m in D.inbox(w, limit=50)["messages"])
+
+
+# ---------------------------------------------------------------------------------------------------- coach, staff, owner, jobs
+def test_coach_owner_staff_and_job_market():
+    from footballuniverse import relations as RL
+    from footballuniverse.state import STAFF_SCOUT, STAFF_DIRECTOR
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Jobs Test", 41, "ENG", "scout", cid)
+    sim.run_days(40)
+    pt = w.tables["persons"]
+    v = RL.coach_view(w)
+    assert v["coach"] is not None
+    mine = int(pt.id[D.squad_rows(w, cid)[0]])
+    a = RL.advise(w, "play", mine)
+    assert "message" in a
+    with pytest.raises(D.DirectorError):
+        RL.advise(w, "play", mine)                                     # not twice in a row
+    o = RL.owner_view(w)
+    assert o["can_ask"]
+    r = RL.request(w, "transfer_budget", 10 ** 14)                     # absurd: refused or cut hard, never granted in full
+    assert r["granted"] < 10 ** 14
+    with pytest.raises(D.DirectorError):
+        RL.request(w, "transfer_budget", 1000)                         # too soon
+    sv = RL.staff_view(w)
+    scouts = [s for s in sv["staff"] if s["role_code"] == STAFF_SCOUT]
+    if scouts:
+        RL.fire(w, scouts[0]["id"])
+        cands = RL.candidates(w, STAFF_SCOUT)
+        if cands:
+            RL.hire(w, cands[0]["id"], STAFF_SCOUT)
+    assert check_invariants(w) == []
+    # dismissal does not end the game
+    D.leave(w, "sacked")
+    assert not D.summary(w)["club"]
+    sim.run_days(40)
+    jobs = RL.jobs_view(w)
+    assert jobs["openings"]
+    target = jobs["openings"][0]["club_id"]
+    RL.apply(w, target)
+    sim.run_days(20)
+    offers = RL.jobs_view(w)["offers"]
+    if offers:
+        RL.accept_offer(w, offers[0]["club_id"])
+        assert D.summary(w)["club"]
+    assert check_invariants(w) == []

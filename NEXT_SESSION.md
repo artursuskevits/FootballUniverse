@@ -164,3 +164,7 @@ Tool quirk: bash heredocs with apostrophes fail; write such files with the Write
   assignments (player/country/profile) with weekly viewings and inbox reports, candidates go to the shortlist. UI `/director/scouting`, report card on player page.
   Search/sort/API expose only public ratings (test checks no `ability` in scouting payloads). Limit: own-squad players are not scouted (public view only);
   attribute-level scout opinions not yet.
+- **E, F done**: `relations.py` — head coach (advice play/rest; he decides from trust and character; wishes from his formation), staff hire/fire (user hires his own
+  staff; only a caretaker manager is auto-appointed), owner (budget requests with 60-day gap; monthly dismissal review with the same formula as AI directors),
+  job market (vacant or "owner would consider a change" clubs, applications answered in 7–14 days, approaches when unemployed, dismissal never ends the career).
+  UI `/director/people`, `/director/jobs`. Limits: coach advice changes trust/answers only, not lineups; no director wage/contract; academy tools = squad planner youth group + renew/release.
