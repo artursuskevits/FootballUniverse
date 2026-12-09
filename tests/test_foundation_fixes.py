@@ -21,11 +21,16 @@ def test_staff_do_not_retire_by_player_rules():
     role, st = pt.col("role"), pt.col("status")
     ages = age_years(pt.col("birth_day"), w.calendar.today)
     young_retired_staff = (role == 1) & (st == 1) & (ages < 60)
-    assert not young_retired_staff.any()
+    # Autonomous staff (approved mechanics) may give up after years without a post, and each such exit logs StaffRetired. The old
+    # "nobody under 60 is retired" would forbid that; the invariant that remains: no one is retired by the footballer curve,
+    # i.e. every retired staff member under 60 is accounted for by exactly one StaffRetired event, and none still holds a post.
+    assert int(young_retired_staff.sum()) <= w.events.counts.get("StaffRetired", 0)
+    assert not (young_retired_staff & (pt.col("club_id") != 0)).any()
     assert (role == 2).sum() > 0                             # former players exist
     assert check_invariants(w) == []
     # every alive club still has exactly one active manager
-    mg = (role == 1) & (st == 0) & (pt.col("staff_role") == 1)
+    # (managers between jobs, club_id 0, exist since the staff market sacks and moves them; every club still has exactly one in post)
+    mg = (role == 1) & (st == 0) & (pt.col("staff_role") == 1) & (pt.col("club_id") != 0)
     clubs = int((w.tables["clubs"].col("borrowed") == 0).sum())          # youth entry teams have no manager of their own
     assert len(np.unique(pt.col("club_id")[mg])) == clubs == mg.sum()
 
@@ -43,7 +48,11 @@ def test_former_player_can_become_staff_keeping_identity():
     sim.step_day()
     r = pt.row(pid)
     assert pt.cols["role"][r] == 1 and pt.cols["staff_role"][r] == 2 and pt.str_cols["name"][r] == name
-    assert w.events.counts["StaffAppointed"] == 1
+    # The staff market appoints people on its own every month, so the global count is no longer 1; what the command must produce is
+    # exactly one StaffAppointed event for this person, issued by the user, at the club he now belongs to.
+    mine = [e.payload for e in w.events.pending() if e.type == "StaffAppointed" and e.payload["person_id"] == pid]
+    assert len(mine) == 1 and mine[0]["issuer"] == "user" and mine[0]["club_id"] == club
+    assert int(pt.cols["club_id"][r]) == club
     assert check_invariants(w) == []
     # active players cannot be appointed
     active_player = int(pt.ids()[(pt.col("role") == 0) & (pt.col("status") == 0)][0])

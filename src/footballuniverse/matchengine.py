@@ -139,7 +139,8 @@ class MatchBatch:
         if exclude is not None:
             w = np.diff(c, axis=1, prepend=0.0)
             w[np.arange(len(m)), exclude] = 0.0
-            c = np.cumsum(w, axis=1)
+            ex = np.cumsum(w, axis=1)
+            c = np.where((ex[:, -1] > 0)[:, None], ex, c)                   # a side with only the excluded player left keeps him
         u = self.rng.random(len(m)) * c[:, -1]
         return np.minimum((c <= u[:, None]).sum(1), SQUAD - 1)
 

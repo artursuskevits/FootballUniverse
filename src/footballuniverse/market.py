@@ -552,7 +552,8 @@ def _complete(w: World, d: int, p: int, squads: dict) -> None:
            int(deals.cols["installments"][d]), int(deals.cols["addon"][d]))
     if swap and pt.has(swap):
         q = pt.row(swap)
-        if pt.cols["club_id"][q] == new and pt.cols["status"][q] == ACTIVE and not pt.cols["loan_from"][q] and old:
+        if (pt.cols["club_id"][q] == new and pt.cols["status"][q] == ACTIVE and pt.cols["role"][q] == ROLE_PLAYER
+                and not pt.cols["loan_from"][q] and old):
             seller = ct.row(old)
             c = contracts.current(w, q)
             swapped = float(co.cols["wage"][c]) if c >= 0 else float(contracts.demand(w, np.array([q]), np.array([seller]))[0])

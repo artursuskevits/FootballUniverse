@@ -443,3 +443,18 @@ def test_a_job_offer_stops_time_and_lapses_with_a_message():
     assert all(o["until"] >= w.calendar.today and o["club_id"] != target for o in D.career(w)["offers"])      # it lapsed ...
     assert any(m["title"].startswith("The offer from") for m in D.career(w)["inbox"])      # ... and the director was told
     assert not any(m["kind"] == "job_offer" and m["ref"].get("club") == target and not m["done"] for m in D.career(w)["inbox"])
+
+
+def test_engine_never_retires_the_users_director_even_when_very_old():
+    w = create_world("synthetic", "tiny", seed=6)[0]
+    cid = _club(w)
+    D.create(w, "Old Hand", 41, "ENG", "scout", cid)
+    pt, pid = w.tables["persons"], D.user_person_id(w)
+    r = pt.row(pid)
+    pt.cols["birth_day"][r] = w.calendar.today - 75 * 365                 # the yearly staff retirement curve gives 100% at this age
+    sim = Simulation(w)
+    for _ in range(400):                                                   # across the July rollover
+        sim.step_day()
+    assert pt.cols["status"][r] == ACTIVE and pt.cols["club_id"][r] == cid
+    assert w.events.counts.get("StaffRetired", 0) > 0                      # the curve did retire other old staff
+    assert staff.check(w) == [] and check_invariants(w) == []

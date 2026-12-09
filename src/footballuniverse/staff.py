@@ -565,6 +565,7 @@ def new_careers(w: World) -> None:
             pt.cols["role"][r], pt.cols["staff_role"][r] = ROLE_STAFF, role
             pt.cols["club_id"][r] = 0
             pt.cols["moved_day"][r] = today
+            pt.cols["status"][r], pt.cols["retired_day"][r] = ACTIVE, 0     # a footballer's retirement ends; he is now a job seeker
             create_characters(w, np.array([r]))
             w.log_event("NewCareerStarted", {"person_id": int(pt.id[r]), "staff_role": role})
     idle = np.nonzero((pt.col("role") == ROLE_STAFF) & (pt.col("status") == ACTIVE) & (pt.col("club_id") == 0)

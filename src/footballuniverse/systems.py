@@ -79,6 +79,11 @@ def cmd_appoint_staff(world: World, cmd: Command):
         raise CommandError("invalid staff role")
     if club and not world.tables["clubs"].has(club):
         raise CommandError(f"unknown club {club}")
+    from . import staff as staff_market
+    if staff_market.enabled(world) and world.tables["staff"].n:           # the staff market's books follow the command: one open post per person
+        staff_market._close_job(world, pid, staff_market.R_MOVED)
+        if club:
+            staff_market._open_job(world, pid, club, role)
     t.cols["role"][r], t.cols["staff_role"][r], t.cols["status"][r] = ROLE_STAFF, role, ACTIVE
     t.cols["club_id"][r], t.cols["retired_day"][r] = club, 0
     world.log_event("StaffAppointed", {"person_id": pid, "club_id": club, "staff_role": role, "issuer": cmd.issuer})
@@ -127,8 +132,10 @@ def sys_season_rollover(world: World) -> None:
     # staff retire by their own (much later) curve and never by the footballer rule
     srng = world.rng.get("staff")
     sact = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_STAFF))[0]
+    from . import staff as staff_market
+    sact = staff_market._not_user(world, sact)                # the user's director is never retired by the engine
     if len(sact):
-        sage = age_years(pt.col("birth_day")[sact], world.calendar.today).astype(np.int64)
+        sage =age_years(pt.col("birth_day")[sact], world.calendar.today).astype(np.int64)
         sp = np.clip((sage - 61) * 0.12, 0.0, 1.0)
         for r in sact[srng.random(len(sact)) < sp].tolist():
             pt.cols["status"][r] = RETIRED
