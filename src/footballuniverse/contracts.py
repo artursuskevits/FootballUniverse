@@ -323,7 +323,8 @@ def expire(w: World) -> None:
     option = (co.cols["option"][over] > 0) & (rng.random(len(over)) < 0.6) & (co.cols["loan_to"][over] == 0)
     co.cols["end"][over[option]] += 365 * co.cols["option"][over[option]].astype(np.int64)
     co.cols["option"][over[option]] = 0
-    staff = ~option & (co.cols["kind"][over] == STAFF)
+    me = int((w.meta.get("career") or {}).get("person_id", 0)) if (w.meta.get("career") or {}).get("active") else 0
+    staff = ~option & (co.cols["kind"][over] == STAFF) & (co.cols["person_id"][over] != me)       # the user's own contract is decided by his owner (relations.contract_daily)
     co.cols["end"][over[staff]] += 365
     rest = over[~option & ~staff]
     if not len(rest):

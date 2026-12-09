@@ -130,13 +130,65 @@ def coach_view(w: World) -> dict:
     wish = [{"position": p, "have": int(depth[i]), "wants": int(need[i])} for i, p in enumerate(("GK", "DEF", "MID", "FWD")) if depth[i] < need[i]]
     return {"coach": {"id": int(pt.id[r]), "name": pt.str_cols["name"][r], "formation": staff._forms()[int(ch["formation"])], "goal": staff.GOALS[int(ch["goal"])],
                       "trust_in_you": "strong" if trust > 30 else "good" if trust > 5 else "neutral" if trust > -15 else "uneasy" if trust > -40 else "poor"},
-            "wishes": wish, "advice": D.career(w).get("advice", [])[-12:][::-1]}
+            "wishes": wish, "advice": D.career(w).get("advice", [])[-12:][::-1], "formations": staff._forms(),
+            "active": {"players": len([1 for e in prefs(w)["players"].values() if e["until"] >= w.calendar.today]), "formation": bool(prefs(w).get("formation")), "youth": bool(prefs(w).get("youth"))}}
+
+
+ADVICE = ("sign", "play", "rest", "formation", "youth")
+PREF_DAYS = 56
+
+
+def prefs(w: World) -> dict:
+    return D.career(w).setdefault("coach_pref", {"players": {}, "formation": None, "youth": None})
+
+
+def coach_nudges(w: World, teams: np.ndarray, R: np.ndarray, young: np.ndarray, taste: np.ndarray) -> np.ndarray:
+    """Match selection hook: (n, width) extra value for players the coach agreed to use more or less, and a taste bonus for a formation he
+    agreed to try. Small on purpose: a nudge among equals, never an order (a clearly better player still plays)."""
+    out = np.zeros(young.shape)
+    c = D.career(w)
+    if c is None or not c.get("club_id") or "coach_pref" not in c:
+        return out
+    hit = np.nonzero(teams == int(c["club_id"]))[0]
+    if not len(hit):
+        return out
+    p, today = c["coach_pref"], w.calendar.today
+    pt = w.tables["persons"]
+    for i in hit.tolist():
+        for pid, e in p["players"].items():
+            if e["until"] >= today and pt.has(int(pid)):
+                out[i][R[i] == pt.row(int(pid))] += e["bonus"]
+        if p.get("youth") and p["youth"]["until"] >= today:
+            out[i] += young[i] * p["youth"]["bonus"]
+        if p.get("formation") and p["formation"]["until"] >= today:
+            taste[i, int(p["formation"]["f"])] += 0.05
+    return out
+
+
+def weekly(w: World) -> None:
+    """The coach reviews what he agreed to: a stubborn coach drops advice early, and it lapses on its own."""
+    c = D.career(w)
+    if c is None or "coach_pref" not in c:
+        return
+    p, today = c["coach_pref"], w.calendar.today
+    rows = staff.holders(w).get((D.user_club_id(w), STAFF_MANAGER), [])
+    if not rows:
+        p["players"], p["formation"], p["youth"] = {}, None, None                # a new coach starts afresh
+        return
+    s = staff.row_of(w, int(w.tables["persons"].id[rows[0]]))
+    stubborn = float(w.tables["staff"].cols["principle"][s]) / 20.0
+    rng = w.rng.get("coach")
+    p["players"] = {k: e for k, e in p["players"].items() if e["until"] >= today and rng.random() > 0.08 * stubborn}
+    for k in ("formation", "youth"):
+        if p.get(k) and (p[k]["until"] < today or rng.random() < 0.08 * stubborn):
+            p[k] = None
 
 
 def advise(w: World, kind: str, pid: int) -> dict:
-    """The director recommends; the coach decides (and remembers how it was done)."""
-    if kind not in ("sign", "play", "rest"):
-        raise D.DirectorError("advice can be: sign, play, rest")
+    """The director recommends; the coach decides. If he agrees, the advice tilts his selection for eight weeks (a nudge, not an order);
+    he may drop it earlier, and a clearly better player still plays."""
+    if kind not in ADVICE:
+        raise D.DirectorError(f"advice can be: {', '.join(ADVICE)}")
     cid = D.user_club_id(w)
     pt, st = w.tables["persons"], w.tables["staff"]
     rows = staff.holders(w).get((cid, STAFF_MANAGER), [])
@@ -144,36 +196,65 @@ def advise(w: World, kind: str, pid: int) -> dict:
         raise D.DirectorError("you have no head coach to advise")
     r = rows[0]
     s = staff.row_of(w, int(pt.id[r]))
-    if not pt.has(pid):
-        raise D.DirectorError("no such player")
     c = D.career(w)
-    if any(a["player"] == pid and a["kind"] == kind and w.calendar.today - a["day"] < 30 for a in c.get("advice", [])):
+    key = pid if kind in ("sign", "play", "rest") else -1
+    if any(a["player"] == key and a["kind"] == kind and w.calendar.today - a["day"] < 30 for a in c.get("advice", [])):
         raise D.DirectorError("you have just told him this")
-    p = pt.row(pid)
     trust = float(st.cols["m_director"][s]) / 100.0
     stubborn = float(st.cols["principle"][s]) / 20.0
-    ca = float(pt.cols["ability"][p])
     squad = D.squad_rows(w, cid)
     squad = squad[pt.cols["loan_from"][squad] == 0]
-    mine = int(pt.cols["club_id"][p]) == cid
     rng = w.rng.get("coach")
-    if kind == "sign":
+    name, effect = "", ""
+    if kind in ("sign", "play", "rest"):
+        if not pt.has(pid):
+            raise D.DirectorError("no such player")
+        p = pt.row(pid)
+        name = pt.str_cols["name"][p]
+        ca = float(pt.cols["ability"][p])
+        mine = int(pt.cols["club_id"][p]) == cid
+        if kind != "sign" and not mine:
+            raise D.DirectorError("choose one of your own players")
         median = float(np.median(pt.cols["ability"][squad])) if len(squad) else 0.0
         fits = ca > median
-        u = (1.0 if fits else -1.0) + trust - 1.2 * stubborn * (0.0 if fits else 1.0) + rng.normal(0, 0.4)
-        ok = u > 0
-        reply = "He is the type of player I want. Go ahead." if ok and fits else "I could use him, if the price is right." if ok else "I do not see him playing for us."
+        if kind == "sign":
+            u = (1.0 if fits else -1.0) + trust - 1.2 * stubborn * (0.0 if fits else 1.0) + rng.normal(0, 0.4)
+        else:
+            u = trust - 1.1 * stubborn + rng.normal(0, 0.5)
+    elif kind == "formation":
+        forms = staff._forms()
+        if not 0 <= pid < len(forms):
+            raise D.DirectorError("unknown formation")
+        name = forms[pid]
+        u = trust - 1.3 * stubborn + (0.6 if int(st.cols["formation"][s]) == pid else 0.0) + rng.normal(0, 0.5)
     else:
-        if not mine:
-            raise D.DirectorError("choose one of your own players")
-        u = trust - 1.1 * stubborn + rng.normal(0, 0.5)
-        ok = u > 0
-        reply = ("Fair point, I will give him a chance." if kind == "play" else "Agreed, he needs a rest.") if ok else "I pick the team. I will decide who plays."
+        name = "more games for the young"
+        u = trust - 0.9 * stubborn + (float(st.cols["youth_pref"][s]) - 10.0) / 12.0 + rng.normal(0, 0.5)
+    ok = u > 0
+    pref, until = prefs(w), w.calendar.today + PREF_DAYS
+    if ok:
+        if kind == "play":
+            pref["players"][str(pid)] = {"bonus": 6.0, "until": until}; effect = "He will pick him more often for the next eight weeks."
+        elif kind == "rest":
+            pref["players"][str(pid)] = {"bonus": -8.0, "until": until}; effect = "He will rest him for a while."
+        elif kind == "formation":
+            pref["formation"] = {"f": pid, "until": until}; effect = "He will try the shape."
+        elif kind == "youth":
+            pref["youth"] = {"bonus": 4.0, "until": until}; effect = "He will give the young more minutes."
+        else:
+            D.career(w)["planned"].setdefault(str(pid), "wished by the coach")
+            effect = "He has put the player on his wish list."
+    mood = {"sign": ("He is the type of player I want. Go ahead.", "I do not see him playing for us."),
+            "play": ("Fair point, I will give him a chance.", "I pick the team. I will decide who plays."),
+            "rest": ("Agreed, he needs a rest.", "I pick the team. I will decide who plays."),
+            "formation": ("I like it. We will try it.", "I have my own shape and I trust it."),
+            "youth": ("Yes, the young deserve a run.", "Experience wins matches. I will not rush them.")}[kind]
+    reply = mood[0] if ok else mood[1]
     staff.remember(w, s, "m_director", 3 if ok else -2 if stubborn > 0.5 else 0)
-    c.setdefault("advice", []).append({"kind": kind, "player": pid, "name": pt.str_cols["name"][p], "day": w.calendar.today, "date": format_day(w.calendar.today),
-                                       "accepted": bool(ok), "reply": reply})
+    c.setdefault("advice", []).append({"kind": kind, "player": key, "name": name, "day": w.calendar.today, "date": format_day(w.calendar.today),
+                                       "accepted": bool(ok), "reply": reply, "effect": effect})
     c["advice"] = c["advice"][-40:]
-    return {"accepted": bool(ok), "message": f"{pt.str_cols['name'][r]}: \"{reply}\""}
+    return {"accepted": bool(ok), "message": f"{pt.str_cols['name'][r]}: \"{reply}\" {effect}".strip()}
 
 
 # ------------------------------------------------------------------------------------------------------------------ owner
@@ -410,3 +491,97 @@ def jobs_view(w: World, q: str = "") -> dict:
     for h in c["history"][::-1]:
         hist.append({"club": str(ct.str_cols["name"][ct.row(h["club_id"])]) if ct.has(h["club_id"]) else "", "from": format_day(h["from"]), "to": format_day(h["to"]) if h["to"] else "now", "reason": h["reason"]})
     return {"employed": bool(c["club_id"]), "reputation": D.reputation_label(float(c["reputation"])), "offers": offers, "applications": apps, "openings": openings(w, q), "history": hist}
+
+
+# ------------------------------------------------------------------------------------------------------------------ the director's own contract
+def _my_contract(w: World) -> int:
+    pt = w.tables["persons"]
+    r = pt.row(D.user_person_id(w))
+    return int(pt.cols["contract"][r]) - 1
+
+
+def contract_view(w: World) -> dict:
+    c = D.career(w)
+    co = w.tables["contracts"]
+    k = _my_contract(w) if c["club_id"] else -1
+    if k < 0:
+        return {"has": False, "note": "You have no contract: you are between jobs."}
+    wage, end = int(co.cols["wage"][k]), int(co.cols["end"][k])
+    left = max(end - w.calendar.today, 0)
+    return {"has": True, "wage": wage, "ends": format_day(end), "months_left": int(left / 30.4),
+            "compensation_if_dismissed": int(wage * min(left / 365.25, 1.0)),
+            "rules": "If the owner dismisses you, you are paid the rest of the contract up to one year. If you resign, nothing is paid. "
+                     "When the contract ends the owner either extends it by a year or lets you go.",
+            "log": c.get("contract_log", [])[-8:][::-1]}
+
+
+def renew_contract(w: World, years: int, wage: int) -> dict:
+    """Ask the owner for a new contract. He answers from his trust in you, results and the club's money; he may counter on the wage."""
+    c = D.career(w)
+    k = _my_contract(w)
+    if k < 0:
+        raise D.DirectorError("you have no contract")
+    years, wage = int(np.clip(int(years), 1, 5)), int(wage)
+    co, ct, st = w.tables["contracts"], w.tables["clubs"], w.tables["staff"]
+    crow = _crow(w)
+    cur = int(co.cols["wage"][k])
+    if wage < 1000:
+        raise D.DirectorError("name a wage")
+    if w.calendar.today - int(c.get("contract_ask", -999)) < 45:
+        raise D.DirectorError("you asked recently")
+    c["contract_ask"] = w.calendar.today
+    rows = np.array([crow])
+    s = staff.row_of(w, D.user_person_id(w))
+    trust = float(st.cols["m_owner"][s]) / 100.0
+    gap = float(staff._expectation_gap(w, rows)[0])
+    gen = float(owners.trait(w, "generosity", rows)[0])
+    ceiling = cur * (1.0 + 0.15 + 0.2 * trust - 0.3 * gap + (gen - 10) / 60.0)
+    cap = max(float(ct.cols["revenue"][crow]) * staff.SHARE[STAFF_DIRECTOR] * 2.5, cur)
+    ceiling = min(ceiling, cap)
+    if gap > 0.3 or trust < -0.3:
+        text, ok = "The owner does not want to commit to you for longer.", False
+    elif wage <= ceiling:
+        ok, text = True, f"The owner agrees: {years} more year(s) at {wage:,} a year."
+        co.cols["wage"][k], co.cols["end"][k] = wage, max(int(co.cols["end"][k]), w.calendar.today) + 365 * years
+    else:
+        ok, text = False, f"The owner will not pay {wage:,}. He could go to about {int(max(ceiling, cur)):,} a year."
+    c.setdefault("contract_log", []).append({"date": format_day(w.calendar.today), "text": text})
+    c["contract_log"] = c["contract_log"][-20:]
+    staff.remember(w, s, "m_owner", 2 if ok else -1)
+    w.version += 1
+    return {"accepted": ok, "message": text}
+
+
+def resign(w: World) -> dict:
+    c = D.career(w)
+    if not c["club_id"]:
+        raise D.DirectorError("you have no club")
+    D.leave(w, "resigned")
+    D.post(w, "job", "You have resigned", "Your career goes on: look for a new post in the job market.", {"type": "jobs"}, key=f"res{w.calendar.today}")
+    return {"message": "You have left the club. No compensation is paid."}
+
+
+def contract_daily(w: World) -> None:
+    c = D.career(w)
+    if c is None or not c["club_id"]:
+        return
+    k = _my_contract(w)
+    if k < 0:
+        return
+    co = w.tables["contracts"]
+    end, today = int(co.cols["end"][k]), w.calendar.today
+    left = end - today
+    if 0 < left <= 120 and today % 30 == 0:
+        D.post(w, "owner", f"Your contract ends in {max(left // 30, 1)} months", "Talk to the owner about a new contract.", {"type": "director"}, key=f"ctr{end}{left // 30}")
+    if left <= 1:
+        st = w.tables["staff"]
+        s = staff.row_of(w, D.user_person_id(w))
+        rows = np.array([_crow(w)])
+        gap = float(staff._expectation_gap(w, rows)[0])
+        if float(st.cols["m_owner"][s]) > 0 and gap < 0.25:
+            co.cols["end"][k] = end + 365
+            D.post(w, "owner", "The owner extends your contract by a year", "Same terms.", {"type": "director"}, action=False, key=f"ext{end}")
+        else:
+            club = str(w.tables["clubs"].str_cols["name"][_crow(w)])
+            D.leave(w, "contract ended")
+            D.post(w, "dismissed", f"Your contract at {club} has ended and was not renewed", "Your career goes on: look for a new post.", {"type": "jobs"}, key=f"ended{end}")

@@ -319,6 +319,18 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def dir_owner_req(body: dict):
         return user(lambda: RL.request(w(), str(body.get("kind", "")), int(body.get("amount", 0)), str(body.get("reason", ""))))
 
+    @app.get("/api/director/contract")
+    def dir_contract():
+        return user(lambda: RL.contract_view(w()))
+
+    @app.post("/api/director/contract/renew")
+    def dir_contract_renew(body: dict):
+        return user(lambda: RL.renew_contract(w(), int(body.get("years", 2)), int(body.get("wage", 0))))
+
+    @app.post("/api/director/resign")
+    def dir_resign():
+        return user(lambda: RL.resign(w()))
+
     @app.get("/api/director/jobs")
     def dir_jobs(q: str = ""):
         return user(lambda: RL.jobs_view(w(), q))

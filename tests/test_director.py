@@ -343,3 +343,55 @@ def test_search_compare_and_saved_searches_use_public_values_only():
     assert len(SR.watchlist(w)["rows"]) == 3
     D.save_search(w, "young mids", {}, delete=True)
     assert not D.career(w)["searches"]
+
+
+def test_accepted_advice_nudges_selection_but_the_coach_stays_autonomous():
+    from footballuniverse import relations as RL, matchday
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Advisor", 41, "ENG", "scout", cid)
+    sim.run_days(30)
+    pt = w.tables["persons"]
+    # give the advice directly through the store a coach would write after saying yes, and check the selection hook reads it
+    squad = D.squad_rows(w, cid)
+    star = int(squad[np.argmax(pt.cols["ability"][squad])])
+    pref = RL.prefs(w)
+    pref["players"][str(int(pt.id[star]))] = {"bonus": -8.0, "until": w.calendar.today + 50}
+    teams = np.array([cid])
+    R = np.full((1, 30), -1, dtype=np.int64)
+    R[0, :len(squad)] = squad[:30]
+    nudge = RL.coach_nudges(w, teams, R, np.zeros((1, 30), dtype=bool), np.ones((1, 40)))
+    assert nudge[0][R[0] == star].min() == -8.0 and nudge[0][R[0] != star].max() == 0.0
+    pref["players"][str(int(pt.id[star]))]["until"] = w.calendar.today - 1               # lapsed advice does nothing
+    assert RL.coach_nudges(w, teams, R, np.zeros((1, 30), dtype=bool), np.ones((1, 40))).max() == 0.0
+    ok = [RL.advise(w, "youth", 0)["accepted"]]
+    assert isinstance(ok[0], bool)
+    sim.run_days(60)                                                                      # selection with nudges runs inside real matches
+    assert check_invariants(w) == []
+
+
+def test_director_contract_renewal_expiry_and_resignation():
+    from footballuniverse import relations as RL
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Contract Test", 41, "ENG", "scout", cid)
+    sim.run_days(5)
+    v = RL.contract_view(w)
+    assert v["has"] and v["wage"] > 0 and v["months_left"] >= 0
+    with pytest.raises(D.DirectorError):
+        RL.renew_contract(w, 3, 5)                                       # no real wage
+    r = RL.renew_contract(w, 3, int(v["wage"] * 10))                     # far above what the owner would pay: refused with a counter
+    assert not r["accepted"] and "could go" in r["message"] or not r["accepted"]
+    k = RL._my_contract(w)
+    w.tables["contracts"].cols["end"][k] = w.calendar.today + 2           # let it run out: the owner decides (extends or lets him go)
+    sim.run_days(5)
+    assert check_invariants(w) == []
+    summary = D.summary(w)
+    assert summary["club"] is None or RL.contract_view(w)["has"]
+    if summary["club"]:
+        RL.resign(w)
+    assert not D.summary(w)["club"]
+    sim.run_days(3)
+    assert check_invariants(w) == []

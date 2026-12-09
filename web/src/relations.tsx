@@ -30,6 +30,7 @@ function Coach() {
   const d = useApi<J>("/api/director/coach", undefined, [n, tick]);
   const sq = useApi<J>("/api/director/squad", undefined, [tick]);
   const [pid, setPid] = useState("");
+  const [form, setForm] = useState("");
   if (!d.data) return <Loading error={d.error} loading />;
   const c = d.data.coach;
   const players: J[] = sq.data ? Object.values(sq.data.groups ?? {}).flat() as J[] : [];
@@ -48,9 +49,15 @@ function Coach() {
           <button disabled={!pid} onClick={() => act("/api/director/coach/advise", { kind: "play", player_id: Number(pid) })}>Give him more games</button>
           <button disabled={!pid} onClick={() => act("/api/director/coach/advise", { kind: "rest", player_id: Number(pid) })}>Rest him</button>
         </div>
+        <div className="toolbar">
+          <select value={form} onChange={(e) => setForm(e.target.value)} aria-label="Formation"><option value="">Suggest a formation…</option>{(d.data.formations ?? []).map((f: string, i: number) => <option key={i} value={i}>{f}</option>)}</select>
+          <button disabled={form === ""} onClick={() => act("/api/director/coach/advise", { kind: "formation", player_id: Number(form) })}>Suggest it</button>
+          <button onClick={() => act("/api/director/coach/advise", { kind: "youth", player_id: 0 })}>More games for the young</button>
+        </div>
+        <p className="muted small">If he agrees, the advice tilts his selection for eight weeks: a nudge, not an order. He may drop it, and a clearly better player still plays. Active now: {d.data.active.players} player(s){d.data.active.formation ? ", a formation" : ""}{d.data.active.youth ? ", youth minutes" : ""}.</p>
         <p className="muted small">To recommend a signing, open the player's page, and tell the coach there.</p>
         <table className="data"><thead><tr><th>Date</th><th>Advice</th><th>Player</th><th>Answer</th></tr></thead><tbody>
-          {(d.data.advice ?? []).map((a: J, i: number) => <tr key={i}><td className="muted">{a.date}</td><td>{a.kind}</td><td>{a.name}</td><td>{a.accepted ? "✓ " : "✗ "}{a.reply}</td></tr>)}</tbody></table>
+          {(d.data.advice ?? []).map((a: J, i: number) => <tr key={i}><td className="muted">{a.date}</td><td>{a.kind}</td><td>{a.name}</td><td>{a.accepted ? "✓ " : "✗ "}{a.reply} <span className="muted">{a.effect}</span></td></tr>)}</tbody></table>
       </Card>}
     </div>
   );
@@ -81,6 +88,28 @@ function StaffTab() {
   );
 }
 
+function MyContract() {
+  const { refresh, tick } = useWorld();
+  const { act, note, n } = useAct(refresh);
+  const d = useApi<J>("/api/director/contract", undefined, [n, tick]);
+  const [years, setYears] = useState("3");
+  const [wage, setWage] = useState("");
+  if (!d.data) return <Loading error={d.error} loading />;
+  const c = d.data;
+  return (
+    <Card title="Your contract">{note}
+      {!c.has ? <p className="muted">{c.note}</p> : <>
+        <Facts items={[["Wage a year", money(c.wage)], ["Ends", `${c.ends} (${c.months_left} months)`], ["Paid if dismissed", money(c.compensation_if_dismissed)]]} />
+        <p className="muted small">{c.rules}</p>
+        <div className="toolbar"><label className="inline">Years<select value={years} onChange={(e) => setYears(e.target.value)}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
+          <label className="inline">Wage (€)<input type="number" value={wage} onChange={(e) => setWage(e.target.value)} placeholder={String(c.wage)} /></label>
+          <button className="primary" disabled={!wage} onClick={() => act("/api/director/contract/renew", { years: Number(years), wage: Number(wage) })}>Ask for a new contract</button>
+          <button onClick={() => { if (window.confirm("Resign? No compensation is paid.")) act("/api/director/resign"); }}>Resign…</button></div>
+        {c.log.map((l: J, i: number) => <div key={i} className="muted small">{l.date}: {l.text}</div>)}</>}
+    </Card>
+  );
+}
+
 function Owner() {
   const { refresh, tick } = useWorld();
   const { act, note, n } = useAct(refresh);
@@ -97,6 +126,7 @@ function Owner() {
           {!o.owner.has_owner && <p className="muted small">The club has no private owner: there is little money to ask for.</p>}</Card>
         <Card title="Budgets"><Facts items={[["Transfer budget", money(o.budgets.transfer)], ["Wage budget", money(o.budgets.wage)]]} /></Card>
       </div>
+      <MyContract />
       <Card title="Ask for more">
         {o.can_ask ? <>
           <div className="grid3">

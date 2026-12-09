@@ -159,7 +159,9 @@ def select(rt, teams: np.ndarray, comps: np.ndarray, youth: bool = False) -> dic
     taste[known, fav[known]] += 0.05
     young = np.zeros((n, width), dtype=bool)
     young[real] = (w.calendar.today - pt.cols["birth_day"][flat]) / 365.25 < 21.0
-    lift = ((youth_pref - 10.0) * 0.12)[:, None] * young                 # a manager who believes in youth picks it a little earlier
+    from . import relations
+    nudge = relations.coach_nudges(w, teams, R, young, taste)          # advice from the sporting director that the coach has accepted (he may drop it)
+    lift = ((youth_pref - 10.0) * 0.12)[:, None] * young + nudge       # a manager who believes in youth picks it a little earlier
     value = np.where(value > -1e8, value + lift[:, :, None], value)
     row = np.arange(n)
     best_total = np.full(n, -np.inf)

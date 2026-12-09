@@ -258,7 +258,7 @@ def leave(w: World, reason: str) -> None:
         return
     pt = w.tables["persons"]
     prow = pt.row(int(c["person_id"]))
-    code = {"sacked": staff.R_SACKED, "resigned": staff.R_RESIGNED}.get(reason, staff.R_RESIGNED)
+    code = {"sacked": staff.R_SACKED, "resigned": staff.R_RESIGNED, "contract ended": staff.R_ENDED}.get(reason, staff.R_RESIGNED)
     staff._leave(w, prow, code)
     for h in c["history"][::-1]:
         if h["to"] == 0:
@@ -429,6 +429,7 @@ def daily(w: World) -> None:
         return
     from . import relations
     relations.daily(w)
+    relations.contract_daily(w)
     if w.calendar.date.day == 1:
         relations.review(w)
     if not c["club_id"]:
@@ -455,6 +456,8 @@ def daily(w: World) -> None:
     if w.calendar.date.day % 7 == 1:                              # weekly: scouting, contracts and injuries
         from . import scouting
         scouting.weekly(w)
+        from . import relations as _rl
+        _rl.weekly(w)
         squad = squad_rows(w, cid)
         sq = squad[pt.cols["loan_from"][squad] == 0]
         cr = pt.cols["contract"][sq] - 1
