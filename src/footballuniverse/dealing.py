@@ -59,7 +59,11 @@ def _typical_wage(w, p: int, club_row: int) -> float:
     from .api import queries as Q
     pt = w.tables["persons"]
     perc = float(Q.perceived_rating(pt.id[p:p + 1], pt.cols["ability"][p:p + 1])[0]) * 10.0 + 5.0
-    return float(contracts.market_wage(w, np.array([perc]), np.array([club_row]))[0])
+    base = float(contracts.market_wage(w, np.array([perc]), np.array([club_row]))[0])
+    c = int(pt.cols["contract"][p]) - 1
+    paid = float(w.tables["contracts"].cols["wage"][c]) if c >= 0 else 0.0          # his current pay is public: few ask for less than they earn
+    age = (w.calendar.today - int(pt.cols["birth_day"][p])) / 365.25
+    return max(base, paid * (1.04 if age < 24 else 1.0))
 
 
 def _public_value(w, p: int) -> float:
@@ -81,7 +85,7 @@ def availability(w: World, pid: int) -> dict:
     value = _public_value(w, p)
     if seller < 0:
         return {"status": "free agent", "message": "He is without a club: talk to him directly.", "fee": 0, "wage_hint": int(_typical_wage(w, p, crow)),
-                "value": int(value)}
+                "value": int(value), "wage_room": _wage_room(w, cid, crow)}
     _, squads = _squads(w)
     asking = market.asking_price(w, p, seller, squads, value)
     c = contracts.current(w, p)
@@ -99,9 +103,17 @@ def availability(w: World, pid: int) -> dict:
     else:
         status, msg = "open to offers", "They will consider a serious offer."
     out = {"status": status, "message": msg, "fee": int(asking * noise), "value": int(value), "months_left": int(left),
-           "wage_hint": int(_typical_wage(w, p, crow)), "clause": clause or None}
+           "wage_hint": int(_typical_wage(w, p, crow)), "wage_room": _wage_room(w, cid, crow), "clause": clause or None}
     D.post(w, "negotiation", f"{pt.str_cols['name'][p]}: {status}", msg, {"type": "person", "id": pid}, key=f"avail{pid}{w.calendar.today}")
     return out
+
+
+def _wage_room(w: World, cid: int, crow: int) -> int:
+    """What the club can still add to its wage bill under the budget (the same rule the contract step enforces)."""
+    ct, co = w.tables["clubs"], w.tables["contracts"]
+    act = (co.col("state") == contracts.ACTIVE_C) & (co.col("club_id") == cid)
+    bill = float(co.cols["wage"][np.nonzero(act)[0]].sum())
+    return int(float(ct.cols["wage_budget"][crow]) * 1.05 - bill)
 
 
 def _squads(w):

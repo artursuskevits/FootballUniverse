@@ -99,11 +99,15 @@ def scenario(which, scale, seed):
                 break
             sim.step_day()
         sent = False
-        for r_ in np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") != cid) & (pt.col("club_id") != 0))[0][:600].tolist():
-            a = DL.availability(w, int(pt.id[r_]))
-            if a["status"] == "open to offers" and a["fee"] < ct.cols["transfer_budget"][ct.row(cid)] * 0.8:
+        room = DL._wage_room(w, cid, ct.row(cid))
+        budget = float(ct.cols["transfer_budget"][ct.row(cid)])
+        found = SR.search(w, {"employed_only": True, "wage_max": room / 1.4, "value_max": budget * 0.7, "sort": "rating", "order": "desc", "status": "employed"}, size=40)
+        log["affordable_targets"] = found["total"]
+        for x in found["rows"]:
+            a = DL.availability(w, x["id"])
+            if a["status"] == "open to offers" and a["fee"] < budget * 0.8 and a["wage_hint"] * 1.3 < a["wage_room"]:
                 try:
-                    DL.make_offer(w, int(pt.id[r_]), {"kind": "transfer", "fee": int(a["fee"] * 1.05)}); sent = True; break
+                    DL.make_offer(w, x["id"], {"kind": "transfer", "fee": int(a["fee"] * 1.05)}); sent = True; break
                 except D.DirectorError as e:
                     log["errors"].append(str(e))
         log["offer_sent"] = sent

@@ -252,7 +252,7 @@ export function DirectorActions({ p }: { p: J }) {
             <button onClick={() => run(() => api("/api/director/coach/advise", { body: { kind: "sign", player_id: p.id } }))}>Recommend to the coach</button>
             <button onClick={() => { const t = window.prompt("Note on this player:"); if (t !== null) run(() => api("/api/director/note", { body: { person_id: p.id, text: t } })); }}>Note</button>
           </div>
-          {info && info.status !== "free agent" && <Facts items={[["Club says", info.status], ["Indicative price", money(info.fee)], ["Public value", money(info.value)], ["Months left", info.months_left],
+          {info && <Facts items={[["Club says", info.status], ["Indicative price", money(info.fee)], ["Public value", money(info.value)], ["Months left", info.months_left], ["Expected wage here", money(info.wage_hint)], ["Wage room", money(info.wage_room)],
             ...(info.clause ? [["Release clause", money(info.clause)] as [string, J]] : [])]} />}
           {open === "offer" && (
             <div>

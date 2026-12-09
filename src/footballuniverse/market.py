@@ -234,6 +234,9 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
     idle = np.where(pt.cols["club_id"][cands] == 0, (w.calendar.today - pt.cols["released_day"][cands]) / 365.25, 0.0)
     fit -= np.where(pt.cols["club_id"][cands] == 0, 4.0 + 4.0 * np.clip(idle, 0, 2), 0.0)     # nobody has seen him play lately
     fit -= 6.0 * cost * (1.0 if plan["strategy"] != 0 else 2.0)
+    cur = pt.cols["contract"][rows] - 1
+    bill = float(w.tables["contracts"].cols["wage"][cur[cur >= 0]].sum())          # what his players cost now: the budget is a ceiling for the club's own signings too
+    ceiling = float(ct.cols["wage_budget"][club_row])
     for i in np.argsort(-fit, kind="stable")[:10].tolist():
         p = int(cands[i])
         if fit[i] < -4.0 or int(pt.id[p]) in open_deals:
@@ -241,6 +244,8 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
         role = int(np.clip(np.rint(2.5 - (seen[i] - float(ct.cols["level_anchor"][club_row])) / 10.0), 1, 4))
         wage = float(contracts.demand(w, np.array([p]), np.array([club_row]))[0])
         if wage > max(ct.cols["wage_budget"][club_row] * 0.2, contracts.market_wage(w, [level + 10], np.array([club_row]))[0] * 1.8):
+            continue
+        if bill + wage > ceiling * 0.97:
             continue
         if not may_register(w, p, club_row, squads):
             continue

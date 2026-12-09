@@ -16,6 +16,7 @@ from .state import ACTIVE, ROLE_PLAYER, ROLE_STAFF, STAFF_MANAGER, World
 
 ACTIVE_C, EXPIRED, TERMINATED, REPLACED, FUTURE = 0, 1, 2, 3, 4
 YOUTH, PRO, STAFF = 1, 2, 3
+OPENING_FILL = 0.78      # opening contracts use about three quarters of the wage budget: the rest is the room a club has to sign and renew (a budget is a ceiling, not the bill)
 ROLES = {0: "-", 1: "key player", 2: "first team", 3: "rotation", 4: "backup", 5: "youth"}
 ESTIMATED, AGREED = 0, 1
 
@@ -48,7 +49,7 @@ def refresh_wage_scale(w: World) -> None:
     age = (w.calendar.today - pt.cols["birth_day"][rows]) / 365.25
     weight = np.exp((pt.cols["ability"][rows].astype(np.float64) - ct.cols["level_anchor"][club]) * 0.05)         * np.where(age < 18, 0.08, np.where(age < 21, 0.5, 1.0))
     total = np.bincount(club, weights=weight, minlength=ct.n)[:ct.n]
-    ct.cols["wage_unit"][:ct.n] = np.where(total > 0, ct.cols["wage_budget"][:ct.n] * 0.92 / np.maximum(total, 1e-9), 0.0)
+    ct.cols["wage_unit"][:ct.n] = np.where(total > 0, ct.cols["wage_budget"][:ct.n] * OPENING_FILL / np.maximum(total, 1e-9), 0.0)   # the pay scale at which a normal squad costs OPENING_FILL of the budget
 
 
 def current(w: World, person_row: int) -> int:
@@ -195,7 +196,7 @@ def cover(w: World) -> None:
         anchor = ct.cols["level_anchor"][payer]
         weight = np.where(staff, 0.0, np.exp((ability - anchor) * 0.05) * np.where(age < 18, 0.08, np.where(age < 21, 0.5, 1.0)))
         total = np.bincount(payer, weights=weight, minlength=ct.n)
-        wage = ct.cols["wage_budget"][payer] * 0.92 * weight / np.maximum(total[payer], 1e-9)
+        wage = ct.cols["wage_budget"][payer] * OPENING_FILL * weight / np.maximum(total[payer], 1e-9)
         years = rng.choice([1, 2, 3, 4, 5], n, p=[0.34, 0.30, 0.2, 0.11, 0.05])
     else:
         wage = market_wage(w, ability, payer) * np.where(age < 18, 0.08, np.where(age < 21, 0.4, 0.85))
@@ -287,7 +288,7 @@ def renewals(w: World) -> None:
     wage_bill = np.zeros(ct.n)
     act = co.col("state") == ACTIVE_C
     np.add.at(wage_bill, rows_of_clubs(w, co.col("club_id")[act]), co.col("wage")[act])
-    room = ct.cols["wage_budget"][club] * 1.1 - wage_bill[club] + co.cols["wage"][due]
+    room = ct.cols["wage_budget"][club] * 1.0 - wage_bill[club] + co.cols["wage"][due]
     offer = np.minimum(ask * 1.02, np.maximum(room, co.cols["wage"][due] * 0.9))
     ambition = dna.hidden_traits(w, pt.id[p])[:, dna.HIDDEN.index("ambition")]
     outgrown = np.clip(level / 25.0, 0.0, 0.6) * ambition / 20.0
