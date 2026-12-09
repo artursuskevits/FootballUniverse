@@ -156,7 +156,7 @@ export function JobsPage() {
       <div className="page-head"><h1>Job market</h1><span className="chip">{j.employed ? "employed" : "without a club"} · standing: {j.reputation}</span></div>
       {!j.employed && <div className="notice">You have no club. The world carries on; time can still pass. Apply for a post, or wait for approaches.</div>}
       {note}
-      {j.offers.length > 0 && <Card title="Offers">{j.offers.map((o: J) => <div className="toolbar" key={o.club_id}><ClubLink id={o.club_id} name={o.club} /> <span className="muted">until {o.until}</span>
+      {j.offers.length > 0 && <Card title="Offers">{j.offers.map((o: J) => <div className="toolbar" key={o.club_id}><ClubLink id={o.club_id} name={o.club} /> <span className="muted">until {o.until_date ?? o.until}</span>
         <button className="primary" onClick={() => act("/api/director/jobs/accept", { club_id: o.club_id })}>Accept</button><button onClick={() => act("/api/director/jobs/decline", { club_id: o.club_id })}>Decline</button></div>)}</Card>}
       <div className="grid2">
         <Card title="Where a director is wanted">

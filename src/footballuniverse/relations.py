@@ -498,7 +498,7 @@ def daily(w: World) -> None:
 def jobs_view(w: World, q: str = "") -> dict:
     c = D.career(w)
     ct = w.tables["clubs"]
-    offers = [{**o, "club": str(ct.str_cols["name"][ct.row(o["club_id"])]), "reputation": int(ct.cols["reputation"][ct.row(o["club_id"])])} for o in c.get("offers", []) if ct.has(o["club_id"])]
+    offers = [{**o, "until_date": format_day(o["until"]), "club": str(ct.str_cols["name"][ct.row(o["club_id"])]), "reputation": int(ct.cols["reputation"][ct.row(o["club_id"])])} for o in c.get("offers", []) if ct.has(o["club_id"])]
     apps = [{**a, "club": str(ct.str_cols["name"][ct.row(a["club_id"])]), "date": format_day(a["day"])} for a in c.get("apps", [])[-15:][::-1] if ct.has(a["club_id"])]
     hist = []
     for h in c["history"][::-1]:

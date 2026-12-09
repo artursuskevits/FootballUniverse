@@ -104,15 +104,15 @@ function TimeControls({ status, refresh, advance, msg }: { status: J; refresh: (
       <div className="date" title="Current game date">{status.date}</div>
       {[["1d", 1], ["1w", 7], ["1m", 30], ["3m", 91], ["1y", 365]].map(([l, d]) => (
         <button key={l as string} disabled={running} onClick={() => advance(d as number)} aria-label={`Advance ${l}`}>{l}</button>))}
-      <ContinueMenu running={running} club={!!status?.career?.club} go={(mode, date) => advance(1, mode, date)}
+      <ContinueMenu running={running} club={!!status?.career?.club} career={!!status?.career} go={(mode, date) => advance(1, mode, date)}
         cancel={() => { api("/api/time/cancel", { body: {} }).catch(() => {}); }} />
       {job && job.state !== "idle" && (
         <div className="progress" title={job.error || ""} aria-live="polite">
           <div className={`bar ${job.state}`} style={{ width: `${pct}%` }} />
           <span>{job.state === "running" ? `${job.done}/${job.total} d · ${job.date}` : job.state === "done" ? `${job.reason ? job.reason + " · " : ""}${job.total} d, ${fmt(job.matches)} matches, ${job.elapsed}s` : `FAILED: ${job.error}`}</span>
         </div>)}
-      <button disabled={running} onClick={save_} title="Save (Shift-click: save under another name)">Save</button>
-      {saved && <span className="muted small" role="status">{saved}</span>}
+      <button disabled={running} onClick={save_} title={saved || "Save (Shift-click: save under another name)"}>{saved ? (saved.startsWith("Saved") ? "Saved ✓" : "Save failed") : "Save"}</button>
+      <span className="sr-only" role="status">{saved}</span>
       {msg && <span className="muted small">{msg}</span>}
     </div>
   );

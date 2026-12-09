@@ -283,14 +283,15 @@ export function DirectorActions({ p }: { p: J }) {
 // ------------------------------------------------------------------------------------------------------------ selling and contracts
 export function SellPage() {
   const { pid } = useParams();
-  const { refresh } = useWorld();
+  const { refresh, status } = useWorld();
+  const mine = status?.career?.club?.id;
   const p = useApi<J>(`/api/persons/${pid}`, undefined, [pid]);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [price, setPrice] = useState("");
   const [club, setClub] = useState<J>(null);
   const [q, setQ] = useState("");
-  const clubs = useApi<J>("/api/clubs", { q, sort: "reputation", order: "desc", size: 8 }, [q]);
+  const clubs = useApi<J>("/api/clubs", { q, sort: "reputation", order: "desc", size: 9 }, [q]);
   const [t, setT] = useState<J>({ wage: "", years: "3", role: "3", signing: "", appearance_bonus: "", clause: "", option: false });
   if (!p.data) return <Loading error={p.error} loading />;
   const run = async (url: string, body: J) => { setErr(""); setMsg(""); try { const r = await api(url, { body }); setMsg(r.message ?? "Done."); refresh(); } catch (e: J) { setErr(e.message); } };
@@ -310,7 +311,7 @@ export function SellPage() {
         </Card>
         <Card title="Offer him to a club">
           <div className="toolbar"><input placeholder="Search clubs…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-          <table className="data"><tbody>{(clubs.data?.rows ?? []).map((c: J) => (
+          <table className="data"><tbody>{(clubs.data?.rows ?? []).filter((c: J) => c.id !== mine).slice(0, 8).map((c: J) => (
             <tr key={c.id} className={club?.id === c.id ? "zone-up" : ""}><td>{c.name}</td><td className="muted">{c.competition}</td>
               <td style={{ textAlign: "right" }}><button onClick={() => setClub(c)}>{club?.id === c.id ? "Chosen" : "Choose"}</button></td></tr>))}</tbody></table>
           <Money label="Price (€)" value={price} set={setPrice} />

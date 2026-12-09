@@ -158,7 +158,7 @@ export function Inbox() {
 }
 
 /** "Continue" menu of the time bar: advance to a match, window, season end, a date, or the next thing that needs me. */
-export function ContinueMenu({ running, go, cancel, club }: { running: boolean; go: (mode: string, date?: string) => void; cancel: () => void; club: boolean }) {
+export function ContinueMenu({ running, go, cancel, club, career = club }: { running: boolean; go: (mode: string, date?: string) => void; cancel: () => void; club: boolean; career?: boolean }) {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState("");
   if (running) return <button className="warn" onClick={cancel} aria-label="Stop advancing">Stop</button>;
@@ -166,7 +166,7 @@ export function ContinueMenu({ running, go, cancel, club }: { running: boolean; 
     <button key={mode} disabled={need && !club} onClick={() => { setOpen(false); go(mode); }}>{label}</button>);
   return (
     <div className="menu-wrap">
-      <button className="primary" onClick={() => go("event")} disabled={!club} title="Advance until something needs your attention">Continue ▶</button>
+      <button className="primary" onClick={() => go("event")} disabled={!career} title="Advance until something needs your attention">Continue ▶</button>
       <button onClick={() => setOpen(!open)} aria-label="More ways to advance" aria-expanded={open}>▾</button>
       {open && (
         <div className="menu" role="menu">
