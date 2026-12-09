@@ -127,3 +127,101 @@ def test_workspace_and_squad_planner_show_only_public_values(started):
         assert secret not in text, secret
     with pytest.raises(D.DirectorError):
         WS.set_plan(w, int(w.tables["persons"].id[0]), "sell")               # not his player
+
+
+# ---------------------------------------------------------------------------------------------------- transfers and contracts
+def _buy_target(w, crow):
+    from footballuniverse import dealing as DL
+    from footballuniverse.state import ROLE_PLAYER
+    ct, pt = w.tables["clubs"], w.tables["persons"]
+    cid = int(ct.id[crow])
+    mask = (pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") != cid) & (pt.col("club_id") != 0)
+    for r in np.nonzero(mask & (pt.col("nation_assoc") == ct.cols["assoc_id"][crow]))[0].tolist():
+        a = DL.availability(w, int(pt.id[r]))
+        if a["status"] == "open to offers" and 20000 < a["fee"] < ct.cols["transfer_budget"][crow] * 0.9:
+            return int(pt.id[r]), a
+    raise AssertionError("no target")
+
+
+def test_user_buys_a_player_through_the_same_market():
+    from footballuniverse import dealing as DL
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Buyer", 41, "ENG", "scout", cid)
+    sim.run_days(20)
+    pid, a = _buy_target(w, w.tables["clubs"].row(cid))
+    with pytest.raises(D.DirectorError):                                   # a bid under the wage budget rule / budget: nonsense price
+        DL.make_offer(w, pid, {"kind": "transfer", "fee": 10 ** 12})
+    did = DL.make_offer(w, pid, {"kind": "transfer", "fee": int(a["fee"] * 1.05)})["deal_id"]
+    for _ in range(40):
+        sim.step_day()
+        n = DL.negotiation(w, did)
+        if n["closed"]:
+            break
+        if n["needs"] == "answer_counter":
+            DL.respond_counter(w, did, "accept")
+        elif n["needs"] == "terms":
+            wage = int(max(n["player_terms"]["wanted_wage"] or 0, n["hints"]["typical_wage"] * 1.15))
+            DL.player_terms(w, did, {"wage": wage, "years": 3, "role": 2, "signing": wage // 10})
+    assert n["done"], n
+    pt = w.tables["persons"]
+    assert pt.cols["club_id"][pt.row(pid)] == cid
+    assert any("has joined" in m["title"] for m in D.inbox(w, limit=50)["messages"])
+    assert check_invariants(w) == []
+
+
+def test_incoming_offer_waits_for_the_user_and_lapses_without_an_answer():
+    from footballuniverse import dealing as DL, market
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Seller", 41, "ENG", "scout", cid)
+    sim.run_days(20)
+    ct, pt = w.tables["clubs"], w.tables["persons"]
+    crow = ct.row(cid)
+    mine = D.squad_rows(w, cid)
+    buyer = [r for r in range(ct.n) if ct.cols["alive"][r] == 1 and ct.cols["owner"][r] > 0 and not ct.cols["org_id"][r] and int(ct.id[r]) != cid][3]
+    from footballuniverse import academy
+    _, squads = academy._club_players(w)
+    idx = market.Index(w)
+    started = False
+    for p in mine.tolist():
+        started = market._start_deal(w, idx, int(p), buyer, 2, 100000.0, 1e12, squads, np.zeros(0, dtype=np.int64))
+        if started:
+            break
+    assert started, "the market did not open a bid for any of his players"
+    deals = w.tables["deals"]
+    live = np.nonzero((deals.col("seller") == cid) & (deals.col("stage") == market.BID))[0]
+    assert len(live)
+    d = int(live[-1])
+    assert deals.cols["user"][d] == market.U_OFFER                       # held for the user, not sold behind his back
+    sim.step_day()
+    assert deals.cols["stage"][d] == market.BID
+    assert any(m["kind"] == "transfer_offer" and m["action"] for m in D.inbox(w, state="todo")["messages"])
+    sim.run_days(10)                                                       # no answer: the offer lapses
+    assert deals.cols["stage"][d] == market.FAILED
+    assert not D.inbox(w, state="todo")["messages"] or all(not m["pending"] for m in D.inbox(w, state="todo")["messages"] if m["kind"] == "transfer_offer")
+
+
+def test_renewal_listing_and_release():
+    from footballuniverse import dealing as DL
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Boss", 41, "ENG", "scout", cid)
+    sim.run_days(15)
+    pt = w.tables["persons"]
+    p = int(pt.id[D.squad_rows(w, cid)[2]])
+    DL.list_player(w, p, 123456)
+    assert str(p) in D.career(w)["listed"]
+    with pytest.raises(D.DirectorError):
+        DL.renew(w, p, {"wage": 1, "years": 3})                            # no real wage named
+    c = DL.contracts.current(w, pt.row(p))
+    wage = int(w.tables["contracts"].cols["wage"][c])
+    ask = DL.contracts.demand(w, np.array([pt.row(p)]), np.array([w.tables["clubs"].row(cid)]))[0]
+    res = DL.renew(w, p, {"wage": int(max(wage, ask * 1.4)), "years": 4, "role": 1, "signing": 1000})
+    assert res["accepted"] or "refused" in res["message"]
+    out = DL.release(w, p)
+    assert pt.cols["club_id"][pt.row(p)] == 0 and out["cost"] >= 0
+    assert check_invariants(w) == []

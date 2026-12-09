@@ -164,7 +164,12 @@ def _business_tables() -> dict:
                  loan_share="i2"),
         _records("deals", **ids("person_id", "buyer", "seller", "wage", "value", "asking", "offer", "option", "addon", "swap"),
                  day="i4", next_day="i4", share="i2", role="i1", stage="i1", kind="i1", obligation="i1", clause_used="i1",
-                 installments="i1", sellon="i1", rounds="i1", reason="i1"),
+                 installments="i1", sellon="i1", rounds="i1", reason="i1",
+                 # the user's deals (director.py): user 0 none, 1 user side acts next turn is the world's, 2 incoming offer waits for the user,
+                 # 3 the seller's counter waits for the user, 4 the player's terms wait for the user; exp = last day to answer;
+                 # contract terms the user proposes (years, signing and appearance bonuses, release clause, extension option); wage_ask = what the
+                 # player said he wants; seen = last stage/state announced to the inbox
+                 user="i1", exp="i4", years="i1", opt="i1", seen="i2", signing="i8", bonus="i8", clause="i8", wage_ask="i8"),
         _records("transfers", **ids("person_id", "from_club", "to_club", "fee", "value", "addon"), day="i4", kind="i1",
                  sellon="i1", installments="i1"),
         _records("loans", **ids("person_id", "parent", "host", "option"), obligation="i1", state="i1"),

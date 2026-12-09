@@ -155,3 +155,8 @@ Tool quirk: bash heredocs with apostrophes fail; write such files with the Write
   user's club (the user decides). Tests `tests/test_director.py`.
 - Known limitation A: start-date scenarios are only the world's own start (synthetic worlds accept `start_year` in the API only).
 - Next: B workspace + Squad Planner, C user transfers (deals table gets `user` flag), D scouting, E coach/owner/staff, F jobs, G inbox/browser, H scenarios.
+- **B, C done**: workspace + Squad Planner (`api/workspace.py`, `/director`, `/director/squad`); user transfers (`dealing.py`, deals table columns
+  `user/exp/years/opt/seen/signing/bonus/clause/wage_ask`): availability, bids (transfer/loan, instalments, bonuses, sell-on, swap, buy option/obligation,
+  release clause), seller counters, player terms (wage, years, status, signing/appearance bonus, clause, option; player may counter), incoming offers held
+  for the user (lapse after 8 days), transfer/loan lists (clubs notice listed players, no buyer is created), "offer to club" (club answers from need/budget),
+  renewals, release. Search `api/search.py` (public values only). Pages `web/src/transfers.tsx`. Limit: scouting reports/attribute filters come in D.

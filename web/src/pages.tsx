@@ -1,3 +1,4 @@
+import { DirectorActions } from "./transfers";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, J, useApi } from "./api";
@@ -550,6 +551,7 @@ export function PersonPage() {
         </Card>
         <Card title="Scouting report"><NotImplemented>{p.scouting.note}</NotImplemented></Card>
       </div>
+      <DirectorActions p={p} />
       {p.profile && <ProfileCard p={p.profile} />}
       {p.development && <DevelopmentCard d={p.development} />}
       <div className="grid2">

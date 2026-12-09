@@ -16,6 +16,8 @@ from . import business as B
 from . import management as M
 from .. import director as D
 from . import workspace as WS
+from . import search as SR
+from .. import dealing as DL
 from ..db.generator import SCALES
 from ..db.modes import available_modes, create_world
 from ..invariants import check_invariants
@@ -258,6 +260,85 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.post("/api/career/settings")
     def career_settings(body: dict):
         return user(lambda: D.settings_update(w(), body.get("stops"), body.get("autosave")))
+
+    # ---- transfers and contracts of the user's club
+    @app.get("/api/director/search")
+    def dir_search(positions: str = "", nation: int = 0, club: int = 0, assoc: int = 0, comp: int = 0, status: str = "", q: str = "",
+                   age_min: str = "", age_max: str = "", rating_min: str = "", rating_max: str = "", value_min: str = "", value_max: str = "",
+                   wage_min: str = "", wage_max: str = "", months_min: str = "", months_max: str = "", sort: str = "rating", order: str = "desc",
+                   page: int = 1, size: int = 40):
+        f = dict(positions=[p for p in positions.split(",") if p], nation=nation, club=club, assoc=assoc, comp=comp, status=status, q=q, age_min=age_min,
+                 age_max=age_max, rating_min=rating_min, rating_max=rating_max, value_min=value_min, value_max=value_max, wage_min=wage_min, wage_max=wage_max,
+                 months_min=months_min, months_max=months_max, sort=sort, order=order)
+        return user(lambda: SR.search(w(), f, page, min(size, 100)))
+
+    @app.get("/api/director/watchlist")
+    def dir_watchlist():
+        return user(lambda: SR.watchlist(w()))
+
+    @app.get("/api/director/searches")
+    def dir_searches():
+        return user(lambda: D.career(w())["searches"])
+
+    @app.post("/api/director/searches")
+    def dir_searches_save(body: dict):
+        return user(lambda: D.save_search(w(), str(body.get("name", "")), body.get("filters", {}), bool(body.get("delete"))))
+
+    @app.post("/api/director/watch")
+    def dir_watch(body: dict):
+        return user(lambda: D.watch(w(), int(body["person_id"]), bool(body.get("on", True))))
+
+    @app.get("/api/director/availability/{pid}")
+    def dir_avail(pid: int):
+        return user(lambda: DL.availability(w(), pid))
+
+    @app.post("/api/director/offer")
+    def dir_offer(body: dict):
+        return user(lambda: DL.make_offer(w(), int(body["player_id"]), body.get("terms", {})))
+
+    @app.post("/api/director/free-terms")
+    def dir_free(body: dict):
+        return user(lambda: DL.free_terms(w(), int(body["player_id"]), body.get("terms", {})))
+
+    @app.get("/api/director/negotiations")
+    def dir_negs(closed: bool = False):
+        return user(lambda: DL.negotiations(w(), closed))
+
+    @app.get("/api/director/negotiation/{did}")
+    def dir_neg(did: int):
+        return user(lambda: DL.negotiation(w(), did))
+
+    @app.post("/api/director/negotiation/{did}/counter")
+    def dir_counter(did: int, body: dict):
+        return user(lambda: DL.respond_counter(w(), did, str(body.get("action", "")), body.get("fee")))
+
+    @app.post("/api/director/negotiation/{did}/terms")
+    def dir_terms(did: int, body: dict):
+        return user(lambda: DL.player_terms(w(), did, body.get("terms", {})))
+
+    @app.post("/api/director/negotiation/{did}/withdraw")
+    def dir_withdraw(did: int):
+        return user(lambda: DL.withdraw(w(), did))
+
+    @app.post("/api/director/negotiation/{did}/answer")
+    def dir_answer(did: int, body: dict):
+        return user(lambda: DL.respond_offer(w(), did, str(body.get("action", "")), body.get("price")))
+
+    @app.post("/api/director/list")
+    def dir_list(body: dict):
+        return user(lambda: DL.list_player(w(), int(body["player_id"]), int(body.get("price", 0)), bool(body.get("loan")), bool(body.get("off"))))
+
+    @app.post("/api/director/shop")
+    def dir_shop(body: dict):
+        return user(lambda: DL.shop_player(w(), int(body["player_id"]), int(body["club_id"]), int(body.get("price", 0))))
+
+    @app.post("/api/director/renew")
+    def dir_renew(body: dict):
+        return user(lambda: DL.renew(w(), int(body["player_id"]), body.get("terms", {})))
+
+    @app.post("/api/director/release")
+    def dir_release(body: dict):
+        return user(lambda: DL.release(w(), int(body["player_id"])))
 
     @app.get("/api/director/workspace")
     def ws_home():

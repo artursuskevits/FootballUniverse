@@ -390,7 +390,7 @@ class TimePlan:
                 if m["action"] and (k is None or stops.get(k, True)):
                     self.reason = f"{m['title']}"
                     return True
-                if not m["action"] and k and stops.get(k, False) and m["kind"] in ("injury", "contract", "finance", "youth", "window"):
+                if not m["action"] and k and stops.get(k, False) and m["kind"] in ("injury", "contract", "finance", "youth", "window", "negotiation", "scouting"):
                     self.reason = m["title"]
                     return True
         today = w.calendar.today
@@ -439,6 +439,7 @@ def daily(w: World) -> None:
              "Deals can be agreed and registered now." if win else "Players can no longer be bought or sold until the next window.",
              {"type": "transfers"}, key=f"win{int(win)}{today}")
     c["win"] = win
+    deal_messages(w)
     crisis = int(ct.cols["crisis"][crow])
     if crisis > int(c.get("crisis", 0)):
         post(w, "finance", ("Financial trouble" if crisis == 1 else "Serious financial crisis"),
@@ -461,3 +462,78 @@ def daily(w: World) -> None:
             if until - today >= 28:
                 post(w, "injury", f"{_name(w, int(pt.id[p]))} is out for {(until - today) // 7} weeks", "Long-term injury.",
                      {"type": "person", "id": int(pt.id[p])}, key=f"inj{int(pt.id[p])}{until}")
+
+
+def deal_messages(w: World) -> None:
+    """Every change in the user's deals reaches the inbox once: what waits for him, what was agreed, what fell through."""
+    from . import market
+    c = career(w)
+    cid = int(c["club_id"])
+    deals, pt = w.tables["deals"], w.tables["persons"]
+    if not deals.n:
+        return
+    rows = np.nonzero(((deals.col("buyer") == cid) | (deals.col("seller") == cid)))[0]
+    for d in rows.tolist():
+        stage, user, rounds = int(deals.cols["stage"][d]), int(deals.cols["user"][d]), int(deals.cols["rounds"][d])
+        sig = 1 + stage * 10 + user + rounds * 100
+        if int(deals.cols["seen"][d]) == sig:
+            continue
+        deals.cols["seen"][d] = sig
+        did = int(deals.id[d])
+        pid = int(deals.cols["person_id"][d])
+        name = _name(w, pid) if pt.has(pid) else "player"
+        buying = int(deals.cols["buyer"][d]) == cid
+        ct = w.tables["clubs"]
+        other_id = int(deals.cols["seller"][d] if buying else deals.cols["buyer"][d])
+        other = str(ct.str_cols["name"][ct.row(other_id)]) if other_id and ct.has(other_id) else "the player"
+        fee = int(deals.cols["offer"][d])
+        link = {"type": "negotiation", "id": did}
+        ref = {"deal": did}
+        if stage <= market.TERMS:
+            if user == market.U_OFFER:
+                post(w, "transfer_offer", f"{other} offer {fee:,} for {name}", f"{market.KIND_NAMES[int(deals.cols['kind'][d])]}. Answer by {format_day(int(deals.cols['exp'][d]))}.",
+                     link, action=True, ref=ref, expires=int(deals.cols["exp"][d]))
+            elif user == market.U_COUNTER:
+                post(w, "negotiation", f"{other} want {int(deals.cols['asking'][d]):,} for {name}", "They did not accept your offer. Accept their price, revise it or walk away.",
+                     link, action=True, ref=ref, expires=int(deals.cols["exp"][d]))
+            elif user == market.U_TERMS:
+                if int(deals.cols["wage_ask"][d]):
+                    post(w, "negotiation", f"{name} wants {int(deals.cols['wage_ask'][d]):,} a year", "He turned your terms down but would sign for about this.",
+                         link, action=True, ref=ref, expires=int(deals.cols["exp"][d]))
+                else:
+                    post(w, "negotiation", f"{other if buying and int(deals.cols['kind'][d]) != market.FREE else 'The player'} agreed: talk to {name}" if int(deals.cols["kind"][d]) != market.FREE
+                         else f"{name} will talk to you", "Offer him a contract.", link, action=True, ref=ref, expires=int(deals.cols["exp"][d]))
+        elif stage == market.DONE:
+            resolve(w, "negotiation", "deal", did)
+            if buying:
+                post(w, "negotiation", f"{name} has joined the club", f"{market.KIND_NAMES[int(deals.cols['kind'][d])]} from {other}.", {"type": "person", "id": pid}, ref=ref)
+            else:
+                post(w, "negotiation", f"{name} has left for {other}", f"{market.KIND_NAMES[int(deals.cols['kind'][d])]} completed for {fee:,}.", {"type": "person", "id": pid}, ref=ref)
+        else:
+            resolve(w, "negotiation", "deal", did)
+            resolve(w, "transfer_offer", "deal", did)
+            reason = market.REASONS[int(deals.cols["reason"][d])]
+            if reason not in ("withdrawn", ""):
+                post(w, "negotiation", f"{name}: {reason}", f"The deal with {other} fell through.", link, ref=ref)
+
+
+def save_search(w: World, name: str, filters: dict, delete: bool = False) -> list:
+    c = career(w)
+    name = name.strip()[:40]
+    if not name:
+        raise DirectorError("name the search")
+    c["searches"] = [s for s in c["searches"] if s["name"] != name]
+    if not delete:
+        c["searches"].append({"name": name, "filters": {k: v for k, v in filters.items() if v not in ("", None, 0, [])}})
+    return c["searches"][-30:]
+
+
+def watch(w: World, pid: int, on: bool = True) -> dict:
+    c = career(w)
+    if not w.tables["persons"].has(pid):
+        raise DirectorError("no such person")
+    if on and pid not in c["watch"]:
+        c["watch"].append(pid)
+    elif not on and pid in c["watch"]:
+        c["watch"].remove(pid)
+    return {"watching": pid in c["watch"], "count": len(c["watch"])}
