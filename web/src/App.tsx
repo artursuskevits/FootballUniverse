@@ -89,10 +89,14 @@ function Palette({ onClose, status, advance, prefs }: { onClose: () => void; sta
 function TimeControls({ status, refresh, advance, msg }: { status: J; refresh: () => void; advance: (d: number, mode?: string, date?: string) => void; msg: string }) {
   const job = status?.job;
   const running = job?.state === "running";
-  const save_ = async () => {
-    const name = window.prompt("Save name (letters, digits, _ and -):", status.name || "save1");
+  const [saved, setSaved] = useState("");
+  const save_ = async (e?: React.MouseEvent) => {
+    // one click saves under the current name; Shift-click asks for another name
+    let name: string | null = status.name || "save1";
+    if (e?.shiftKey) { try { name = window.prompt("Save name (letters, digits, _ and -):", name ?? ""); } catch { name = null; } }
     if (!name) return;
-    try { await api("/api/world/save", { body: { name } }); refresh(); } catch (e: J) { window.alert(e.message); }
+    try { await api("/api/world/save", { body: { name } }); refresh(); setSaved(`Saved as ${name}`); setTimeout(() => setSaved(""), 3500); }
+    catch (err: J) { setSaved(`Save failed: ${err.message}`); setTimeout(() => setSaved(""), 6000); }
   };
   const pct = job && job.total ? Math.round((job.done / job.total) * 100) : 0;
   return (
@@ -107,7 +111,8 @@ function TimeControls({ status, refresh, advance, msg }: { status: J; refresh: (
           <div className={`bar ${job.state}`} style={{ width: `${pct}%` }} />
           <span>{job.state === "running" ? `${job.done}/${job.total} d · ${job.date}` : job.state === "done" ? `${job.reason ? job.reason + " · " : ""}${job.total} d, ${fmt(job.matches)} matches, ${job.elapsed}s` : `FAILED: ${job.error}`}</span>
         </div>)}
-      <button disabled={running} onClick={save_}>Save</button>
+      <button disabled={running} onClick={save_} title="Save (Shift-click: save under another name)">Save</button>
+      {saved && <span className="muted small" role="status">{saved}</span>}
       {msg && <span className="muted small">{msg}</span>}
     </div>
   );

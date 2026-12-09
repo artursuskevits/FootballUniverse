@@ -27,6 +27,7 @@ WAITING_FOR_USER = (U_OFFER, U_COUNTER, U_TERMS)
 NEED = np.array([3, 8, 8, 5])
 XI = np.array([1, 4, 4, 2])
 SAMPLE = 48
+VALUE_CEILING = 2.5e8
 
 
 def market_value(w: World, rows: np.ndarray, perceived_ability=None) -> np.ndarray:
@@ -40,7 +41,8 @@ def market_value(w: World, rows: np.ndarray, perceived_ability=None) -> np.ndarr
     value *= np.interp(age, [16, 19, 23, 27, 30, 33, 36], [0.7, 0.95, 1.1, 1.0, 0.65, 0.3, 0.1])
     c = pt.cols["contract"][rows] - 1
     left = np.where(c >= 0, (co.cols["end"][np.maximum(c, 0)] - today) / 365.25, 0.0) if co.n else np.zeros(len(rows))
-    return value * np.clip(0.35 + 0.33 * left, 0.2, 1.25)
+    value = value * np.clip(0.35 + 0.33 * left, 0.2, 1.25)
+    return VALUE_CEILING * np.tanh(value / VALUE_CEILING)        # soft ceiling: noise in the public opinion must not price a star at a billion
 
 
 def perceived(w: World, rows: np.ndarray, club_id: int, scouting: int) -> np.ndarray:

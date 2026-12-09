@@ -395,3 +395,18 @@ def test_director_contract_renewal_expiry_and_resignation():
     assert not D.summary(w)["club"]
     sim.run_days(3)
     assert check_invariants(w) == []
+
+
+def test_save_under_another_name_keeps_the_whole_event_log(tmp_path):
+    """'Save as' into a new folder must carry the history already persisted elsewhere, or the copy cannot be loaded."""
+    w = create_world("synthetic", "tiny", seed=6)[0]
+    sim = Simulation(w)
+    save_world(w, tmp_path / "first")
+    for _ in range(3):
+        sim.step_day()
+    save_world(w, tmp_path / "second")                      # a different folder, with earlier history only in "first"
+    for _ in range(2):
+        sim.step_day()
+    save_world(w, tmp_path / "second")                      # and the same folder again afterwards
+    loaded, _ = load_world(tmp_path / "second")
+    assert loaded.state_hash() == w.state_hash()

@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 from . import archive
-from .events import EventStore, GENESIS_HASH
+from .events import Event, EventStore, GENESIS_HASH
 from .ids import IdAllocator
 from .rng import RngStreams
 from .state import SCHEMA_VERSION, World
@@ -261,6 +261,19 @@ def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> s
 
     store = EventStore(root / "events.db")
     try:
+        have = store.max_seq()
+        home = getattr(w, "log_home", None)
+        if have < w.events.persisted_seq and home and Path(home) != root and (Path(home) / "events.db").is_file():
+            # "save as" into another folder: that folder's log starts empty, so the already persisted history is copied first
+            src = EventStore(Path(home) / "events.db")
+            try:
+                rows = src.conn.execute("SELECT seq,day,type,payload,hash FROM events WHERE seq>? AND seq<=? ORDER BY seq",
+                                        (have, w.events.persisted_seq)).fetchall()
+                store.append([Event(*r) for r in rows])
+            finally:
+                src.close()
+        if store.max_seq() < w.events.persisted_seq:
+            raise SaveError("the event log of this world is incomplete; save into the folder the world was loaded from")
         store.append(w.events.pending())
     finally:
         store.close()
@@ -332,6 +345,7 @@ def _save_world_locked(w: World, root, keep_last: int, fail_at: str | None) -> s
     for c in w.archive:                       # on disk now: free the memory, read back on demand
         c["path"], c["blob"] = str(root / "archive" / f"{c['sha']}.bin"), None
     w.events.mark_persisted()
+    w.log_home = str(root)
     for old in list_snapshots(root)[keep_last:]:
         shutil.rmtree(root / "snapshots" / old, ignore_errors=True)
     for stale in (root / "snapshots").glob(".tmp_*"):
@@ -379,6 +393,7 @@ def _restore(snap: Path, meta: dict, root: Path) -> World:
     ev = meta["events"]
     w.events.last_seq, w.events.last_hash = ev["last_seq"], ev["last_hash"]
     w.events.persisted_seq = ev["last_seq"]
+    w.log_home = str(root)
     w.events.counts = dict(ev["counts"])
     if not migrated and w.state_hash() != meta["state_hash"]:
         # a migrated save cannot reproduce its old hash (schema version and new columns are part of the hash); its files
