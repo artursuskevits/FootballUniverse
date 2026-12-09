@@ -268,7 +268,9 @@ def make_tables() -> dict:
                               "overdue": "i8", "closing": "i1", "restr_day": "i4", "amateur": "i1",
                               # what the club's staff add to it, as deviations from an average staff (staff.py)
                               "st_coach": "f4", "st_scout": "f4", "st_youth": "f4", "st_medic": "f4", "st_judge": "f4",
-                              "st_negot": "f4", "st_form": "i1"}, str_columns=("name",)),
+                              "st_negot": "f4", "st_form": "i1",
+                              # yearly wage of a player at the club's level, from its wage budget and squad (contracts.refresh_wage_scale)
+                              "wage_unit": "f8"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
                                 "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1",

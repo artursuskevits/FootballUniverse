@@ -601,6 +601,7 @@ def sys_market(w: World) -> None:
         return
     contracts.close_inactive(w)
     if date.day == 1:
+        contracts.refresh_wage_scale(w)
         contracts.cover(w)
         registration.refresh_all(w)                                     # lists are rebuilt every month; windows decide who can join
         contracts.monthly_wages(w)

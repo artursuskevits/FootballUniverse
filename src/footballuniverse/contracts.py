@@ -26,11 +26,29 @@ def reference_wage(ability) -> np.ndarray:
 
 
 def market_wage(w: World, ability, club_rows) -> np.ndarray:
-    """What this club would normally pay for this level: the reference scaled by the club's means."""
+    """What this club would normally pay for this level. The pay scale of a club is tied to what it can afford: its wage budget
+    shared over its squad by level (``refresh_wage_scale``), the same structure the opening contracts have, so that re-pricing a
+    whole squad at market wages gives the budget, never more. (Before 2026-12-09 the scale was an unnormalised 1.15 x average
+    wage: every renewal and transfer re-priced a player 30-120% above his old contract and wage bills ran away from revenue.)"""
     ct = w.tables["clubs"]
     anchor = ct.cols["level_anchor"][club_rows].astype(np.float64)
+    unit = ct.cols["wage_unit"][club_rows]
     typical = ct.cols["wage_budget"][club_rows] / np.maximum(ct.cols["squad_target"][club_rows], 18)
-    return np.maximum(600.0, 1.15 * typical * np.exp((np.asarray(ability, dtype=np.float64) - anchor) * 0.05))
+    scale = np.where(unit > 0, unit, 1.15 * typical)
+    return np.maximum(600.0, scale * np.exp((np.asarray(ability, dtype=np.float64) - anchor) * 0.05))
+
+
+def refresh_wage_scale(w: World) -> None:
+    """Monthly: each club's pay for a player at its level, so that its squad at those wages costs 92% of its wage budget."""
+    ct, pt = w.tables["clubs"], w.tables["persons"]
+    rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") != 0) & (pt.col("loan_from") == 0))[0]
+    club = rows_of_clubs(w, pt.cols["club_id"][rows])
+    ok = club >= 0
+    rows, club = rows[ok], club[ok]
+    age = (w.calendar.today - pt.cols["birth_day"][rows]) / 365.25
+    weight = np.exp((pt.cols["ability"][rows].astype(np.float64) - ct.cols["level_anchor"][club]) * 0.05)         * np.where(age < 18, 0.08, np.where(age < 21, 0.5, 1.0))
+    total = np.bincount(club, weights=weight, minlength=ct.n)[:ct.n]
+    ct.cols["wage_unit"][:ct.n] = np.where(total > 0, ct.cols["wage_budget"][:ct.n] * 0.92 / np.maximum(total, 1e-9), 0.0)
 
 
 def current(w: World, person_row: int) -> int:
@@ -223,7 +241,8 @@ def demand(w: World, person_rows: np.ndarray, club_rows) -> np.ndarray:
     base = market_wage(w, ability, club_rows)
     rows = pt.cols["contract"][person_rows] - 1
     paid = np.where(rows >= 0, w.tables["contracts"].cols["wage"][np.maximum(rows, 0)], 0)
-    base = np.maximum(base, paid * 1.05)
+    age = (w.calendar.today - pt.cols["birth_day"][person_rows]) / 365.25
+    base = np.maximum(base, paid * np.where(age < 24, 1.04, 1.0))               # nobody asks for more than he earns once he has peaked
     out = (pt.cols["club_id"][person_rows] == 0) & (pt.cols["released_day"][person_rows] > 0)
     months = np.where(out, (w.calendar.today - pt.cols["released_day"][person_rows]) / 30.4, 0.0)
     semi = np.where(pt.cols["scope"][person_rows] >= 1, 0.45, 1.0)               # he has accepted semi-professional pay

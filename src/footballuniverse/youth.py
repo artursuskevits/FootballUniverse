@@ -117,24 +117,33 @@ def _entrants(w, assoc_row: int, limit: int) -> tuple:
 
 
 def _fill_pools(w, rt, teams: list, assoc_row: int) -> None:
-    """The academy raises what an organisation with real academy capacity lacks to field a youth side; a small club does not."""
+    """A newly entered organisation's academy is seeded ONCE with the cohorts a running academy would hold (about five years of
+    its normal intake, ages 15-19): an initial condition of the world, like the first-team squads. After that nothing is
+    created to fill a youth side: it fields the players the academy really has. (Until 2026-12-09 every team was topped up to
+    ``MIN_POOL`` every season; that alone created about as many players a year as the whole pyramid could absorb and was the
+    main source of the growth in free agents.)"""
     cl, pt = w.tables["clubs"], w.tables["persons"]
+    seeded = set(w.meta.setdefault("academies_seeded", []))
     rt.refresh()
+    rng = w.rng.get("youth")
     for t in teams:
-        compose(rt, t)
-        have = rt.grp.get(t, np.zeros(0, dtype=np.int64))
-        keepers = int((pt.cols["position"][have] == 0).sum()) if len(have) else 0
-        short = max(MIN_POOL - len(have), 2 - keepers)
-        if short <= 0:
-            continue
         org = orgs.org_of(w, t)
-        if academy.intake_scale(w, np.array([cl.row(org)]))[0] < CAPACITY:
+        if org in seeded:
             continue
-        ids = academy.youth_intake(w, cl.row(org), assoc_row, short, ages=(15, 17), have=have)
+        seeded.add(int(org))
+        row = cl.row(org)
+        scale = float(academy.intake_scale(w, np.array([row]))[0])
+        if scale < CAPACITY:
+            continue                                            # a small club does not keep an academy to fill a side
+        have = rt.grp.get(t, np.zeros(0, dtype=np.int64))
+        n = int(np.clip(rng.poisson(5 * (0.5 + cl.cols["youth_facilities"][row] / 11.0) * scale), 0, 24)) - len(have)
+        if n <= 0:
+            continue
+        ids = academy.youth_intake(w, row, assoc_row, n, ages=(15, 19), have=have)
         rows = np.array([pt.row(int(i)) for i in ids], dtype=np.int64)
         pt.cols["squad"][rows] = 1
-        pt.cols["position"][rows[:max(0, 2 - keepers)]] = 0
         _register(w, rt, org, rows)
+    w.meta["academies_seeded"] = sorted(seeded)
 
 
 def _schedule(w, rt, comp: int, season: int, teams: list, first: int, last: int) -> int:
