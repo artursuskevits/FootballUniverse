@@ -168,3 +168,5 @@ Tool quirk: bash heredocs with apostrophes fail; write such files with the Write
   staff; only a caretaker manager is auto-appointed), owner (budget requests with 60-day gap; monthly dismissal review with the same formula as AI directors),
   job market (vacant or "owner would consider a change" clubs, applications answered in 7–14 days, approaches when unemployed, dismissal never ends the career).
   UI `/director/people`, `/director/jobs`. Limits: coach advice changes trust/answers only, not lineups; no director wage/contract; academy tools = squad planner youth group + renew/release.
+- **G, H done**: compare/shortlist/saved searches; headless scenarios `experiments/director_scenarios.py`; report `docs/FOOTBALL_DIRECTOR_V1_REPORT.md`.
+  Time bar and wide tables fixed for 1024 px. Open: World Balancing remainder (see 2a) and the director known limits in the report.

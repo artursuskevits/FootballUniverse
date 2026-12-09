@@ -41,11 +41,11 @@ aside nav a.active::before { content: ""; position: absolute; left: 0; top: 6px;
 .star { background: none; border: 0; font-size: 16px; color: var(--text-3); padding: 0 4px; } .star.on { color: var(--r-elite); }
 
 /* timebar */
-.timebar { display: flex; gap: 6px; align-items: center; flex: 1; justify-content: flex-end; }
+.timebar { display: flex; gap: 6px; align-items: center; flex: 1; min-width: 0; justify-content: flex-end; }
 .timebar .date { font: 600 14px var(--mono); margin-right: var(--s-2); }
-.progress { position: relative; width: 240px; height: var(--ctl-h); background: var(--surface-2); border-radius: var(--rad-2); overflow: hidden; border: 1px solid var(--line); }
+.progress { position: relative; flex: 0 1 240px; min-width: 80px; height: var(--ctl-h); background: var(--surface-2); border-radius: var(--rad-2); overflow: hidden; border: 1px solid var(--line); }
 .progress .bar { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: .35; transition: width var(--t-base) var(--ease); } .progress .bar.failed { background: var(--err); }
-.progress span { position: relative; font-size: var(--fs-small); line-height: 30px; padding: 0 var(--s-2); white-space: nowrap; }
+.progress span { position: relative; display: block; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-small); line-height: 30px; padding: 0 var(--s-2); white-space: nowrap; }
 
 /* controls */
 input, select, button { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--rad-2); padding: 0 10px; height: var(--ctl-h); font: inherit; }

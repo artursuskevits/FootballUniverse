@@ -467,6 +467,8 @@ def negotiation(w: World, deal_id: int) -> dict:
 
 
 def negotiations(w: World, closed: bool = False) -> list:
+    if not D.user_club_id(w):
+        return []                                                      # unemployed: no talks of his own
     cid, _ = _club(w)
     deals, pt = w.tables["deals"], w.tables["persons"]
     out = []

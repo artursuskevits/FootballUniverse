@@ -61,6 +61,7 @@ function PlayerSearch() {
           <option value="">Saved searches…</option>{saved.data.map((s: J) => <option key={s.name}>{s.name}</option>)}</select>}
       </div>
       <div className="muted small">Ratings are the public view (±3). Scouting reports refine them for players you have studied. {fmt(d.data?.total)} players match.</div>
+      <div className="wide-table">
       <table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Nation</th><th>Club</th><th>Rating</th><th>Value</th><th>Wage</th><th>Contract</th><th /></tr></thead>
         <tbody>
           {rows.map((p) => (
@@ -69,6 +70,7 @@ function PlayerSearch() {
               <td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td>{p.wage ? money(p.wage) : "–"}</td><td>{p.contract ?? "–"}</td>
               <td className="nowrap"><button onClick={() => watch(p.id, !p.watched)}>{p.watched ? "★" : "☆"}</button></td></tr>))}
         </tbody></table>
+      </div>
       <div className="toolbar"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span className="muted">Page {page}</span>
         <button disabled={page * 40 >= (d.data?.total ?? 0)} onClick={() => setPage(page + 1)}>Next</button></div>
       <Loading error={d.error} />

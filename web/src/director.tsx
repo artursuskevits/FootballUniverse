@@ -276,6 +276,7 @@ export function SquadPlanner() {
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="pos">By position</option><option value="rating">By rating</option>
           <option value="age">By age</option><option value="value">By value</option><option value="contract">By contract end</option></select>
       </div>
+      <div className="wide-table">
       <table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Nation</th><th>Rating</th><th>Value</th><th>Wage</th><th>Contract</th><th>Apps</th><th>Form</th>
         <th>Status</th><th>Plan</th><th /></tr></thead>
         <tbody>
@@ -298,6 +299,7 @@ export function SquadPlanner() {
               </td>
             </tr>))}
         </tbody></table>
+      </div>
     </div>
   );
 }

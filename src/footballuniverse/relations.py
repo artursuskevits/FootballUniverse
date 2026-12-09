@@ -187,12 +187,12 @@ def owner_view(w: World) -> dict:
     trust = int(st.cols["m_owner"][s])
     gap = float(staff._expectation_gap(w, rows)[0])
     c = D.career(w)
-    last = int(c.get("ask_day", -999))
+    last = min(int(c.get("ask_day", {}).get(k, -999)) for k in ("transfer_budget", "wage_budget")) if isinstance(c.get("ask_day"), dict) else -999
     return {"owner": {"ambition": _label(amb), "patience": _label(pat), "generosity": _label(gen), "has_owner": int(ct.cols["owner"][crow]) > 0},
             "confidence": "high" if trust > 30 else "good" if trust > 0 else "shaky" if trust > -30 else "very low",
             "expectation": "above expectations" if gap < -0.1 else "as expected" if gap < 0.1 else "below expectations" if gap < 0.3 else "far below expectations",
             "budgets": {"transfer": int(ct.cols["transfer_budget"][crow]), "wage": int(ct.cols["wage_budget"][crow])},
-            "can_ask": w.calendar.today - last >= ASK_GAP, "next_ask": format_day(last + ASK_GAP) if last > -999 else None,
+            "can_ask": True, "next_ask": None, "ask_days": {k: format_day(int(c.get("ask_day", {}).get(k, -999)) + ASK_GAP) for k in ("transfer_budget", "wage_budget") if k in c.get("ask_day", {})},
             "requests": c.get("owner_log", [])[-10:][::-1]}
 
 
@@ -206,7 +206,10 @@ def request(w: World, kind: str, amount: int, reason: str = "") -> dict:
     if amount <= 0:
         raise D.DirectorError("name an amount")
     c = D.career(w)
-    if w.calendar.today - int(c.get("ask_day", -999)) < ASK_GAP:
+    asks = c.setdefault("ask_day", {})
+    if not isinstance(asks, dict):
+        asks = c["ask_day"] = {}
+    if w.calendar.today - int(asks.get(kind, -999)) < ASK_GAP:
         raise D.DirectorError("you have asked the owner recently: wait a little")
     rows = np.array([crow])
     gen, pat = float(owners.trait(w, "generosity", rows)[0]), float(owners.trait(w, "patience", rows)[0])
@@ -221,7 +224,7 @@ def request(w: World, kind: str, amount: int, reason: str = "") -> dict:
     rng = w.rng.get("owner")
     ok = u + rng.normal(0, 0.4) > 0
     got = amount if ok else (amount // 3 if u > -0.8 and crisis == 0 else 0)
-    c["ask_day"] = w.calendar.today
+    asks[kind] = w.calendar.today
     if got:
         ct.cols[kind][crow] = cur + got
         if kind == "transfer_budget":
@@ -277,7 +280,7 @@ def _fit(w: World, club_row: int) -> tuple:
     c = D.career(w)
     ct = w.tables["clubs"]
     rep = float(c["reputation"])
-    need = float(ct.cols["reputation"][club_row]) * 0.55 + 5.0
+    need = float(ct.cols["reputation"][club_row]) * 0.4 + 2.0
     return rep - need, need
 
 
@@ -323,7 +326,7 @@ def openings(w: World, q: str = "") -> list:
         out.append({"club_id": cid, "club": name, "reputation": int(ct.cols["reputation"][r]), "tier": int(tier[r]),
                     "chance": "good" if margin > 6 else "possible" if margin > -4 else "unlikely", "applied": any(a["club_id"] == cid and a["state"] == "pending" for a in c.get("apps", [])), "why": "vacant" if not hold.get((cid, STAFF_DIRECTOR)) else "the owner would consider a change",
                     "_m": margin})
-    out.sort(key=lambda x: -x["reputation"])
+    out.sort(key=lambda x: (-x["_m"] if x["_m"] < 0 else 0, -x["reputation"]) if False else (-min(x["_m"], 8.0), -x["reputation"]))
     for o in out:
         o.pop("_m")
     return out[:60]

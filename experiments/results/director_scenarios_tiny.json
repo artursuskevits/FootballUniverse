@@ -1,0 +1,112 @@
+[
+ {
+  "scenario": "small",
+  "counters_accepted": 0,
+  "terms_sent": 1,
+  "offers_rejected": 1,
+  "errors": [
+   "this wage takes the wage bill to 65,317, above your wage budget of 59,547. Ask the owner for room or release someone",
+   "this wage takes the wage bill to 667,068, above your wage budget of 77,411. Ask the owner for room or release someone"
+  ],
+  "free_agents_seen": 0,
+  "offer_sent": true,
+  "owner_asked": true,
+  "wage_requests": 1,
+  "walked_away": 1,
+  "joined": 0,
+  "negotiation_messages": 154,
+  "top_titles": [
+   "Ervi Janata: seller refused",
+   "Ervi Janata has left for Doelhe FC",
+   "Nega Katoki wants 606,133 a year",
+   "Micope FC agreed: talk to Nega Katoki",
+   "Nega Katoki: open to offers",
+   "Elza Naonle: open to offers"
+  ],
+  "incoming_offers": 1,
+  "employed_at_end": true,
+  "inbox_total": null,
+  "studied": 16,
+  "invariants": [],
+  "seconds": 15.2
+ },
+ {
+  "scenario": "mid",
+  "counters_accepted": 0,
+  "terms_sent": 1,
+  "offers_rejected": 2,
+  "errors": [
+   "this wage takes the wage bill to 4,914,850, above your wage budget of 3,549,081. Ask the owner for room or release someone"
+  ],
+  "free_agents_seen": 0,
+  "offer_sent": true,
+  "owner_asked": true,
+  "wage_requests": 1,
+  "walked_away": 1,
+  "joined": 0,
+  "negotiation_messages": 8,
+  "top_titles": [
+   "Siov Ikelin: seller refused",
+   "Erha Vidoke: seller refused",
+   "Vafa Jorore wants 1,397,166 a year",
+   "Vepako FC agreed: talk to Vafa Jorore",
+   "Vafa Jorore: open to offers",
+   "Pave Kebeal: open to offers"
+  ],
+  "incoming_offers": 3,
+  "employed_at_end": true,
+  "inbox_total": null,
+  "studied": 16,
+  "invariants": [],
+  "seconds": 17.7
+ },
+ {
+  "scenario": "big",
+  "counters_accepted": 0,
+  "terms_sent": 1,
+  "offers_rejected": 8,
+  "errors": [
+   "he could not be registered by your club under the rules in force",
+   "he could not be registered by your club under the rules in force",
+   "he could not be registered by your club under the rules in force",
+   "he could not be registered by your club under the rules in force",
+   "he could not be registered by your club under the rules in force",
+   "he could not be registered by your club under the rules in force",
+   "he could not be registered by your club under the rules in force",
+   "he could not be registered by your club under the rules in force",
+   "this wage takes the wage bill to 1,122,248,261, above your wage budget of 898,058,966. Ask the owner for room or release someone"
+  ],
+  "free_agents_seen": 0,
+  "offer_sent": true,
+  "owner_asked": true,
+  "wage_requests": 1,
+  "joined": 1,
+  "negotiation_messages": 21,
+  "top_titles": [
+   "Golo Zepaki: seller refused",
+   "Onek Cojoek: seller refused",
+   "Rote Noonko: player refused",
+   "Enha Vabiza: player refused",
+   "Enha Vabiza: seller refused",
+   "Onov Lamide: seller refused"
+  ],
+  "incoming_offers": 8,
+  "employed_at_end": true,
+  "inbox_total": null,
+  "studied": 16,
+  "invariants": [],
+  "seconds": 24.4
+ },
+ {
+  "scenario": "unemployed",
+  "counters_accepted": 0,
+  "terms_sent": 0,
+  "offers_rejected": 0,
+  "errors": [],
+  "openings": 60,
+  "hired_after_days": 10,
+  "employed": true,
+  "invariants": [],
+  "seconds": 3.4
+ }
+]
