@@ -413,6 +413,9 @@ def openings(w: World, q: str = "", limit: int = 60) -> list:
     return out[:limit] if limit else out
 
 
+OFFER_DAYS = 30
+
+
 def apply(w: World, club_id: int) -> dict:
     c = D.career(w)
     ct = w.tables["clubs"]
@@ -437,6 +440,8 @@ def accept_offer(w: World, club_id: int) -> dict:
     if staff.holders(w).get((club_id, STAFF_DIRECTOR)) and club_id not in _pressured(w):
         c["offers"] = [o for o in c["offers"] if o["club_id"] != club_id]
         raise D.DirectorError("the club has filled the post")
+    for o in c.get("offers", []):
+        D.resolve(w, "job_offer", "club", o["club_id"])
     D.take_post(w, club_id)
     c["offers"] = []
     c["apps"] = []
@@ -446,6 +451,7 @@ def accept_offer(w: World, club_id: int) -> dict:
 def decline_offer(w: World, club_id: int) -> dict:
     c = D.career(w)
     c["offers"] = [o for o in c.get("offers", []) if o["club_id"] != club_id]
+    D.resolve(w, "job_offer", "club", club_id)
     return {"message": "Offer declined."}
 
 
@@ -467,10 +473,16 @@ def daily(w: World) -> None:
         a["state"] = "offer" if ok else "rejected"
         name = str(ct.str_cols["name"][r])
         if ok:
-            c.setdefault("offers", []).append({"club_id": a["club_id"], "until": today + 14, "date": format_day(today)})
-            D.post(w, "job", f"{name} offer you the director's post", "Decide within two weeks.", {"type": "jobs"}, key=f"offer{a['club_id']}{today}")
+            c.setdefault("offers", []).append({"club_id": a["club_id"], "until": today + OFFER_DAYS, "date": format_day(today)})
+            D.post(w, "job_offer", f"{name} offer you the director's post", "Decide within a month.", {"type": "jobs"}, action=True,
+                   key=f"offer{a['club_id']}{today}", ref={"club": a["club_id"]})
         else:
-            D.post(w, "job", f"{name} have turned your application down", "", {"type": "jobs"}, action=False, key=f"rej{a['club_id']}{today}")
+            D.post(w, "news", f"{name} have turned your application down", "", {"type": "jobs"}, action=False, key=f"rej{a['club_id']}{today}")
+    for o in [o for o in c.get("offers", []) if o["until"] < today]:
+        D.resolve(w, "job_offer", "club", o["club_id"])
+        if ct.has(o["club_id"]):
+            D.post(w, "news", f"The offer from {ct.str_cols['name'][ct.row(o['club_id'])]} has lapsed", "You did not answer in time.", {"type": "jobs"},
+                   key=f"lapse{o['club_id']}{today}")
     c["offers"] = [o for o in c.get("offers", []) if o["until"] >= today]
     c["apps"] = [a for a in c.get("apps", []) if a["state"] == "pending" or today - a["due"] < 60]
     if today % 30 == 0 and (not c["club_id"] or float(c["reputation"]) > 55) and len(c.get("offers", [])) < 3:
@@ -478,8 +490,9 @@ def daily(w: World) -> None:
         if ops and rng.random() < (0.9 if not c["club_id"] else 0.25):
             o = ops[int(rng.integers(0, min(len(ops), 12)))]
             if not any(x["club_id"] == o["club_id"] for x in c.get("offers", [])):
-                c.setdefault("offers", []).append({"club_id": o["club_id"], "until": today + 14, "date": format_day(today)})
-                D.post(w, "job", f"{o['club']} approach you about their director's post", "Decide within two weeks.", {"type": "jobs"}, key=f"appr{o['club_id']}{today}")
+                c.setdefault("offers", []).append({"club_id": o["club_id"], "until": today + OFFER_DAYS, "date": format_day(today)})
+                D.post(w, "job_offer", f"{o['club']} approach you about their director's post", "Decide within a month.", {"type": "jobs"}, action=True,
+                       key=f"appr{o['club_id']}{today}", ref={"club": o["club_id"]})
 
 
 def jobs_view(w: World, q: str = "") -> dict:
@@ -557,7 +570,7 @@ def resign(w: World) -> dict:
     if not c["club_id"]:
         raise D.DirectorError("you have no club")
     D.leave(w, "resigned")
-    D.post(w, "job", "You have resigned", "Your career goes on: look for a new post in the job market.", {"type": "jobs"}, key=f"res{w.calendar.today}")
+    D.post(w, "news", "You have resigned", "Your career goes on: look for a new post in the job market.", {"type": "jobs"}, key=f"res{w.calendar.today}")
     return {"message": "You have left the club. No compensation is paid."}
 
 

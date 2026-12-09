@@ -423,3 +423,23 @@ def test_any_listed_opening_can_be_applied_for_not_only_the_first_sixty(tmp_path
     target = full[-1]["club_id"]
     relations.apply(w, target)                              # must not raise "no vacancy" for a club beyond the capped list
     assert any(a["club_id"] == target for a in D.career(w)["apps"])
+
+
+def test_a_job_offer_stops_time_and_lapses_with_a_message():
+    from footballuniverse import relations as RL
+    w = create_world("synthetic", "tiny", seed=8)[0]
+    D.create(w, "Job Seeker", 45, "ENG", "scout", None)
+    sim = Simulation(w)
+    c = D.career(w)
+    target = RL.openings(w)[0]["club_id"]
+    c["offers"] = [{"club_id": target, "until": w.calendar.today + 3, "date": ""}]
+    D.post(w, "job_offer", "An offer", "", {"type": "jobs"}, action=True, ref={"club": target})
+    plan = D.TimePlan(w, "days", 5)
+    plan.seq0 = 0
+    sim.step_day()
+    assert plan.done(w) and plan.reason == "An offer"                       # an open job offer is an action message: time stops for it
+    for _ in range(5):
+        sim.step_day()
+    assert all(o["until"] >= w.calendar.today and o["club_id"] != target for o in D.career(w)["offers"])      # it lapsed ...
+    assert any(m["title"].startswith("The offer from") for m in D.career(w)["inbox"])      # ... and the director was told
+    assert not any(m["kind"] == "job_offer" and m["ref"].get("club") == target and not m["done"] for m in D.career(w)["inbox"])
