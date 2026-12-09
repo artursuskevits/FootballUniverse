@@ -145,7 +145,9 @@ def test_retired_keep_ids_and_rows_and_ids_not_reused():
     assert all(pt.has(int(i)) for i in retired.tolist())
     assert (pt.col("club_id")[pt.col("status") == RETIRED] == 0).all()
     retire_events = sum(1 for e in w.events.pending() if e.type == "PlayerRetired")
-    appointed = sum(1 for e in w.events.pending() if e.type == "FormerPlayerAppointed")
+    # a retired player leaves the "former player" group by being appointed to a post (FormerPlayerAppointed) or by starting a new
+    # career in coaching, scouting or medical work (NewCareerStarted, staff market, 2026-12-09); both keep identity
+    appointed = sum(1 for e in w.events.pending() if e.type in ("FormerPlayerAppointed", "NewCareerStarted"))
     assert retire_events == len(retired) + appointed        # every retirement is in the log; appointees keep identity
     assert check_invariants(w) == []
 

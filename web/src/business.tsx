@@ -250,3 +250,92 @@ export function NewsPage() {
     </div>
   );
 }
+
+/** Who runs the club: current staff, open posts, and every appointment and departure (public facts only). */
+export function ClubManagementView({ id }: { id: string }) {
+  const { tick } = useWorld();
+  const { data, error } = useApi(`/api/clubs/${id}/management`, undefined, [tick]);
+  const { data: list } = useApi(`/api/clubs/${id}/squad-list`, undefined, [tick]);
+  if (!data) return <Loading error={error} loading />;
+  return (
+    <>
+      <p className="muted small">{data.note}</p>
+      <div className="grid2">
+        <Card title="Current staff">
+          <table className="data"><thead><tr><th>Name</th><th>Role</th><th>Age</th><th>Standing</th><th>In post since</th></tr></thead>
+            <tbody>{data.current.map((p: J) => <tr key={p.id}><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.role}</td><td>{p.age}</td><td>{p.standing}</td><td>{p.since ?? "–"}</td></tr>)}</tbody></table>
+          {data.vacancies.length > 0 && <p className="small">Open posts: {data.vacancies.join(", ")}.</p>}
+        </Card>
+        {list && <Card title="Registered squad list">
+          <p className="small">{list.rule ? <>Rule status <b>{list.rule.status}</b>: {list.rule.list ? `at most ${list.rule.list.max} on the list` : "no list limit"}
+            {list.rule.homegrown ? `, ${list.rule.homegrown.min} homegrown` : ""}{list.rule.foreigners ? `, ${list.rule.foreigners.max} foreign players` : ""}.</> : list.note}</p>
+          <Facts items={[["On the list", fmt(list.listed)], ["Not registered", fmt(list.unlisted)]]} />
+        </Card>}
+      </div>
+      <Card title="Appointments and departures">
+        {!data.history.length ? <div className="muted">No history yet.</div> :
+          <table className="data"><thead><tr><th>Name</th><th>Role</th><th>From</th><th>To</th><th>How it ended</th></tr></thead>
+            <tbody>{data.history.map((h: J, i: number) => <tr key={i}><td><PlayerLink id={h.person_id} name={h.name} /></td><td>{h.role}</td><td>{h.from}</td><td>{h.to ?? "–"}</td><td>{h.ended}</td></tr>)}</tbody></table>}
+      </Card>
+    </>
+  );
+}
+
+/** The posts held by a staff person, newest first. */
+export function PersonCareer({ id }: { id: string }) {
+  const { tick } = useWorld();
+  const { data } = useApi(`/api/persons/${id}/career`, undefined, [tick]);
+  if (!data || !data.available || !data.posts.length) return null;
+  return (
+    <Card title="Career in management" right={<span className="chip">standing: {data.standing}{data.preferred_system ? ` · prefers ${data.preferred_system}` : ""}</span>}>
+      <p className="muted small">{data.note}</p>
+      <table className="data"><thead><tr><th>Club</th><th>Role</th><th>From</th><th>To</th><th>How it ended</th></tr></thead>
+        <tbody>{data.posts.map((p: J, i: number) => <tr key={i}><td><ClubLink id={p.club_id} name={p.club} /></td><td>{p.role}</td><td>{p.from}</td><td>{p.to ?? "–"}</td><td>{p.ended}</td></tr>)}</tbody></table>
+    </Card>
+  );
+}
+
+/** Open posts and staff without a job. */
+export function StaffMarket() {
+  const { tick } = useWorld();
+  const [role, setRole] = useState("");
+  const { data, error } = useApi("/api/staff-market", { role, size: 40 }, [tick, role]);
+  if (!data) return <Loading error={error} loading />;
+  return (
+    <div>
+      <p className="muted small">{data.note}</p>
+      <div className="toolbar"><select value={role} onChange={(e) => setRole(e.target.value)}><option value="">All roles</option><option>Manager</option><option>Director of football</option>
+        <option>Assistant manager</option><option>Scout</option><option>Youth coach</option><option>Head of medical</option></select></div>
+      <div className="grid2">
+        <Card title="Vacancies" right={<span className="muted small">{fmt(data.vacancy_total)}</span>}>
+          {!data.vacancies.length ? <div className="muted">No open posts.</div> :
+            <table className="data"><tbody>{data.vacancies.slice(0, 40).map((v: J, i: number) => <tr key={i}><td><ClubLink id={v.club_id} name={v.club} /></td><td>{v.role}</td><td className="muted">{v.standing}</td></tr>)}</tbody></table>}
+        </Card>
+        <Card title="Looking for work" right={<span className="muted small">{fmt(data.seeking_total)}</span>}>
+          {!data.seeking.length ? <div className="muted">Nobody.</div> :
+            <table className="data"><tbody>{data.seeking.map((p: J) => <tr key={p.id}><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.role}</td><td>{p.age}</td><td className="muted">{p.standing}</td></tr>)}</tbody></table>}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/** The registration rules of an association, with their status; unknown rules are shown as unknown. */
+export function RegistrationView({ aid }: { aid: number }) {
+  const { tick } = useWorld();
+  const { data, error } = useApi(`/api/associations/${aid}/registration`, undefined, [tick]);
+  if (!data) return <Loading error={error} loading />;
+  if (data.status === "UNKNOWN") return <div className="notice">{data.note}</div>;
+  return (
+    <div>
+      <p className="small">Status <b>{data.status}</b>. Source: {data.source}. Checked: {data.checked}.</p>
+      {data.rules.map((r: J, i: number) => (
+        <Card key={i} title={`Division tier ${r.tiers.join(", ")} from ${r.from_season}`}>
+          <Facts items={[["Squad list", r.list ? `${r.list.max ?? "no limit"} players${r.list.exempt_under_age ? `, under ${r.list.exempt_under_age} exempt` : ""}` : "not known / no limit"],
+            ["Homegrown", r.homegrown ? `${r.homegrown.min}${r.homegrown.club_trained_min ? ` (${r.homegrown.club_trained_min} club-trained)` : ""}` : "none"],
+            ["Foreign players", r.foreigners ? `at most ${r.foreigners.max}` : "no limit"], ["Work permit", r.permit ? `${r.permit.status} stand-in` : "not modelled"]]} />
+          {r.permit && <p className="muted small">{r.permit.label}</p>}
+        </Card>))}
+    </div>
+  );
+}

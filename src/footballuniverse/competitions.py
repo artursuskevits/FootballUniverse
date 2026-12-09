@@ -296,7 +296,8 @@ def season_label_for(w: World, comp_id: int, season: int) -> str:
 def start_season(w: World, assoc_row: int) -> None:
     """Plan and start every league competition of the association inside its season window (``schedule.py``), then its
     cups. A format that does not fit raises ``ScheduleInfeasible``: never an overrun into the next season."""
-    from . import schedule, stages
+    from . import distress, schedule, stages
+    distress.rollover(w, int(w.tables["assocs"].id[assoc_row]))        # liquidated clubs leave, successors take their places
     rt = runtime(w)
     at, ct = w.tables["assocs"], w.tables["comps"]
     aid = int(at.id[assoc_row])

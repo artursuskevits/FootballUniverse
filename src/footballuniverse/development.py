@@ -169,8 +169,8 @@ def sys_development(w) -> None:
         crow = order[at]
         have = keys[at] == club
         youth = have & (age < 20)
-        q = (ct.col("facilities")[crow] + ct.col("coaching")[crow]) / 2.0
-        yq = (ct.col("youth_facilities")[crow] + ct.col("youth_coaching")[crow]) / 2.0
+        q = (ct.col("facilities")[crow] + ct.col("coaching")[crow]) / 2.0 + 0.25 * ct.col("st_coach")[crow]
+        yq = (ct.col("youth_facilities")[crow] + ct.col("youth_coaching")[crow]) / 2.0 + 0.25 * ct.col("st_youth")[crow]
         quality = np.where(have & (q > 0), q, quality)
         quality = np.where(youth & (yq > 0), (yq + quality) / 2, quality)
 
@@ -181,7 +181,8 @@ def sys_development(w) -> None:
     club_played = np.bincount(club_of, weights=minutes)[club_of] > 0
     youth_squad = pt.cols["squad"][act] == 1
     now = np.clip(minutes / 270.0, 0, 1) * 100
-    entered = np.array([int(ct.cols["org_id"][ct.row(int(t))]) for t in w.meta.get("youth_teams", {})], dtype=np.int64)
+    entered = np.array([int(o) for t, e in w.meta.get("youth_teams", {}).items()
+                        for o in (e[3] if len(e) > 3 else [int(ct.cols["org_id"][ct.row(int(t))])])], dtype=np.int64)
     unplayed = youth_squad & ~np.isin(club, entered)                        # SYNTHETIC: unmodelled local youth football
     now = np.where(unplayed, np.maximum(now, 30.0), now)
     exposure = pt.cols["exposure"][act].astype(np.float64)

@@ -59,8 +59,10 @@ def check_invariants(w: World) -> list:
         nopos = int(((role == ROLE_PLAYER) & (pt.col("position") > 3)).sum())
         if nopos:                                            # 2026-12-04: unmapped legacy codes (CB, ST ...) left real players without one
             v.append(f"persons: {nopos} players without a playing position")
-        if np.any((role == ROLE_STAFF) & (st == ACTIVE) & (club == 0) & (sr == STAFF_MANAGER)):
-            v.append("persons: active manager without club")
+        from . import staff
+        if not staff.enabled(w) and np.any((role == ROLE_STAFF) & (st == ACTIVE) & (club == 0) & (sr == STAFF_MANAGER)):
+            v.append("persons: active manager without club")       # with the staff market on, a manager may be between jobs
+        v.extend(staff.check(w))
         mg = (role == ROLE_STAFF) & (st == ACTIVE) & (sr == STAFF_MANAGER) & (club != 0)
         mc = club[mg]
         if len(np.unique(mc)) != len(mc):

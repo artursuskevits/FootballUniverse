@@ -24,7 +24,8 @@ CATEGORIES = {"ENG": (21, 3), "NED": (21, 3), "ITA": (20, 4), "GER": (19, 2), "E
 DEFAULT_CATEGORY = (19, 3)
 OVERAGE_SPAN = 3            # an over-age player is at most this many years above the limit
 CORE = 16                   # the best players of a first team do not play youth football
-MIN_POOL, MAX_GROUP = 12, 20
+MIN_POOL, MIN_PART, MAX_GROUP = 14, 5, 20
+CAPACITY = 0.45             # academy capacity (academy.intake_scale) at which a club raises youth players to fill its side
 _TYPE_OF_LIMIT = {19: 5, 20: 4, 21: 4}
 _YOUTH_TYPES = (3, 4, 5, 6, 7)
 
@@ -49,10 +50,34 @@ def _org_squads(w) -> dict:
     return academy._club_players(w)[1]
 
 
-def _entrants(w, assoc_row: int, limit: int) -> list:
-    """Team ids of the youth competition: top-flight organisations, second-tier ones with a real academy, and any youth team
-    that already has a squad of its own."""
-    cl, comps, at = w.tables["clubs"], w.tables["comps"], w.tables["assocs"]
+def _pools(w, assoc_row: int, limit: int) -> dict:
+    """Organisation -> number of players it could field in the youth competition (young enough, not in its core)."""
+    cl, pt = w.tables["clubs"], w.tables["persons"]
+    aid = int(w.tables["assocs"].id[assoc_row])
+    squads = _org_squads(w)
+    ref = ymd_to_day(w.calendar.date.year, 1, 1)
+    out = {}
+    for r in np.nonzero((cl.col("assoc_id") == aid) & (cl.col("alive") == 1) & (cl.col("team_type") == orgs.FIRST)
+                        & (cl.col("comp_id") != 0))[0].tolist():
+        rows = squads.get(int(cl.id[r]))
+        if rows is None or not len(rows):
+            continue
+        rows = rows[np.argsort(-pt.cols["ability"][rows], kind="stable")]
+        age = (ref - pt.cols["birth_day"][rows]) / 365.25
+        core = np.arange(len(rows)) < CORE
+        out[int(cl.id[r])] = int(((age < limit + 0.5) & (~core | (pt.cols["squad"][rows] == 1))).sum())
+    return out
+
+
+def _entrants(w, assoc_row: int, limit: int) -> tuple:
+    """(team ids, {team: partner organisations}) of the youth competition. SYNTHETIC rules, from what clubs really have:
+
+    * an organisation with a pool of ``MIN_POOL`` eligible players enters its own team (any division: a small club with
+      a good youth intake qualifies, a big one with an empty academy does not);
+    * organisations with a smaller pool (at least ``MIN_PART``) of the same region combine into one joint team of up to
+      four clubs: their players stay at their clubs, one person, one record;
+    * existing youth teams that own players (imported data) keep them and may also borrow."""
+    cl, at = w.tables["clubs"], w.tables["assocs"]
     aid = int(at.id[assoc_row])
     here = np.nonzero((cl.col("assoc_id") == aid) & (cl.col("alive") == 1))[0].tolist()
     squads = _org_squads(w)
@@ -62,23 +87,37 @@ def _entrants(w, assoc_row: int, limit: int) -> list:
         tid = int(cl.id[r])
         if t in _YOUTH_TYPES and org and not cl.cols["comp_id"][r] and (cl.cols["borrowed"][r] or len(squads.get(tid, ())) >= 11):
             youth_team.setdefault(org, tid)
-    out = []
-    for r in here:
-        if cl.cols["team_type"][r] != orgs.FIRST or not cl.cols["comp_id"][r]:
-            continue
-        tid = int(cl.id[r])
-        tier = int(comps.cols["tier"][comps.row(int(cl.cols["comp_id"][r]))])
-        if tid in youth_team or tier == 1 or (tier == 2 and cl.cols["youth_facilities"][r] >= 11):
-            if tid not in youth_team:
-                new = orgs.add_team(w, tid, _TYPE_OF_LIMIT.get(limit, 5), name=f"{cl.str_cols['name'][r]} U{limit}")
-                cl.cols["borrowed"][cl.row(new)] = 1
-                youth_team[tid] = new
-            out.append(youth_team[tid])
-    return out
+    pools = _pools(w, assoc_row, limit)
+    rows = np.array([cl.row(o) for o in pools], dtype=np.int64)
+    capable = dict(zip(pools, (academy.intake_scale(w, rows) >= CAPACITY).tolist())) if len(rows) else {}
+    own = [o for o, n in pools.items() if n >= MIN_POOL or capable[o] or o in youth_team and len(squads.get(youth_team[o], ())) >= 11]
+    small = sorted((o for o, n in pools.items() if MIN_PART <= n < MIN_POOL and o not in own),
+                   key=lambda o: (int(cl.cols["region"][cl.row(o)]), o))
+    joint, cur, size = [], [], 0
+    for o in small:
+        if cur and (size >= MIN_POOL or len(cur) == 4 or cl.cols["region"][cl.row(o)] != cl.cols["region"][cl.row(cur[0])]):
+            if size >= MIN_POOL:
+                joint.append(cur)
+            cur, size = [], 0
+        cur.append(o)
+        size += pools[o]
+    if cur and size >= MIN_POOL:
+        joint.append(cur)
+    out, partners = [], {}
+    for o in own + [g[0] for g in joint]:
+        if o not in youth_team:
+            tag = "" if o in own else " Alliance"
+            new = orgs.add_team(w, o, _TYPE_OF_LIMIT.get(limit, 5), name=f"{cl.str_cols['name'][cl.row(o)]}{tag} U{limit}")
+            cl.cols["borrowed"][cl.row(new)] = 1
+            youth_team[o] = new
+        out.append(youth_team[o])
+    for g in joint:
+        partners[youth_team[g[0]]] = [int(x) for x in g]
+    return out, partners
 
 
 def _fill_pools(w, rt, teams: list, assoc_row: int) -> None:
-    """The academy raises what an organisation lacks to field a youth side."""
+    """The academy raises what an organisation with real academy capacity lacks to field a youth side; a small club does not."""
     cl, pt = w.tables["clubs"], w.tables["persons"]
     rt.refresh()
     for t in teams:
@@ -89,6 +128,8 @@ def _fill_pools(w, rt, teams: list, assoc_row: int) -> None:
         if short <= 0:
             continue
         org = orgs.org_of(w, t)
+        if academy.intake_scale(w, np.array([cl.row(org)]))[0] < CAPACITY:
+            continue
         ids = academy.youth_intake(w, cl.row(org), assoc_row, short, ages=(15, 17), have=have)
         rows = np.array([pt.row(int(i)) for i in ids], dtype=np.int64)
         pt.cols["squad"][rows] = 1
@@ -161,14 +202,14 @@ def start_season(w: World, rt, assoc_row: int, season: int, start: int, window_e
     aid = int(at.id[assoc_row])
     limit, over = category(w, assoc_row)
     academy.ensure_clubs(w)
-    teams = _entrants(w, assoc_row, limit)
+    teams, partners = _entrants(w, assoc_row, limit)
     last = 0
     if len(teams) >= 4:
         # ages are measured on 1 January of the season year: one reference for the whole season
         w.meta.setdefault("youth_ref", {})[str(season)] = int(ymd_to_day(season, 1, 1))
-        w.meta.setdefault("youth_teams", {}).update({str(t): [limit, over, season] for t in teams})
+        w.meta.setdefault("youth_teams", {}).update({str(t): [limit, over, season] + ([partners[t]] if t in partners else []) for t in teams})
         w.version += 1
-        _fill_pools(w, rt, teams, assoc_row)
+        _fill_pools(w, rt, [t for t in teams if t not in partners], assoc_row)
         ordered = sorted(teams, key=lambda t: (int(cl.cols["region"][cl.row(t)]), t))
         ngroups = (len(ordered) + MAX_GROUP - 1) // MAX_GROUP
         for g, chunk in enumerate(np.array_split(np.array(ordered), ngroups)):
@@ -210,24 +251,30 @@ def overlay_squads(rt) -> None:
     rt.youth_own = {int(t): rt.grp[int(t)] for t in rt.w.meta.get("youth_teams", {}) if int(t) in rt.grp}
 
 
-def compose(rt, team: int) -> None:
-    """``rt.grp[team]`` = its own players plus the eligible ones of the organisation (derived, nothing is stored)."""
+def compose(rt, team: int, widen: bool = False) -> None:
+    """``rt.grp[team]`` = its own players plus the eligible ones of the organisation, or of every partner organisation of a
+    joint team (derived, nothing is stored). ``widen``: on a day the side is short, young players of the core may play too."""
     w = rt.w
     entry = w.meta.get("youth_teams", {}).get(str(team))
     if entry is None:
         return
-    limit, over, season = entry
+    limit, over, season = entry[:3]
     cl, pt = w.tables["clubs"], w.tables["persons"]
     none = np.zeros(0, dtype=np.int64)
     org = int(cl.cols["org_id"][cl.row(team)])
-    senior = rt.grp.get(org, none)
-    if len(senior):
+    parts = entry[3] if len(entry) > 3 else [org]
+    young, old = [], []
+    for o in parts:
+        senior = rt.grp.get(int(o), none)
+        if not len(senior):
+            continue
         senior = senior[np.argsort(-pt.cols["ability"][senior], kind="stable")]
         age = (w.meta["youth_ref"][str(season)] - pt.cols["birth_day"][senior]) / 365.25
         core = np.arange(len(senior)) < CORE
-        young = senior[(age < limit + 0.5) & (~core | (pt.cols["squad"][senior] == 1))]
-        old = senior[(age >= limit + 0.5) & (age < limit + OVERAGE_SPAN) & ~core][:over]
-        rt.grp[team] = np.concatenate([rt.youth_own.get(team, none), young, old])
+        mine = (age < limit + 0.5) & (~core | (pt.cols["squad"][senior] == 1) | widen)
+        young.append(senior[mine])
+        old.append(senior[(age >= limit + 0.5) & (age < limit + OVERAGE_SPAN) & ~core][:over])
+    rt.grp[team] = np.concatenate([rt.youth_own.get(team, none)] + young + old)
     if org in rt.mgr:
         rt.mgr[team] = rt.mgr[org]
 
@@ -268,9 +315,13 @@ def ensure_fieldable(w, rt, teams: np.ndarray, comps: np.ndarray) -> None:
     for t, comp in zip(teams.tolist(), comps.tolist()):
         compose(rt, int(t))
         have = _available(w, rt, int(t), int(comp))
+        if len(have) < 11 and str(t) in entries:
+            compose(rt, int(t), widen=True)                    # a young player of the core steps in before anybody is invented
+            have = _available(w, rt, int(t), int(comp))
         short = 11 - len(have)
         if short <= 0:
             continue
+        w.log_event("SyntheticYouthPlayers", {"team": int(t), "n": int(short), "note": "no eligible player left to field a side"})
         r = cl.row(int(t))
         org = orgs.org_of(w, int(t))
         ids = academy.youth_intake(w, cl.row(org), at.row(int(cl.cols["assoc_id"][r])), short, ages=(15, 17), have=have)

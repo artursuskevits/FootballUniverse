@@ -8,6 +8,27 @@ Read first: `CLAUDE.md`, `AGENTS.md`, this file, `docs/DECISIONS.md`, `docs/PLAY
 The owner allows push after successful checks. Legacy `FootballGame` is never modified. One agent per repository at a time.
 Hourly scheduled task stays OFF.
 
+## 2a. In progress: Autonomous Football World and World Balancing (2026-12-09, base checkpoint `6cc10e8`)
+Task text: blocks A-F (free agents/youth/bankruptcies, Personality Engine + staff market, registration rules, balancing,
+history/performance/Browser, final integration). Final report goes to `docs/WORLD_BALANCING_REPORT.md`.
+- **A done (checkpoint 1)**: `labour.py` (free agents compare their level with the market they can reach, lower demands,
+  semi-professional/amateur scope, return, no deletion), `distress.py` (insolvency from the club's state: liquidity, arrears,
+  burden, assets, investors, restructuring, loss of professional status, liquidation with successor club), academy intake scaled
+  by division/owner/money (root cause of the free-agent growth, measured in `experiments/balance_run.py`), youth competitions from
+  real pools plus joint regional teams (`youth._entrants`). Schema 14. Tests `tests/test_distress.py`.
+- **B engine done (checkpoint 2)**: `staff.py` (characters, memory, utility decisions, jobs, careers), tables `staff`,
+  `staff_jobs`, club effects `clubs.st_*`; tests `tests/test_staff.py`. Open: owner memory, player grudges, Browser pages.
+- **C done (checkpoint 3)**: `registration.py` + `data/registration_v1.json` (squad lists, homegrown quotas, foreigner limits,
+  permits, minors; pilots ENG, ESP, GER, USA, KSA, JPN; every entry PARTIAL, none VERIFIED; unknown = unrestricted), one rule
+  engine for the market (`market.may_register`) and for match selection (`persons.unlisted`, `matchday.select`). Tests
+  `tests/test_registration.py`.
+- **Browser (E, first part)**: club "Management" tab, staff "Job market" tab, person career card, association "Registration"
+  tab (`api/management.py`, `web/src/business.tsx`), screenshots `docs/screenshots/management-*.jpg`.
+- Test changes this stage: `test_phase1a::test_retired_keep_ids...` also counts `NewCareerStarted` (former players who start a
+  staff career keep their identity; same accounting, nothing weakened); invariant "active manager without club" is replaced,
+  when the staff engine is on, by `staff.check` (a manager may be between jobs).
+- Next: D balancing (baselines at 6cc10e8 in `experiments/results/`), E history/Browser rest, F full checks.
+
 ## 2. Status (2026-12-08)
 - **Living Football World, blocks A-F implemented** (youth competitions, history chunks, economy, owners, contracts, transfer
   market, Browser pages, news): `docs/LIVING_WORLD.md` (SYNTHETIC rules and limits to review). Block G checks done and measured

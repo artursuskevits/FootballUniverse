@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import archive, contracts, development, dna, finance, orgs
+from . import archive, contracts, development, dna, finance, labour, orgs, owners
 from .ids import Kind
 from .state import ACTIVE, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, World
 
@@ -94,7 +94,7 @@ def youth_intake(w: World, club_row: int, assoc_row: int | None, n: int, ages: t
     rng = w.rng.get("youth")
     today = w.calendar.today
     traits = nation_traits(w, assoc_row) if assoc_row is not None else {"shift": 0.0, "star": 1.0}
-    quality = float(ct.cols["youth_facilities"][club_row] + ct.cols["youth_coaching"][club_row] + ct.cols["scouting"][club_row]) / 3.0
+    quality = float(ct.cols["youth_facilities"][club_row] + ct.cols["youth_coaching"][club_row] + ct.cols["scouting"][club_row]) / 3.0         + 0.4 * float(ct.cols["st_youth"][club_row]) + 0.2 * float(ct.cols["st_scout"][club_row])
     anchor = float(ct.cols["level_anchor"][club_row])
     age = rng.integers(ages[0], ages[1], n)
     birth = today - (age * 365.25).astype(np.int64) - rng.integers(0, 365, n)
@@ -126,14 +126,29 @@ def youth_intake(w: World, club_row: int, assoc_row: int | None, n: int, ages: t
     return ids
 
 
+INTAKE_TIER = np.array([0.3, 1.0, 0.85, 0.65, 0.5, 0.4, 0.3, 0.25, 0.2])
+
+
+def intake_scale(w: World, club_rows: np.ndarray) -> np.ndarray:
+    """How big a club's yearly academy intake is relative to a top club's: the division it can afford to run an academy
+    in, its owner's priority for youth and its money (SYNTHETIC rule; a small club does not keep a full academy)."""
+    ct = w.tables["clubs"]
+    tier = finance._club_tiers(w)[club_rows] if finance.enabled(w) else np.ones(len(club_rows), dtype=np.int64)
+    base = INTAKE_TIER[np.clip(tier, 0, len(INTAKE_TIER) - 1)]
+    youth = owners.column(w, "youth", club_rows) if finance.enabled(w) and w.tables["owners"].n else np.full(len(club_rows), 0.4)
+    poor = np.where(ct.cols["crisis"][club_rows] >= 2, 0.5, 1.0)
+    return base * (0.55 + 0.9 * youth) * poor
+
+
 def free_agent_mask(w: World) -> np.ndarray:
     pt = w.tables["persons"]
-    return ((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0) & (pt.col("released_day") > 0))
+    return ((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0) & (pt.col("released_day") > 0)
+            & (pt.col("scope") < 2))
 
 
 def _unemployment_hazard(w: World, rows: np.ndarray, age: np.ndarray) -> np.ndarray:
     """Extra yearly chance that a player without a club gives up. Grows with the time out and with age, shrinks with ambition
-    and level. Young players rarely give up here; weak academy leavers are handled at release (ACADEMY_LEAVE)."""
+    and level. Young players rarely give up here; those without prospects move down or become amateurs (labour.py)."""
     pt = w.tables["persons"]
     free = (pt.cols["club_id"][rows] == 0) & (pt.cols["released_day"][rows] > 0)
     years = np.where(free, (w.calendar.today - pt.cols["released_day"][rows]) / 365.25, 0.0)
@@ -217,29 +232,9 @@ def _leave_game(w: World, rows: np.ndarray, reason: str) -> None:
         w.log_event("PlayerRetired", {"person_id": int(pt.id[r]), "reason": reason})
 
 
-ACADEMY_LEAVE = 0.75          # SYNTHETIC: share of weak academy leavers who go amateur instead of looking for a club
-
-
-def _academy_leavers(w: World, rows: np.ndarray) -> np.ndarray:
-    """Which of the released players end their professional career at once: under 21 and far below the level of the club
-    that let them go. Individual draw; identity and history stay."""
-    pt, ct = w.tables["persons"], w.tables["clubs"]
-    clubs = contracts.rows_of_clubs(w, pt.cols["club_id"][rows])
-    young = (w.calendar.today - pt.cols["birth_day"][rows]) < 21 * 365.25
-    weak = (clubs >= 0) & (pt.cols["ability"][rows] < ct.cols["level_anchor"][np.maximum(clubs, 0)] - 15.0)
-    return rows[young & weak & (w.rng.get("retirement").random(len(rows)) < ACADEMY_LEAVE)]
-
-
-def release(w: World, rows: np.ndarray) -> None:
+def release(w: World, rows: np.ndarray, compensate: bool = True) -> None:
     pt = w.tables["persons"]
-    if len(rows) and finance.enabled(w):
-        gone = _academy_leavers(w, rows)
-        if len(gone):
-            contracts.compensation(w, gone)
-            pt.cols["loan_from"][gone] = 0
-            _leave_game(w, gone, "left the professional game after the academy")
-            rows = rows[~np.isin(rows, gone)]
-    if len(rows):
+    if len(rows) and compensate:
         contracts.compensation(w, rows)                       # a contract still running is bought out
     pt.cols["loan_from"][rows] = 0
     pt.cols["club_id"][rows] = 0
@@ -368,9 +363,11 @@ def yearly(w: World, month: int) -> None:
     # --- intakes: one academy per organisation, the new players join its first team
     _, squads = _club_players(w)
     nothing = np.zeros(0, dtype=np.int64)
-    for r in club_rows[ct.cols["team_type"][club_rows] == orgs.FIRST].tolist():
+    firsts = club_rows[ct.cols["team_type"][club_rows] == orgs.FIRST]
+    scale = intake_scale(w, firsts)
+    for r, f in zip(firsts.tolist(), scale.tolist()):
         assoc_row = row_of.get(int(ct.cols["assoc_id"][r]))
-        n = int(np.clip(rng.poisson(0.5 + ct.cols["youth_facilities"][r] / 11.0), 0, 6))
+        n = int(np.clip(rng.poisson((0.5 + ct.cols["youth_facilities"][r] / 11.0) * f), 0, 6))
         have = squads.get(int(ct.id[r]), nothing)
         teens = int(((w.calendar.today - pt.cols["birth_day"][have]) < 19 * 365.25).sum()) if len(have) else 0
         youth_intake(w, r, assoc_row, max(0, n - max(0, teens - 8) // 2), have=have)    # a full academy takes fewer
@@ -410,6 +407,7 @@ def sys_careers(w: World) -> None:
         return
     yearly(w, w.calendar.date.month)
     squad_moves(w)
+    labour.monthly(w)
     # every month: shortages left by moves or retirements elsewhere are covered
     ct, at = w.tables["clubs"], w.tables["assocs"]
     playing = np.nonzero((ct.col("alive") == 1) & (ct.col("comp_id") != 0))[0]

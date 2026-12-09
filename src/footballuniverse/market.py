@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import contracts, dna, finance, owners
+from . import contracts, dna, finance, owners, registration, staff
 from .ids import Kind
 from .state import ACTIVE, ROLE_PLAYER, World
 
@@ -63,16 +63,12 @@ def window_open(w: World, assoc_row: int) -> bool:
 def may_register(w: World, person_row: int, club_row: int, squads: dict) -> bool:
     """May this club field the player at all? Separate from contract and from club membership."""
     pt, ct, at = w.tables["persons"], w.tables["clubs"], w.tables["assocs"]
+    if not registration.may_join(w, person_row, club_row, squads):        # minors, list size, quotas, permits: one rule engine
+        return False
     aid = int(ct.cols["assoc_id"][club_row])
     nation = int(pt.cols["nation_assoc"][person_row])
     if nation == aid or not at.has(aid):
         return True
-    age = (w.calendar.today - pt.cols["birth_day"][person_row]) / 365.25
-    if age < 18:
-        confed = lambda a: int(at.cols["confed_id"][at.row(a)]) if at.has(a) else 0  # noqa: E731
-        code = w.tables["confeds"].str_cols["code"][w.tables["confeds"].row(confed(aid))]
-        if age < 16 or code != "UEFA" or confed(nation) != confed(aid):
-            return False
     limit = w.meta.get("foreign_limit", {}).get(at.str_cols["code"][at.row(aid)])
     if limit is not None:
         rows = squads.get(int(ct.id[club_row]), np.zeros(0, dtype=np.int64))
@@ -102,7 +98,7 @@ class Index:
             ids, start = np.unique(a[by], return_index=True)
             stop = np.append(start[1:], len(by))
             self.home.append({int(i): (r[by[s:e]], self.value[r[by[s:e]]]) for i, s, e in zip(ids, start, stop)})
-        free = rows[(pt.cols["club_id"][rows] == 0)]
+        free = rows[(pt.cols["club_id"][rows] == 0) & (pt.cols["scope"][rows] < 2)]
         self.free = [free[pt.cols["position"][free] == p] for p in range(4)]
 
     def candidates(self, rng, pos: int, assoc: int, reach: int, ceiling: float) -> np.ndarray:
@@ -136,13 +132,15 @@ def squad_needs(w: World, club_row: int, rows: np.ndarray) -> list:
     c = pt.cols["contract"][rows] - 1
     leaving = (c >= 0) & (co.cols["end"][np.maximum(c, 0)] < today + 200) if co.n else np.zeros(len(rows), dtype=bool)
     out = []
+    form = int(ct.cols["st_form"][club_row]) - 1                      # the manager's own shape sets how many of each he wants
+    xi, need = staff.needs_of(form) if form >= 0 else (XI, NEED)
     for p in range(4):
         mine = pos == p
         staying = mine & ~leaving
-        best = np.sort(ability[staying])[::-1][:XI[p]]
-        short = int(NEED[p] - staying.sum())
-        gap = anchor - (best.mean() if len(best) == XI[p] else anchor - 25)
-        old = len(best) and age[staying][np.argsort(-ability[staying])][:XI[p]].mean() > 31.5
+        best = np.sort(ability[staying])[::-1][:xi[p]]
+        short = int(need[p] - staying.sum())
+        gap = anchor - (best.mean() if len(best) == xi[p] else anchor - 25)
+        old = len(best) and age[staying][np.argsort(-ability[staying])][:xi[p]].mean() > 31.5
         urgency = 1.4 * max(short, 0) + max(gap, 0) / 6.0 + (0.8 if old else 0.0)
         if urgency > 0.6:
             level = anchor - 14 if short >= 2 else (best.min() if len(best) else anchor - 20)
@@ -204,7 +202,7 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
     cands = cands[w.calendar.today - pt.cols["moved_day"][cands] > 200]
     if not len(cands):
         return False
-    seen = perceived(w, cands, cid, int(ct.cols["scouting"][club_row]))
+    seen = perceived(w, cands, cid, float(ct.cols["scouting"][club_row]) + float(ct.cols["st_scout"][club_row]))
     age = (w.calendar.today - pt.cols["birth_day"][cands]) / 365.25
     low, high = plan["plan"]["age"]
     fit = seen - level
@@ -264,7 +262,7 @@ def _start_deal(w, index, p: int, buyer: int, role: int, wage: float, budget: fl
             elif clause and clause <= budget:
                 base.update(kind=TRANSFER, stage=TERMS, seller=int(ct.id[seller]), asking=clause, offer=clause, clause_used=1)
             else:
-                offer = min(budget, asking * rng.uniform(0.7, 1.02))
+                offer = min(budget, asking * rng.uniform(0.7, 1.02) * (1.0 - float(np.clip(0.012 * ct.cols["st_negot"][buyer], -0.08, 0.08))))
                 if offer < asking * 0.6:
                     return False
                 extra = dict()
@@ -469,6 +467,7 @@ def _complete(w: World, d: int, p: int, squads: dict) -> None:
     finance.post(w, buyer, "signing bonuses and compensation", -signing, ref=pid)
     ct.cols["transfer_budget"][buyer] = max(0, int(ct.cols["transfer_budget"][buyer]) - fee)
     pt.cols["club_id"][p], pt.cols["released_day"][p], pt.cols["squad"][p] = new, 0, 0
+    pt.cols["unlisted"][p] = 0
     swap = int(deals.cols["swap"][d])
     record(w, pid, old, new, SWAP if swap else kind, fee, int(deals.cols["value"][d]), int(deals.cols["sellon"][d]),
            int(deals.cols["installments"][d]), int(deals.cols["addon"][d]))
@@ -480,7 +479,9 @@ def _complete(w: World, d: int, p: int, squads: dict) -> None:
             swapped = float(co.cols["wage"][c]) if c >= 0 else float(contracts.demand(w, np.array([q]), np.array([seller]))[0])
             contracts.sign(w, [q], [seller], swapped, 3, 3)
             pt.cols["club_id"][q] = old
+            pt.cols["unlisted"][q] = 0
             record(w, swap, new, old, SWAP, 0)
+    registration.refresh_club(w, buyer, squads)
 
 
 def loan_returns(w: World) -> None:
@@ -596,10 +597,12 @@ def sys_market(w: World) -> None:
     today, date = w.calendar.today, w.calendar.date
     if today == w.calendar.start_day:
         contracts.cover(w)
+        registration.refresh_all(w)
         return
     contracts.close_inactive(w)
     if date.day == 1:
         contracts.cover(w)
+        registration.refresh_all(w)                                     # lists are rebuilt every month; windows decide who can join
         contracts.monthly_wages(w)
         contracts.renewals(w)
         if date.month == 7:

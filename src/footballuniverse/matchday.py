@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import archive, cups, development, dna, matchengine as E, matchrules, nations, tables, tactics as T
+from . import archive, contracts, cups, development, dna, matchengine as E, matchrules, nations, registration, staff, tables, tactics as T
 from .ids import Kind
 from .matchskills import NAMES, _M
 
@@ -134,6 +134,12 @@ def select(rt, teams: np.ndarray, comps: np.ndarray, youth: bool = False) -> dic
     fit_count = (real & ~injured & ~banned).sum(1)
     # the injured play only when the club cannot field eleven without them
     open_ = real & ~banned & (~injured | (fit_count < 11)[:, None])
+    unlisted = np.zeros((n, width), dtype=bool)
+    unlisted[real] = pt.cols["unlisted"][flat] == 1
+    enough = (open_ & ~unlisted).sum(1) >= registration.MIN_FIELD           # a club short of listed players may use anyone it has
+    nteams = w.tables["nteams"]
+    national = np.array([bool(nteams.n and nteams.has(int(t))) for t in teams], dtype=bool)      # lists bind clubs, not national teams
+    open_ &= ~unlisted | (~enough | national)[:, None]
 
     alt, fam, in_youth = (np.zeros((n, width), dtype=np.int64) for _ in range(3))
     alt[real], fam[real], in_youth[real] = pt.cols["alt_role"][flat], pt.cols["alt_fam"][flat], pt.cols["squad"][flat]
@@ -148,6 +154,13 @@ def select(rt, teams: np.ndarray, comps: np.ndarray, youth: bool = False) -> dic
         if not coaches[i] and nt.n and nt.has(t):
             coaches[i] = int(nt.cols["coach"][nt.row(t)])
     taste = T.formation_taste(w.seed, coaches)
+    fav, youth_pref, style = staff.manager_traits(w, coaches)          # the coach's own football, from his character
+    known = np.nonzero(fav >= 0)[0]
+    taste[known, fav[known]] += 0.05
+    young = np.zeros((n, width), dtype=bool)
+    young[real] = (w.calendar.today - pt.cols["birth_day"][flat]) / 365.25 < 21.0
+    lift = ((youth_pref - 10.0) * 0.12)[:, None] * young                 # a manager who believes in youth picks it a little earlier
+    value = np.where(value > -1e8, value + lift[:, :, None], value)
     row = np.arange(n)
     best_total = np.full(n, -np.inf)
     xi = np.full((n, 11), -1, dtype=np.int64)
@@ -199,7 +212,15 @@ def select(rt, teams: np.ndarray, comps: np.ndarray, youth: bool = False) -> dic
     h = np.zeros((n, E.SQUAD, 3), dtype=np.float32)
     h[have] = cache.hidden[rows[have]]
     return {"rows": rows, "role": role.astype(np.int8), "skill": sk.astype(np.float32), "fatigue": np.where(have, fat[row[:, None], c], 0.0),
-            "hidden": h, "form": form, "quality": quality, "tactics": T.base_tactics(w.seed, coaches)}
+            "hidden": h, "form": form, "quality": quality,
+            "tactics": _styled(T.base_tactics(w.seed, coaches), style, fav >= 0)}
+
+
+def _styled(tactics: np.ndarray, style: np.ndarray, known: np.ndarray) -> np.ndarray:
+    """A coach with a character leans to attack or defence by his own style (1-20)."""
+    out = tactics.copy()
+    out[:, T.MENTALITY] = np.clip(out[:, T.MENTALITY] + np.where(known, (style - 10.0) / 25.0, 0.0), -1.0, 1.0)
+    return out
 
 
 def ratings(res: dict, home_goals: np.ndarray, away_goals: np.ndarray) -> np.ndarray:
@@ -333,6 +354,9 @@ def _record(w, rt, rows, home, away, comp, season, sq_rows, res, hg, ag, form, t
     hurt = res["injured"][m_i, side_i, slot_i]
     if hurt.any():
         days = np.clip(np.rint(np.exp(rng.normal(np.log(15.0), 0.95, int(hurt.sum())))), 3, 270).astype(np.int64)
+        club = contracts.rows_of_clubs(w, pt.cols["club_id"][prow[hurt]])
+        medic = np.where(club >= 0, w.tables["clubs"].cols["st_medic"][np.maximum(club, 0)], 0.0)
+        days = np.clip(np.rint(days * np.clip(1.0 - 0.025 * medic, 0.6, 1.4)), 3, 270).astype(np.int64)   # good medical staff shorten spells
         pt.cols["inj_until"][prow[hurt]] = today + days
         development.injury_damage(w, prow[hurt], days)
     # discipline

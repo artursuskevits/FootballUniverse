@@ -11,6 +11,7 @@ import numpy as np
 
 from . import dna, finance, owners
 from .ids import Kind
+from . import staff as staff_module
 from .state import ACTIVE, ROLE_PLAYER, ROLE_STAFF, STAFF_MANAGER, World
 
 ACTIVE_C, EXPIRED, TERMINATED, REPLACED, FUTURE = 0, 1, 2, 3, 4
@@ -116,6 +117,27 @@ def terminate_club(w: World, club_rows: np.ndarray) -> None:
         academy.release(w, gone)
 
 
+def cut_to_budget(w: World, club_row: int, annual_budget: float) -> None:
+    """Insolvency: contracts of the least value for their wage end without compensation until the wage bill fits."""
+    from . import academy, market
+    pt, ct, co = w.tables["persons"], w.tables["clubs"], w.tables["contracts"]
+    rows = np.nonzero((pt.col("club_id") == ct.id[club_row]) & (pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER)
+                      & (pt.col("contract") > 0) & (pt.col("loan_from") == 0))[0]
+    if len(rows) <= 16:
+        return
+    cs = pt.cols["contract"][rows] - 1
+    wage = co.cols["wage"][cs].astype(float)
+    if wage.sum() <= annual_budget:
+        return
+    order = np.argsort(-(wage / np.maximum(market.market_value(w, rows), 1.0)), kind="stable")
+    left = wage.sum() - np.cumsum(wage[order])                        # the bill after each contract is ended
+    fits = np.nonzero(left <= annual_budget)[0]
+    k = int(np.clip((fits[0] + 1) if len(fits) else len(rows), 1, len(rows) - 16))
+    gone = rows[order][:k]
+    end(w, pt.cols["contract"][gone] - 1, TERMINATED)
+    academy.release(w, gone, compensate=False)
+
+
 def _club_row_map(ct) -> tuple:
     order = np.argsort(ct.ids(), kind="stable")
     return ct.ids()[order], order
@@ -134,7 +156,7 @@ def rows_of_clubs(w: World, club_ids: np.ndarray) -> np.ndarray:
 def cover(w: World) -> None:
     """Everybody with a club and no contract gets one: opening squads (estimated), academy players, emergency signings."""
     pt, ct = w.tables["persons"], w.tables["clubs"]
-    player = (pt.col("role") == ROLE_PLAYER) | ((pt.col("role") == ROLE_STAFF) & (pt.col("staff_role") == STAFF_MANAGER))
+    player = (pt.col("role") == ROLE_PLAYER) | ((pt.col("role") == ROLE_STAFF) & np.isin(pt.col("staff_role"), tuple(staff_module.SHARE)))
     need = np.nonzero(player & (pt.col("status") == ACTIVE) & (pt.col("club_id") != 0) & (pt.col("contract") == 0))[0]
     if not len(need):
         return
@@ -160,7 +182,8 @@ def cover(w: World) -> None:
     else:
         wage = market_wage(w, ability, payer) * np.where(age < 18, 0.08, np.where(age < 21, 0.4, 0.85))
         years = np.where(age < 21, rng.integers(2, 4, n), rng.integers(1, 3, n))
-    wage = np.where(staff, ct.cols["revenue"][payer] * 0.015, np.maximum(wage, 600.0))
+    share = np.array([staff_module.SHARE.get(int(r), 0.015) for r in pt.cols["staff_role"][need]])
+    wage = np.where(staff, np.maximum(ct.cols["revenue"][payer] * share, 600.0), np.maximum(wage, 600.0))
     kind = np.where(staff, STAFF, np.where(age < 18, YOUTH, PRO))
     role = np.where(staff, 0, np.where(age < 19, 5, np.clip(np.rint(2.5 - (ability - ct.cols["level_anchor"][payer]) / 10.0), 1, 4)))
     sign(w, need, payer, wage, years, role, kind=kind, origin=ESTIMATED)
@@ -203,7 +226,8 @@ def demand(w: World, person_rows: np.ndarray, club_rows) -> np.ndarray:
     base = np.maximum(base, paid * 1.05)
     out = (pt.cols["club_id"][person_rows] == 0) & (pt.cols["released_day"][person_rows] > 0)
     months = np.where(out, (w.calendar.today - pt.cols["released_day"][person_rows]) / 30.4, 0.0)
-    return base * greed * np.where(out, np.clip(0.92 ** (months / 2.0), 0.3, 1.0), 1.0)
+    semi = np.where(pt.cols["scope"][person_rows] >= 1, 0.45, 1.0)               # he has accepted semi-professional pay
+    return base * greed * semi * np.where(out, np.clip(0.92 ** (months / 2.0), 0.3, 1.0), 1.0)
 
 
 def renewals(w: World) -> None:

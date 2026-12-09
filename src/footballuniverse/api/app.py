@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import business as B
+from . import management as M
 from ..db.generator import SCALES
 from ..db.modes import available_modes, create_world
 from ..invariants import check_invariants
@@ -360,6 +361,26 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.get("/api/news")
     def news(page: int = 1, size: int = 30, category: str = "", club: int = 0):
         return guarded(lambda: B.news_feed(w(), page, size, category, club))
+
+    @app.get("/api/clubs/{cid}/management")
+    def club_management(cid: int):
+        return guarded(lambda: M.club_management(w(), cid))
+
+    @app.get("/api/clubs/{cid}/squad-list")
+    def club_squad_list(cid: int):
+        return guarded(lambda: M.squad_list(w(), cid))
+
+    @app.get("/api/persons/{pid}/career")
+    def person_career(pid: int):
+        return guarded(lambda: M.career(w(), pid))
+
+    @app.get("/api/staff-market")
+    def staff_market(role: str = "", page: int = 1, size: int = 30):
+        return guarded(lambda: M.market(w(), role, page, size))
+
+    @app.get("/api/associations/{aid}/registration")
+    def registration_rules(aid: int):
+        return guarded(lambda: M.rules(w(), aid))
 
     @app.get("/api/search")
     def search(q: str = Query("", max_length=80)):

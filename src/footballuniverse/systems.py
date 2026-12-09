@@ -93,38 +93,25 @@ def register_commands(world: World) -> None:
 
 
 def _fill_manager_vacancies(world: World) -> None:
-    """Every alive club keeps a manager. Preference: a former player aged 35+ without a post (same identity),
-    otherwise a newly created coach (no playing history)."""
+    """Every alive club keeps a manager (``staff.fill``: a free manager who wants the job, a former player, otherwise a new
+    coach); worlds that switch the staff engine off keep the plain rule."""
+    from . import staff
+    if staff.enabled(world):
+        staff.fill(world, roles=(STAFF_MANAGER,))
+        return
     pt, ct = world.tables["persons"], world.tables["clubs"]
     alive = ct.ids()[(ct.col("alive") == 1) & (ct.col("borrowed") == 0)]
     sel = (pt.col("role") == ROLE_STAFF) & (pt.col("status") == ACTIVE) & (pt.col("staff_role") == STAFF_MANAGER)
-    has = pt.col("club_id")[sel]
-    vacant = alive[~np.isin(alive, has)]
-    if not len(vacant):
-        return
+    vacant = alive[~np.isin(alive, pt.col("club_id")[sel])]
     rng = world.rng.get("staff")
     today = world.calendar.today
-    pool = np.nonzero(pt.col("role") == ROLE_FORMER_PLAYER)[0]
-    if len(pool):
-        pool = pool[age_years(pt.col("birth_day")[pool], today) >= 35]
-    pool = list(pool[:len(vacant)])
     for cid in vacant.tolist():
-        if pool:
-            r = pool.pop(0)
-            pt.cols["role"][r] = ROLE_STAFF
-            pt.cols["staff_role"][r] = STAFF_MANAGER
-            pt.cols["status"][r] = ACTIVE
-            pt.cols["club_id"][r] = cid
-            pt.cols["retired_day"][r] = 0
-            world.log_event("FormerPlayerAppointed", {"person_id": int(pt.id[r]), "club_id": int(cid), "staff_role": STAFF_MANAGER})
-        else:
-            pid = world.ids.allocate_many(Kind.PERSON, 1)
-            age = float(np.clip(rng.normal(48, 6), 34, 62))
-            club_assoc = int(ct.cols["assoc_id"][ct.row(cid)])
-            pt.append(pid, birth_day=int(today - age * 365.25), ability=60, potential=60, club_id=int(cid), status=ACTIVE,
-                      created_day=today, retired_day=0, nation_assoc=club_assoc, role=ROLE_STAFF, position=4,
-                      staff_role=STAFF_MANAGER, name=[f"Coach {int(pid[0]) & 0xFFFFFFFF}"])
-            world.log_event("StaffCreated", {"person_id": int(pid[0]), "club_id": int(cid), "staff_role": STAFF_MANAGER})
+        pid = world.ids.allocate_many(Kind.PERSON, 1)
+        age = float(np.clip(rng.normal(48, 6), 34, 62))
+        pt.append(pid, birth_day=int(today - age * 365.25), ability=60, potential=60, club_id=int(cid), status=ACTIVE,
+                  created_day=today, retired_day=0, nation_assoc=int(ct.cols["assoc_id"][ct.row(cid)]), role=ROLE_STAFF, position=4,
+                  staff_role=STAFF_MANAGER, name=[f"Coach {int(pid[0]) & 0xFFFFFFFF}"])
+        world.log_event("StaffCreated", {"person_id": int(pid[0]), "club_id": int(cid), "staff_role": STAFF_MANAGER})
 
 
 def sys_season_rollover(world: World) -> None:
@@ -160,6 +147,15 @@ from .market import sys_market  # noqa: E402
 from .news import sys_news  # noqa: E402
 from .nations import sys_nations  # noqa: E402
 
+
+def sys_staff(world: World) -> None:
+    """First of the month: the autonomous staff market (reviews, moves, vacancies, effects). Not on the first day of a world."""
+    if world.calendar.date.day == 1 and world.calendar.today != world.calendar.start_day:
+        from . import staff
+        staff.monthly(world)
+
+
+
 # money and contracts come before development: wages and bonuses are paid on the month just played
 SYSTEMS = (sys_history, sys_finance, sys_market, sys_development, sys_careers, sys_nations, sys_competitions,
-           sys_season_rollover, sys_news)
+           sys_season_rollover, sys_staff, sys_news)

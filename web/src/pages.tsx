@@ -5,7 +5,7 @@ import {
   AssocLink, Card, ClubLink, Col, CompLink, fmt, Loading, MONTHS, NotImplemented, PlayerLink, Rating, ServerTable,
   Tabs, useTable, useWorld, Facts, PageHeader } from "./ui";
 import { ClubInternational, TeamInternational } from "./international";
-import { ClubContractsView, ClubFinanceView, ClubTransfersView, NewsList, PersonBusiness } from "./business";
+import { ClubContractsView, ClubFinanceView, ClubManagementView, ClubTransfersView, NewsList, PersonBusiness, PersonCareer, RegistrationView, StaffMarket } from "./business";
 import { FormatPanel, KnockoutView, PyramidView, StageBar, StageTable, StatusPill } from "./formats";
 
 // ------------------------------------------------------------------------------------------------ world setup
@@ -163,7 +163,7 @@ export function AssociationPage() {
                   chips={<><span className="pill">{a.code}</span><span className="chip">{cal.state}</span>{a.national_team?.team_id && <Link to={`/national-team/${a.national_team.team_id}`}>National team (#{a.national_team.elo})</Link>}</>} />
       <Facts items={[["Season starts (typical)", MONTHS[cal.season_start_month]], ["Current / last season", cal.current_or_last_season ?? "—"],
         ["Next season starts", cal.next_season_starts], ["Clubs", fmt(a.clubs)], ["Active players (nationality)", fmt(a.players_of_nationality)]]} />
-      <Tabs tabs={["Competitions", "Pyramid", "Clubs", "Players", "National team"]} active={tab} onChange={setTab} />
+      <Tabs tabs={["Competitions", "Pyramid", "Clubs", "Players", "Registration", "National team"]} active={tab} onChange={setTab} />
       {tab === "Pyramid" && <PyramidView aid={a.id} tick={tick} />}
       {tab === "Competitions" && (
         <table className="data"><thead><tr><th>Competition</th><th>Type</th><th>Tier</th><th style={{ textAlign: "right" }}>Clubs</th><th>Simulation</th></tr></thead>
@@ -179,6 +179,7 @@ export function AssociationPage() {
           { key: "competition", label: "Competition", render: (r) => <CompLink id={r.comp_id} name={r.competition} /> },
           { key: "reputation", label: "Reputation", sort: "reputation", align: "right" }]} />}
       {tab === "Players" && <PlayerTable fixed={{ nation: a.id }} />}
+      {tab === "Registration" && <RegistrationView aid={a.id} />}
       {tab === "National team" && <NotImplemented>National teams, their squads and fixtures are planned for a later phase.</NotImplemented>}
     </div>
   );
@@ -417,8 +418,9 @@ export function ClubPage() {
       {c.completeness && <p className="small"><span className="chip">{c.completeness.category}</span> {c.completeness.real_players} real / {c.completeness.synthetic_players} synthetic players. <span className="muted">{c.completeness.note}</span></p>}
       {c.coverage && <Card title="Incomplete data coverage"><p className="small">{c.coverage.note}</p>
         <p className="muted small">Club source: {c.coverage.source}. Squad: {c.coverage.squad} (labelled synthetic).</p></Card>}
-      <Tabs tabs={["Overview", "Academy", "Finances", "Contracts", "Transfers", "News"]} active={view} onChange={setView} />
+      <Tabs tabs={["Overview", "Academy", "Management", "Finances", "Contracts", "Transfers", "News"]} active={view} onChange={setView} />
       {view === "Academy" && <AcademyView id={String(id)} />}
+      {view === "Management" && <ClubManagementView id={String(id)} />}
       {view === "Finances" && <ClubFinanceView id={String(id)} />}
       {view === "Contracts" && <ClubContractsView id={String(id)} />}
       {view === "Transfers" && <ClubTransfersView id={String(id)} />}
@@ -489,16 +491,22 @@ export function PlayersPage() {
 export function StaffPage() {
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
+  const [tab, setTab] = useState("Directory");
   const t = useTable("name");
   return (
     <div>
       <h1>Staff</h1>
-      <div className="toolbar"><input placeholder="Search name…" value={q} onChange={(e) => { setQ(e.target.value); t.reset(); }} />
-        <select value={role} onChange={(e) => { setRole(e.target.value); t.reset(); }}><option value="">All roles</option><option>Manager</option><option>Scout</option><option value="director of football">Director of football</option></select></div>
-      <ServerTable url="/api/staff" params={{ q, role }} sort="" page={t.page} onPage={t.setPage} columns={[
-        { key: "name", label: "Name", render: (r) => <PlayerLink id={r.id} name={r.name} /> }, { key: "role", label: "Role" },
-        { key: "age", label: "Age", align: "right" }, { key: "club", label: "Club", render: (r) => <ClubLink id={r.club_id} name={r.club} /> },
-        { key: "nation", label: "Nationality" }]} />
+      <Tabs tabs={["Directory", "Job market"]} active={tab} onChange={setTab} />
+      {tab === "Job market" && <StaffMarket />}
+      {tab === "Directory" && <>
+        <div className="toolbar"><input placeholder="Search name…" value={q} onChange={(e) => { setQ(e.target.value); t.reset(); }} />
+          <select value={role} onChange={(e) => { setRole(e.target.value); t.reset(); }}><option value="">All roles</option><option>Manager</option><option>Scout</option><option value="director of football">Director of football</option>
+            <option value="assistant manager">Assistant manager</option><option value="youth coach">Youth coach</option><option value="head of medical">Head of medical</option></select></div>
+        <ServerTable url="/api/staff" params={{ q, role }} sort="" page={t.page} onPage={t.setPage} columns={[
+          { key: "name", label: "Name", render: (r) => <PlayerLink id={r.id} name={r.name} /> }, { key: "role", label: "Role" },
+          { key: "age", label: "Age", align: "right" }, { key: "club", label: "Club", render: (r) => <ClubLink id={r.club_id} name={r.club} /> },
+          { key: "nation", label: "Nationality" }]} />
+      </>}
     </div>
   );
 }
@@ -561,6 +569,7 @@ export function PersonPage() {
             <td>{m.minutes}</td><td>{m.goals}</td><td>{m.assists}</td><td><b>{m.rating.toFixed(1)}</b></td></tr>))}</tbody></table>
       </Card>}
       {isPlayer && <PersonBusiness id={String(id)} />}
+      {!isPlayer && <PersonCareer id={String(id)} />}
       <Card title="Season statistics (by club, competition and season)">
         {p.season_history.length === 0 ? <div className="muted">No recorded appearances yet.</div> :
           <div className="wide-table"><table className="data"><thead><tr><th>Season</th><th>Club</th><th>Competition</th>

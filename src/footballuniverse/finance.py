@@ -27,7 +27,8 @@ CATEGORIES = ("opening balance", "match tickets", "season tickets", "broadcastin
               "league prize money", "cup prize money", "international competitions", "transfer income", "owner investment",
               "loan", "player wages", "staff wages", "stadium upkeep", "training ground", "academy", "scouting",
               "matchday costs", "travel", "transfer fees paid", "debt interest", "loan repayment", "infrastructure",
-              "signing bonuses and compensation", "performance bonuses", "dividends")
+              "signing bonuses and compensation", "performance bonuses", "dividends", "unpaid obligations", "arrears paid",
+              "liquidation settlement")
 C = {n: i for i, n in enumerate(CATEGORIES)}
 MARKET_SHARE = 0.0009        # football's share of national income, before interest and appeal
 TV, SPONSOR, MERCH, PRIZE, CUP_PRIZE, CONT = 0.40, 0.28, 0.14, 0.08, 0.03, 0.07
@@ -187,7 +188,7 @@ def budgets(w) -> None:
     if not len(rows):
         return
     revenue = ct.cols["revenue"][rows].astype(float)
-    cut = np.array([1.0, 0.93, 0.8, 0.65])[ct.cols["crisis"][rows]]
+    cut = np.array([1.0, 0.93, 0.8, 0.65])[ct.cols["crisis"][rows]] * np.where(ct.cols["amateur"][rows] == 1, 0.3, 1.0)
     ct.cols["wage_budget"][rows] = revenue * owners.column(w, "wage", rows) * cut
     spare = np.clip(ct.cols["balance"][rows] - 0.08 * revenue, 0, None)
     nerve = 0.7 + 0.6 * owners.trait(w, "risk", rows) / 20.0
@@ -329,57 +330,11 @@ def _monthly(w: World) -> None:
     post(w, rows, "training ground", -revenue * 0.004 * ct.cols["facilities"][rows] / 12.0)
     post(w, rows, "academy", -revenue * 0.003 * ct.cols["youth_facilities"][rows] / 12.0)
     post(w, rows, "scouting", -revenue * 0.0015 * ct.cols["scouting"][rows] / 12.0)
+    from . import distress
     debt = ct.cols["debt"][rows].astype(float)
-    post(w, rows, "debt interest", -debt * 0.06 / 12.0)
-    _settle(w, rows)
+    post(w, rows, "debt interest", -debt * distress.rate(distress.burden(w, rows)) / 12.0)
+    distress.monthly(w, rows)
     _projects_progress(w)
-
-
-def _settle(w: World, rows: np.ndarray) -> None:
-    """Cover a cash shortfall (owner first, then the bank), repay debt from surplus, and track the crisis state."""
-    ct, ow = w.tables["clubs"], w.tables["owners"]
-    balance = ct.cols["balance"][rows].astype(float)
-    short = rows[balance < 0]
-    if len(short):
-        need = -ct.cols["balance"][short].astype(float)
-        o = ct.cols["owner"][short] - 1
-        willing = ow.cols["generosity"][o] / 20.0
-        gift = np.minimum(need * willing, ow.cols["wealth"][o] * 0.15)
-        ow.cols["wealth"][o] -= gift
-        post(w, short, "owner investment", gift)
-        loan = np.ceil(np.clip(-ct.cols["balance"][short].astype(float), 0, None))
-        ct.cols["debt"][short] += loan.astype(np.int64)
-        post(w, short, "loan", loan)
-    revenue = ct.cols["revenue"][rows].astype(float)
-    spare = ct.cols["balance"][rows] - 0.10 * revenue
-    pay = np.floor(np.minimum(np.clip(spare, 0, None) * 0.25, ct.cols["debt"][rows]))
-    ct.cols["debt"][rows] -= pay.astype(np.int64)
-    post(w, rows, "loan repayment", -pay)
-    ratio = ct.cols["debt"][rows] / np.maximum(revenue, 1.0)
-    old = ct.cols["crisis"][rows].copy()
-    state = np.select([ratio > 1.2, ratio > 0.6, ratio > 0.25], [3, 2, 1], 0)
-    ct.cols["crisis_months"][rows] = np.where(state == 3, ct.cols["crisis_months"][rows] + 1, 0)
-    ct.cols["crisis"][rows] = state
-    for r, a, b in zip(rows[(state != old) & ((state >= 2) | (old >= 2))].tolist(), old[(state != old) & ((state >= 2) | (old >= 2))].tolist(),
-                       state[(state != old) & ((state >= 2) | (old >= 2))].tolist()):
-        w.log_event("FinancialCrisis" if b > a else "FinancialRecovery", {"club_id": int(ct.id[r]), "level": int(b)})
-    months = ct.cols["crisis_months"][rows]
-    for r in rows[months == 12].tolist():                       # a year in administration: creditors take a cut
-        written = int(ct.cols["debt"][r] * 0.4)
-        ct.cols["debt"][r] -= written
-        w.log_event("DebtRestructured", {"club_id": int(ct.id[r]), "written_off": written})
-    broke = rows[months >= 36]                                   # three years without a way out
-    if len(broke):
-        for r in broke.tolist():
-            w.log_event("ClubBankrupt", {"club_id": int(ct.id[r]), "debt": int(ct.cols["debt"][r]),
-                                         "outcome": "debts written off, club continues under new ownership"})
-        ct.cols["debt"][broke] = 0
-        ct.cols["crisis_months"][broke] = 0
-        ct.cols["crisis"][broke] = 1
-        ct.cols["reputation"][broke] = np.maximum(1, ct.cols["reputation"][broke] - 6)
-        owners.appoint(w, broke, ct.cols["revenue"][broke].astype(float), "bankruptcy", strategy=owners.RECOVERY)
-        from . import contracts
-        contracts.terminate_club(w, broke)
 
 
 def _projects_progress(w: World) -> None:
@@ -450,6 +405,7 @@ def _yearly(w: World) -> None:
         expected[sel[order]] = np.arange(len(sel)) / max(len(sel) - 1, 1)
     owners.yearly(w, rows, expected, ct.cols["last_pos"][rows] / 100.0, ct.cols["revenue"][rows].astype(float))
     forecast(w)
+    ct.cols["amateur"][rows[(ct.cols["amateur"][rows] == 1) & (ct.cols["crisis"][rows] <= 1)]] = 0      # solvent again: status regained
     # rich owners with ambition add money; cash far above need leaves the club as dividends
     rng = w.rng.get("owners")
     ow = w.tables["owners"]
@@ -499,6 +455,8 @@ def check(w: World) -> list:
         out.append("finance: balance differs from the booked ledger total")
     if np.any(ct.col("debt") < 0):
         out.append("finance: negative debt")
+    from . import distress
+    out += distress.check(w)
     return out
 
 

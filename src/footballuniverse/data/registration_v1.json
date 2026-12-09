@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "player-registration-rules",
+  "policy": "Rules are DATA, not exceptions in code. An association (or a division tier, or a season range) without an entry is UNKNOWN and is NOT restricted: nothing is invented where there is no reliable data. Every entry carries its status: VERIFIED (read from a primary source on the check date), PARTIAL (the general shape is right, numbers or exceptions unverified), SYNTHETIC (a game rule standing in for something the model cannot represent). Entries below were written from general knowledge of the regulations without consulting a primary source in this task (no network use), so none is VERIFIED; they are pilots that show the architecture on substantially different systems and must be checked against the association's own regulations before being presented as fact.",
+  "groups": {
+    "UK_IRL": {"status": "PARTIAL", "members": ["ENG", "WAL", "SCO", "NIR", "IRL"]},
+    "EU_EEA_CH": {"status": "PARTIAL", "members": ["ESP", "FRA", "POR", "BEL", "NED", "GER", "ITA", "CRO", "NOR", "DEN", "AUT", "SWE", "POL", "GRE", "SVK", "SVN", "CZE", "IRL", "ROU", "HUN", "BUL", "FIN", "EST", "LVA", "LTU", "LUX", "MLT", "CYP", "ISL", "LIE", "SUI"]}
+  },
+  "minors_default": {
+    "status": "PARTIAL",
+    "rule": "FIFA Regulations on the Status and Transfer of Players, art. 19: no international transfer of a player under 18 except (a) parents move for reasons not linked to football, (b) within the EU/EEA between 16 and 18, (c) club and player within 50 km of a border. Only (b) is modelled (approximated by 'same confederation UEFA, age 16+'); (a) and (c) are not modelled and are therefore not allowed here.",
+    "min_age": 18,
+    "exception_age": 16,
+    "exception_confederation": "UEFA"
+  },
+  "entries": [
+    {
+      "code": "ENG", "status": "PARTIAL", "source": "general knowledge of the Premier League rules (squad list of 25, homegrown quota, under-21 exemption, points-based work permit); primary source not consulted", "checked": "2026-12-09 (not against a primary source)",
+      "rules": [
+        {"tiers": [1], "from_season": 2020, "to_season": null,
+         "list": {"max": 25, "exempt_under_age": 21},
+         "homegrown": {"min": 8, "club_trained_min": null, "definition": "three seasons at clubs of the association before the 21st birthday (SYNTHETIC: derived from the academy a player came through)"},
+         "foreigners": null,
+         "permit": {"group": "UK_IRL", "criterion": "league_percentile", "value": 25, "status": "SYNTHETIC", "label": "stand-in for the points-based permit: a player from outside the group must be at least as good as the weakest quarter of the division's players"}}
+      ]
+    },
+    {
+      "code": "ESP", "status": "PARTIAL", "source": "general knowledge of the LaLiga rules (25 registered, at most three non-EU players, under-23 exemption); primary source not consulted", "checked": "2026-12-09 (not against a primary source)",
+      "rules": [
+        {"tiers": [1], "from_season": 2015, "to_season": null,
+         "list": {"max": 25, "exempt_under_age": 23},
+         "homegrown": null,
+         "foreigners": {"max": 3, "outside_group": "EU_EEA_CH", "of": "list"},
+         "permit": null}
+      ]
+    },
+    {
+      "code": "GER", "status": "PARTIAL", "source": "general knowledge of the Bundesliga 'local player' rule (eight local players, four of them club-trained, list of 25); primary source not consulted", "checked": "2026-12-09 (not against a primary source)",
+      "rules": [
+        {"tiers": [1], "from_season": 2006, "to_season": null,
+         "list": {"max": 25, "exempt_under_age": 23},
+         "homegrown": {"min": 8, "club_trained_min": 4, "definition": "three years at the club or the association before the 21st birthday"},
+         "foreigners": null,
+         "permit": null}
+      ]
+    },
+    {
+      "code": "USA", "status": "PARTIAL", "source": "general knowledge of the MLS roster rules (international slots per club, tradable); the roster size and the slot count change often; primary source not consulted", "checked": "2026-12-09 (not against a primary source)",
+      "rules": [
+        {"tiers": [1], "from_season": 2023, "to_season": null,
+         "list": {"max": 30, "exempt_under_age": 0},
+         "homegrown": null,
+         "foreigners": {"max": 8, "outside_group": null, "of": "list"},
+         "permit": null}
+      ]
+    },
+    {
+      "code": "KSA", "status": "PARTIAL", "source": "general knowledge of the Saudi Pro League foreign player limit (ten per squad since 2023/24); primary source not consulted", "checked": "2026-12-09 (not against a primary source)",
+      "rules": [
+        {"tiers": [1], "from_season": 2023, "to_season": null,
+         "list": null,
+         "homegrown": null,
+         "foreigners": {"max": 10, "outside_group": null, "of": "list"},
+         "permit": null}
+      ]
+    },
+    {
+      "code": "JPN", "status": "PARTIAL", "source": "general knowledge: the J.League removed its cap on registered foreign players; other limits not known", "checked": "2026-12-09 (not against a primary source)",
+      "rules": [
+        {"tiers": [1], "from_season": 2024, "to_season": null,
+         "list": null,
+         "homegrown": null,
+         "foreigners": null,
+         "permit": null}
+      ]
+    }
+  ]
+}

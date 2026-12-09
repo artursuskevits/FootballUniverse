@@ -9,15 +9,19 @@ from .state import World
 
 TYPES = ("PlayerTransferred", "ContractRenewed", "PreContractSigned", "FinancialCrisis", "DebtRestructured", "ClubBankrupt",
          "FinancialRecovery", "InfrastructureStarted", "InfrastructureCompleted", "OwnerChanged", "PlayerRetired",
-         "YouthIntake", "SeasonEnded", "CupWon", "YouthSeasonEnded")
+         "YouthIntake", "SeasonEnded", "CupWon", "YouthSeasonEnded", "ClubLiquidated", "SuccessorFounded",
+         "ProfessionalStatusLost", "StaffSacked", "StaffAppointed", "StaffResigned", "StaffMoved")
 KEEP_DAYS = 400
 # a rank so that one bulk event type cannot drown the others: what a person or club must be to make the news
-MIN_REPUTATION = {"ContractRenewed": 65, "PlayerRetired": 55, "YouthIntake": 70}
+MIN_REPUTATION = {"ContractRenewed": 65, "PlayerRetired": 55, "YouthIntake": 70, "StaffSacked": 45, "StaffAppointed": 45,
+                  "StaffResigned": 45, "StaffMoved": 45}
 _CATEGORY = {"PlayerTransferred": "transfers", "PreContractSigned": "transfers", "ContractRenewed": "contracts",
              "FinancialCrisis": "finance", "DebtRestructured": "finance", "ClubBankrupt": "finance",
              "FinancialRecovery": "finance", "InfrastructureStarted": "investment", "InfrastructureCompleted": "investment",
              "OwnerChanged": "ownership", "PlayerRetired": "careers", "YouthIntake": "youth", "SeasonEnded": "results",
-             "CupWon": "results", "YouthSeasonEnded": "youth"}
+             "CupWon": "results", "YouthSeasonEnded": "youth", "ClubLiquidated": "finance", "SuccessorFounded": "finance",
+             "ProfessionalStatusLost": "finance", "StaffSacked": "management", "StaffAppointed": "management",
+             "StaffResigned": "management", "StaffMoved": "management"}
 
 
 def category(code: int) -> str:
@@ -56,6 +60,11 @@ def _items(w: World, etype: str, p: dict):
             yield 0, int(club), 0, int(comp), p["season"], "champion"
     elif etype == "CupWon":
         yield 0, p["winner"], p["runner_up"], p["comp_id"], p["season"], ""
+    elif etype in ("StaffSacked", "StaffAppointed", "StaffResigned", "StaffMoved"):
+        if p["staff_role"] in (1, 3):                      # managers and directors make the news, not every scout
+            yield p["person_id"], p.get("club_id", p.get("to_club", 0)), p.get("from_club", 0), 0, p["staff_role"], ""
+    elif etype == "SuccessorFounded":
+        yield 0, p["club_id"], p["predecessor"], p.get("comp_id", 0), 0, ""
     else:
         yield 0, p["club_id"], 0, 0, p.get("cost", p.get("written_off", p.get("debt", 0))), p.get("kind", p.get("strategy", ""))
 

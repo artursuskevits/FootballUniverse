@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 N_ATTRS = 37                      # len(dna.VISIBLE); tested
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
@@ -134,6 +134,7 @@ ACTIVE, RETIRED = 0, 1
 ORIGIN_SYNTHETIC, ORIGIN_REAL, ORIGIN_REAL_BIRTH_ESTIMATED = 0, 1, 2   # data origin at world creation
 ROLE_PLAYER, ROLE_STAFF, ROLE_FORMER_PLAYER = 0, 1, 2   # former player: retired from playing, identity kept
 STAFF_NONE, STAFF_MANAGER, STAFF_SCOUT, STAFF_DIRECTOR, STAFF_NT_COACH = 0, 1, 2, 3, 4
+STAFF_ASSISTANT, STAFF_YOUTH_COACH, STAFF_MEDICAL = 5, 6, 7
 POSITIONS = ("GK", "DEF", "MID", "FWD", "")   # index 4 = not applicable (staff)
 
 
@@ -149,6 +150,13 @@ def _business_tables() -> dict:
         _records("economy", **econ), _records("econ_hist", year="i2", **econ),
         _records("owners", club_id="i8", since="i4", until="i4", wealth="f8", ambition="i1", patience="i1", risk="i1",
                  generosity="i1", strategy="i1", misses="i1"),
+        # autonomous staff (staff.py): skills and character 1-20, philosophy, career goal and a compact memory (-100..100)
+        _records("staff", person_id="i8", role="i1", coach="i1", judge="i1", negot="i1", youthc="i1", medic="i1", scout="i1",
+                 ambition="i1", patience="i1", risk="i1", loyalty="i1", adapt="i1", principle="i1", money="i1", youth_pref="i1",
+                 formation="i1", style="i1", goal="i1", reputation="f4", since="i4", promised="i8",
+                 m_owner="i2", m_success="i2", m_conflict="i2", m_promise="i2", m_sacked="i2", m_director="i2"),
+        # one row per spell at a club: who, where, in which role, when, and how it ended (0 open, see staff.REASONS)
+        _records("staff_jobs", person_id="i8", club_id="i8", role="i1", start="i4", end="i4", reason="i1", pos="i1"),
         _records("ledger", club_id="i8", day="i4", cat="i1", amount="i8", ref="i8"),
         _records("projects", club_id="i8", kind="i1", start="i4", end="i4", cost="i8", monthly="i8", paid="i8", done="i1"),
         _records("contracts", **ids("person_id", "club_id", "wage", "appearance_bonus", "signing", "clause", "loan_to"),
@@ -254,7 +262,13 @@ def make_tables() -> dict:
                               "capacity": "i4", "ticket": "f4", "booked": "i8", "debt": "i8", "wage_budget": "i8",
                               "transfer_budget": "i8", "crisis": "i1", "crisis_months": "i2", "att_sum": "i8", "att_n": "i2",
                               "form": "i1", "tv": "i8", "sponsor": "i8", "merch": "i8", "revenue": "i8", "owner": "i4",
-                              "last_pos": "i1"}, str_columns=("name",)),
+                              "last_pos": "i1",
+                              # insolvency (distress.py): unpaid obligations, liquidation at season end, last restructuring,
+                              # professional status lost
+                              "overdue": "i8", "closing": "i1", "restr_day": "i4", "amateur": "i1",
+                              # what the club's staff add to it, as deviations from an average staff (staff.py)
+                              "st_coach": "f4", "st_scout": "f4", "st_youth": "f4", "st_medic": "f4", "st_judge": "f4",
+                              "st_negot": "f4", "st_form": "i1"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
                                 "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1",
@@ -269,7 +283,11 @@ def make_tables() -> dict:
                                 "squad": "i1", "focus": "i1", "intensity": "i1", "alt_role": "i1", "alt_fam": "i1",
                                 "academy": "i8", "released_day": "i4",
                                 # market: row of the active contract + 1, loan parent and end, day of the last move
-                                "contract": "i4", "loan_from": "i8", "loan_until": "i4", "moved_day": "i4"},
+                                "contract": "i4", "loan_from": "i8", "loan_until": "i4", "moved_day": "i4",
+                                # labour market scope of a player without a club: 0 professional, 1 semi-professional, 2 amateur
+                                "scope": "i1",
+                                # 1 = not on the club's registered list (registration.py): not eligible to be picked
+                                "unlisted": "i1"},
                                str_columns=("name",), hidden=("ability", "potential")),
         **_business_tables(),
         # facts a source gave about a player, used by the attribute model (dna.py); no row = nothing known

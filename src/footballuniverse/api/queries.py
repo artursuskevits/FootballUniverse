@@ -17,7 +17,8 @@ from ..competitions import season_label_for
 from ..state import (ACTIVE, POSITIONS, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, ROLE_STAFF, STAFF_DIRECTOR,
                      STAFF_MANAGER, STAFF_SCOUT, World)
 
-STAFF_ROLE_NAMES = {STAFF_MANAGER: "Manager", STAFF_SCOUT: "Scout", STAFF_DIRECTOR: "Director of football", 4: "National team head coach"}
+STAFF_ROLE_NAMES = {STAFF_MANAGER: "Manager", STAFF_SCOUT: "Scout", STAFF_DIRECTOR: "Director of football", 4: "National team head coach", 5: "Assistant manager",
+                    6: "Youth coach", 7: "Head of medical"}
 KIND_NAMES = {0: "league", 1: "cup", 2: "continental", 3: "international", 4: "play-off", 8: "youth league", 9: "reserve league"}
 SORTS = {"name", "age", "perceived", "position"}          # whitelist: nothing hidden can be sorted on
 HIDDEN = ("ability", "potential")
