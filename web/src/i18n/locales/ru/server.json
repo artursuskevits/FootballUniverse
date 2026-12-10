@@ -563,5 +563,9 @@
  "You have no contract: you are between jobs.": "У вас нет контракта: вы между должностями.",
  "region": "страна",
  "competition": "турнир",
- "profile": "поиск по профилю"
+ "profile": "поиск по профилю",
+ "A new season has begun": "Начался новый сезон",
+ "The fixtures are in your office, and every table starts from nothing.": "Календарь — в кабинете, все таблицы начинаются с нуля.",
+ "Season over: your club finished {n:int} in {name}": "Сезон окончен: ваш клуб занял {n}-е место, {name}",
+ "Before the next season, look at the contracts running out, the budget and the squad.": "До нового сезона проверьте истекающие контракты, бюджет и состав."
 }

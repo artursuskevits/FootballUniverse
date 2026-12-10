@@ -462,6 +462,7 @@ def daily(w: World) -> None:
              "Deals can be agreed and registered now." if win else "Players can no longer be bought or sold until the next window.",
              {"type": "transfers"}, key=f"win{int(win)}{today}")
     c["win"] = win
+    _season_messages(w, c, crow)
     deal_messages(w)
     crisis = int(ct.cols["crisis"][crow])
     if crisis > int(c.get("crisis", 0)):
@@ -489,6 +490,33 @@ def daily(w: World) -> None:
             if until - today >= 28:
                 post(w, "injury", f"{_name(w, int(pt.id[p]))} is out for {(until - today) // 7} weeks", "Long-term injury.",
                      {"type": "person", "id": int(pt.id[p])}, key=f"inj{int(pt.id[p])}{until}")
+
+
+def _season_messages(w: World, c: dict, crow: int) -> None:
+    """The end of the club's season and the start of the next one are the two dates a director must not miss."""
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    cid, comp = int(ct.id[crow]), int(ct.cols["comp_id"][crow])
+    a = at.row(int(ct.cols["assoc_id"][crow]))
+    now = [cid, int(at.cols["season_year"][a]), int(at.cols["state"][a])]
+    before = c.get("season_told")
+    c["season_told"] = now
+    if before is None or before[0] != cid or before == now:             # first look, or a new job: nothing has happened
+        return
+    _, season, running = now
+    if running and season != before[1]:
+        post(w, "news", "A new season has begun", "The fixtures are in your office, and every table starts from nothing.",
+             {"type": "competition", "id": comp} if comp else None, key=f"start{cid}:{season}")
+    elif not running and before[2]:
+        sr = w.tables["season_results"]
+        mine = np.nonzero((sr.col("club_id") == cid) & (sr.col("season") == season))[0] if sr.n else []
+        if not len(mine):
+            return
+        row = mine[-1]
+        league = int(sr.cols["comp_id"][row])
+        name = w.tables["comps"].str_cols["name"][w.tables["comps"].row(league)]
+        post(w, "news", f"Season over: your club finished {int(sr.cols['pos'][row])} in {name}",
+             "Before the next season, look at the contracts running out, the budget and the squad.",
+             {"type": "competition", "id": league}, key=f"end{cid}:{season}")
 
 
 def deal_messages(w: World) -> None:

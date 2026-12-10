@@ -145,6 +145,29 @@ def test_league_position_is_the_place_in_the_current_table(started):
     assert WS.squad_plan(w)["needs"] == WS.workspace(w)["needs"]                # both screens say the same
 
 
+def test_the_end_and_the_start_of_a_season_reach_the_inbox(started):
+    w, sim, cid = started
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    a = at.row(int(ct.cols["assoc_id"][ct.row(cid)]))
+    seen = lambda: [m["title"] for m in D.career(w).get("inbox", []) if m["kind"] == "news"]  # noqa: E731
+    for _ in range(400):                                               # first get into a season that is being played
+        if int(at.cols["state"][a]):
+            break
+        sim.step_day()
+    assert at.cols["state"][a]
+    sim.step_day()
+    before = len(seen())
+    year = int(at.cols["season_year"][a])
+    for _ in range(800):
+        sim.step_day()
+        if int(at.cols["season_year"][a]) > year and int(at.cols["state"][a]):
+            break
+    sim.step_day()                                                     # the inbox looks the morning after
+    new = seen()[before:]
+    assert any(t.startswith("Season over: your club finished ") for t in new), new
+    assert new.count("A new season has begun") == 1, new
+
+
 # ---------------------------------------------------------------------------------------------------- transfers and contracts
 def _buy_target(w, crow):
     from footballuniverse import dealing as DL

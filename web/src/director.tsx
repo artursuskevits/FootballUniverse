@@ -119,6 +119,7 @@ export function linkTo(l: J): string | null {
   const tab = l.tab ? `?tab=${encodeURIComponent(l.tab)}` : "";
   switch (l.type) {
     case "club": return `/club/${l.id}${tab}`;
+    case "competition": return `/competition/${l.id}`;
     case "person": return `/person/${l.id}`;
     case "transfers": return "/director/transfers";
     case "negotiation": return `/director/negotiation/${l.id}`;
