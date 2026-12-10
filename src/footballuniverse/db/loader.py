@@ -18,8 +18,8 @@ from .realdata import _CODE_GROUP  # noqa: E402
 _POS = {**{c: _GROUP_INDEX[g] for c, g in _CODE_GROUP.items()}, **_GROUP_INDEX}
 
 
-def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026):
-    w = new_world(seed, ymd_to_day(start_year, 7, 1))
+def world_from_catalog(cat: Catalog, seed: int = 1, start_year: int = 2026, start_day: int | None = None):
+    w = new_world(seed, start_day or ymd_to_day(start_year, 7, 1))
     rng = w.rng.get("worldgen")
     today = w.calendar.today
     clubs = cat.conn.execute("SELECT id, assoc_id, name, reputation, competition_id, origin FROM clubs ORDER BY id").fetchall()

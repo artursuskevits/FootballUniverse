@@ -360,7 +360,8 @@ def _record(w, rt, rows, home, away, comp, season, sq_rows, res, hg, ag, form, t
         medic = np.where(club >= 0, w.tables["clubs"].cols["st_medic"][np.maximum(club, 0)], 0.0)
         days = np.clip(np.rint(days * np.clip(1.0 - 0.025 * medic, 0.6, 1.4)), 3, 270).astype(np.int64)   # good medical staff shorten spells
         pt.cols["inj_until"][prow[hurt]] = today + days
-        development.injury_damage(w, prow[hurt], days)
+        if "preplay" not in w.meta:                  # abilities of a new world are those of its start date
+            development.injury_damage(w, prow[hurt], days)
     # discipline
     yellow, red = col("yellow") > 0, col("red") > 0
     for k in np.nonzero(yellow | red)[0].tolist():

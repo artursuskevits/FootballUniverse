@@ -23,6 +23,8 @@ from .. import scouting as SC
 from .. import relations as RL
 from .. import dealing as DL
 from ..db.generator import SCALES
+from .. import preplay
+from ..calendar import format_day, parse_day
 from ..db.modes import available_modes, create_world
 from ..invariants import check_invariants
 from ..persistence import SaveError, WorldLocked, list_snapshots, load_world, save_world
@@ -40,6 +42,7 @@ class NewWorld(BaseModel):
     scale: str = "tiny"
     seed: int = 1
     name: str = ""
+    start_date: str = ""          # YYYY-MM-DD, the world's first day (default 1 July 2026)
 
 
 class NameBody(BaseModel):
@@ -152,6 +155,18 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
             raise HTTPException(400, f"scale must be one of {sorted(SCALES)}")
         if body.name and not _NAME_RE.match(body.name):
             raise HTTPException(400, "name: letters, digits, _ and - only (max 40)")
+        start_of(body)
+
+    def start_of(body: NewWorld) -> int:
+        if not body.start_date:
+            return preplay.DEFAULT_START
+        try:
+            day = parse_day(body.start_date)
+        except ValueError:
+            day = 0
+        if not preplay.FIRST_START <= day <= preplay.LAST_START:
+            raise HTTPException(400, f"start date must be between {format_day(preplay.FIRST_START)} and {format_day(preplay.LAST_START)}")
+        return day
 
     def default_name(body: NewWorld) -> str:
         base = {"real": f"real-world-{body.seed}", "hybrid": f"hybrid-{body.scale}-{body.seed}"}.get(body.mode, f"{body.scale}-{body.seed}")
@@ -167,14 +182,14 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         name = body.name or default_name(body)
 
         def work():
-            world, _cat, _rep = create_world(body.mode, body.scale, body.seed)
+            world, _cat, _rep = create_world(body.mode, body.scale, body.seed, start_day=start_of(body))
             progress.stage("prepare_world")
             with sess.lock:
                 sess.set_world(world, name)
                 sess.job = None
             return {"name": name, "clubs": int(world.tables["clubs"].n), "persons": int(world.tables["persons"].n)}
 
-        info = {"mode": body.mode, "scale": None if body.mode == "real" else body.scale, "seed": body.seed, "name": name}
+        info = {"mode": body.mode, "scale": None if body.mode == "real" else body.scale, "seed": body.seed, "name": name, "start_date": format_day(start_of(body))}
         return start_op("create", f"create:{body.mode}", info, work, cancellable=True)
 
     @app.post("/api/ops/load")
@@ -220,7 +235,7 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         t0 = time.perf_counter()
         with sess.lock:
             try:
-                world, _cat, _rep = create_world(body.mode, body.scale, body.seed)
+                world, _cat, _rep = create_world(body.mode, body.scale, body.seed, start_day=start_of(body))
             except (ValueError, FileNotFoundError) as e:
                 raise HTTPException(400, str(e))
             sess.set_world(world, body.name or default_name(body))
@@ -597,7 +612,11 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
 
     @app.get("/api/competitions/{cid}")
     def competition(cid: int):
-        return guarded(lambda: Q.competition_profile(w(), cid))
+        def build():
+            out = Q.competition_profile(w(), cid)
+            out["preseason"] = Q.preseason_counts(w(), cid)
+            return out
+        return guarded(build)
 
     @app.get("/api/competitions/{cid}/standings")
     def comp_standings(cid: int, season: int | None = None, stage: int | None = None):
@@ -691,7 +710,11 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
 
     @app.get("/api/matches/{mid}")
     def match(mid: int):
-        return guarded(lambda: match_profile(w(), mid))
+        def build():
+            out = match_profile(w(), mid)
+            out["preseason"] = Q.preseason_source(w(), mid)
+            return out
+        return guarded(build)
 
     @app.get("/api/persons/{pid}")
     def person(pid: int):

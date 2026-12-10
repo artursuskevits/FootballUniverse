@@ -4,8 +4,8 @@ the private legacy Transfermarkt cache. Without the private cache the real modes
 cached Wikipedia squads where available, otherwise labelled synthetic squads)."""
 from __future__ import annotations
 
-from .. import progress
-from ..calendar import ymd_to_day
+from .. import preplay, progress
+from ..calendar import day_to_date, format_day, ymd_to_day
 from ..persistence import new_world
 from . import openfootball, realdata, registry, wikidata, wikisquads
 from .. import regulations
@@ -25,13 +25,23 @@ def available_modes(legacy_dir=None) -> list:
     return list(MODES) if (realdata.available(legacy_dir) or open_data_available()) else ["synthetic"]
 
 
-def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, legacy_dir=None, start_year: int = 2026):
-    """Returns ``(world, catalog, report)``. ``scale`` only sizes the synthetic part (ignored for ``real``)."""
+def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, legacy_dir=None, start_year: int = 2026,
+                 start_day: int | None = None, play_elapsed: bool = True):
+    """Returns ``(world, catalog, report)``. ``scale`` only sizes the synthetic part (ignored for ``real``).
+    ``start_day``: the world's first day (default 1 July of ``start_year``). Seasons already under way on that day are
+    played up to it (``preplay``) unless ``play_elapsed`` is False."""
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
+    start_day = start_day or ymd_to_day(start_year, 7, 1)
+    if not preplay.FIRST_START <= start_day <= preplay.LAST_START:
+        raise ValueError(f"start date must be between {format_day(preplay.FIRST_START)} and {format_day(preplay.LAST_START)}")
+    start_year = day_to_date(start_day).year
     if mode == "synthetic":
-        w, cat = generate_world(scale, seed=seed, start_year=start_year)
-        return w, cat, {"mode": mode}
+        w, cat = generate_world(scale, seed=seed, start_year=start_year, start_day=start_day)
+        rep = {"mode": mode}
+        if play_elapsed:
+            rep["preseason"] = preplay.run(w)
+        return w, cat, rep
     progress.stage("read_database")
     if realdata.available(legacy_dir):
         legacy = realdata.load_legacy(legacy_dir)
@@ -42,10 +52,10 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     progress.stage("associations")
     if mode == "hybrid":
         of_codes = openfootball.covered_codes() if openfootball.available() else set()
-        gw, cat = generate_world(scale, seed=seed, start_year=start_year, exclude_assoc_codes=set(realdata.real_country_codes(legacy)) | of_codes | wikidata.covered_codes() | regulations.codes_without_national_league())
+        gw, cat = generate_world(scale, seed=seed, start_year=start_year, start_day=start_day, exclude_assoc_codes=set(realdata.real_country_codes(legacy)) | of_codes | wikidata.covered_codes() | regulations.codes_without_national_league())
         ids_world = gw                                   # keeps allocating ids after the synthetic entities
     else:
-        ids_world = new_world(seed, ymd_to_day(start_year, 7, 1))
+        ids_world = new_world(seed, start_day)
         cat = Catalog(":memory:")
         insert_reference(ids_world, cat)
     progress.stage("base_players")
@@ -69,7 +79,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     xreg = registry.apply_cross_pyramid_registration(cat)
     coverage = registry.add_registered_clubs(ids_world, cat, placements=placements)      # registered clubs absent from the dataset (e.g. Liechtenstein)
     progress.stage("build_world")
-    w = world_from_catalog(cat, seed=seed, start_year=start_year)
+    w = world_from_catalog(cat, seed=seed, start_year=start_year, start_day=start_day)
     n_real = int(cat.scalar("SELECT COUNT(*) FROM persons WHERE origin NOT LIKE 'synthetic%'"))
     n_syn = int(cat.scalar("SELECT COUNT(*) FROM persons WHERE origin LIKE 'synthetic%'"))
     w.meta["data_origin"] = mode
@@ -98,4 +108,5 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     w.meta["level_imputation"] = levels.impute_unvalued(w, cat)   # players without a market value: their league's level
     dna.attach_facts(w, cat)                            # position detail, height, foot, data tier for the attribute model
     dna.attach_observations(w, cat)                     # historical statistics where the local Wyscout aggregate exists
-    return w, cat, {"international": intl_rep, "real_formats": fmt_rep, "mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "club_registry_coverage": coverage, "openfootball": of_rep.as_dict() if of_rep else None, "wikidata": wd_rep.as_dict(), "wikipedia_squads": ws_rep, "cross_pyramid_registration": xreg, "persons_real": n_real, "persons_synthetic": n_syn}
+    pre = preplay.run(w) if play_elapsed else None
+    return w, cat, {"preseason": pre, "international": intl_rep, "real_formats": fmt_rep, "mode": mode, "legacy": legacy.report, "import": rep.as_dict(), "club_registry_coverage": coverage, "openfootball": of_rep.as_dict() if of_rep else None, "wikidata": wd_rep.as_dict(), "wikipedia_squads": ws_rep, "cross_pyramid_registration": xreg, "persons_real": n_real, "persons_synthetic": n_syn}

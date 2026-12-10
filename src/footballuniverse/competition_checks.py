@@ -36,7 +36,13 @@ def check_competition_consistency(w: World) -> list:
             v.append(f"standings.{k} differs from match history")
     if np.any(sd.col("won") + sd.col("drawn") + sd.col("lost") != sd.col("played")):
         v.append("standings: W+D+L != played")
-    if int(ps.col("goals").sum()) != int((ahg + aag).sum()):
+    # matches replayed from real data (realresults.py) are known by their score only: nobody is credited with their goals
+    real = w.meta.get("preseason", {}).get("real_matches")
+    scored = int((ahg + aag).sum())
+    if real:
+        known = np.isin(mt.ids()[allp], np.array(real, dtype=np.int64))
+        scored -= int((ahg + aag)[known].sum())
+    if int(ps.col("goals").sum()) != scored:
         v.append("player goals != match goals")
     n_et = int(mt.col("et")[allp].sum())
     apps = int(ps.col("apps").astype(np.int64).sum())

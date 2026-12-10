@@ -12,10 +12,10 @@ log = logging.getLogger("footballuniverse.ops")
 
 # the stages an operation of this kind is expected to pass, in order; the reporting code decides which ones really happen
 PLANS = {
-    "create:synthetic": ["associations", "clubs_competitions", "players", "calendars"],
-    "create:real": ["read_database", "associations", "base_players", "open_data", "snapshot_check", "clubs_players", "build_world", "calendars", "attributes"],
+    "create:synthetic": ["associations", "clubs_competitions", "players", "calendars", "preseason"],
+    "create:real": ["read_database", "associations", "base_players", "open_data", "snapshot_check", "clubs_players", "build_world", "calendars", "attributes", "preseason"],
     "create:hybrid": ["read_database", "associations", "clubs_competitions", "players", "calendars", "base_players", "open_data", "snapshot_check",
-                      "clubs_players", "build_world", "calendars", "attributes"],
+                      "clubs_players", "build_world", "calendars", "attributes", "preseason"],
     "load": ["read_save", "prepare_world"],
     "career": ["career_staff", "career_director", "career_squad", "career_finances", "career_workspace"],
 }

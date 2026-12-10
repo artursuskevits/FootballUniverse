@@ -497,3 +497,7 @@ button.mode svg.icon { width: 24px; height: 24px; color: var(--accent); }
 /* row actions stay compact so that wide tables fit */
 table.data td button { height: 26px; padding: 0 var(--s-2); font-size: var(--fs-micro); }
 table.data td select { height: 26px; max-width: 120px; font-size: var(--fs-micro); }
+
+/* world creation: first day */
+.start-date { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-3); }
+.start-date p { flex-basis: 100%; margin: 0; }

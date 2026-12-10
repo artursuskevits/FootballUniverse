@@ -32,7 +32,7 @@ def test_create_reports_real_stages_and_builds_the_same_world(client):
     op = wait(client)
     assert op["state"] == "done", op["error"]
     keys = [s["key"] for s in op["stages"]]
-    assert keys == ["associations", "clubs_competitions", "players", "calendars", "prepare_world"]
+    assert keys == ["associations", "clubs_competitions", "players", "calendars", "preseason", "prepare_world"]
     assert not any(s["running"] for s in op["stages"])
     st = client.get("/api/status").json()
     assert st["loaded"] and st["name"] == "tiny-7"

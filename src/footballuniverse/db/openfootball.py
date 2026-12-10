@@ -85,6 +85,7 @@ class Season:
     label: str
     teams: list = field(default_factory=list)
     matches: list = field(default_factory=list)    # (iso date, home, away, hg, ag)
+    fixtures: list = field(default_factory=list)   # (iso date, home, away): listed without a result
     expected: int = 0
     declared: int = 0
     dropped_variants: list = field(default_factory=list)
@@ -185,7 +186,8 @@ def parse_file(root: Path, repo: str, path: Path) -> Season | None:
             fx = _FIXTURE.match(ln)
             if not fx:
                 continue
-            h, a = fx.group(1).strip(), fx.group(2).strip()
+            h, a = fx.group(1).strip(), re.sub(r"\s*\[[^\]]*\]\s*$", "", fx.group(2)).strip()      # "[postponed]"
+            s.fixtures.append((cur, h, a))
             s.expected += 1
         for t in (h, a):
             count[t] = count.get(t, 0) + 1

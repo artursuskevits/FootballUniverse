@@ -48,6 +48,8 @@ def enabled(w: World) -> bool:
 
 def post(w: World, club_rows, category: str, amounts, ref=0) -> None:
     """The only way money moves in or out of a club. ``amounts`` > 0 = income."""
+    if "preplay" in w.meta:
+        return          # the elapsed part of a season at world start (preplay.py): the opening balances already reflect it
     ct, lg = w.tables["clubs"], w.tables["ledger"]
     rows = np.atleast_1d(np.asarray(club_rows, dtype=np.int64))
     amount = np.rint(np.broadcast_to(np.asarray(amounts, dtype=np.float64), rows.shape)).astype(np.int64)

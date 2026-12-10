@@ -316,6 +316,13 @@ def start_season(w: World, assoc_row: int) -> None:
         tier = int(ct.cols["tier"][ct.row(cid)])
         last_day = max(last_day, stages.start_competition(w, rt, cid, season, members, cut.get(cid, window), month, tier))
         started.append(cid)
+        if "preplay" in w.meta:                            # a season already under way at world start: real fixtures if known
+            from . import realresults
+            realresults.apply(w, rt, cid, season)
+            mt = w.tables["matches"]
+            mine = (mt.col("comp_id") == cid) & (mt.col("season") == season)
+            if mine.any():
+                last_day = max(last_day, int(mt.col("day")[mine].max()))
     last_day = max(last_day, pyramid.start(w, rt, assoc_row, season, window, month))
     cup_end = cups.start_national_cup(w, rt, assoc_row, season, start)
     sc = cups.start_supercup(w, rt, aid, season, start)
@@ -392,8 +399,18 @@ def play_day(w: World) -> None:
     from . import youth
     young = youth.is_youth_match(w, mt.cols["comp_id"][rows])
     hg, ag = np.zeros(n, dtype=np.int64), np.zeros(n, dtype=np.int64)
-    if (~young).any():                                      # senior football first
-        hg[~young], ag[~young] = matchday.play(w, rt, rows[~young])
+    known = np.zeros(n, dtype=bool)                          # real results (only while a season in progress is set up)
+    scores = w.meta["preplay"]["scores"] if "preplay" in w.meta else {}
+    if scores:
+        for i, r in enumerate(rows.tolist()):
+            real = scores.pop(str(int(mt.id[r])), None)
+            if real is not None:
+                known[i], (hg[i], ag[i]) = True, real
+                mt.cols["hg"][r], mt.cols["ag"][r], mt.cols["status"][r] = real[0], real[1], 1
+                w.meta["preplay"]["real"].append(int(mt.id[r]))
+    senior = ~young & ~known
+    if senior.any():                                         # senior football first
+        hg[senior], ag[senior] = matchday.play(w, rt, rows[senior])
     if young.any():
         mine = rows[young]
         youth.ensure_fieldable(w, rt, np.concatenate([mt.cols["home"][mine], mt.cols["away"][mine]]),

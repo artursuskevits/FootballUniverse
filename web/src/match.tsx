@@ -67,6 +67,8 @@ export function MatchPage() {
         </div>}
       </div>
       {m.note && <div className="notice">{srv(m.note)}</div>}
+      {m.preseason === "real" && <div className="notice">{t("A real result, from before your world began. Line-ups and match statistics are not known.")}</div>}
+      {m.preseason === "simulated" && <div className="notice">{t("Simulated by the game: this match was played before your world began, it is not a real result.")}</div>}
       {m.stats && <Tabs tabs={[N_("Overview"), N_("Player statistics")]} active={tab} onChange={setTab} />}
       {m.stats && tab === "Overview" && <>
         <div className="grid2">

@@ -42,6 +42,7 @@ const MODES: { key: string; icon: string; title: string; text: string }[] = [
 export const SCALE_NAMES: Record<string, string> = {
   tiny: N_("Tiny"), small: N_("Small"), medium: N_("Medium"), large: N_("Large"), huge: N_("Huge"), xl: N_("Very large"), full: N_("Full"),
 };
+const START_DATES: [string, string][] = [["2026-07-01", N_("Summer 2026")], ["2027-01-01", N_("January 2027")], ["2027-03-01", N_("March 2027")]];
 export const MODE_NAMES: Record<string, string> = { real: N_("Real world"), hybrid: N_("Hybrid world"), synthetic: N_("Fictional world") };
 
 /** Starts a long operation once; further clicks are ignored until the server has answered. */
@@ -66,6 +67,7 @@ export function MainMenu() {
   const [scale, setScale] = useState("small");
   const [seed, setSeed] = useState(1);
   const [name, setName] = useState("");
+  const [startDate, setStartDate] = useState("2026-07-01");
   const { start, pending, error } = useStartOp();
   const nav = useNavigate();
   const saves: J[] = [...(status?.saves ?? [])].sort((a, b) => String(b.modified).localeCompare(String(a.modified)));
@@ -113,7 +115,16 @@ export function MainMenu() {
               </label>
             </div>
             {mode !== "synthetic" && <p className="muted small">{t("Real data comes from a local copy made for personal, non-commercial use. Player ratings are the game's own estimates; invented people are labelled.")}</p>}
-            <button className="primary big" disabled={!!pending} onClick={() => start("create", { mode, scale, seed, name })}>
+            <div className="start-date">
+              <label>{t("First day of the world")}
+                <input type="date" min="2026-07-01" max="2027-06-30" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              </label>
+              <div className="segmented" role="group" aria-label={t("First day of the world")}>
+                {START_DATES.map(([d, label]) => <button key={d} type="button" className={startDate === d ? "on" : ""} onClick={() => setStartDate(d)}>{t(label)}</button>)}
+              </div>
+              <p className="muted small">{t("Seasons already under way on this day are played up to it, with real results where they are known and simulated matches elsewhere. Squads and divisions are the same for any date: those of the downloaded data (2025/26 in most of Europe, 2026 elsewhere).")}</p>
+            </div>
+            <button className="primary big" disabled={!!pending || !startDate} onClick={() => start("create", { mode, scale, seed, name, start_date: startDate })}>
               {pending === "create" ? <><span className="spinner" />{t("Starting…")}</> : t("Create world")}
             </button>
           </Card>
@@ -190,6 +201,7 @@ const STAGES: Record<string, string> = {
   build_world: N_("Building squads, contracts and economy"),
   calendars: N_("Preparing season calendars"),
   attributes: N_("Generating player attributes"),
+  preseason: N_("Playing the seasons already under way"),
   prepare_world: N_("Preparing the game world"),
   read_save: N_("Reading the save file"),
   career_staff: N_("Appointing the club's staff"),

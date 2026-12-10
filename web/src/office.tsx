@@ -34,6 +34,10 @@ export function DirectorHome() {
   const wageShare = f.wage_budget ? f.wage_bill / f.wage_budget : 0;
   const form: J[] = [...x.last].reverse();
   const upcoming: J | undefined = x.next[0];
+  // an empty calendar always says why
+  const noMatches = !x.season.has_league ? t("The club plays in no league of this world, so it has no fixtures.")
+    : x.season.next_start ? t("Your country is between seasons. The next league season starts on {date}.", { date: date(x.season.next_start) })
+    : t("No further match is scheduled this season.");
   const club: string = x.club.name;
   const trust = Math.max(0, Math.min(100, (x.owner.trust + 100) / 2));
   return (
@@ -51,7 +55,7 @@ export function DirectorHome() {
         ]}
         strip={[
           [t("Recent form"), form.length ? <span className="form">{form.map((m) => <Res key={m.match_id} value={m.result} />)}</span> : <span>–</span>],
-          [t("Next match"), upcoming ? <span>{upcoming.opponent} · {date(upcoming.date)}</span> : "–"],
+          [t("Next match"), upcoming ? <span>{upcoming.opponent} · {date(upcoming.date)}</span> : x.season.next_start ? <span>{t("season starts {date}", { date: date(x.season.next_start) })}</span> : "–"],
           [t("Head coach"), x.manager ? <Link to={`/person/${x.manager.id}`}>{x.manager.name}</Link> : t("vacant")],
           [t("Owner's view of you"), srv(x.owner.attitude)],
         ]} />
@@ -111,14 +115,14 @@ export function DirectorHome() {
                 <div className="vs">{t("vs|match")}<small>{date(upcoming.date)}</small></div>
                 <Link to={`/club/${away.id}`} className="side"><Crest name={away.name} size={52} /><span>{away.name}</span></Link>
               </div>;
-            })() : <div className="empty">{t("No match is scheduled.")}</div>}
+            })() : <div className="empty">{noMatches}</div>}
           </Card>
 
           <Card title={t("Calendar and results")} flush>
             <div className="matches">
               {form.slice(-3).map((m) => <MatchRow key={m.match_id} m={m} />)}
               {x.next.slice(0, 4).map((m: J, i: number) => <MatchRow key={i} m={m} next={i === 0} />)}
-              {!x.last.length && !x.next.length && <div className="empty">{t("The fixtures have not been published yet.")}</div>}
+              {!x.last.length && !x.next.length && <div className="empty">{noMatches}</div>}
             </div>
           </Card>
 

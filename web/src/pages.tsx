@@ -202,6 +202,9 @@ export function CompetitionPage() {
     <div>
       <PageHeader title={srv(c.name)} crumbs={[{ label: t("Associations"), to: "/associations" }, ...(c.assoc_id ? [{ label: country(c.assoc), to: `/association/${c.assoc_id}` }] : []), { label: srv(c.name) }]}
                   chips={<><span className="chip">{srv(c.kind)}</span><span className="chip">{t("tier")}{" "}{c.tier}</span>{c.origin && <span className="chip">{srv(c.origin)}</span>}{c.existence && <span className="chip">{srv(c.existence)}</span>}{c.format && <StatusPill status={c.format.status} />}</>} />
+      {c.preseason && <div className="notice">{c.preseason.real
+        ? t("Played before your world began on {date}: {real} real results and {sim} matches simulated by the game.", { date: date(c.preseason.until), real: c.preseason.real, sim: c.preseason.simulated })
+        : t("The {sim} matches before {date} were simulated by the game: no real results are available for them.", { sim: c.preseason.simulated, date: date(c.preseason.until) })}</div>}
       {c.format_reliability && <p className="muted small">{t("Format:")}{" "}{srv(c.format_reliability)}.</p>}
       {!c.simulated ? <NotImplemented>{srv(c.note)}</NotImplemented> : (
         <>

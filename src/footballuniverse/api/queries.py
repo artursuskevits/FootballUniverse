@@ -107,12 +107,39 @@ def world_status(w: World) -> dict:
     return {"date": format_day(w.calendar.today), "day": w.calendar.today, "seed": w.seed,
             "data_origin": w.meta.get("data_origin", "unknown"), "generator": w.meta.get("generator", {}),
             "real_data": w.meta.get("real_data"),
+            "start_date": format_day(w.calendar.start_day),
+            "preseason": {k: v for k, v in w.meta["preseason"].items() if k != "real_matches"} if w.meta.get("preseason") else None,
             "counts": {"confederations": w.tables["confeds"].n, "associations": w.tables["assocs"].n,
                        "competitions": w.tables["comps"].n, "clubs": w.tables["clubs"].n, "persons": pt.n,
                        "players_active": int(((pt.col("role") == ROLE_PLAYER) & (pt.col("status") == ACTIVE)).sum()),
                        "matches_played": int((w.tables["matches"].col("status") == 1).sum()) + int(w.meta.get("archived_matches", 0)),
                        "matches_scheduled": int((w.tables["matches"].col("status") == 0).sum())},
             "poisoned": w.poisoned}
+
+
+def preseason_source(w: World, match_id: int) -> str | None:
+    """"real" / "simulated" for a match played before the world's first day (``preplay``), otherwise None."""
+    pre = w.meta.get("preseason")
+    mt = w.tables["matches"]
+    if not pre or not mt.has(match_id):
+        return None
+    r = mt.row(match_id)
+    if int(mt.cols["day"][r]) >= w.calendar.start_day or int(mt.cols["status"][r]) != 1:
+        return None
+    return "real" if match_id in pre.get("real_matches", ()) else "simulated"
+
+
+def preseason_counts(w: World, comp_id: int) -> dict | None:
+    """How many of a competition's matches were played before the world's first day, real and simulated."""
+    pre = w.meta.get("preseason")
+    mt = w.tables["matches"]
+    if not pre or not mt.n:
+        return None
+    sel = (mt.col("comp_id") == comp_id) & (mt.col("day") < w.calendar.start_day) & (mt.col("status") == 1)
+    if not sel.any():
+        return None
+    real = int(np.isin(mt.ids()[sel], np.array(pre.get("real_matches", []), dtype=np.int64)).sum())
+    return {"until": format_day(w.calendar.start_day), "real": real, "simulated": int(sel.sum()) - real}
 
 
 def overview(w: World) -> dict:

@@ -63,7 +63,7 @@ def max_table(fifa_code: str, confed: str, start_year: int) -> int:
 
 def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", start_year: int = 2026,
                    total_clubs: int | None = None, squad: int | None = None,
-                   exclude_assoc_codes: frozenset | set = frozenset()) -> tuple:
+                   exclude_assoc_codes: frozenset | set = frozenset(), start_day: int | None = None) -> tuple:
     """Return ``(world, catalog)``. Ids in the world and catalog are identical."""
     refdata.assert_reference_complete()
     tc, sq = SCALES[scale] if scale in SCALES else SCALES["tiny"]
@@ -76,7 +76,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     incl = np.array([code not in exclude_assoc_codes for _, code, _ in afull], dtype=bool)
     if tc < 2 * int(incl.sum()):
         raise ValueError(f"need at least {2 * int(incl.sum())} clubs to give every association a league")
-    w = new_world(seed, ymd_to_day(start_year, 7, 1))
+    w = new_world(seed, start_day or ymd_to_day(start_year, 7, 1))
     rng = w.rng.get("worldgen")
     cat = Catalog(catalog_path)
     today = w.calendar.today

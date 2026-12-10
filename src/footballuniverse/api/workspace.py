@@ -125,6 +125,15 @@ def _owner_view(w, crow: int) -> dict:
     return {"attitude": label, "strategy": plan.get("name", ""), "trust": trust}
 
 
+def _season_state(w, crow: int) -> dict:
+    """Where the club's country is in its calendar, so that an empty fixture list can be explained."""
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    r = at.row(int(ct.cols["assoc_id"][crow]))
+    playing = int(at.cols["state"][r]) == 1
+    return {"playing": playing, "next_start": None if playing else format_day(int(at.cols["next_start"][r])),
+            "has_league": bool(int(ct.cols["comp_id"][crow]))}
+
+
 def workspace(w) -> dict:
     cid, crow = _need_club(w)
     ct, pt, co, mt = w.tables["clubs"], w.tables["persons"], w.tables["contracts"], w.tables["matches"]
@@ -183,6 +192,7 @@ def workspace(w) -> dict:
                       "injured": injured, "unregistered": int(pt.cols["unlisted"][sq].sum())},
             "needs": _needs(w, crow), "expiring": expiring[:10], "negotiations": neg, "decisions": box["messages"], "todo": box["todo"],
             "owner": _owner_view(w, crow), "manager": manager, "last": last, "next": nxt,
+            "season": _season_state(w, crow),
             "window_open": D.window_state(w, cid), "events": [{"date": m["date"], "kind": m["kind"], "title": m["title"], "link": m["link"]} for m in recent],
             "league_position": pos, "window": "open" if D.window_state(w, cid) else "closed"}
 
