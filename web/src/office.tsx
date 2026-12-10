@@ -76,7 +76,7 @@ export function DirectorHome() {
       <div className="office">
         <div>
           <Card title={t("Squad depth")} flush right={<Link to="/director/squad" className="small">{t("Squad planner")} →</Link>}>
-            {squad.data ? <Pitch club={club} data={squad.data} needs={x.needs} /> : <div className="pad"><Loading loading error={squad.error} what={t("Loading the squad…")} /></div>}
+            {squad.data ? <Pitch club={club} data={squad.data} /> : <div className="pad"><Loading loading error={squad.error} what={t("Loading the squad…")} /></div>}
           </Card>
 
           <Card title={t("Needs a decision")} flush right={<Link to="/inbox" className="small">{t("Open inbox")} →</Link>}>

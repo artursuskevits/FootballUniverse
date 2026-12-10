@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .. import contracts, director as D, market, orgs, owners, registration, staff
+from .. import contracts, director as D, market, orgs, owners, registration, staff, stages
 from ..calendar import format_day
 from ..state import ACTIVE, ROLE_PLAYER, STAFF_MANAGER
 from . import queries as Q
@@ -102,8 +102,30 @@ def squad_plan(w) -> dict:
                                sorted(mine, key=lambda x: -x["perceived"])[:5]],
                       "ageing": sum(1 for p in mine if p["age"] >= 31), "expiring": sum(1 for p in mine if 0 < p["contract_months"] <= 6)}
     rule = registration.describe(w, str(w.tables["assocs"].str_cols["code"][w.tables["assocs"].row(int(ct.cols["assoc_id"][crow]))]))
-    return {"club_id": cid, "groups": groups, "depth": depth, "registration": rule,
+    return {"club_id": cid, "groups": groups, "depth": depth, "needs": _needs(w, crow), "registration": rule,
             "policy": {"status": list(PLAN_STATUS[1:])}, "finance": finance_block(w, crow)}
+
+
+def _league_position(w, crow: int) -> int:
+    """Place in the table of the club's league as it stands now; 0 before the club has played."""
+    sd, ct = w.tables["standings"], w.tables["clubs"]
+    cid, comp = int(ct.id[crow]), int(ct.cols["comp_id"][crow])
+    if not comp or not sd.n:
+        return 0
+    league = sd.col("comp_id") == comp
+    if not league.any():
+        return 0
+    season = int(sd.col("season")[league].max())
+    mine = np.nonzero(league & (sd.col("season") == season) & (sd.col("club_id") == cid))[0]
+    if not len(mine):
+        return 0
+    row = mine[np.argmax(sd.cols["stage"][mine])]
+    if not sd.cols["played"][row] + sd.cols["c_played"][row]:
+        return 0
+    for i, _, place in stages.ranking(w, comp, season, int(sd.cols["stage"][row])):
+        if int(sd.cols["club_id"][i]) == cid:
+            return int(place)
+    return 0
 
 
 def _needs(w, crow: int) -> list:
@@ -179,8 +201,7 @@ def workspace(w) -> dict:
             home = int(mt.cols["home"][m]) == cid
             opp = int(mt.cols["away"][m] if home else mt.cols["home"][m])
             nxt.append({"date": format_day(int(mt.cols["day"][m])), "opponent": Q._club_name(w, opp), "opponent_id": opp, "home": home})
-    # league position
-    pos = int(ct.cols["last_pos"][crow]) if "last_pos" in ct.cols else 0
+    pos = _league_position(w, crow)
     mgr = [r for r in staff.holders(w).get((cid, STAFF_MANAGER), [])]
     manager = {"id": int(pt.id[mgr[0]]), "name": pt.str_cols["name"][mgr[0]]} if mgr else None
     box = D.inbox(w, state="todo", limit=8)

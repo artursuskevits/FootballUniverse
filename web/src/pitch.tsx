@@ -11,7 +11,8 @@ const LINES: { pos: string; at: number; places: number }[] = [
 ];
 const short = (name: string) => { const p = name.split(" "); return p.length > 1 ? p.slice(1).join(" ") : name; };
 
-export function Pitch({ club, data, needs = [] }: { club: string; data: J; needs?: J[] }) {
+export function Pitch({ club, data }: { club: string; data: J }) {
+  const needs: J[] = data.needs ?? [];
   const g = data.groups;
   const pool: J[] = [...g.first, ...g.reserve.filter((p: J) => p.age >= 19), ...(g.loaned_in ?? [])];
   const unique = Array.from(new Map(pool.map((p) => [p.id, p])).values()) as J[];
