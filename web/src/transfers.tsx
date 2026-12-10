@@ -290,7 +290,8 @@ export function SellPage() {
   const business = useApi<J>(`/api/persons/${pid}/business`, undefined, [pid, status?.date]);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
-  const [price, setPrice] = useState("");
+  const [price, setPrice] = useState("");                           // asking price on the transfer list
+  const [offer, setOffer] = useState("");                           // price named to one club
   const [club, setClub] = useState<J>(null);
   const [q, setQ] = useState("");
   const home = useApi<J>(mine ? `/api/clubs/${mine}` : null, undefined, [mine]);
@@ -320,8 +321,8 @@ export function SellPage() {
           <table className="data"><tbody>{(clubs.data?.rows ?? []).filter((c: J) => c.id !== mine).slice(0, 8).map((c: J) => (
             <tr key={c.id} className={club?.id === c.id ? "zone-up" : ""}><td>{c.name}</td><td className="muted">{srv(c.competition)}</td>
               <td style={{ textAlign: "right" }}><button onClick={() => setClub(c)}>{club?.id === c.id ? t("Chosen") : t("Choose")}</button></td></tr>))}</tbody></table>
-          <Money label={t("Price (€)")} value={price} set={setPrice} />
-          <button disabled={!club || !price} onClick={() => run("/api/director/shop", { player_id: id, club_id: club.id, price: num(price) })}>{t("Offer to")}{" "}{club?.name ?? t("a club")}</button>
+          <Money label={t("Price (€)")} value={offer} set={setOffer} />
+          <button disabled={!club || !offer} onClick={() => run("/api/director/shop", { player_id: id, club_id: club.id, price: num(offer) })}>{t("Offer to")}{" "}{club?.name ?? t("a club")}</button>
         </Card>
         <Card title={t("Renew his contract")}>
           <div className="grid3">
