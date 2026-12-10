@@ -1272,5 +1272,6 @@
  "Call off": "Отозвать",
  "Your price": "Ваша цена",
  "{club} want {name} on loan and offer a fee of {fee}. You do not have to agree, and there is no other club waiting.": "{club} предлагает {fee} за аренду игрока {name}. Соглашаться не обязательно, других желающих пока нет.",
- "{club} offer {fee} for {name}. You do not have to sell, and there is no other buyer waiting.": "{club} предлагает {fee} за игрока {name}. Продавать не обязательно, других покупателей пока нет."
+ "{club} offer {fee} for {name}. You do not have to sell, and there is no other buyer waiting.": "{club} предлагает {fee} за игрока {name}. Продавать не обязательно, других покупателей пока нет.",
+ "as of {date}": "на {date}"
 }

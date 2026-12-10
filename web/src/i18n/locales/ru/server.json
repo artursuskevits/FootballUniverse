@@ -567,5 +567,10 @@
  "A new season has begun": "Начался новый сезон",
  "The fixtures are in your office, and every table starts from nothing.": "Календарь — в кабинете, все таблицы начинаются с нуля.",
  "Season over: your club finished {n:int} in {name}": "Сезон окончен: ваш клуб занял {n}-е место, {name}",
- "Before the next season, look at the contracts running out, the budget and the squad.": "До нового сезона проверьте истекающие контракты, бюджет и состав."
+ "Before the next season, look at the contracts running out, the budget and the squad.": "До нового сезона проверьте истекающие контракты, бюджет и состав.",
+ "not drawn yet": "жеребьёвки ещё не было",
+ "Elo-style rating, initialised from the quality of eligible players and updated by results (synthetic approximation of an official ranking).": "Рейтинг по системе Эло: начальное значение — по силе игроков страны, дальше меняется по результатам (условное приближение официального рейтинга).",
+ "No squad is called up right now (outside an international window).": "Сейчас сборная не созвана: это происходит только в международные паузы.",
+ "Current call-up (international windows only); players stay registered with their clubs.": "Текущий созыв (только в международные паузы); игроки остаются заявленными за клубы.",
+ "ESTIMATED: the FIFA/Coca-Cola ranking uses an Elo method (SUM); the engine's Elo starts from the quality of eligible players, not from the real ranking points, and uses its own K-factors": "Оценка: официальный рейтинг ФИФА считается по системе Эло; в игре начальные значения берутся из силы игроков, а не из настоящих очков, и коэффициенты свои."
 }

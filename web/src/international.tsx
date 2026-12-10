@@ -1,5 +1,5 @@
 import { srv } from "./i18n";
-import { t, N_ } from "./i18n";
+import { t, N_, date } from "./i18n";
 // International football (stage E7): confederations, international club competitions, national-team tournaments,
 // Nations Leagues, play-offs and the world ranking. Every view shows what is real data and what is simulated / estimated.
 import { useState } from "react";
@@ -254,7 +254,7 @@ export function RankingsPage() {
       <PageHeader title={srv(r.name)} crumbs={[{ label: t("International"), to: "/international" }, { label: t("Ranking") }]}
                   actions={<select aria-label={t("Confederation")} value={confed} onChange={(e) => { setConfed(e.target.value); setPage(1); }}>
                     <option value="">{t("All confederations")}</option>{["UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC"].map((c) => <option key={c} value={c}>{c}</option>)}</select>} />
-      <p className="small"><Status s={r.status} /> {srv(r.status)}{r.as_of ? ` · as of ${r.as_of}` : ""}</p>
+      <p className="small"><Status s={r.status} /> {srv(r.status)}{r.as_of ? ` · ${t("as of {date}", { date: date(r.as_of) })}` : ""}</p>
       <table className="data"><thead><tr><th className="num">#</th><th>{t("Team")}</th><th>{t("Confed.")}</th><th className="num">{t("Elo")}</th><th className="num">{t("Change")}</th></tr></thead>
         <tbody>{r.rows.map((x: J) => (
           <tr key={x.team.id}><td className="num">{x.pos}</td><td><Link to={`/national-team/${x.team.id}`}>{x.team.name}</Link></td><td>{srv(x.confed)}</td>

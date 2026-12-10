@@ -464,7 +464,7 @@ export function NationalTeamsPage() {
           <div className="pager"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("Previous")}</button>
             <span className="muted">{t("Page")}{" "}{r.data.page} · {r.data.total}{" "}{t("teams")}</span>
             <button disabled={page * r.data.size >= r.data.total} onClick={() => setPage(page + 1)}>{t("Next")}</button></div>
-          <div className="muted small">{r.data.rating}</div>
+          <div className="muted small">{srv(r.data.rating)}</div>
         </>)}
     </div>
   );
@@ -486,8 +486,8 @@ export function NationalTeamPage() {
       {item.inactive_note && <NotImplemented>{item.inactive_note}</NotImplemented>}
       <Tabs tabs={[N_("Squad"), N_("Matches"), N_("Tournaments"), N_("International"), N_("Most capped"), N_("Coaches")]} active={tab} onChange={setTab} />
       {tab === "International" && <TeamInternational id={String(id)} />}
-      {tab === "Squad" && (item.squad.length === 0 ? <div className="muted pad">{item.squad_note}</div> :
-        <><div className="muted small">{item.squad_note}</div>
+      {tab === "Squad" && (item.squad.length === 0 ? <div className="muted pad">{srv(item.squad_note)}</div> :
+        <><div className="muted small">{srv(item.squad_note)}</div>
           <table className="data"><thead><tr><th>{t("Player")}</th><th>{t("Pos")}</th><th>{t("Age")}</th><th>{t("Club")}</th><th>{t("Rating ±3")}</th></tr></thead>
             <tbody>{item.squad.map((p: J) => (<tr key={p.id}><td><PlayerLink id={p.id} name={p.name} /></td><td>{srv(p.position)}</td><td>{p.age}</td>
               <td><ClubLink id={p.club_id} name={p.club} /></td><td><Rating value={p.perceived} /></td></tr>))}</tbody></table></>)}
