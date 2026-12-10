@@ -1,42 +1,49 @@
-/* Football Universe design tokens — see DESIGN.md. Components must use var(--token) only. */
+/* Football Universe design tokens ("Matchday") - see DESIGN.md. Components must use var(--token) only.
+ * The only colours that come from data are club colours and flags (web/src/gfx.tsx). */
 :root {
-  --bg: #0c0f12; --surface-1: #12161b; --surface-2: #181d24; --surface-3: #1f2630;
-  --line: #252d38; --line-strong: #364252;
-  --text: #e6ebf1; --text-2: #a3afbe; --text-3: #6f7c8d;
-  --accent: #3fb68b; --accent-ink: #06231a; --accent-weak: #3fb68b22; --link: #6aa9ff;
-  --win: #3fb68b; --draw: #d9a441; --loss: #e06666;
-  --warn: #d9a441; --err: #e06666; --info: #6aa9ff;
-  --promo: #3fb68b; --relg: #e06666; --cont-1: #4a90e2; --cont-2: #8a6ae0; --cont-3: #c07a3a;
-  --r-low: #8a97a8; --r-mid: #c9d3df; --r-good: #4a90e2; --r-high: #3fb68b; --r-elite: #e8c24a;
+  --bg: #080c14; --surface-1: #101724; --surface-2: #17202f; --surface-3: #1f2a3d; --surface-4: #2b3850;
+  --line: #1f2a3c; --line-strong: #364765;
+  --text: #f2f5fa; --text-2: #aebbd0; --text-3: #7384a0;
+  /* turf green: action and "yours"; floodlight gold: attention and honours */
+  --accent: #2ee08a; --accent-hover: #5cf0a8; --accent-ink: #032414; --accent-weak: #2ee08a1c; --gold: #ffc93c; --gold-ink: #231900; --gold-weak: #ffc93c1f;
+  --link: #93bfff;
+  --win: #2ee08a; --draw: #e5b13f; --loss: #ff6b6b;
+  --warn: #f0ad3a; --err: #ff6b6b; --info: #62a8ff; --err-weak: #ff6b6b1f; --warn-weak: #f0ad3a1f;
+  --promo: #2ee08a; --relg: #ff6b6b; --cont-1: #5b9df0; --cont-2: #a283f5; --cont-3: #e08d4a;
+  --pos-gk: #ffc93c; --pos-def: #62a8ff; --pos-mid: #3fe0a4; --pos-fwd: #ff8a66;
+  --r-low: #8d9bb2; --r-mid: #dfe7f2; --r-good: #3b82f6; --r-high: #1fbf74; --r-elite: #ffc93c;
+  --pitch-1: #0f4a2c; --pitch-2: #115232; --pitch-line: #ffffff4d; --pitch-ink: #ffffff; --pitch-chip: #04130cd9;
+  /* default identity colours; the user's club overrides them */
+  --club-a: #1c6b4a; --club-b: #2ee08a; --club-ink: #ffffff;
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
-  --rad-1: 3px; --rad-2: 6px; --rad-3: 8px;
-  --fs-page: 20px; --fs-section: 13px; --fs-body: 13px; --fs-small: 12px; --fs-micro: 11px; --fs-stat: 22px;
-  --font: Inter, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --rad-1: 4px; --rad-2: 6px; --rad-3: 10px;
+  --fs-body: 14px; --fs-small: 12.5px; --fs-micro: 11px; --fs-section: 14px; --fs-page: 28px; --fs-stat: 26px; --fs-hero: 40px;
+  --font: Inter, "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  /* the scoreboard face: ships with Windows, has Cyrillic */
+  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
   --mono: "Cascadia Mono", "JetBrains Mono", ui-monospace, Consolas, monospace;
-  --t-fast: 100ms; --t-base: 160ms; --ease: cubic-bezier(.2, 0, 0, 1);
-  --pop-shadow: 0 8px 24px #0008;
-  --row-h: 32px; --cell-py: 6px; --cell-px: 10px; --ctl-h: 32px;
+  --t-fast: 120ms; --t-base: 220ms; --t-slow: 520ms; --ease: cubic-bezier(.2, .7, .2, 1);
+  --pop-shadow: 0 14px 40px #000b; --card-shadow: 0 1px 0 #ffffff08 inset; --scrim: #03060bb0;
+  --row-h: 34px; --cell-py: 6px; --cell-px: 10px; --ctl-h: 34px;
+  --rail-w: 92px; --top-h: 58px;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f4f6f8; --surface-1: #ffffff; --surface-2: #f6f8fa; --surface-3: #e9edf2;
-  --line: #dde3ea; --line-strong: #c3ccd7;
-  --text: #18202a; --text-2: #4b5868; --text-3: #7b8796;
-  --accent: #1f8f69; --accent-ink: #ffffff; --accent-weak: #1f8f6920; --link: #1b5fc1;
-  --win: #1f8f69; --draw: #a8751a; --loss: #c14545; --warn: #a8751a; --err: #c14545; --info: #1b5fc1;
-  --promo: #1f8f69; --relg: #c14545;
-  --r-low: #6b7685; --r-mid: #2c3947; --r-good: #1b5fc1; --r-high: #1f8f69; --r-elite: #9a7400;
-  --pop-shadow: 0 8px 24px #1a2a4020;
+  --bg: #e9edf3; --surface-1: #ffffff; --surface-2: #f4f6fa; --surface-3: #e8edf4; --surface-4: #d6deea;
+  --line: #d8dfea; --line-strong: #b4c0d2;
+  --text: #0e1726; --text-2: #3a4960; --text-3: #5f6e86;
+  --accent: #08784a; --accent-hover: #05633c; --accent-ink: #ffffff; --accent-weak: #08784a17; --gold: #b07a00; --gold-ink: #ffffff; --gold-weak: #e0a40022;
+  --link: #1456b8;
+  --win: #08784a; --draw: #8c5d00; --loss: #bd2f2f; --warn: #8c5d00; --err: #bd2f2f; --info: #1456b8; --err-weak: #bd2f2f14; --warn-weak: #8c5d0018;
+  --promo: #08784a; --relg: #bd2f2f; --cont-1: #1f6fd0; --cont-2: #6a45c9; --cont-3: #a35d1d;
+  --pos-gk: #8c5d00; --pos-def: #1456b8; --pos-mid: #086b4d; --pos-fwd: #b23f18;
+  --r-low: #56657d; --r-mid: #16212f; --r-good: #1d5fc4; --r-high: #08784a; --r-elite: #ffc93c;
+  --pitch-1: #2f8a57; --pitch-2: #2a7f50; --pitch-line: #ffffff8c; --pitch-chip: #062417d9;
+  --pop-shadow: 0 14px 40px #1a2a4038; --card-shadow: 0 1px 3px #1a2a400f; --scrim: #101a2a66;
   color-scheme: light;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]):not([data-theme="light"]) {
-    --bg: #f4f6f8; --surface-1: #ffffff; --surface-2: #f6f8fa; --surface-3: #e9edf2; --line: #dde3ea; --line-strong: #c3ccd7;
-    --text: #18202a; --text-2: #4b5868; --text-3: #7b8796; --accent: #1f8f69; --accent-ink: #ffffff; --accent-weak: #1f8f6920;
-    --link: #1b5fc1; --win: #1f8f69; --draw: #a8751a; --loss: #c14545; --warn: #a8751a; --err: #c14545; --info: #1b5fc1;
-    --promo: #1f8f69; --relg: #c14545; --r-low: #6b7685; --r-mid: #2c3947; --r-good: #1b5fc1; --r-high: #1f8f69; --r-elite: #9a7400;
-    --pop-shadow: 0 8px 24px #1a2a4020; color-scheme: light;
-  }
+:root[data-density="compact"] { --row-h: 26px; --cell-py: 2px; --cell-px: 7px; --ctl-h: 28px; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-base: 0ms; --t-slow: 0ms; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-:root[data-density="compact"] { --row-h: 24px; --cell-py: 3px; --cell-px: 8px; --ctl-h: 28px; }
-@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-base: 0ms; } * { transition: none !important; animation: none !important; } }

@@ -4,6 +4,7 @@ the private legacy Transfermarkt cache. Without the private cache the real modes
 cached Wikipedia squads where available, otherwise labelled synthetic squads)."""
 from __future__ import annotations
 
+from .. import progress
 from ..calendar import ymd_to_day
 from ..persistence import new_world
 from . import openfootball, realdata, registry, wikidata, wikisquads
@@ -31,12 +32,14 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     if mode == "synthetic":
         w, cat = generate_world(scale, seed=seed, start_year=start_year)
         return w, cat, {"mode": mode}
+    progress.stage("read_database")
     if realdata.available(legacy_dir):
         legacy = realdata.load_legacy(legacy_dir)
     elif open_data_available():
         legacy = realdata.LegacyData([], [], [], {"available": False, "note": "private Transfermarkt cache absent: open data only"})
     else:
         raise FileNotFoundError("no real data available: run `python -m footballuniverse.db.datasetup fetch` (open data) or set FU_LEGACY_DATA")
+    progress.stage("associations")
     if mode == "hybrid":
         of_codes = openfootball.covered_codes() if openfootball.available() else set()
         gw, cat = generate_world(scale, seed=seed, start_year=start_year, exclude_assoc_codes=set(realdata.real_country_codes(legacy)) | of_codes | wikidata.covered_codes() | regulations.codes_without_national_league())
@@ -45,7 +48,9 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
         ids_world = new_world(seed, ymd_to_day(start_year, 7, 1))
         cat = Catalog(":memory:")
         insert_reference(ids_world, cat)
+    progress.stage("base_players")
     rep = realdata.import_real(ids_world, cat, legacy)
+    progress.stage("open_data")
     of_rep = None
     placements = {}
     if openfootball.available():
@@ -57,9 +62,13 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     tm_ids = tm_global.attach_ids(cat, tm_global.load_crosswalk())       # Transfermarkt ids via Wikidata P7223 (cached crosswalk; never by name)
     ws_rep = wikisquads.upgrade_synthetic_squads(ids_world, cat)        # real squads (Wikipedia template @ world start + Wikidata facts) where cached
     from . import tm_world
-    tmw_rep = tm_world.import_into_catalog(ids_world, cat, tm_world.Layer.pinned())   # Transfermarkt live layer, pinned snapshot only (D-051)
+    progress.stage("snapshot_check")
+    layer = tm_world.Layer.pinned()                                      # Transfermarkt live layer, pinned snapshot only (D-051)
+    progress.stage("clubs_players")
+    tmw_rep = tm_world.import_into_catalog(ids_world, cat, layer)
     xreg = registry.apply_cross_pyramid_registration(cat)
     coverage = registry.add_registered_clubs(ids_world, cat, placements=placements)      # registered clubs absent from the dataset (e.g. Liechtenstein)
+    progress.stage("build_world")
     w = world_from_catalog(cat, seed=seed, start_year=start_year)
     n_real = int(cat.scalar("SELECT COUNT(*) FROM persons WHERE origin NOT LIKE 'synthetic%'"))
     n_syn = int(cat.scalar("SELECT COUNT(*) FROM persons WHERE origin LIKE 'synthetic%'"))
@@ -78,10 +87,12 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     w.meta["generator"] = {"name": f"real-{mode}", "seed": seed, "scale": scale if mode == "hybrid" else None}
     wikidata.apply_world_extras(w, wd_rep)
     tm_world.apply_world_extras(w, tmw_rep)
+    progress.stage("calendars")
     from .. import realformats
     fmt_rep = realformats.apply(w)                     # pilot real regulations (subphase D); others keep the labelled default
     from .. import intl
     intl_rep = intl.setup(w, cat)                       # real international club competitions (stage E: UEFA pilot)
+    progress.stage("attributes")
     from .. import dna
     from . import levels
     w.meta["level_imputation"] = levels.impute_unvalued(w, cat)   # players without a market value: their league's level

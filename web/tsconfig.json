@@ -5,7 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "strict": true,
+    "strict": true, "resolveJsonModule": true,
     "noUnusedLocals": false,
     "skipLibCheck": true,
     "isolatedModules": true,

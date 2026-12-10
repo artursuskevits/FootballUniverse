@@ -29,6 +29,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .. import progress
 from . import tm_global
 from .openfootball import core, is_reserve, organisation
 
@@ -99,7 +100,9 @@ class Layer:
         d = Path(snap["dir"])
         self.profiles, self.comp_lists, self.squads = {}, {}, {}
         self.changed = 0
-        for name, sha in snap["files"].items():
+        for i, (name, sha) in enumerate(snap["files"].items()):
+            if i % 200 == 0:
+                progress.step(i, len(snap["files"]))
             f = d / name
             try:
                 raw = f.read_bytes()

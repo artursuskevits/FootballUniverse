@@ -1,4 +1,5 @@
 import { ReactNode, useState } from "react";
+import { t } from "./i18n";
 
 /** A button that asks "sure?" inline instead of opening a native dialog (native dialogs are blocked in some browsers and
  *  embedded views, and a blocked confirm() silently answers "no"). */
@@ -8,8 +9,8 @@ export function ConfirmButton({ label, question, onYes, className }: { label: Re
   return (
     <span className="inline-confirm" role="group" aria-label={question}>
       <span className="muted small">{question}</span>{" "}
-      <button className="danger" onClick={() => { setAsk(false); onYes(); }}>Yes</button>{" "}
-      <button onClick={() => setAsk(false)}>Cancel</button>
+      <button className="danger" onClick={() => { setAsk(false); onYes(); }}>{t("Yes")}</button>{" "}
+      <button onClick={() => setAsk(false)}>{t("Cancel")}</button>
     </span>
   );
 }
@@ -24,8 +25,8 @@ export function TextButton({ label, prompt, initial = "", onDone, className }: {
     <span className="inline-confirm">
       <input autoFocus value={text} placeholder={prompt} aria-label={prompt} onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter") done(); if (e.key === "Escape") setOpen(false); }} />{" "}
-      <button className="primary" onClick={done}>OK</button>{" "}
-      <button onClick={() => setOpen(false)}>Cancel</button>
+      <button className="primary" onClick={done}>{t("OK")}</button>{" "}
+      <button onClick={() => setOpen(false)}>{t("Cancel")}</button>
     </span>
   );
 }

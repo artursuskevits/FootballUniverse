@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import staff
+from . import progress, staff
 from .calendar import day_to_date, format_day
 from .ids import Kind
 from .state import ACTIVE, ROLE_STAFF, STAFF_DIRECTOR, World
@@ -191,8 +191,10 @@ def create(w: World, name: str, age: int, nation: str, experience: str, club_id:
     if nation.upper() not in codes:
         raise DirectorError(f"unknown nationality {nation!r}")
     rep, judge, negot, _ = EXPERIENCE[experience]
+    progress.stage("career_staff")
     if staff.enabled(w) and w.tables["staff"].n == 0:
         staff.bootstrap(w)                                          # the world's own staff first: the user joins a populated market
+    progress.stage("career_director")
     pid = int(w.ids.allocate_many(Kind.PERSON, 1)[0])
     pt.append(np.array([pid]), birth_day=int(w.calendar.today - int(age) * 365.25 - 100), ability=60, potential=60, club_id=0,
               status=ACTIVE, created_day=w.calendar.today, retired_day=0, nation_assoc=codes[nation.upper()], role=ROLE_STAFF,
@@ -211,12 +213,15 @@ def create(w: World, name: str, age: int, nation: str, experience: str, club_id:
                         "watch": [], "notes": {}, "searches": [], "planned": {}, "policy": {}}
     w.log_event("DirectorCareerStarted", {"person_id": pid, "club_id": club_id or 0})
     if club_id:
+        progress.stage("career_squad")
         take_post(w, int(club_id))
     else:
         post(w, "news", "You are a free agent", "Browse the world, apply for vacancies or wait for offers.", {"type": "jobs"})
     if w.day_counter == 0:
         from .sim import Simulation
+        progress.stage("career_finances")
         Simulation(w).step_day()                  # opening day: contracts, budgets and the first monthly systems exist before the director looks at the books
+    progress.stage("career_workspace")
     w.version += 1
     return summary(w)
 

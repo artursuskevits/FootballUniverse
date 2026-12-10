@@ -10,6 +10,7 @@ import math
 
 import numpy as np
 
+from .. import progress
 from ..calendar import ymd_to_day
 from ..ids import Kind
 from ..persistence import new_world
@@ -81,6 +82,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     today = w.calendar.today
     stamp = f"day:{today}"
 
+    progress.stage("associations")
     # --- confederations and associations (ids allocated in the fixed reference order)
     conf_ids = {code: int(w.ids.allocate(Kind.CONFEDERATION)) for code, _ in refdata.CONFEDERATIONS}
     cat.insert_confederations([(conf_ids[c], c, n) for c, n in refdata.CONFEDERATIONS])
@@ -101,6 +103,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     n_clubs[order[:rem]] += 1
     assert int(n_clubs.sum()) == tc
 
+    progress.stage("clubs_competitions")
     # --- competitions
     comp_rows, comp_by_assoc = [], {}
     for i in range(n_a):
@@ -162,6 +165,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     w.tables["clubs"].append(club_ids_all, assoc_id=assoc_ids[club_assoc], balance=rep * 150_000, reputation=rep,
                              founded_day=today - 365 * 60, alive=1, comp_id=club_comp, name=[r[3] for r in club_rows])
 
+    progress.stage("players")
     # --- players + one manager per club
     n_p = tc * sq
     pids = w.ids.allocate_many(Kind.PERSON, n_p)
@@ -201,6 +205,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
         + [int(x) for x in pids] + [int(x) for x in mids]
     cat.insert_provenance([(e, "*", SYNTH_SOURCE, stamp, "generated-internal", 1.0, f"seed={seed}") for e in ent])
 
+    progress.stage("calendars")
     populate_structure(w, cat)
     w.log_event("WorldGenerated", {"scale": scale, "seed": seed, "associations": n_a, "clubs": tc, "persons": n_p + tc})
     w.meta["data_origin"] = "synthetic"

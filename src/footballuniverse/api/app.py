@@ -17,6 +17,8 @@ from . import management as M
 from .. import director as D
 from . import workspace as WS
 from . import search as SR
+from . import ops as OPS
+from .. import progress
 from .. import scouting as SC
 from .. import relations as RL
 from .. import dealing as DL
@@ -69,6 +71,8 @@ class Session:
         self.lock = threading.RLock()
         self.job: dict | None = None
         self.last_error = ""
+        self.ops = OPS.Operations()
+        self.last_status: dict | None = None
 
     def need_world(self):
         if self.world is None:
@@ -97,31 +101,129 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         return sess.need_world()
 
     # ---------------------------------------------------------------- world lifecycle
+    def scales():
+        return {k: {"clubs": v[0], "players_per_club": v[1], "approx_persons": v[0] * (v[1] + 1)} for k, v in SCALES.items()}
+
+    def busy():
+        if sess.ops.running():
+            raise HTTPException(409, "another operation is running")
+        if sess.job and sess.job["state"] == "running":
+            raise HTTPException(409, "time is being advanced")
+
     @app.get("/api/status")
     def status():
         job = dict(sess.job) if sess.job else None
+        base = {"loaded": False, "scales": scales(), "saves": _saves(sess), "job": job, "modes": available_modes()}
+        if sess.ops.running():
+            # never wait for the world lock while an operation holds it: answer from the last known state
+            return {**(sess.last_status or base), "job": job, "op": sess.ops.view()}
         if sess.world is None:
-            return {"loaded": False, "scales": {k: {"clubs": v[0], "players_per_club": v[1], "approx_persons": v[0] * (v[1] + 1)} for k, v in SCALES.items()},
-                    "saves": _saves(sess), "job": job, "modes": available_modes()}
-        return {"loaded": True, "name": sess.name, **guarded(lambda: Q.world_status(sess.world)), "job": job, "saves": _saves(sess),
-                "career": guarded(lambda: D.summary(sess.world)),
-                "modes": available_modes(), "scales": {k: {"clubs": v[0], "players_per_club": v[1], "approx_persons": v[0] * (v[1] + 1)} for k, v in SCALES.items()}}
+            return {**base, "op": sess.ops.view()}
+        full = {**base, "loaded": True, "name": sess.name, **guarded(lambda: Q.world_status(sess.world)),
+                "career": guarded(lambda: D.summary(sess.world))}
+        sess.last_status = full
+        return {**full, "op": sess.ops.view()}
 
-    @app.post("/api/world/new")
-    def new_world(body: NewWorld):
+    # ---- long operations in the background (the browser uses these; the plain endpoints below stay synchronous)
+    def start_op(kind, plan, info, fn, cancellable=False):
+        busy()
+        try:
+            return sess.ops.start(kind, plan, info, fn, cancellable).view()
+        except OPS.Busy:
+            raise HTTPException(409, "another operation is running")
+
+    @app.get("/api/ops")
+    def op_status():
+        return {"op": sess.ops.view()}
+
+    @app.post("/api/ops/cancel")
+    def op_cancel():
+        return {"ok": sess.ops.cancel()}
+
+    @app.post("/api/ops/dismiss")
+    def op_dismiss():
+        sess.ops.dismiss()
+        return {"ok": True}
+
+    def check_new(body: NewWorld):
         if body.mode not in available_modes():
             raise HTTPException(400, f"mode {body.mode!r} is not available; available: {available_modes()}")
         if body.scale not in SCALES:
             raise HTTPException(400, f"scale must be one of {sorted(SCALES)}")
-        if sess.job and sess.job["state"] == "running":
-            raise HTTPException(409, "time is being advanced")
+        if body.name and not _NAME_RE.match(body.name):
+            raise HTTPException(400, "name: letters, digits, _ and - only (max 40)")
+
+    def default_name(body: NewWorld) -> str:
+        base = {"real": f"real-world-{body.seed}", "hybrid": f"hybrid-{body.scale}-{body.seed}"}.get(body.mode, f"{body.scale}-{body.seed}")
+        name, n = base, 1
+        while (sess.saves / name).exists():                       # the default name never points at an existing save
+            n += 1
+            name = f"{base}-{n}"
+        return name
+
+    @app.post("/api/ops/create")
+    def op_create(body: NewWorld):
+        check_new(body)
+        name = body.name or default_name(body)
+
+        def work():
+            world, _cat, _rep = create_world(body.mode, body.scale, body.seed)
+            progress.stage("prepare_world")
+            with sess.lock:
+                sess.set_world(world, name)
+                sess.job = None
+            return {"name": name, "clubs": int(world.tables["clubs"].n), "persons": int(world.tables["persons"].n)}
+
+        info = {"mode": body.mode, "scale": None if body.mode == "real" else body.scale, "seed": body.seed, "name": name}
+        return start_op("create", f"create:{body.mode}", info, work, cancellable=True)
+
+    @app.post("/api/ops/load")
+    def op_load(body: NameBody):
+        if not _NAME_RE.match(body.name):
+            raise HTTPException(400, "bad name")
+        if not (sess.saves / body.name).is_dir():
+            raise HTTPException(404, f"not found: {body.name}")
+
+        def work():
+            progress.stage("read_save")
+            world, _snap = load_world(sess.saves / body.name)
+            progress.stage("prepare_world")
+            with sess.lock:
+                sess.set_world(world, body.name)
+                sess.job = None
+            return {"name": body.name}
+
+        return start_op("load", "load", {"name": body.name}, work, cancellable=True)
+
+    @app.post("/api/ops/career")
+    def op_career(body: CareerBody):
+        world = w()
+        club = ""
+        if body.club_id:
+            with sess.lock:
+                ct = world.tables["clubs"]
+                if not ct.has(body.club_id):
+                    raise HTTPException(400, "no such club")
+                club = str(ct.str_cols["name"][ct.row(body.club_id)])
+
+        def work():
+            with sess.lock:
+                D.create(world, body.name, body.age, body.nation, body.experience, body.club_id, body.settings)
+            return {"club_id": body.club_id or 0}
+
+        return start_op("career", "career", {"director": body.name, "club": club}, work)
+
+    @app.post("/api/world/new")
+    def new_world(body: NewWorld):
+        check_new(body)
+        busy()
         t0 = time.perf_counter()
         with sess.lock:
             try:
                 world, _cat, _rep = create_world(body.mode, body.scale, body.seed)
             except (ValueError, FileNotFoundError) as e:
                 raise HTTPException(400, str(e))
-            sess.set_world(world, body.name or f"{body.scale}-{body.seed}")
+            sess.set_world(world, body.name or default_name(body))
         return {"ok": True, "seconds": round(time.perf_counter() - t0, 2), "name": sess.name}
 
     @app.post("/api/world/save")
@@ -131,6 +233,7 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         world = w()
         if sess.job and sess.job["state"] == "running":
             raise HTTPException(409, "wait until time advance finishes (saves happen at day boundaries)")
+        busy()
         t0 = time.perf_counter()
         try:
             with sess.lock:
@@ -146,8 +249,7 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def load(body: NameBody):
         if not _NAME_RE.match(body.name):
             raise HTTPException(400, "bad name")
-        if sess.job and sess.job["state"] == "running":
-            raise HTTPException(409, "time is being advanced")
+        busy()
         t0 = time.perf_counter()
         try:
             with sess.lock:
@@ -169,6 +271,8 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
             raise HTTPException(400, f"days must be 1..{MAX_ADVANCE_DAYS}")
         if sess.job and sess.job["state"] == "running":
             raise HTTPException(409, "already advancing")
+        if sess.ops.running():
+            raise HTTPException(409, "another operation is running")
         try:
             with sess.lock:
                 if body.mode == "date":
@@ -182,7 +286,9 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         except ValueError:
             raise HTTPException(400, "bad date, use YYYY-MM-DD")
         total = plan.total() if plan else body.days
+        target = plan.target if plan else world.calendar.today + body.days
         job = {"state": "running", "total": total, "done": 0, "started": time.time(), "from": Q.format_day(world.calendar.today),
+               "target": Q.format_day(target) if target is not None else None,
                "date": Q.format_day(world.calendar.today), "matches": 0, "error": "", "reason": "", "cancel": False, "mode": body.mode}
         sess.job = job
 
@@ -197,6 +303,8 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
                     job["done"] = min(i, total)
                     job["date"] = Q.format_day(world.calendar.today)
                     if plan:
+                        if plan.target is not None:                   # modes that find their target while running
+                            job["target"] = Q.format_day(plan.target)
                         if plan.done(world):
                             job["reason"] = plan.reason
                             break
@@ -246,8 +354,7 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
 
     @app.post("/api/career/new")
     def career_new(body: CareerBody):
-        if sess.job and sess.job["state"] == "running":
-            raise HTTPException(409, "time is being advanced")
+        busy()
         return user(lambda: D.create(w(), body.name, body.age, body.nation, body.experience, body.club_id, body.settings))
 
     @app.get("/api/career/options")
