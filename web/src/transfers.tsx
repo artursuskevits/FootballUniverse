@@ -174,16 +174,18 @@ export function NegotiationPage() {
           {x.closed ? <p><b>{x.done ? t("Completed.") : t("Closed: {reason}.", { reason: srv(x.reason || "ended") })}</b></p>
             : <p>{srv(x.waiting)}{x.expires ? <span className="muted">{" "}{t("· answer by")}{" "}{date(x.expires)}</span> : null}</p>}
           <Facts items={[[x.side === "buying" ? t("Selling club") : t("Buying club"), x.other_club ? <ClubLink id={x.other_club_id} name={x.other_club} /> : "–"], [t("Offer"), money(x.club_terms.offer)],
-            ...(x.club_terms.asking ? [[t("Their price"), money(x.club_terms.asking)] as [string, J]] : []),
+            ...(x.club_terms.asking ? [[x.side === "buying" ? t("Their price") : t("Your price"), money(x.club_terms.asking)] as [string, J]] : []),
             ...(x.club_terms.installments > 1 ? [[t("Instalments"), x.club_terms.installments] as [string, J]] : []), ...(x.club_terms.addon ? [[t("Bonuses"), money(x.club_terms.addon)] as [string, J]] : []),
             ...(x.club_terms.sellon ? [[t("Sell-on share"), `${x.club_terms.sellon}%`] as [string, J]] : [])]} />
-          {x.player_terms.wage > 0 && <Facts items={[[t("Your contract offer"), t("{wage} a year, years: {years}", { wage: money(x.player_terms.wage), years: x.player_terms.years })]]} />}
+          {x.side === "buying" && x.player_terms.wage > 0 && <Facts items={[[t("Your contract offer"), t("{wage} a year, years: {years}", { wage: money(x.player_terms.wage), years: x.player_terms.years })]]} />}
         </Card>
       </div>
       {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}
       {x.needs === "answer_offer" && (
         <Card title={t("Their offer")}>
-          <p>{x.other_club}{" "}{t("offer")}{" "}{money(x.club_terms.offer)}{" "}{t("for")}{" "}{x.player.name}{t(". You do not have to sell, and there is no other buyer waiting.")}</p>
+          <p>{x.kind === "loan"
+            ? t("{club} want {name} on loan and offer a fee of {fee}. You do not have to agree, and there is no other club waiting.", { club: x.other_club, name: x.player.name, fee: money(x.club_terms.offer) })
+            : t("{club} offer {fee} for {name}. You do not have to sell, and there is no other buyer waiting.", { club: x.other_club, name: x.player.name, fee: money(x.club_terms.offer) })}</p>
           <div className="toolbar"><button className="primary" onClick={() => call(`${base}/answer`, { action: "accept" })}>{t("Accept")}</button>
             <button onClick={() => call(`${base}/answer`, { action: "reject" })}>{t("Reject")}</button>
             <Money label={t("Counter with")} value={price} set={setPrice} /><button disabled={!price} onClick={() => call(`${base}/answer`, { action: "counter", price: num(price) })}>{t("Name my price")}</button></div>

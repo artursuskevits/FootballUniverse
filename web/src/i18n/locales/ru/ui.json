@@ -23,7 +23,6 @@
  ". Real records; not part of any simulated world.": ". Реальные результаты; не часть симулируемого мира.",
  ". Source:": ". Источник:",
  ". Without a head coach the owner appoints a caretaker.": ". Без главного тренера владелец назначает исполняющего обязанности.",
- ". You do not have to sell, and there is no other buyer waiting.": ". Продавать не обязательно, и другого покупателя в очереди нет.",
  ". Your last offer was": ". Ваше последнее предложение:",
  "0 = all": "0 = все",
  "1 day": "1 день",
@@ -1135,7 +1134,6 @@
  "nothing urgent": "срочных дел нет",
  "of": "из",
  "off {n}'": "заменён на {n}'",
- "offer": "предложение",
  "official": "официальный",
  "on {n}'": "вышел на {n}'",
  "open": "открыть",
@@ -1271,5 +1269,8 @@
  "{date} (months left: {n})": "{date} (осталось месяцев: {n})",
  "week {n} of {total}": "неделя {n} из {total}",
  "week {n}": "неделя {n}",
- "Call off": "Отозвать"
+ "Call off": "Отозвать",
+ "Your price": "Ваша цена",
+ "{club} want {name} on loan and offer a fee of {fee}. You do not have to agree, and there is no other club waiting.": "{club} предлагает {fee} за аренду игрока {name}. Соглашаться не обязательно, других желающих пока нет.",
+ "{club} offer {fee} for {name}. You do not have to sell, and there is no other buyer waiting.": "{club} предлагает {fee} за игрока {name}. Продавать не обязательно, других покупателей пока нет."
 }
