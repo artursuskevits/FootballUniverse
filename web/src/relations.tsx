@@ -41,9 +41,9 @@ function Coach() {
     <div>
       {note}
       {!c ? <div className="notice">{srv(d.data.note)}</div> : <div className="grid2">
-        <Card title={c.name}><Facts items={[[t("Formation"), c.formation], [t("Wants from his career"), srv(c.goal)], [t("Trust in you"), c.trust_in_you]]} />
+        <Card title={c.name}><Facts items={[[t("Formation"), c.formation], [t("Wants from his career"), srv(c.goal)], [t("Trust in you"), srv(c.trust_in_you)]]} />
           <p className="muted small">{t("You advise, he decides. He remembers how you treat him: repeated disregard for his wishes costs trust.")}</p></Card>
-        <Card title={t("What he asks for")}>{d.data.wishes.length ? <ul className="plain">{d.data.wishes.map((x: J) => <li key={x.position}>A {srv(x.position)}{t(": has")}{" "}{x.have}{t(", would like")}{" "}{x.wants}</li>)}</ul> : <p className="muted">{t("He is content with the squad's depth.")}</p>}</Card>
+        <Card title={t("What he asks for")}>{d.data.wishes.length ? <ul className="plain">{d.data.wishes.map((x: J) => <li key={x.position}>{t("{pos}: has {have}, would like {want}", { pos: t(x.position), have: x.have, want: x.wants })}</li>)}</ul> : <p className="muted">{t("He is content with the squad's depth.")}</p>}</Card>
       </div>}
       {c && <Card title={t("Advise him")}>
         <div className="toolbar">
@@ -59,7 +59,7 @@ function Coach() {
         </div>
         <p className="muted small">{t("If he agrees, the advice tilts his selection for eight weeks: a nudge, not an order. He may drop it, and a clearly better player still plays. Active now:")}{" "}{d.data.active.players}{" "}{t("player(s)")}{d.data.active.formation ? t(", a formation") : ""}{d.data.active.youth ? t(", youth minutes") : ""}.</p>
         <p className="muted small">{t("To recommend a signing, open the player's page, and tell the coach there.")}</p>
-        <table className="data"><thead><tr><th>{t("Date")}</th><th>{t("Advice")}</th><th>{t("Player")}</th><th>{t("Answer")}</th></tr></thead><tbody>
+        <table className="data"><thead><tr><th>{t("Date")}</th><th>{t("Advice")}</th><th>{t("Player")}</th><th>{t("Reply|noun")}</th></tr></thead><tbody>
           {(d.data.advice ?? []).map((a: J, i: number) => <tr key={i}><td className="muted">{srv(a.date)}</td><td>{srv(a.kind)}</td><td>{a.name}</td><td>{a.accepted ? "✓ " : "✗ "}{srv(a.reply)} <span className="muted">{srv(a.effect)}</span></td></tr>)}</tbody></table>
       </Card>}
     </div>

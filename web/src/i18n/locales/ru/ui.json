@@ -714,6 +714,7 @@
  "Remove from loan list": "Убрать из арендного списка",
  "Remove from sale list": "Убрать из трансферного списка",
  "Renew his contract": "Продлить контракт",
+ "Reply|noun": "Ответ",
  "Reputation": "Репутация",
  "Request": "Запрос",
  "Reserves": "Резерв",
@@ -1229,6 +1230,7 @@
   "{n} ветерана",
   "{n} ветеранов"
  ],
+ "{pos}: has {have}, would like {want}": "{pos}: есть {have}, хотел бы {want}",
  "{real} real players and {synthetic} synthetic people. Data is derived from Transfermarkt (licence unverified); abilities are estimates from market value.": "{real} реальных футболистов и {synthetic} синтетических людей. Данные получены из Transfermarkt (лицензия не подтверждена); уровень игроков — оценка по рыночной стоимости.",
  "{real} real, {synthetic} synthetic players.": "{real} реальных и {synthetic} синтетических игроков.",
  "· answer by": "· ответить до",

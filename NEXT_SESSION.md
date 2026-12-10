@@ -1,5 +1,9 @@
 # NEXT_SESSION — start here
 
+**v0.2 (UI/UX & Localization) is on branch `develop`; report: `docs/UI_UX_LOCALIZATION_REPORT.md`. Current status: waiting for the
+owner's own evaluation of the new interface. Do not start new work before that feedback, and do not update `master`.** The v0.1
+Alpha is tagged `v0.1-alpha`. The text below describes the state at v0.1.
+
 Football Universe v0.1 Alpha: a playable Football Director game on top of the simulation foundation.
 **Current status: stabilization is finished; the next stage is the owner's own play-testing (`docs/ALPHA_RELEASE_NOTES.md`). Do not
 start new mechanics before that feedback.** Sections below marked "history" describe earlier stages as they were then; where they
