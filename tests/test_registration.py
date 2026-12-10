@@ -106,3 +106,23 @@ def test_minors_do_not_move_abroad(world):
 
 def test_world_stays_consistent(world):
     assert check_invariants(world) == []
+
+
+def test_a_second_passport_counts_like_the_first(world):
+    """A player born abroad who also holds the club's (or an EU) passport takes no non-EU place (Spain)."""
+    from footballuniverse.ids import Kind
+    pt, ct, at, cz = world.tables["persons"], world.tables["clubs"], world.tables["assocs"], world.tables["citizen"]
+    club = _first_tier_club(world, "ESP")[0]
+    rule = registration._club_rule(world, club)
+    rows = academy._club_players(world)[1][int(ct.id[club])]
+    brazil = int(at.ids()[at.str_cols["code"].index("BRA")])
+    italy = int(at.ids()[at.str_cols["code"].index("ITA")])
+    r = rows[:1]
+    before = int(pt.cols["nation_assoc"][r][0])
+    pt.cols["nation_assoc"][r] = brazil
+    mine = cz.col("person_id") == pt.id[r][0]
+    assert not mine.any()
+    assert registration._facts(world, r, club, rule)["foreign"].tolist() == [True]
+    cz.append(world.ids.allocate_many(Kind.RECORD, 1), person_id=pt.id[r], assoc_id=italy, basis=4, since=world.calendar.today)
+    assert registration._facts(world, r, club, rule)["foreign"].tolist() == [False]
+    pt.cols["nation_assoc"][r] = before

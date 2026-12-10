@@ -89,6 +89,18 @@ def homegrown_level(w: World, person_rows: np.ndarray, club_row: int) -> np.ndar
     return out
 
 
+def passports(w: World, rows: np.ndarray) -> list:
+    """Per player the set of association ids whose citizenship he holds: nationality plus every further one on record."""
+    pt, cz = w.tables["persons"], w.tables["citizen"]
+    out = [{int(a)} for a in pt.cols["nation_assoc"][rows].tolist()]
+    if cz.n:
+        ids = pt.id[rows]
+        at = {int(p): i for i, p in enumerate(ids.tolist())}
+        for k in np.nonzero(np.isin(cz.col("person_id"), ids))[0].tolist():
+            out[at[int(cz.cols["person_id"][k])]].add(int(cz.cols["assoc_id"][k]))
+    return out
+
+
 def _facts(w: World, rows: np.ndarray, club_row: int, rule: dict) -> dict:
     pt, ct, at = w.tables["persons"], w.tables["clubs"], w.tables["assocs"]
     aid = int(ct.cols["assoc_id"][club_row])
@@ -97,8 +109,10 @@ def _facts(w: World, rows: np.ndarray, club_row: int, rule: dict) -> dict:
     age = (w.calendar.today - pt.cols["birth_day"][rows]) / 365.25
     fr = rule.get("foreigners")
     outside = group_members(w, fr["outside_group"]) if fr and fr.get("outside_group") else None
-    domestic = pt.cols["nation_assoc"][rows] == aid
-    foreign = ~domestic if outside is None else ~np.isin(nation, list(outside | {code.get(aid, "")}))
+    # any passport counts: a Brazilian who also holds a Spanish one does not take a non-EU place in Spain
+    held = passports(w, rows)
+    local = {aid} if outside is None else {aid} | {i for i, c in code.items() if c in outside}
+    foreign = np.array([not (h & local) for h in held], dtype=bool)
     hg = homegrown_level(w, rows, club_row)
     exempt_age = (rule.get("list") or {}).get("exempt_under_age") or 0
     return {"age": age, "foreign": foreign, "homegrown": hg, "exempt": age < exempt_age, "nation": nation}
@@ -243,7 +257,7 @@ def may_join(w: World, person_row: int, club_row: int, squads: dict) -> bool:
     if not at.has(aid):
         return True
     age = (w.calendar.today - pt.cols["birth_day"][person_row]) / 365.25
-    if nation != aid and age < snapshot(w)["minors_default"]["min_age"]:
+    if age < snapshot(w)["minors_default"]["min_age"] and aid not in passports(w, np.array([person_row]))[0]:
         m = snapshot(w)["minors_default"]
         confed = lambda a: int(at.cols["confed_id"][at.row(a)]) if at.has(a) else 0  # noqa: E731
         code = w.tables["confeds"].str_cols["code"][w.tables["confeds"].row(confed(aid))]
@@ -269,9 +283,10 @@ def _permit_ok(w: World, person_row: int, club_row: int, rule: dict) -> bool:
     if not pm:
         return True
     pt, ct, at = w.tables["persons"], w.tables["clubs"], w.tables["assocs"]
-    code = at.str_cols["code"][at.row(int(pt.cols["nation_assoc"][person_row]))] if at.has(int(pt.cols["nation_assoc"][person_row])) else ""
-    home = at.str_cols["code"][at.row(int(ct.cols["assoc_id"][club_row]))]
-    if code == home or code in group_members(w, pm["group"]):
+    aid = int(ct.cols["assoc_id"][club_row])
+    group = group_members(w, pm["group"])
+    held = passports(w, np.array([person_row]))[0]
+    if aid in held or any(at.has(a) and at.str_cols["code"][at.row(a)] in group for a in held):
         return True
     comp = int(ct.cols["comp_id"][club_row])
     peers = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") != 0))[0]
