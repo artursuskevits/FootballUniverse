@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .. import archive, contracts, dna, finance, market, news, owners
+from .. import archive, contracts, director, dna, finance, market, news, owners
 from ..calendar import day_to_date, format_day
 from ..state import ACTIVE, ROLE_PLAYER
 
@@ -103,7 +103,8 @@ def _contract_view(w, co, i: int) -> dict:
             "start": format_day(int(co.cols["start"][i])), "end": format_day(int(co.cols["end"][i])), "state": state,
             "type": {1: "youth", 2: "professional", 3: "staff"}.get(int(co.cols["kind"][i]), ""),
             "role": contracts.ROLES.get(int(co.cols["role"][i]), "-"),
-            "wage_estimate": _estimate(w, wage, int(co.id[i])),
+            # a director knows what his own club pays; everybody else's wage is an outsider's estimate
+            "wage_estimate": wage if int(co.cols["club_id"][i]) == director.user_club_id(w) else _estimate(w, wage, int(co.id[i])),
             "origin": "estimated at world start or on assignment" if co.cols["origin"][i] == 0 else "agreed in the simulation",
             "on_loan_at": _name(w, int(co.cols["loan_to"][i]))}
 
@@ -123,7 +124,10 @@ def person_business(w, pid: int) -> dict:
     co = contracts.history(w, pid)
     value = None
     if pt.cols["status"][p] == ACTIVE and pt.cols["role"][p] == ROLE_PLAYER and w.tables["contracts"].n:
-        value = _round(market.market_value(w, np.array([p]))[0])
+        from .queries import perceived_rating                         # the same public opinion the squad and search lists price him by
+        rows = np.array([p])
+        seen = perceived_rating(pt.id[rows], pt.cols["ability"][rows]).astype(float) * 10.0 + 5.0
+        value = _round(market.market_value(w, rows, seen)[0])
     return {"market_value": value, "loan_from_id": int(pt.cols["loan_from"][p]) or None,
             "loan_from": _name(w, int(pt.cols["loan_from"][p])),
             "contracts": [_contract_view(w, co, i) for i in range(co.n)][::-1],
