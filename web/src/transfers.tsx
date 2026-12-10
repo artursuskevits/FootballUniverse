@@ -410,10 +410,10 @@ export function ScoutingPage() {
       </div>
       <Card title={t("Assignments")}><table className="data"><thead><tr><th>{t("Scout")}</th><th>{t("Task")}</th><th>{t("Target")}</th><th>{t("Progress")}</th><th>{t("Found")}</th><th /></tr></thead><tbody>
         {d.data.assignments.length === 0 && <tr><td colSpan={6} className="muted">{t("No assignments.")}</td></tr>}
-        {d.data.assignments.map((a: J) => <tr key={a.id}><td>{a.scout}</td><td>{srv(a.kind)}{a.pos ? ` · ${a.pos}` : ""}</td><td>{a.player_id ? <PlayerLink id={a.player_id} name={a.target} /> : a.target || "–"}</td>
-          <td>{a.done ? t("finished") : `week ${a.week}${a.weeks ? `/${a.weeks}` : ""}`}</td><td>{a.found}</td><td>{!a.done && <button onClick={() => go("/api/director/scouting/cancel", { id: a.id })}>{t("End")}</button>}</td></tr>)}</tbody></table></Card>
+        {d.data.assignments.map((a: J) => <tr key={a.id}><td>{a.scout}</td><td>{srv(a.kind)}{a.pos ? ` · ${srv(a.pos)}` : ""}</td><td>{a.player_id ? <PlayerLink id={a.player_id} name={a.target} /> : a.kind === "region" ? country(a.target) : srv(a.target) || "–"}</td>
+          <td>{a.done ? t("finished") : a.weeks ? t("week {n} of {total}", { n: a.week, total: a.weeks }) : t("week {n}", { n: a.week })}</td><td>{a.found}</td><td>{!a.done && <button onClick={() => go("/api/director/scouting/cancel", { id: a.id })}>{t("Call off")}</button>}</td></tr>)}</tbody></table></Card>
       <Card title={t("Players you have studied")}><table className="data"><thead><tr><th>{t("Pos")}</th><th>{t("Name")}</th><th>{t("Age")}</th><th>{t("Club")}</th><th>{t("Level")}</th><th>{t("Potential")}</th><th>{t("Confidence")}</th><th>{t("Looks")}</th><th>{t("Last")}</th></tr></thead><tbody>
-        {d.data.studied.map((s: J) => <tr key={s.id}><td>{srv(s.position)}</td><td><PlayerLink id={s.id} name={s.name} /></td><td>{s.age}</td><td>{s.club ?? t("free agent")}</td><td>{lvl(s.range)}</td><td>{lvl(s.potential)}</td><td>{srv(s.confidence)}</td><td>{s.views}</td><td className="muted">{s.last}</td></tr>)}</tbody></table></Card>
+        {d.data.studied.map((s: J) => <tr key={s.id}><td>{srv(s.position)}</td><td><PlayerLink id={s.id} name={s.name} /></td><td>{s.age}</td><td>{s.club ?? t("free agent")}</td><td>{lvl(s.range)}</td><td>{lvl(s.potential)}</td><td>{srv(s.confidence)}</td><td>{s.views}</td><td className="muted">{srv(s.last)}</td></tr>)}</tbody></table></Card>
     </div>
   );
 }

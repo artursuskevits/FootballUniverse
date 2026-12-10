@@ -1268,5 +1268,8 @@
  "You have no club at the moment.": "Сейчас у вас нет клуба.",
  "The squad, the coach and the owner appear here once you take a job.": "Состав, тренер и владелец появятся здесь, когда вы получите должность.",
  "Look for a job": "Искать работу",
- "{date} (months left: {n})": "{date} (осталось месяцев: {n})"
+ "{date} (months left: {n})": "{date} (осталось месяцев: {n})",
+ "week {n} of {total}": "неделя {n} из {total}",
+ "week {n}": "неделя {n}",
+ "Call off": "Отозвать"
 }

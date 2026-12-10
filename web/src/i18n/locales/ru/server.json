@@ -560,5 +560,8 @@
  "below expectations": "ниже ожиданий",
  "far below expectations": "намного ниже ожиданий",
  "If the owner dismisses you, you are paid the rest of the contract up to one year. If you resign, nothing is paid. When the contract ends the owner either extends it by a year or lets you go.": "Если владелец вас уволит, вы получите остаток контракта, но не больше года. Если уйдёте сами — ничего. Когда контракт закончится, владелец продлит его на год или расстанется с вами.",
- "You have no contract: you are between jobs.": "У вас нет контракта: вы между должностями."
+ "You have no contract: you are between jobs.": "У вас нет контракта: вы между должностями.",
+ "region": "страна",
+ "competition": "турнир",
+ "profile": "поиск по профилю"
 }
