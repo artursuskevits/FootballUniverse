@@ -293,7 +293,9 @@ export function SellPage() {
   const [price, setPrice] = useState("");
   const [club, setClub] = useState<J>(null);
   const [q, setQ] = useState("");
-  const clubs = useApi<J>("/api/clubs", { q, sort: "reputation", order: "desc", size: 9 }, [q]);
+  const home = useApi<J>(mine ? `/api/clubs/${mine}` : null, undefined, [mine]);
+  const near = q ? 0 : home.data?.assoc_id ?? 0;                    // without a search: clubs of your own country
+  const clubs = useApi<J>("/api/clubs", { q, assoc: near, sort: "reputation", order: "desc", size: 9 }, [q, near]);
   const [item, setT] = useState<J>({ wage: "", years: "3", role: "3", signing: "", appearance_bonus: "", clause: "", option: false });
   if (!p.data) return <Loading error={p.error} loading />;
   const now = business.data?.contracts?.find((x: J) => x.state === "current");
@@ -313,6 +315,7 @@ export function SellPage() {
             <button onClick={() => run("/api/director/list", { player_id: id, loan: true, off: true })}>{t("Remove from loan list")}</button></div>
         </Card>
         <Card title={t("Offer him to a club")}>
+          <p className="muted small">{t("Clubs of your country are shown first. Type a name to find any other.")}</p>
           <div className="toolbar"><input placeholder={t("Search clubs…")} value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <table className="data"><tbody>{(clubs.data?.rows ?? []).filter((c: J) => c.id !== mine).slice(0, 8).map((c: J) => (
             <tr key={c.id} className={club?.id === c.id ? "zone-up" : ""}><td>{c.name}</td><td className="muted">{srv(c.competition)}</td>
