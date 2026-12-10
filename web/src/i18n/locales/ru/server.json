@@ -547,5 +547,18 @@
  "{name} winner of edition {n:int} (champions pathway)": "победитель турнира {name}, розыгрыш {n} (путь чемпионов)",
  "{n:int} short of {m:int} clubs (vacant berths); next club of the best-ranked association": "не хватает клубов: {n} из {m} (свободные места); берётся следующий клуб сильнейшей федерации",
  "PARTIAL ({n:int} rules carried forward)": "ЧАСТИЧНО (правил перенесено из прошлого сезона: {n})",
- "more than {n:int} clubs of {name:t} in one pot (estimated coefficients)": "в одной корзине больше клубов ({n}) из одной федерации — {name} (коэффициенты оценочные)"
+ "more than {n:int} clubs of {name:t} in one pot (estimated coefficients)": "в одной корзине больше клубов ({n}) из одной федерации — {name} (коэффициенты оценочные)",
+ "pending": "на рассмотрении",
+ "rejected": "отказ",
+ "offer": "предложение",
+ "accepted": "принято",
+ "declined": "отклонено",
+ "expired": "истекла",
+ "shaky": "шаткое",
+ "above expectations": "выше ожиданий",
+ "as expected": "по ожиданиям",
+ "below expectations": "ниже ожиданий",
+ "far below expectations": "намного ниже ожиданий",
+ "If the owner dismisses you, you are paid the rest of the contract up to one year. If you resign, nothing is paid. When the contract ends the owner either extends it by a year or lets you go.": "Если владелец вас уволит, вы получите остаток контракта, но не больше года. Если уйдёте сами — ничего. Когда контракт закончится, владелец продлит его на год или расстанется с вами.",
+ "You have no contract: you are between jobs.": "У вас нет контракта: вы между должностями."
 }

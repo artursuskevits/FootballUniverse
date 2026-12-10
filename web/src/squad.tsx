@@ -4,7 +4,7 @@ import { api, J, useApi } from "./api";
 import { TextButton } from "./dialogs";
 import { date, dec, money, N_, srv, t } from "./i18n";
 import { Pitch } from "./pitch";
-import { Card, ErrorNotice, Hero, Loading, Nation, PlayerLink, Pos, Rating, Tabs, useWorld } from "./ui";
+import { Card, ErrorNotice, Hero, Loading, Nation, NoClub, PlayerLink, Pos, Rating, Tabs, useWorld } from "./ui";
 
 // values sent to the server; only the label is translated
 const PLAN: [string, string][] = [["", "–"], ["keep", N_("Keep")], ["sell", N_("Sell|plan")], ["loan out", N_("Loan out")], ["key player", N_("Key player")], ["prospect", N_("Prospect")]];
@@ -19,6 +19,7 @@ export function SquadPlanner() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const d = useApi<J>("/api/director/squad", undefined, [tick, n]);
+  if (status?.career && !status.career.club) return <NoClub />;
   if (!d.data) return <Loading error={d.error} loading what={t("Loading the squad…")} />;
   const g = d.data.groups;
   const key = GROUPS.find(([, l]) => l === tab)![0];

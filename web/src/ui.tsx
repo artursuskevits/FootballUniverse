@@ -22,7 +22,18 @@ export const usePrefs = () => useContext(PrefsCtx);
 export const MetaCtx = createContext<{ crumbs: Crumb[]; set: (title: string, crumbs: Crumb[], path: string) => void }>({ crumbs: [], set: () => {} });
 
 /** An error of the server in the user's language, with a way forward. */
+/** A club page opened by a director without a club: not an error, there is simply nothing to show yet. */
+export function NoClub() {
+  return (
+    <div className="notice">
+      <b>{t("You have no club at the moment.")}</b>{" "}{t("The squad, the coach and the owner appear here once you take a job.")}
+      <div className="actions"><Link className="btn" to="/director/jobs">{t("Look for a job")}</Link></div>
+    </div>
+  );
+}
+
 export function ErrorNotice({ error, onRetry }: { error: string; onRetry?: () => void }) {
+  if (error === "you have no club") return <NoClub />;
   const offline = /failed to fetch|networkerror|load failed/i.test(error);
   return (
     <div className="notice error" role="alert">

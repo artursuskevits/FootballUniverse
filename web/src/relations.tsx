@@ -1,11 +1,11 @@
-import { srv } from "./i18n";
+import { country, srv } from "./i18n";
 import { t, N_ } from "./i18n";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, J, useApi } from "./api";
 import { money } from "./business";
 import { ConfirmButton } from "./dialogs";
-import { Card, ClubLink, Facts, Loading, PlayerLink, Tabs, useWorld } from "./ui";
+import { Card, ClubLink, Facts, Loading, NoClub, PlayerLink, Tabs, useWorld } from "./ui";
 
 function useAct(refresh: () => void) {
   const [msg, setMsg] = useState("");
@@ -18,6 +18,8 @@ function useAct(refresh: () => void) {
 
 export function PeoplePage() {
   const [tab, setTab] = useState("Head coach");
+  const { status } = useWorld();
+  if (status?.career && !status.career.club) return <NoClub />;
   return (
     <div>
       <div className="page-head"><h1>{t("Coach, staff and owner")}</h1><div className="toolbar"><Link to="/director"><button>{t("Workspace")}</button></Link></div></div>
@@ -102,8 +104,8 @@ function MyContract() {
   return (
     <Card title={t("Your contract")}>{note}
       {!c.has ? <p className="muted">{srv(c.note)}</p> : <>
-        <Facts items={[[t("Wage a year"), money(c.wage)], [t("Ends"), `${c.ends} (${c.months_left} months)`], [t("Paid if dismissed"), money(c.compensation_if_dismissed)]]} />
-        <p className="muted small">{c.rules}</p>
+        <Facts items={[[t("Wage a year"), money(c.wage)], [t("Ends"), t("{date} (months left: {n})", { date: srv(c.ends), n: c.months_left })], [t("Paid if dismissed"), money(c.compensation_if_dismissed)]]} />
+        <p className="muted small">{srv(c.rules)}</p>
         <div className="toolbar"><label className="inline">{t("Years")}<select value={years} onChange={(e) => setYears(e.target.value)}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
           <label className="inline">{t("Wage (€)")}<input type="number" value={wage} onChange={(e) => setWage(e.target.value)} placeholder={String(c.wage)} /></label>
           <button className="primary" disabled={!wage} onClick={() => act("/api/director/contract/renew", { years: Number(years), wage: Number(wage) })}>{t("Ask for a new contract")}</button>
@@ -125,7 +127,7 @@ function Owner() {
   return (
     <div>{note}
       <div className="grid2">
-        <Card title={t("The owner")}><Facts items={[[t("Ambition"), o.owner.ambition], [t("Patience"), o.owner.patience], [t("Generosity"), o.owner.generosity], [t("Confidence in you"), o.confidence], [t("Results"), o.expectation]]} />
+        <Card title={t("The owner")}><Facts items={[[t("Ambition"), srv(o.owner.ambition)], [t("Patience"), srv(o.owner.patience)], [t("Generosity"), srv(o.owner.generosity)], [t("Confidence in you"), srv(o.confidence)], [t("Results"), srv(o.expectation)]]} />
           {!o.owner.has_owner && <p className="muted small">{t("The club has no private owner: there is little money to ask for.")}</p>}</Card>
         <Card title={t("Budgets")}><Facts items={[[t("Transfer budget"), money(o.budgets.transfer)], [t("Wage budget"), money(o.budgets.wage)]]} /></Card>
       </div>
@@ -138,9 +140,9 @@ function Owner() {
             <label>{t("Your case")}<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("optional")} /></label></div>
           <button className="primary" disabled={!amount} onClick={() => act("/api/director/owner/request", { kind, amount: Number(amount), reason })}>{t("Ask the owner")}</button>
           <span className="muted small">{" "}{t("The owner weighs the size of the request, the club's finances, his generosity and how much he trusts you.")}</span></>
-          : <p className="muted">{t("You asked recently. Next request possible from")}{" "}{o.next_ask}.</p>}
+          : <p className="muted">{t("You asked recently. Next request possible from")}{" "}{srv(o.next_ask)}.</p>}
         <table className="data"><thead><tr><th>{t("Date")}</th><th>{t("Request")}</th><th>{t("Answer")}</th></tr></thead><tbody>
-          {o.requests.map((r: J, i: number) => <tr key={i}><td className="muted">{srv(r.date)}</td><td>{r.kind.replace("_", " ")} +{money(r.asked)}</td><td>{srv(r.text)}</td></tr>)}</tbody></table>
+          {o.requests.map((r: J, i: number) => <tr key={i}><td className="muted">{srv(r.date)}</td><td>{r.kind === "wage_budget" ? t("Wage budget") : t("Transfer budget")} +{money(r.asked)}</td><td>{srv(r.text)}</td></tr>)}</tbody></table>
       </Card>
     </div>
   );
@@ -155,22 +157,22 @@ export function JobsPage() {
   const j = d.data;
   return (
     <div>
-      <div className="page-head"><h1>{t("Job market")}</h1><span className="chip">{j.employed ? t("employed") : t("without a club")}{" "}{t("· standing:")}{" "}{j.reputation}</span></div>
+      <div className="page-head"><h1>{t("Job market")}</h1><span className="chip">{j.employed ? t("employed") : t("without a club")}{" "}{t("· standing:")}{" "}{srv(j.reputation)}</span></div>
       {!j.employed && <div className="notice">{t("You have no club. The world carries on; time can still pass. Apply for a post, or wait for approaches.")}</div>}
       {note}
-      {j.offers.length > 0 && <Card title={t("Offers")}>{j.offers.map((o: J) => <div className="toolbar" key={o.club_id}><ClubLink id={o.club_id} name={o.club} /> <span className="muted">{t("until")}{" "}{o.until_date ?? o.until}</span>
+      {j.offers.length > 0 && <Card title={t("Offers")}>{j.offers.map((o: J) => <div className="toolbar" key={o.club_id}><ClubLink id={o.club_id} name={o.club} /> <span className="muted">{t("until")}{" "}{srv(o.until_date ?? o.until)}</span>
         <button className="primary" onClick={() => act("/api/director/jobs/accept", { club_id: o.club_id })}>{t("Accept")}</button><button onClick={() => act("/api/director/jobs/decline", { club_id: o.club_id })}>{t("Decline")}</button></div>)}</Card>}
       <div className="grid2">
         <Card title={t("Where a director is wanted")}>
           <input placeholder={t("Search clubs…")} value={q} onChange={(e) => setQ(e.target.value)} />
-          <table className="data"><thead><tr><th>{t("Club")}</th><th>{t("Why")}</th><th>{t("Your chance")}</th><th /></tr></thead><tbody>
-            {j.openings.map((o: J) => <tr key={o.club_id}><td><ClubLink id={o.club_id} name={o.club} /></td><td className="muted">{srv(o.why)}</td><td>{srv(o.chance)}</td>
-              <td>{o.applied ? t("applied") : <button onClick={() => act("/api/director/jobs/apply", { club_id: o.club_id })}>{t("Apply")}</button>}</td></tr>)}</tbody></table>
+          <table className="data"><thead><tr><th>{t("Club")}</th><th>{t("League")}</th><th>{t("Why")}</th><th>{t("Your chance")}</th><th /></tr></thead><tbody>
+            {j.openings.map((o: J) => <tr key={o.club_id}><td><ClubLink id={o.club_id} name={o.club} /></td><td className="muted small">{country(o.nation)}{o.competition ? ` · ${srv(o.competition)}` : ""}</td><td className="muted">{srv(o.why)}</td><td>{srv(o.chance)}</td>
+              <td>{j.offers.some((x: J) => x.club_id === o.club_id) ? t("offer received") : o.applied ? t("applied") : <button onClick={() => act("/api/director/jobs/apply", { club_id: o.club_id })}>{t("Apply for the post")}</button>}</td></tr>)}</tbody></table>
         </Card>
         <div>
           <Card title={t("Your applications")}><table className="data"><tbody>{j.applications.length === 0 && <tr><td className="muted">{t("None.")}</td></tr>}
             {j.applications.map((a: J, i: number) => <tr key={i}><td>{a.club}</td><td className="muted">{srv(a.date)}</td><td>{srv(a.state)}</td></tr>)}</tbody></table></Card>
-          <Card title={t("Career")}><table className="data"><tbody>{j.history.map((h: J, i: number) => <tr key={i}><td>{h.club}</td><td className="muted">{h.from} – {h.to}</td><td>{srv(h.reason)}</td></tr>)}</tbody></table></Card>
+          <Card title={t("Career")}><table className="data"><tbody>{j.history.map((h: J, i: number) => <tr key={i}><td>{h.club}</td><td className="muted">{srv(h.from)} – {h.to === "now" ? t("now") : srv(h.to)}</td><td>{srv(h.reason)}</td></tr>)}</tbody></table></Card>
         </div>
       </div>
     </div>

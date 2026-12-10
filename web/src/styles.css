@@ -499,5 +499,6 @@ table.data td button { height: 26px; padding: 0 var(--s-2); font-size: var(--fs-
 table.data td select { height: 26px; max-width: 120px; font-size: var(--fs-micro); }
 
 /* world creation: first day */
-.start-date { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-3); }
+div.start-date { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-top: var(--space-3); padding-bottom: var(--space-4); }
+.start-date label { margin: 0; }
 .start-date p { flex-basis: 100%; margin: 0; }

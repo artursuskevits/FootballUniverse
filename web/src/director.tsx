@@ -38,7 +38,7 @@ export function CareerStart() {
   return (
     <>
       <PageHeader title={t("Start your career")} tile={false} crumbs={[{ label: t("Start your career") }]}
-        chips={<span>{t("The season starts on {date}", { date: date(opts.data.date) })}</span>} />
+        chips={<span>{t("You begin on {date}", { date: date(opts.data.date) })}</span>} />
       {error && <ErrorNotice error={error} />}
       <div className="columns-main">
         <Card title={t("Choose your club")} right={<span className="small muted">{clubs.data ? tn(clubs.data.total, "{n} club", "{n} clubs") : ""}</span>}>

@@ -388,7 +388,7 @@ def _pressured(w: World) -> set:
 
 def openings(w: World, q: str = "", limit: int = 60) -> list:
     """Clubs that could take a director now: the post is vacant, or the owner is looking for a change."""
-    ct = w.tables["clubs"]
+    ct, at, comps = w.tables["clubs"], w.tables["assocs"], w.tables["comps"]
     hold = staff.holders(w)
     pressed = _pressured(w)
     tier = staff._tiers(w)
@@ -404,7 +404,10 @@ def openings(w: World, q: str = "", limit: int = 60) -> list:
         if ql and ql not in name.lower():
             continue
         margin, need = _fit(w, r)
+        comp = int(ct.cols["comp_id"][r])
         out.append({"club_id": cid, "club": name, "reputation": int(ct.cols["reputation"][r]), "tier": int(tier[r]),
+                    "nation": str(at.str_cols["name"][at.row(int(ct.cols["assoc_id"][r]))]),
+                    "competition": str(comps.str_cols["name"][comps.row(comp)]) if comp and comps.has(comp) else "",
                     "chance": "good" if margin > 6 else "possible" if margin > -4 else "unlikely", "applied": any(a["club_id"] == cid and a["state"] == "pending" for a in c.get("apps", [])), "why": "vacant" if not hold.get((cid, STAFF_DIRECTOR)) else "the owner would consider a change",
                     "_m": margin})
     out.sort(key=lambda x: (-x["_m"] if x["_m"] < 0 else 0, -x["reputation"]) if False else (-min(x["_m"], 8.0), -x["reputation"]))

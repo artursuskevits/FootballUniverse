@@ -122,7 +122,8 @@ export function MainMenu() {
               <div className="segmented" role="group" aria-label={t("First day of the world")}>
                 {START_DATES.map(([d, label]) => <button key={d} type="button" className={startDate === d ? "on" : ""} onClick={() => setStartDate(d)}>{t(label)}</button>)}
               </div>
-              <p className="muted small">{t("Seasons already under way on this day are played up to it, with real results where they are known and simulated matches elsewhere. Squads and divisions are the same for any date: those of the downloaded data (2025/26 in most of Europe, 2026 elsewhere).")}</p>
+              <p className="muted small">{mode === "synthetic" ? t("Seasons already under way on this day are played up to it.")
+                : t("Seasons already under way on this day are played up to it, with real results where they are known and simulated matches elsewhere. Squads and divisions are the same for any date: those of the downloaded data (2025/26 in most of Europe, 2026 elsewhere).")}</p>
             </div>
             <button className="primary big" disabled={!!pending || !startDate} onClick={() => start("create", { mode, scale, seed, name, start_date: startDate })}>
               {pending === "create" ? <><span className="spinner" />{t("Starting…")}</> : t("Create world")}
