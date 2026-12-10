@@ -172,7 +172,7 @@ export function NegotiationPage() {
         </Card>
         <Card title={t("Status")}>
           {x.closed ? <p><b>{x.done ? t("Completed.") : t("Closed: {reason}.", { reason: srv(x.reason || "ended") })}</b></p>
-            : <p>{srv(x.waiting)}{x.expires ? <span className="muted">{" "}{t("· answer by")}{" "}{date(x.expires)}</span> : null}</p>}
+            : <p>{srv(x.waiting)}{x.expires && x.needs ? <span className="muted">{" "}{t("· answer by")}{" "}{date(x.expires)}</span> : null}</p>}
           <Facts items={[[x.side === "buying" ? t("Selling club") : t("Buying club"), x.other_club ? <ClubLink id={x.other_club_id} name={x.other_club} /> : "–"], [t("Offer"), money(x.club_terms.offer)],
             ...(x.club_terms.asking ? [[x.side === "buying" ? t("Their price") : t("Your price"), money(x.club_terms.asking)] as [string, J]] : []),
             ...(x.club_terms.installments > 1 ? [[t("Instalments"), x.club_terms.installments] as [string, J]] : []), ...(x.club_terms.addon ? [[t("Bonuses"), money(x.club_terms.addon)] as [string, J]] : []),
