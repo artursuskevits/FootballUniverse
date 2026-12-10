@@ -95,7 +95,7 @@ export function date(s: string | null | undefined): string {
 // ------------------------------------------------------------------------------------------------ server text
 type Template = { re: RegExp; names: string[]; types: string[]; out: string; weight: number };
 const compiled: Partial<Record<Lang, Template[]>> = {};
-const TYPE_RE: Record<string, string> = { int: "(-?\\d+)", money: "(-?[\\d,]+)", date: "(\\d{4}-\\d{2}-\\d{2})" };
+const TYPE_RE: Record<string, string> = { int: "(-?\\d+)", money: "(-?[\\d,]+)", date: "(\\d{4}-\\d{2}-\\d{2})", eur: "(€-?[\\d.]+[km]?)" };
 
 function templates(): Template[] {
   if (!compiled[lang]) {
@@ -139,6 +139,10 @@ export function srv(s: unknown, depth = 0): string {
       if (type === "money") values[name] = money(Number(raw.replace(/,/g, "")));
       else if (type === "int") { numbers[name] = Number(raw); values[name] = fmt(Number(raw)); }
       else if (type === "date") values[name] = date(raw);
+      else if (type === "eur") {
+        const n = parseFloat(raw.slice(1));
+        values[name] = money(n * (raw.endsWith("m") ? 1e6 : raw.endsWith("k") ? 1e3 : 1));
+      }
       else if (type === "t") {
         // a whole phrase if the language knows it, otherwise a comma separated list
         const whole = srv(raw, depth + 1);

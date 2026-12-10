@@ -229,11 +229,11 @@ export function NewsList({ club = 0, size = 30 }: { club?: number; size?: number
   const pages = Math.max(1, Math.ceil(data.total / size));
   return (
     <div>
-      <div className="toolbar">{["", ...data.categories].map((c: string) => <button key={c} className={category === c ? "on" : ""} onClick={() => { setCategory(c); setPage(1); }}>{c || t("all")}</button>)}</div>
+      <div className="toolbar">{["", ...data.categories].map((c: string) => <button key={c} className={category === c ? "on" : ""} onClick={() => { setCategory(c); setPage(1); }}>{c ? srv(c) : t("all")}</button>)}</div>
       {!data.rows.length ? <div className="muted">{t("Nothing has happened yet.")}</div> :
         <table className="data"><tbody>{data.rows.map((n: J) => <tr key={n.id}><td className="muted bar-label">{srv(n.date)}</td><td>{srv(n.text)}</td>
-          <td className="small">{n.person_id && <PlayerLink id={n.person_id} name="player" />}{n.person_id && n.club_id && " · "}{n.club_id && <ClubLink id={n.club_id} name="club" />}
-            {n.competition_id && <>{" · "}<CompLink id={n.competition_id} name="competition" /></>}</td></tr>)}</tbody></table>}
+          <td className="small">{n.person_id && <PlayerLink id={n.person_id} name={t("player")} />}{n.person_id && n.club_id && " · "}{n.club_id && <Link to={`/club/${n.club_id}`}>{t("club")}</Link>}
+            {n.competition_id && <>{" · "}<Link to={`/competition/${n.competition_id}`}>{t("competition")}</Link></>}</td></tr>)}</tbody></table>}
       <div className="pager"><span className="muted">{fmt(data.total)}{" "}{t("items")}</span><span>
         <button disabled={page <= 1} onClick={() => setPage(page - 1)}>‹</button><span className="pageno">{t("Page")}{" "}{page} / {fmt(pages)}</span>
         <button disabled={page >= pages} onClick={() => setPage(page + 1)}>›</button></span></div>
