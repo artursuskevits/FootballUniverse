@@ -1016,11 +1016,13 @@ def _availability(w: World, r: int) -> dict:
 
 
 def _stats_for(w: World, pids: np.ndarray) -> dict:
+    """Club football of the latest season, as squad and player lists show it: caps are on the player's own page."""
     ps = archive.view(w, "pstats", where=lambda c: np.isin(c["person_id"], pids))
     out: dict = {}
     if not ps.n or not len(pids):
         return out
-    idx = np.nonzero(np.isin(ps.col("person_id"), pids))[0]
+    nt = w.tables["nteams"]
+    idx = np.nonzero(np.isin(ps.col("person_id"), pids) & ~np.isin(ps.col("club_id"), nt.ids()))[0]
     if not len(idx):
         return out
     seasons = ps.col("season")[idx]
