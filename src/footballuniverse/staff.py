@@ -46,13 +46,19 @@ def plan_for(tier: int) -> dict:
 
 
 def _index(w: World) -> dict:
-    """person id -> staff row (a derived cache, rebuilt when the table grows)."""
+    """person id -> staff row: a derived cache. Rows are only ever added, so only the new ones are read: rebuilding it for
+    each of the tens of thousands of people hired when a career starts took most of two minutes."""
     st = w.tables["staff"]
     cache = getattr(w, "_staff_index", None)
-    if cache is None or cache[0] != st.n:
-        cache = (st.n, {int(p): i for i, p in enumerate(st.col("person_id").tolist())})
+    if cache is None or cache[0] is not st or cache[1] > st.n or (cache[1] and int(st.col("person_id")[cache[1] - 1]) != cache[2]):
+        cache = (st, 0, 0, {})
+    done, index = cache[1], cache[3]
+    if done != st.n:
+        for i, p in enumerate(st.col("person_id")[done:].tolist(), done):
+            index[int(p)] = i
+        cache = (st, st.n, int(st.col("person_id")[st.n - 1]) if st.n else 0, index)
         w._staff_index = cache
-    return cache[1]
+    return index
 
 
 def row_of(w: World, person_id: int) -> int:
