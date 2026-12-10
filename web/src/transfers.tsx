@@ -1,3 +1,5 @@
+import { srv } from "./i18n";
+import { t, N_ } from "./i18n";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, J, useApi } from "./api";
@@ -17,8 +19,8 @@ export function TransferHub() {
   const [tab, setTab] = useState("Search");
   return (
     <div>
-      <div className="page-head"><h1>Transfers</h1><div className="toolbar"><Link to="/director"><button>Workspace</button></Link> <Link to="/director/squad"><button>Squad planner</button></Link> <Link to="/director/scouting"><button>Scouting</button></Link></div></div>
-      <Tabs tabs={["Search", "Negotiations", "Shortlist", "Compare"]} active={tab} onChange={setTab} />
+      <div className="page-head"><h1>{t("Transfers")}</h1><div className="toolbar"><Link to="/director"><button>{t("Workspace")}</button></Link> <Link to="/director/squad"><button>{t("Squad planner")}</button></Link> <Link to="/director/scouting"><button>{t("Scouting")}</button></Link></div></div>
+      <Tabs tabs={[N_("Search"), N_("Negotiations"), N_("Shortlist"), N_("Compare")]} active={tab} onChange={setTab} />
       {tab === "Search" && <PlayerSearch />}
       {tab === "Negotiations" && <Negotiations />}
       {tab === "Shortlist" && <Shortlist />}
@@ -43,47 +45,47 @@ function PlayerSearch() {
   const rows: J[] = d.data?.rows ?? [];
   const assocs = useApi<J>("/api/associations", { size: 300 }, []);
   const range = (k: string, label: string) => (
-    <label className="inline">{label}<input style={{ width: 70 }} type="number" value={f[`${k}_min`] ?? ""} onChange={(e) => set(`${k}_min`, e.target.value)} placeholder="min" />
-      <input style={{ width: 70 }} type="number" value={f[`${k}_max`] ?? ""} onChange={(e) => set(`${k}_max`, e.target.value)} placeholder="max" /></label>);
+    <label className="inline">{label}<input style={{ width: 70 }} type="number" value={f[`${k}_min`] ?? ""} onChange={(e) => set(`${k}_min`, e.target.value)} placeholder={t("min")} />
+      <input style={{ width: 70 }} type="number" value={f[`${k}_max`] ?? ""} onChange={(e) => set(`${k}_max`, e.target.value)} placeholder={t("max")} /></label>);
   return (
     <div>
       <div className="toolbar">
-        <input placeholder="Name…" value={f.q ?? ""} onChange={(e) => set("q", e.target.value)} />
+        <input placeholder={t("Name…")} value={f.q ?? ""} onChange={(e) => set("q", e.target.value)} />
         {POS.map((p) => <label key={p} className="check"><input type="checkbox" checked={(f.positions ?? []).includes(p)}
           onChange={(e) => set("positions", e.target.checked ? [...(f.positions ?? []), p] : (f.positions ?? []).filter((x: string) => x !== p))} />{p}</label>)}
-        <select value={f.assoc ?? ""} onChange={(e) => set("assoc", e.target.value)} aria-label="Country of the club">
-          <option value="">Any country</option>{(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-        <select value={f.status ?? ""} onChange={(e) => set("status", e.target.value)} aria-label="Status">
-          <option value="">Any status</option><option value="free">Free agents</option><option value="expiring">Contract ends within 6 months</option><option value="employed">Under contract</option><option value="loan">On loan</option></select>
+        <select value={f.assoc ?? ""} onChange={(e) => set("assoc", e.target.value)} aria-label={t("Country of the club")}>
+          <option value="">{t("Any country")}</option>{(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+        <select value={f.status ?? ""} onChange={(e) => set("status", e.target.value)} aria-label={t("Status")}>
+          <option value="">{t("Any status")}</option><option value="free">{t("Free agents")}</option><option value="expiring">{t("Contract ends within 6 months")}</option><option value="employed">{t("Under contract")}</option><option value="loan">{t("On loan")}</option></select>
       </div>
       <div className="toolbar">{range("age", "Age")}{range("rating", "Rating")}{range("value", "Value €")}{range("wage", "Wage €")}{range("months", "Months left")}
-        <select value={f.sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort"><option value="rating">Rating</option><option value="value">Value</option><option value="age">Age</option>
-          <option value="wage">Wage</option><option value="contract">Contract end</option><option value="name">Name</option></select>
-        <select value={f.order} onChange={(e) => set("order", e.target.value)} aria-label="Order"><option value="desc">High first</option><option value="asc">Low first</option></select>
-        <button className="primary" onClick={apply}>Search</button><TextButton label="Save search" prompt="Name this search" onDone={save} />
-        {(saved.data ?? []).length > 0 && <select value="" onChange={(e) => { const s = saved.data.find((x: J) => x.name === e.target.value); if (s) { const g = { positions: [], sort: "rating", order: "desc", ...s.filters }; setF(g); setApplied(g); setPage(1); } }} aria-label="Saved searches">
-          <option value="">Saved searches…</option>{saved.data.map((s: J) => <option key={s.name}>{s.name}</option>)}</select>}
+        <select value={f.sort} onChange={(e) => set("sort", e.target.value)} aria-label={t("Sort")}><option value="rating">{t("Rating")}</option><option value="value">{t("Value")}</option><option value="age">{t("Age")}</option>
+          <option value="wage">{t("Wage")}</option><option value="contract">{t("Contract end")}</option><option value="name">{t("Name")}</option></select>
+        <select value={f.order} onChange={(e) => set("order", e.target.value)} aria-label={t("Order")}><option value="desc">{t("High first")}</option><option value="asc">{t("Low first")}</option></select>
+        <button className="primary" onClick={apply}>{t("Search")}</button><TextButton label={t("Save search")} prompt={t("Name this search")} onDone={save} />
+        {(saved.data ?? []).length > 0 && <select value="" onChange={(e) => { const s = saved.data.find((x: J) => x.name === e.target.value); if (s) { const g = { positions: [], sort: "rating", order: "desc", ...s.filters }; setF(g); setApplied(g); setPage(1); } }} aria-label={t("Saved searches")}>
+          <option value="">{t("Saved searches…")}</option>{saved.data.map((s: J) => <option key={s.name}>{s.name}</option>)}</select>}
       </div>
-      <div className="muted small">Ratings are the public view (±3). Scouting reports refine them for players you have studied. {fmt(d.data?.total)} players match.</div>
+      <div className="muted small">{t("Ratings are the public view (±3). Scouting reports refine them for players you have studied.")}{" "}{fmt(d.data?.total)}{" "}{t("players match.")}</div>
       <div className="wide-table">
-      <table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Nation</th><th>Club</th><th>Rating</th><th>Value</th><th>Wage</th><th>Contract</th><th /></tr></thead>
+      <table className="data"><thead><tr><th>{t("Pos")}</th><th>{t("Name")}</th><th>{t("Age")}</th><th>{t("Nation")}</th><th>{t("Club")}</th><th>{t("Rating")}</th><th>{t("Value")}</th><th>{t("Wage")}</th><th>{t("Contract")}</th><th /></tr></thead>
         <tbody>
           {rows.map((p) => (
-            <tr key={p.id}><td>{p.position}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td><td>{p.nation}</td>
-              <td>{p.club_id ? <ClubLink id={p.club_id} name={p.club} /> : <span className="chip">free agent</span>}</td>
+            <tr key={p.id}><td>{srv(p.position)}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td><td>{srv(p.nation)}</td>
+              <td>{p.club_id ? <ClubLink id={p.club_id} name={p.club} /> : <span className="chip">{t("free agent")}</span>}</td>
               <td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td>{p.wage ? money(p.wage) : "–"}</td><td>{p.contract ?? "–"}</td>
               <td className="nowrap"><button onClick={() => watch(p.id, !p.watched)}>{p.watched ? "★" : "☆"}</button></td></tr>))}
         </tbody></table>
       </div>
-      <div className="toolbar"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span className="muted">Page {page}</span>
-        <button disabled={page * 40 >= (d.data?.total ?? 0)} onClick={() => setPage(page + 1)}>Next</button></div>
+      <div className="toolbar"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("Previous")}</button><span className="muted">{t("Page")}{" "}{page}</span>
+        <button disabled={page * 40 >= (d.data?.total ?? 0)} onClick={() => setPage(page + 1)}>{t("Next")}</button></div>
       <Loading error={d.error} />
     </div>
   );
 }
 
 function Shortlist() {
-  return <div><div className="muted">Stars you set in the search or on a player's page.</div><Watchlist /></div>;
+  return <div><div className="muted">{t("Stars you set in the search or on a player's page.")}</div><Watchlist /></div>;
 }
 
 function Watchlist() {
@@ -91,10 +93,10 @@ function Watchlist() {
   const d = useApi<J>("/api/director/watchlist", undefined, [tick]);
   if (!d.data) return <Loading error={d.error} loading />;
   return (
-    <table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Club</th><th>Rating</th><th>Value</th><th>Note</th></tr></thead><tbody>
-      {d.data.rows.length === 0 && <tr><td colSpan={7} className="muted">Nobody is on your shortlist yet.</td></tr>}
-      {d.data.rows.map((p: J) => <tr key={p.id}><td>{p.position}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td>
-        <td>{p.club_id ? <ClubLink id={p.club_id} name={p.club} /> : "free agent"}</td><td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td className="muted">{p.note}</td></tr>)}
+    <table className="data"><thead><tr><th>{t("Pos")}</th><th>{t("Name")}</th><th>{t("Age")}</th><th>{t("Club")}</th><th>{t("Rating")}</th><th>{t("Value")}</th><th>{t("Note")}</th></tr></thead><tbody>
+      {d.data.rows.length === 0 && <tr><td colSpan={7} className="muted">{t("Nobody is on your shortlist yet.")}</td></tr>}
+      {d.data.rows.map((p: J) => <tr key={p.id}><td>{srv(p.position)}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td>
+        <td>{p.club_id ? <ClubLink id={p.club_id} name={p.club} /> : t("free agent")}</td><td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td className="muted">{srv(p.note)}</td></tr>)}
     </tbody></table>
   );
 }
@@ -107,7 +109,7 @@ function CompareTab() {
   const line = (label: string, f: (p: J) => any) => <tr><th>{label}</th>{rows.map((p) => <td key={p.id}>{f(p)}</td>)}</tr>;
   return (
     <div>
-      <div className="muted small">Pick up to four players from your shortlist. Scouted ranges are your own scouts' estimates and can differ from the public rating.</div>
+      <div className="muted small">{t("Pick up to four players from your shortlist. Scouted ranges are your own scouts' estimates and can differ from the public rating.")}</div>
       <div className="toolbar">{(wl.data?.rows ?? []).map((p: J) => <label key={p.id} className="check"><input type="checkbox" checked={sel.includes(p.id)} disabled={!sel.includes(p.id) && sel.length >= 4}
         onChange={(e) => setSel(e.target.checked ? [...sel, p.id] : sel.filter((x) => x !== p.id))} />{p.name}</label>)}</div>
       {rows.length > 0 && <table className="data"><tbody>
@@ -129,11 +131,11 @@ function Negotiations() {
   const d = useApi<J>("/api/director/negotiations", { closed }, [closed, tick]);
   return (
     <div>
-      <div className="toolbar"><button className={!closed ? "on" : ""} onClick={() => setClosed(false)}>Open</button><button className={closed ? "on" : ""} onClick={() => setClosed(true)}>Closed</button></div>
-      <table className="data"><thead><tr><th>Date</th><th>Player</th><th>Side</th><th>Kind</th><th>Fee</th><th>State</th><th /></tr></thead><tbody>
-        {(d.data ?? []).length === 0 && <tr><td colSpan={7} className="muted">{closed ? "Nothing has been closed yet." : "No talks are open. Find a player in the search and make an offer."}</td></tr>}
-        {(d.data ?? []).map((n: J) => <tr key={n.id} className={n.needs ? "unread" : ""}><td className="muted">{n.date}</td><td><PlayerLink id={n.player_id} name={n.player} /></td><td>{n.side}</td>
-          <td>{n.kind}</td><td>{money(n.fee)}</td><td>{n.state}</td><td><Link to={`/director/negotiation/${n.id}`}><button>{n.needs ? "Answer" : "Open"}</button></Link></td></tr>)}
+      <div className="toolbar"><button className={!closed ? "on" : ""} onClick={() => setClosed(false)}>{t("Open")}</button><button className={closed ? "on" : ""} onClick={() => setClosed(true)}>{t("Closed")}</button></div>
+      <table className="data"><thead><tr><th>{t("Date")}</th><th>{t("Player")}</th><th>{t("Side")}</th><th>{t("Kind")}</th><th>{t("Fee")}</th><th>{t("State")}</th><th /></tr></thead><tbody>
+        {(d.data ?? []).length === 0 && <tr><td colSpan={7} className="muted">{closed ? t("Nothing has been closed yet.") : t("No talks are open. Find a player in the search and make an offer.")}</td></tr>}
+        {(d.data ?? []).map((n: J) => <tr key={n.id} className={n.needs ? "unread" : ""}><td className="muted">{srv(n.date)}</td><td><PlayerLink id={n.player_id} name={n.player} /></td><td>{srv(n.side)}</td>
+          <td>{srv(n.kind)}</td><td>{money(n.fee)}</td><td>{srv(n.state)}</td><td><Link to={`/director/negotiation/${n.id}`}><button>{n.needs ? t("Answer") : t("Open")}</button></Link></td></tr>)}
       </tbody></table>
       <Loading error={d.error} />
     </div>
@@ -149,7 +151,7 @@ export function NegotiationPage() {
   const [err, setErr] = useState("");
   const [fee, setFee] = useState("");
   const [price, setPrice] = useState("");
-  const [t, setT] = useState<J>({ wage: "", years: "3", role: "3", signing: "", appearance_bonus: "", clause: "", option: false });
+  const [item, setT] = useState<J>({ wage: "", years: "3", role: "3", signing: "", appearance_bonus: "", clause: "", option: false });
   if (!d.data) return <Loading error={d.error} loading />;
   const x = d.data;
   const call = async (url: string, body: J = {}) => {
@@ -160,58 +162,57 @@ export function NegotiationPage() {
   const tw = x.hints.typical_wage;
   return (
     <div>
-      <div className="page-head"><h1>{x.player.name} <span className="muted small">· {x.side} · {x.kind}</span></h1>
-        <div className="toolbar"><Link to="/director/transfers"><button>All negotiations</button></Link></div></div>
+      <div className="page-head"><h1>{x.player.name} <span className="muted small">· {srv(x.side)} · {srv(x.kind)}</span></h1>
+        <div className="toolbar"><Link to="/director/transfers"><button>{t("All negotiations")}</button></Link></div></div>
       <div className="grid2">
-        <Card title="Player">
-          <Facts items={[["Age", x.player.age], ["Position", x.player.position], ["Rating (public ±3)", <Rating value={x.player.perceived} />],
-            ["Club", x.player.club_id ? <ClubLink id={x.player.club_id} name={x.player.club} /> : "free agent"], ["Public value", money(x.hints.value)], ["Usual wage for his level here", money(tw)]]} />
-          <p><Link to={`/person/${x.player.id}`}>Full profile</Link></p>
+        <Card title={t("Player")}>
+          <Facts items={[[t("Age"), x.player.age], [t("Position"), x.player.position], [t("Rating (public ±3)"), <Rating value={x.player.perceived} />],
+            [t("Club"), x.player.club_id ? <ClubLink id={x.player.club_id} name={x.player.club} /> : "free agent"], [t("Public value"), money(x.hints.value)], [t("Usual wage for his level here"), money(tw)]]} />
+          <p><Link to={`/person/${x.player.id}`}>{t("Full profile")}</Link></p>
         </Card>
-        <Card title="Status">
-          {x.closed ? <p><b>{x.done ? "Completed." : `Closed: ${x.reason || "ended"}.`}</b></p>
-            : <p>{x.waiting}{x.expires ? <span className="muted"> · answer by {x.expires}</span> : null}</p>}
-          <Facts items={[["With " + (x.side === "buying" ? "seller" : "buyer"), x.other_club ? <ClubLink id={x.other_club_id} name={x.other_club} /> : "–"], ["Offer", money(x.club_terms.offer)],
-            ...(x.club_terms.asking ? [["Their price", money(x.club_terms.asking)] as [string, J]] : []),
-            ...(x.club_terms.installments > 1 ? [["Instalments", x.club_terms.installments] as [string, J]] : []), ...(x.club_terms.addon ? [["Bonuses", money(x.club_terms.addon)] as [string, J]] : []),
-            ...(x.club_terms.sellon ? [["Sell-on share", `${x.club_terms.sellon}%`] as [string, J]] : [])]} />
-          {x.player_terms.wage > 0 && <Facts items={[["Your contract offer", `${money(x.player_terms.wage)} a year for ${x.player_terms.years} years`]]} />}
+        <Card title={t("Status")}>
+          {x.closed ? <p><b>{x.done ? t("Completed.") : `Closed: ${x.reason || "ended"}.`}</b></p>
+            : <p>{x.waiting}{x.expires ? <span className="muted">{" "}{t("· answer by")}{" "}{x.expires}</span> : null}</p>}
+          <Facts items={[["With " + (x.side === "buying" ? "seller" : "buyer"), x.other_club ? <ClubLink id={x.other_club_id} name={x.other_club} /> : "–"], [t("Offer"), money(x.club_terms.offer)],
+            ...(x.club_terms.asking ? [[t("Their price"), money(x.club_terms.asking)] as [string, J]] : []),
+            ...(x.club_terms.installments > 1 ? [[t("Instalments"), x.club_terms.installments] as [string, J]] : []), ...(x.club_terms.addon ? [[t("Bonuses"), money(x.club_terms.addon)] as [string, J]] : []),
+            ...(x.club_terms.sellon ? [[t("Sell-on share"), `${x.club_terms.sellon}%`] as [string, J]] : [])]} />
+          {x.player_terms.wage > 0 && <Facts items={[[t("Your contract offer"), `${money(x.player_terms.wage)} a year for ${x.player_terms.years} years`]]} />}
         </Card>
       </div>
       {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
       {x.needs === "answer_offer" && (
-        <Card title="Their offer">
-          <p>{x.other_club} offer {money(x.club_terms.offer)} for {x.player.name}. You do not have to sell, and there is no other buyer waiting.</p>
-          <div className="toolbar"><button className="primary" onClick={() => call(`${base}/answer`, { action: "accept" })}>Accept</button>
-            <button onClick={() => call(`${base}/answer`, { action: "reject" })}>Reject</button>
-            <Money label="Counter with" value={price} set={setPrice} /><button disabled={!price} onClick={() => call(`${base}/answer`, { action: "counter", price: num(price) })}>Name my price</button></div>
+        <Card title={t("Their offer")}>
+          <p>{x.other_club}{" "}{t("offer")}{" "}{money(x.club_terms.offer)}{" "}{t("for")}{" "}{x.player.name}{t(". You do not have to sell, and there is no other buyer waiting.")}</p>
+          <div className="toolbar"><button className="primary" onClick={() => call(`${base}/answer`, { action: "accept" })}>{t("Accept")}</button>
+            <button onClick={() => call(`${base}/answer`, { action: "reject" })}>{t("Reject")}</button>
+            <Money label={t("Counter with")} value={price} set={setPrice} /><button disabled={!price} onClick={() => call(`${base}/answer`, { action: "counter", price: num(price) })}>{t("Name my price")}</button></div>
         </Card>)}
       {x.needs === "answer_counter" && (
-        <Card title="The seller's price">
-          <p>They want {money(x.club_terms.asking)}. Your last offer was {money(x.club_terms.offer)}.</p>
-          <div className="toolbar"><button className="primary" onClick={() => call(`${base}/counter`, { action: "accept" })}>Accept {money(x.club_terms.asking)}</button>
-            <Money label="Or offer" value={fee} set={setFee} /><button disabled={!fee} onClick={() => call(`${base}/counter`, { action: "revise", fee: num(fee) })}>Revise offer</button>
-            <button onClick={() => call(`${base}/counter`, { action: "reject" })}>Walk away</button></div>
+        <Card title={t("The seller's price")}>
+          <p>{t("They want")}{" "}{money(x.club_terms.asking)}{t(". Your last offer was")}{" "}{money(x.club_terms.offer)}.</p>
+          <div className="toolbar"><button className="primary" onClick={() => call(`${base}/counter`, { action: "accept" })}>{t("Accept")}{" "}{money(x.club_terms.asking)}</button>
+            <Money label={t("Or offer")} value={fee} set={setFee} /><button disabled={!fee} onClick={() => call(`${base}/counter`, { action: "revise", fee: num(fee) })}>{t("Revise offer")}</button>
+            <button onClick={() => call(`${base}/counter`, { action: "reject" })}>{t("Walk away")}</button></div>
         </Card>)}
       {x.needs === "terms" && (
-        <Card title="Contract for the player">
-          {x.player_terms.wanted_wage && <div className="notice">He turned your terms down. He would sign for about <b>{money(x.player_terms.wanted_wage)}</b> a year.</div>}
+        <Card title={t("Contract for the player")}>
+          {x.player_terms.wanted_wage && <div className="notice">{t("He turned your terms down. He would sign for about")}{" "}<b>{money(x.player_terms.wanted_wage)}</b>{" "}{t("a year.")}</div>}
           <div className="grid3">
-            <Money label="Wage a year (€)" value={t.wage} set={(v) => setT({ ...t, wage: v })} hint={`usual for his level: ${money(tw)}`} />
-            <label>Years<select value={t.years} onChange={(e) => setT({ ...t, years: e.target.value })}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
-            <label>Promised status<select value={t.role} onChange={(e) => setT({ ...t, role: e.target.value })}>{Object.entries(x.roles).map(([k, l]) => <option key={k} value={k}>{String(l)}</option>)}</select></label>
-            <Money label="Signing bonus (€)" value={t.signing} set={(v) => setT({ ...t, signing: v })} />
-            <Money label="Bonus per appearance (€)" value={t.appearance_bonus} set={(v) => setT({ ...t, appearance_bonus: v })} />
-            <Money label="Release clause (€, 0 = none)" value={t.clause} set={(v) => setT({ ...t, clause: v })} />
+            <Money label={t("Wage a year (€)")} value={item.wage} set={(v) => setT({ ...item, wage: v })} hint={`usual for his level: ${money(tw)}`} />
+            <label>{t("Years")}<select value={item.years} onChange={(e) => setT({ ...item, years: e.target.value })}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
+            <label>{t("Promised status")}<select value={item.role} onChange={(e) => setT({ ...item, role: e.target.value })}>{Object.entries(x.roles).map(([k, l]) => <option key={k} value={k}>{String(l)}</option>)}</select></label>
+            <Money label={t("Signing bonus (€)")} value={item.signing} set={(v) => setT({ ...item, signing: v })} />
+            <Money label={t("Bonus per appearance (€)")} value={item.appearance_bonus} set={(v) => setT({ ...item, appearance_bonus: v })} />
+            <Money label={t("Release clause (€, 0 = none)")} value={item.clause} set={(v) => setT({ ...item, clause: v })} />
           </div>
-          <label className="check"><input type="checkbox" checked={t.option} onChange={(e) => setT({ ...t, option: e.target.checked })} /> One-year extension option for the club</label>
-          <div className="muted small">The status you promise is a promise: a player kept out of the team will remember. He weighs the money, the role, your club's standing and his own ambitions;
-            another club may sign him first.</div>
-          <div className="toolbar"><button className="primary" disabled={!t.wage} onClick={() => call(`${base}/terms`, { terms: { wage: num(t.wage), years: num(t.years), role: num(t.role), signing: num(t.signing),
-            appearance_bonus: num(t.appearance_bonus), clause: num(t.clause), option: t.option } })}>Offer contract</button>
-            <button onClick={() => call(`${base}/withdraw`)}>Walk away</button></div>
+          <label className="check"><input type="checkbox" checked={item.option} onChange={(e) => setT({ ...item, option: e.target.checked })} />{" "}{t("One-year extension option for the club")}</label>
+          <div className="muted small">{t("The status you promise is a promise: a player kept out of the team will remember. He weighs the money, the role, your club's standing and his own ambitions; another club may sign him first.")}</div>
+          <div className="toolbar"><button className="primary" disabled={!item.wage} onClick={() => call(`${base}/terms`, { terms: { wage: num(item.wage), years: num(item.years), role: num(item.role), signing: num(item.signing),
+            appearance_bonus: num(item.appearance_bonus), clause: num(item.clause), option: item.option } })}>{t("Offer contract")}</button>
+            <button onClick={() => call(`${base}/withdraw`)}>{t("Walk away")}</button></div>
         </Card>)}
-      {!x.closed && !x.needs && <div className="toolbar"><button onClick={() => call(`${base}/withdraw`)}>Withdraw from the talks</button></div>}
+      {!x.closed && !x.needs && <div className="toolbar"><button onClick={() => call(`${base}/withdraw`)}>{t("Withdraw from the talks")}</button></div>}
     </div>
   );
 }
@@ -241,38 +242,38 @@ export function DirectorActions({ p }: { p: J }) {
     share: num(share), option: num(option), clause_used: clause } } })); if (r?.deal_id) nav(`/director/negotiation/${r.deal_id}`); };
   const talk = async () => { const r = await run(() => api("/api/director/free-terms", { body: { player_id: p.id, terms: {} } })); if (r?.deal_id) nav(`/director/negotiation/${r.deal_id}`); };
   return (
-    <Card title={own ? "Your player" : "Sporting director"}>
+    <Card title={own ? t("Your player") : t("Sporting director")}>
       {own ? (
         <div className="toolbar">
-          <Link to={`/director/sell/${p.id}`}><button>Sell, loan or renew…</button></Link>
-          <TextButton label="Note" prompt="Note on this player" onDone={(t) => run(() => api("/api/director/note", { body: { person_id: p.id, text: t } }))} />
+          <Link to={`/director/sell/${p.id}`}><button>{t("Sell, loan or renew…")}</button></Link>
+          <TextButton label={t("Note")} prompt={t("Note on this player")} onDone={(tt) => run(() => api("/api/director/note", { body: { person_id: p.id, text: tt } }))} />
         </div>
       ) : (
         <>
           <div className="toolbar">
-            <button onClick={ask}>Ask about availability</button>
-            {p.club_id ? <button onClick={() => setOpen(open === "offer" ? "" : "offer")}>Make an offer…</button> : <button className="primary" onClick={talk}>Talk to the player</button>}
-            <button onClick={() => run(() => api("/api/director/watch", { body: { person_id: p.id, on: true } }))}>Add to shortlist</button>
-            <button onClick={() => run(() => api("/api/director/coach/advise", { body: { kind: "sign", player_id: p.id } }))}>Recommend to the coach</button>
-            <TextButton label="Note" prompt="Note on this player" onDone={(t) => run(() => api("/api/director/note", { body: { person_id: p.id, text: t } }))} />
+            <button onClick={ask}>{t("Ask about availability")}</button>
+            {p.club_id ? <button onClick={() => setOpen(open === "offer" ? "" : "offer")}>{t("Make an offer…")}</button> : <button className="primary" onClick={talk}>{t("Talk to the player")}</button>}
+            <button onClick={() => run(() => api("/api/director/watch", { body: { person_id: p.id, on: true } }))}>{t("Add to shortlist")}</button>
+            <button onClick={() => run(() => api("/api/director/coach/advise", { body: { kind: "sign", player_id: p.id } }))}>{t("Recommend to the coach")}</button>
+            <TextButton label={t("Note")} prompt={t("Note on this player")} onDone={(tt) => run(() => api("/api/director/note", { body: { person_id: p.id, text: tt } }))} />
           </div>
-          {info && <Facts items={[["Club says", info.status], ["Indicative price", money(info.fee)], ["Public value", money(info.value)], ["Months left", info.months_left], ["Expected wage here", money(info.wage_hint)], ["Wage room", money(info.wage_room)],
-            ...(info.clause ? [["Release clause", money(info.clause)] as [string, J]] : [])]} />}
+          {info && <Facts items={[[t("Club says"), info.status], [t("Indicative price"), money(info.fee)], [t("Public value"), money(info.value)], [t("Months left"), info.months_left], [t("Expected wage here"), money(info.wage_hint)], [t("Wage room"), money(info.wage_room)],
+            ...(info.clause ? [[t("Release clause"), money(info.clause)] as [string, J]] : [])]} />}
           {open === "offer" && (
             <div>
               <div className="grid3">
-                <label>Type<select value={kind} onChange={(e) => setKind(e.target.value)}><option value="transfer">Transfer</option><option value="loan">Loan</option></select></label>
-                <Money label={kind === "loan" ? "Loan fee (€)" : "Fee (€)"} value={fee} set={setFee} />
+                <label>{t("Type")}<select value={kind} onChange={(e) => setKind(e.target.value)}><option value="transfer">{t("Transfer")}</option><option value="loan">{t("Loan")}</option></select></label>
+                <Money label={kind === "loan" ? t("Loan fee (€)") : t("Fee (€)")} value={fee} set={setFee} />
                 {kind === "transfer" ? <>
-                  <label>Instalments<select value={parts} onChange={(e) => setParts(e.target.value)}><option>1</option><option>2</option><option>3</option></select></label>
-                  <Money label="Bonuses on appearances (€)" value={addon} set={setAddon} />
-                  <Money label="Sell-on share (%)" value={sellon} set={setSellon} /></> : <>
-                  <Money label="Share of wages you pay (%)" value={share} set={setShare} />
-                  <Money label="Buy option price (€, 0 = none)" value={option} set={setOption} /></>}
+                  <label>{t("Instalments")}<select value={parts} onChange={(e) => setParts(e.target.value)}><option>1</option><option>2</option><option>3</option></select></label>
+                  <Money label={t("Bonuses on appearances (€)")} value={addon} set={setAddon} />
+                  <Money label={t("Sell-on share (%)")} value={sellon} set={setSellon} /></> : <>
+                  <Money label={t("Share of wages you pay (%)")} value={share} set={setShare} />
+                  <Money label={t("Buy option price (€, 0 = none)")} value={option} set={setOption} /></>}
               </div>
-              {kind === "transfer" && info?.clause && <label className="check"><input type="checkbox" checked={clause} onChange={(e) => setClause(e.target.checked)} /> Pay his release clause ({money(info.clause)}) instead</label>}
-              <div className="toolbar"><button className="primary" onClick={offer}>Send offer</button>
-                <span className="muted small">The club decides in its own interest. A high offer does not guarantee a yes.</span></div>
+              {kind === "transfer" && info?.clause && <label className="check"><input type="checkbox" checked={clause} onChange={(e) => setClause(e.target.checked)} />{" "}{t("Pay his release clause (")}{money(info.clause)}{t(") instead")}</label>}
+              <div className="toolbar"><button className="primary" onClick={offer}>{t("Send offer")}</button>
+                <span className="muted small">{t("The club decides in its own interest. A high offer does not guarantee a yes.")}</span></div>
             </div>)}
         </>)}
       {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
@@ -292,47 +293,47 @@ export function SellPage() {
   const [club, setClub] = useState<J>(null);
   const [q, setQ] = useState("");
   const clubs = useApi<J>("/api/clubs", { q, sort: "reputation", order: "desc", size: 9 }, [q]);
-  const [t, setT] = useState<J>({ wage: "", years: "3", role: "3", signing: "", appearance_bonus: "", clause: "", option: false });
+  const [item, setT] = useState<J>({ wage: "", years: "3", role: "3", signing: "", appearance_bonus: "", clause: "", option: false });
   if (!p.data) return <Loading error={p.error} loading />;
   const run = async (url: string, body: J) => { setErr(""); setMsg(""); try { const r = await api(url, { body }); setMsg(r.message ?? "Done."); refresh(); } catch (e: J) { setErr(e.message); } };
   const id = Number(pid);
   return (
     <div>
-      <div className="page-head"><h1>{p.data.name} <span className="muted small">· sell, loan, renew</span></h1><div className="toolbar"><Link to={`/person/${pid}`}>Profile</Link> · <Link to="/director/squad">Squad planner</Link></div></div>
+      <div className="page-head"><h1>{p.data.name} <span className="muted small">{t("· sell, loan, renew")}</span></h1><div className="toolbar"><Link to={`/person/${pid}`}>{t("Profile")}</Link> · <Link to="/director/squad">{t("Squad planner")}</Link></div></div>
       {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
       <div className="grid2">
-        <Card title="Put on a list">
-          <p className="muted small">Listed players are noticed by clubs that need his position. Nothing creates a buyer: if no club needs him at that price, nobody will call.</p>
-          <Money label="Asking price (€, 0 = the market's price)" value={price} set={setPrice} />
-          <div className="toolbar"><button onClick={() => run("/api/director/list", { player_id: id, price: num(price) })}>Transfer list</button>
-            <button onClick={() => run("/api/director/list", { player_id: id, loan: true })}>Loan list</button>
-            <button onClick={() => run("/api/director/list", { player_id: id, off: true })}>Remove from sale list</button>
-            <button onClick={() => run("/api/director/list", { player_id: id, loan: true, off: true })}>Remove from loan list</button></div>
+        <Card title={t("Put on a list")}>
+          <p className="muted small">{t("Listed players are noticed by clubs that need his position. Nothing creates a buyer: if no club needs him at that price, nobody will call.")}</p>
+          <Money label={t("Asking price (€, 0 = the market's price)")} value={price} set={setPrice} />
+          <div className="toolbar"><button onClick={() => run("/api/director/list", { player_id: id, price: num(price) })}>{t("Transfer list")}</button>
+            <button onClick={() => run("/api/director/list", { player_id: id, loan: true })}>{t("Loan list")}</button>
+            <button onClick={() => run("/api/director/list", { player_id: id, off: true })}>{t("Remove from sale list")}</button>
+            <button onClick={() => run("/api/director/list", { player_id: id, loan: true, off: true })}>{t("Remove from loan list")}</button></div>
         </Card>
-        <Card title="Offer him to a club">
-          <div className="toolbar"><input placeholder="Search clubs…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <Card title={t("Offer him to a club")}>
+          <div className="toolbar"><input placeholder={t("Search clubs…")} value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <table className="data"><tbody>{(clubs.data?.rows ?? []).filter((c: J) => c.id !== mine).slice(0, 8).map((c: J) => (
-            <tr key={c.id} className={club?.id === c.id ? "zone-up" : ""}><td>{c.name}</td><td className="muted">{c.competition}</td>
-              <td style={{ textAlign: "right" }}><button onClick={() => setClub(c)}>{club?.id === c.id ? "Chosen" : "Choose"}</button></td></tr>))}</tbody></table>
-          <Money label="Price (€)" value={price} set={setPrice} />
-          <button disabled={!club || !price} onClick={() => run("/api/director/shop", { player_id: id, club_id: club.id, price: num(price) })}>Offer to {club?.name ?? "a club"}</button>
+            <tr key={c.id} className={club?.id === c.id ? "zone-up" : ""}><td>{c.name}</td><td className="muted">{srv(c.competition)}</td>
+              <td style={{ textAlign: "right" }}><button onClick={() => setClub(c)}>{club?.id === c.id ? t("Chosen") : t("Choose")}</button></td></tr>))}</tbody></table>
+          <Money label={t("Price (€)")} value={price} set={setPrice} />
+          <button disabled={!club || !price} onClick={() => run("/api/director/shop", { player_id: id, club_id: club.id, price: num(price) })}>{t("Offer to")}{" "}{club?.name ?? t("a club")}</button>
         </Card>
-        <Card title="Renew his contract">
+        <Card title={t("Renew his contract")}>
           <div className="grid3">
-            <Money label="Wage a year (€)" value={t.wage} set={(v) => setT({ ...t, wage: v })} />
-            <label>Years<select value={t.years} onChange={(e) => setT({ ...t, years: e.target.value })}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
-            <label>Promised status<select value={t.role} onChange={(e) => setT({ ...t, role: e.target.value })}>
+            <Money label={t("Wage a year (€)")} value={item.wage} set={(v) => setT({ ...item, wage: v })} />
+            <label>{t("Years")}<select value={item.years} onChange={(e) => setT({ ...item, years: e.target.value })}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
+            <label>{t("Promised status")}<select value={item.role} onChange={(e) => setT({ ...item, role: e.target.value })}>
               {["", "key player", "important player", "rotation", "backup", "prospect"].map((l, i) => i ? <option key={i} value={i}>{l}</option> : null)}</select></label>
-            <Money label="Signing bonus (€)" value={t.signing} set={(v) => setT({ ...t, signing: v })} />
-            <Money label="Bonus per appearance (€)" value={t.appearance_bonus} set={(v) => setT({ ...t, appearance_bonus: v })} />
-            <Money label="Release clause (€)" value={t.clause} set={(v) => setT({ ...t, clause: v })} />
+            <Money label={t("Signing bonus (€)")} value={item.signing} set={(v) => setT({ ...item, signing: v })} />
+            <Money label={t("Bonus per appearance (€)")} value={item.appearance_bonus} set={(v) => setT({ ...item, appearance_bonus: v })} />
+            <Money label={t("Release clause (€)")} value={item.clause} set={(v) => setT({ ...item, clause: v })} />
           </div>
-          <div className="toolbar"><button className="primary" disabled={!t.wage} onClick={() => run("/api/director/renew", { player_id: id, terms: { wage: num(t.wage), years: num(t.years), role: num(t.role),
-            signing: num(t.signing), appearance_bonus: num(t.appearance_bonus), clause: num(t.clause) } })}>Offer new contract</button></div>
+          <div className="toolbar"><button className="primary" disabled={!item.wage} onClick={() => run("/api/director/renew", { player_id: id, terms: { wage: num(item.wage), years: num(item.years), role: num(item.role),
+            signing: num(item.signing), appearance_bonus: num(item.appearance_bonus), clause: num(item.clause) } })}>{t("Offer new contract")}</button></div>
         </Card>
-        <Card title="End his contract">
-          <p className="muted small">By mutual agreement: you pay the remaining wages up to one year and he becomes a free agent.</p>
-          <ConfirmButton label="Release…" question="Release this player? Compensation is paid at once." onYes={() => run("/api/director/release", { player_id: id })} />
+        <Card title={t("End his contract")}>
+          <p className="muted small">{t("By mutual agreement: you pay the remaining wages up to one year and he becomes a free agent.")}</p>
+          <ConfirmButton label={t("Release…")} question={t("Release this player? Compensation is paid at once.")} onYes={() => run("/api/director/release", { player_id: id })} />
         </Card>
       </div>
     </div>
@@ -351,21 +352,21 @@ export function ScoutReport({ p }: { p: J }) {
   const r = p.scouting.report;
   const give = async (scout: number) => { setErr(""); try { const x = await api("/api/director/scouting/assign", { body: { kind: "player", scout, target: p.id } }); setMsg(x.message); refresh(); } catch (e: J) { setErr(e.message); } };
   return (
-    <Card title="Scouting report">
+    <Card title={t("Scouting report")}>
       {r ? <>
-        <Facts items={[["Level (your scouts)", <b>{lvl(r.range)}</b>], ["Potential", lvl(r.potential)], ["Confidence", r.confidence], ["Viewings", r.views], ["Last seen", r.last]]} />
-        {!r.agree && <div className="notice">Your scouts disagree about him: their ranges do not overlap. Another look may help.</div>}
-        <table className="data"><thead><tr><th>Scout</th><th>Date</th><th>Looks</th><th>Level</th><th>Potential</th><th>Confidence</th></tr></thead><tbody>
-          {r.reports.map((x: J) => <tr key={x.scout_id}><td>{x.scout}</td><td>{x.date}</td><td>{x.views}</td><td>{x.lo}–{x.hi}</td><td>{x.plo}–{x.phi}</td><td>{x.confidence}</td></tr>)}
-        </tbody></table></> : <p className="muted">No report yet. Only the public rating is known.</p>}
-      <div className="toolbar"><span className="muted small">Send a scout to watch him:</span>
-        {(sc.data?.scouts ?? []).map((s: J) => <button key={s.id} onClick={() => give(s.id)}>{s.name} ({s.skill})</button>)}</div>
+        <Facts items={[[t("Level (your scouts)"), <b>{lvl(r.range)}</b>], [t("Potential"), lvl(r.potential)], [t("Confidence"), r.confidence], [t("Viewings"), r.views], [t("Last seen"), r.last]]} />
+        {!r.agree && <div className="notice">{t("Your scouts disagree about him: their ranges do not overlap. Another look may help.")}</div>}
+        <table className="data"><thead><tr><th>{t("Scout")}</th><th>{t("Date")}</th><th>{t("Looks")}</th><th>{t("Level")}</th><th>{t("Potential")}</th><th>{t("Confidence")}</th></tr></thead><tbody>
+          {r.reports.map((x: J) => <tr key={x.scout_id}><td>{x.scout}</td><td>{srv(x.date)}</td><td>{x.views}</td><td>{x.lo}–{x.hi}</td><td>{x.plo}–{x.phi}</td><td>{srv(x.confidence)}</td></tr>)}
+        </tbody></table></> : <p className="muted">{t("No report yet. Only the public rating is known.")}</p>}
+      <div className="toolbar"><span className="muted small">{t("Send a scout to watch him:")}</span>
+        {(sc.data?.scouts ?? []).map((s: J) => <button key={s.id} onClick={() => give(s.id)}>{s.name} ({srv(s.skill)})</button>)}</div>
       {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
     </Card>
   );
 }
 
-function NotImplementedCard({ note }: { note: string }) { return <Card title="Scouting report"><p className="muted">{note}</p></Card>; }
+function NotImplementedCard({ note }: { note: string }) { return <Card title={t("Scouting report")}><p className="muted">{note}</p></Card>; }
 
 export function ScoutingPage() {
   const { tick, refresh } = useWorld();
@@ -380,34 +381,33 @@ export function ScoutingPage() {
   const scout = f.scout || d.data.scouts[0]?.id;
   return (
     <div>
-      <div className="page-head"><h1>Scouting</h1><div className="toolbar"><Link to="/director/transfers"><button>Transfers</button></Link></div></div>
-      <div className="muted small">Scouts give estimates, not facts: each has his own blind spots, young players and distant leagues are harder, and every extra viewing narrows the range.
-        Reports from different scouts can disagree.</div>
+      <div className="page-head"><h1>{t("Scouting")}</h1><div className="toolbar"><Link to="/director/transfers"><button>{t("Transfers")}</button></Link></div></div>
+      <div className="muted small">{t("Scouts give estimates, not facts: each has his own blind spots, young players and distant leagues are harder, and every extra viewing narrows the range. Reports from different scouts can disagree.")}</div>
       {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
       <div className="grid2">
-        <Card title="Your scouts"><table className="data"><thead><tr><th>Name</th><th>Skill</th><th>Knows best</th><th>Tasks</th></tr></thead><tbody>
-          {d.data.scouts.map((s: J) => <tr key={s.id}><td>{s.name}</td><td>{s.skill}</td><td>{s.region}</td><td>{s.busy}</td></tr>)}</tbody></table>
-          <p className="muted small">More scouts: hire them on the Staff page.</p></Card>
-        <Card title="New assignment">
+        <Card title={t("Your scouts")}><table className="data"><thead><tr><th>{t("Name")}</th><th>{t("Skill")}</th><th>{t("Knows best")}</th><th>{t("Tasks")}</th></tr></thead><tbody>
+          {d.data.scouts.map((s: J) => <tr key={s.id}><td>{s.name}</td><td>{srv(s.skill)}</td><td>{srv(s.region)}</td><td>{s.busy}</td></tr>)}</tbody></table>
+          <p className="muted small">{t("More scouts: hire them on the Staff page.")}</p></Card>
+        <Card title={t("New assignment")}>
           <div className="grid3">
-            <label>Scout<select value={scout} onChange={(e) => setF({ ...f, scout: Number(e.target.value) })}>{d.data.scouts.map((s: J) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-            <label>Task<select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="region">Scout a country</option><option value="profile">Search for a profile</option></select></label>
-            {f.kind === "region" && <label>Country<select value={f.target} onChange={(e) => setF({ ...f, target: Number(e.target.value) })}><option value={0}>Choose…</option>
+            <label>{t("Scout")}<select value={scout} onChange={(e) => setF({ ...f, scout: Number(e.target.value) })}>{d.data.scouts.map((s: J) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+            <label>{t("Task")}<select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="region">{t("Scout a country")}</option><option value="profile">{t("Search for a profile")}</option></select></label>
+            {f.kind === "region" && <label>{t("Country")}<select value={f.target} onChange={(e) => setF({ ...f, target: Number(e.target.value) })}><option value={0}>{t("Choose…")}</option>
               {(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}
-            <label>Position<select value={f.pos} onChange={(e) => setF({ ...f, pos: e.target.value })}><option value="">Any</option>{POS.map((p) => <option key={p}>{p}</option>)}</select></label>
-            <Money label="Max age" value={f.age_max} set={(v) => setF({ ...f, age_max: v })} />
-            <Money label="Min public rating" value={f.rating_min} set={(v) => setF({ ...f, rating_min: v })} />
-            <Money label="Weeks" value={f.weeks} set={(v) => setF({ ...f, weeks: v })} />
+            <label>{t("Position")}<select value={f.pos} onChange={(e) => setF({ ...f, pos: e.target.value })}><option value="">{t("Any")}</option>{POS.map((p) => <option key={p}>{p}</option>)}</select></label>
+            <Money label={t("Max age")} value={f.age_max} set={(v) => setF({ ...f, age_max: v })} />
+            <Money label={t("Min public rating")} value={f.rating_min} set={(v) => setF({ ...f, rating_min: v })} />
+            <Money label={t("Weeks")} value={f.weeks} set={(v) => setF({ ...f, weeks: v })} />
           </div>
-          <button className="primary" onClick={() => go("/api/director/scouting/assign", { ...f, scout, age_max: num(f.age_max), rating_min: num(f.rating_min), weeks: num(f.weeks) })}>Send</button>
+          <button className="primary" onClick={() => go("/api/director/scouting/assign", { ...f, scout, age_max: num(f.age_max), rating_min: num(f.rating_min), weeks: num(f.weeks) })}>{t("Send")}</button>
         </Card>
       </div>
-      <Card title="Assignments"><table className="data"><thead><tr><th>Scout</th><th>Task</th><th>Target</th><th>Progress</th><th>Found</th><th /></tr></thead><tbody>
-        {d.data.assignments.length === 0 && <tr><td colSpan={6} className="muted">No assignments.</td></tr>}
-        {d.data.assignments.map((a: J) => <tr key={a.id}><td>{a.scout}</td><td>{a.kind}{a.pos ? ` · ${a.pos}` : ""}</td><td>{a.player_id ? <PlayerLink id={a.player_id} name={a.target} /> : a.target || "–"}</td>
-          <td>{a.done ? "finished" : `week ${a.week}${a.weeks ? `/${a.weeks}` : ""}`}</td><td>{a.found}</td><td>{!a.done && <button onClick={() => go("/api/director/scouting/cancel", { id: a.id })}>End</button>}</td></tr>)}</tbody></table></Card>
-      <Card title="Players you have studied"><table className="data"><thead><tr><th>Pos</th><th>Name</th><th>Age</th><th>Club</th><th>Level</th><th>Potential</th><th>Confidence</th><th>Looks</th><th>Last</th></tr></thead><tbody>
-        {d.data.studied.map((s: J) => <tr key={s.id}><td>{s.position}</td><td><PlayerLink id={s.id} name={s.name} /></td><td>{s.age}</td><td>{s.club ?? "free agent"}</td><td>{lvl(s.range)}</td><td>{lvl(s.potential)}</td><td>{s.confidence}</td><td>{s.views}</td><td className="muted">{s.last}</td></tr>)}</tbody></table></Card>
+      <Card title={t("Assignments")}><table className="data"><thead><tr><th>{t("Scout")}</th><th>{t("Task")}</th><th>{t("Target")}</th><th>{t("Progress")}</th><th>{t("Found")}</th><th /></tr></thead><tbody>
+        {d.data.assignments.length === 0 && <tr><td colSpan={6} className="muted">{t("No assignments.")}</td></tr>}
+        {d.data.assignments.map((a: J) => <tr key={a.id}><td>{a.scout}</td><td>{srv(a.kind)}{a.pos ? ` · ${a.pos}` : ""}</td><td>{a.player_id ? <PlayerLink id={a.player_id} name={a.target} /> : a.target || "–"}</td>
+          <td>{a.done ? t("finished") : `week ${a.week}${a.weeks ? `/${a.weeks}` : ""}`}</td><td>{a.found}</td><td>{!a.done && <button onClick={() => go("/api/director/scouting/cancel", { id: a.id })}>{t("End")}</button>}</td></tr>)}</tbody></table></Card>
+      <Card title={t("Players you have studied")}><table className="data"><thead><tr><th>{t("Pos")}</th><th>{t("Name")}</th><th>{t("Age")}</th><th>{t("Club")}</th><th>{t("Level")}</th><th>{t("Potential")}</th><th>{t("Confidence")}</th><th>{t("Looks")}</th><th>{t("Last")}</th></tr></thead><tbody>
+        {d.data.studied.map((s: J) => <tr key={s.id}><td>{srv(s.position)}</td><td><PlayerLink id={s.id} name={s.name} /></td><td>{s.age}</td><td>{s.club ?? t("free agent")}</td><td>{lvl(s.range)}</td><td>{lvl(s.potential)}</td><td>{srv(s.confidence)}</td><td>{s.views}</td><td className="muted">{s.last}</td></tr>)}</tbody></table></Card>
     </div>
   );
 }

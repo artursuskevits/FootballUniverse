@@ -115,6 +115,10 @@ function templates(): Template[] {
 }
 
 /** Translate a piece of text that came from the server. Unknown text is shown as it is. */
+/** Server texts shown without a translation (read it from the console as window.__fuUntranslated). */
+const untranslated = new Set<string>();
+if (typeof window !== "undefined") (window as unknown as { __fuUntranslated: Set<string> }).__fuUntranslated = untranslated;
+
 export function srv(s: unknown, depth = 0): string {
   if (s === null || s === undefined) return "";
   const text = String(s);
@@ -148,6 +152,7 @@ export function srv(s: unknown, depth = 0): string {
       return f[Math.min(pluralIndex(numbers[name] ?? 0), f.length - 1)];
     }).replace(/\{(\w+)\}/g, (x, k) => values[k] ?? x);
   }
+  if (depth === 0 && /[a-z]{3,} |^[a-z_ -]{3,}$/.test(text)) untranslated.add(text);
   return text;
 }
 

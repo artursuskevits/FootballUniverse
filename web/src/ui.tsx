@@ -115,7 +115,7 @@ export function ServerTable({
           {(data?.rows ?? []).map((r: J) => (
             <tr key={r[rowKey]}>
               {columns.map((c) => (
-                <td key={c.key} style={{ textAlign: c.align }}>{c.render ? c.render(r) : r[c.key]}</td>
+                <td key={c.key} style={{ textAlign: c.align }}>{c.render ? c.render(r) : typeof r[c.key] === "string" ? srv(r[c.key]) : r[c.key]}</td>
               ))}
             </tr>
           ))}

@@ -1,3 +1,4 @@
+import { PersonPage } from "./player";
 import { JobsPage as JobsRoute, PeoplePage } from "./relations";
 import { ScoutingPage, NegotiationPage, SellPage, TransferHub } from "./transfers";
 import { CareerStart, ContinueButton, Inbox } from "./director";
@@ -9,7 +10,7 @@ import { CountryEconomyPage, EconomyPage, NewsPage, TransferCentre, YouthPage } 
 import { api, J } from "./api";
 import { ComparePage } from "./compare";
 import {
-  AssociationPage, Associations, ClubPage, CompetitionPage, Home, NationalTeamPage, NationalTeamsPage, HistoryPage, PersonPage, PlayersPage, StaffPage,
+  AssociationPage, Associations, ClubPage, CompetitionPage, Home, NationalTeamPage, NationalTeamsPage, HistoryPage, PlayersPage, StaffPage,
 } from "./pages";
 import { Crumb, MetaCtx, PrefsCtx, Saved, World } from "./ui";
 import { CoveragePage } from "./coverage";
