@@ -127,15 +127,17 @@ def apply(w, rt, comp_id: int, season: int) -> None:
     today = w.calendar.today
     cutoff = state["until"]
     used = 0
+    # every booking is taken out before any match gets its new date: a club's booking of a day is not counted, so releasing
+    # one match after another had already moved onto that day would free it for a cup tie
+    for r in rows:
+        rt.unbook(r)
     for r, p in zip(rows, pairs):
         day, hg, ag = real[p]
         known = hg is not None and day < cutoff
         if not known and day < cutoff:
             day = cutoff                       # due before the start but no result in the data: still to be played
         day = max(day, today)
-        if day != int(mt.cols["day"][r]):
-            rt.unbook(r)
-            rt.move_match(r, day)
+        rt.move_match(r, day)
         if known:
             state["scores"][str(int(mt.id[r]))] = [hg, ag]
             used += 1
