@@ -822,7 +822,8 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
             f = sd / path
             if path and f.is_file() and sd in f.resolve().parents:
                 return FileResponse(f)
-            return FileResponse(sd / "index.html")
+            # the page names the current scripts: a browser must ask again, or it keeps showing the version before an update
+            return FileResponse(sd / "index.html", headers={"Cache-Control": "no-cache"})
     return app
 
 
