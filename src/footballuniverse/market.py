@@ -55,9 +55,12 @@ def perceived(w: World, rows: np.ndarray, club_id: int, scouting: int) -> np.nda
 
 # -------------------------------------------------------------------------------------------------------------- windows
 def open_months(start_month: int) -> tuple:
-    """(main window, mid-season window) of a country whose season starts in ``start_month`` (SYNTHETIC calendar)."""
+    """(main window, mid-season window) of a country whose season starts in ``start_month`` (SYNTHETIC calendar).
+
+    The main window surrounds the first month of the season. The second one is in the middle of it: January where a season
+    runs over the new year, July where it follows the calendar year."""
     wrap = lambda m: (m - 1) % 12 + 1  # noqa: E731
-    return (wrap(start_month - 1), wrap(start_month), wrap(start_month + 1)), (wrap(start_month + 6),)
+    return (wrap(start_month - 1), wrap(start_month), wrap(start_month + 1)), (7 if start_month <= 5 else 1,)
 
 
 def window_open(w: World, assoc_row: int) -> bool:

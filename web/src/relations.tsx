@@ -12,7 +12,7 @@ function useAct(refresh: () => void) {
   const [err, setErr] = useState("");
   const [n, setN] = useState(0);
   const act = async (url: string, body: J = {}) => { setErr(""); setMsg(""); try { const r = await api(url, { body }); setMsg(r.message ?? "Done."); setN((x) => x + 1); refresh(); return r; } catch (e: J) { setErr(e.message); } };
-  const note = <>{msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}</>;
+  const note = <>{msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}</>;
   return { act, note, n };
 }
 

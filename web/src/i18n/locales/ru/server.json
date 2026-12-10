@@ -206,6 +206,7 @@
  "he is not your player": "Это не ваш игрок.",
  "he has no club: open talks with him instead": "У него нет клуба — начните переговоры с ним напрямую.",
  "kind must be transfer or loan": "Выберите трансфер или аренду.",
+ "the transfer window is closed until {d:date}": "Трансферное окно закрыто — откроется {d}.",
  "the transfer window is closed": "Трансферное окно закрыто.",
  "you are already talking about this player": "Переговоры по этому игроку уже идут.",
  "he is on loan: his parent club must be approached": "Игрок в аренде — обращайтесь в клуб, которому он принадлежит.",
@@ -485,5 +486,14 @@
  "money": "денег",
  "developing youth": "растить молодых",
  "strong": "крепкое",
- "uneasy": "напряжённое"
+ "uneasy": "напряжённое",
+ "waiting for the other side": "ждём ответа другой стороны",
+ "the seller's price waits for your answer": "продавец назвал цену и ждёт вашего ответа",
+ "the player's terms wait for you": "игрок ждёт ваших условий контракта",
+ "important player": "важный игрок",
+ "ended": "завершено",
+ "terminated": "расторгнут",
+ "replaced": "заменён новым",
+ "agreed, starts later": "согласован, начнётся позже",
+ "Done.": "Готово."
 }

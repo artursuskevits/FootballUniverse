@@ -346,6 +346,11 @@ def window_state(w: World, club_id: int, ahead: int = 0) -> bool:
     return day_to_date(w.calendar.today + ahead).month in main + mid
 
 
+def window_opens(w: World, club_id: int) -> int:
+    """The next day on which the club's transfer window is open (today, if it is open now)."""
+    return w.calendar.today + next((d for d in range(367) if window_state(w, club_id, d)), 0)
+
+
 class TimePlan:
     """What to advance to. ``mode``: days | date | match | window | event | season_end. Evaluated after each simulated day."""
 

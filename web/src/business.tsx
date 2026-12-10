@@ -105,7 +105,7 @@ export function PersonBusiness({ id }: { id: string }) {
   if (!data || (!data.contracts.length && !data.transfers.length)) return null;
   return (
     <>
-      <Card title={t("Contracts")} right={<span className="muted small">{data.market_value ? `Estimated market value ${money(data.market_value)}` : ""}</span>}>
+      <Card title={t("Contracts")} right={<span className="muted small">{data.market_value ? t("Estimated market value {value}", { value: money(data.market_value) }) : ""}</span>}>
         {data.loan_from_id && <p className="small">{t("On loan from")}{" "}<ClubLink id={data.loan_from_id} name={data.loan_from} />.</p>}
         <table className="data"><thead><tr><th>{t("Club")}</th><th>{t("Type")}</th><th>{t("Start")}</th><th>{t("End")}</th><th>{t("Wage a year (est.)")}</th><th>{t("State")}</th></tr></thead>
           <tbody>{data.contracts.map((c: J, i: number) => <tr key={i}><td><ClubLink id={c.club_id} name={c.club} /></td><td>{srv(c.type)}</td><td>{srv(c.start)}</td><td>{srv(c.end)}</td>

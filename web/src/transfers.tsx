@@ -166,21 +166,21 @@ export function NegotiationPage() {
         <div className="toolbar"><Link to="/director/transfers"><button>{t("All negotiations")}</button></Link></div></div>
       <div className="grid2">
         <Card title={t("Player")}>
-          <Facts items={[[t("Age"), x.player.age], [t("Position"), x.player.position], [t("Rating (public ±3)"), <Rating value={x.player.perceived} />],
-            [t("Club"), x.player.club_id ? <ClubLink id={x.player.club_id} name={x.player.club} /> : "free agent"], [t("Public value"), money(x.hints.value)], [t("Usual wage for his level here"), money(tw)]]} />
+          <Facts items={[[t("Age"), x.player.age], [t("Position"), srv(x.player.position)], [t("Rating (public ±3)"), <Rating value={x.player.perceived} />],
+            [t("Club"), x.player.club_id ? <ClubLink id={x.player.club_id} name={x.player.club} /> : t("free agent")], [t("Public value"), money(x.hints.value)], [t("Usual wage for his level here"), money(tw)]]} />
           <p><Link to={`/person/${x.player.id}`}>{t("Full profile")}</Link></p>
         </Card>
         <Card title={t("Status")}>
-          {x.closed ? <p><b>{x.done ? t("Completed.") : `Closed: ${x.reason || "ended"}.`}</b></p>
-            : <p>{x.waiting}{x.expires ? <span className="muted">{" "}{t("· answer by")}{" "}{x.expires}</span> : null}</p>}
-          <Facts items={[["With " + (x.side === "buying" ? "seller" : "buyer"), x.other_club ? <ClubLink id={x.other_club_id} name={x.other_club} /> : "–"], [t("Offer"), money(x.club_terms.offer)],
+          {x.closed ? <p><b>{x.done ? t("Completed.") : t("Closed: {reason}.", { reason: srv(x.reason || "ended") })}</b></p>
+            : <p>{srv(x.waiting)}{x.expires ? <span className="muted">{" "}{t("· answer by")}{" "}{date(x.expires)}</span> : null}</p>}
+          <Facts items={[[x.side === "buying" ? t("Selling club") : t("Buying club"), x.other_club ? <ClubLink id={x.other_club_id} name={x.other_club} /> : "–"], [t("Offer"), money(x.club_terms.offer)],
             ...(x.club_terms.asking ? [[t("Their price"), money(x.club_terms.asking)] as [string, J]] : []),
             ...(x.club_terms.installments > 1 ? [[t("Instalments"), x.club_terms.installments] as [string, J]] : []), ...(x.club_terms.addon ? [[t("Bonuses"), money(x.club_terms.addon)] as [string, J]] : []),
             ...(x.club_terms.sellon ? [[t("Sell-on share"), `${x.club_terms.sellon}%`] as [string, J]] : [])]} />
-          {x.player_terms.wage > 0 && <Facts items={[[t("Your contract offer"), `${money(x.player_terms.wage)} a year for ${x.player_terms.years} years`]]} />}
+          {x.player_terms.wage > 0 && <Facts items={[[t("Your contract offer"), t("{wage} a year, years: {years}", { wage: money(x.player_terms.wage), years: x.player_terms.years })]]} />}
         </Card>
       </div>
-      {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
+      {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}
       {x.needs === "answer_offer" && (
         <Card title={t("Their offer")}>
           <p>{x.other_club}{" "}{t("offer")}{" "}{money(x.club_terms.offer)}{" "}{t("for")}{" "}{x.player.name}{t(". You do not have to sell, and there is no other buyer waiting.")}</p>
@@ -199,9 +199,9 @@ export function NegotiationPage() {
         <Card title={t("Contract for the player")}>
           {x.player_terms.wanted_wage && <div className="notice">{t("He turned your terms down. He would sign for about")}{" "}<b>{money(x.player_terms.wanted_wage)}</b>{" "}{t("a year.")}</div>}
           <div className="grid3">
-            <Money label={t("Wage a year (€)")} value={item.wage} set={(v) => setT({ ...item, wage: v })} hint={`usual for his level: ${money(tw)}`} />
+            <Money label={t("Wage a year (€)")} value={item.wage} set={(v) => setT({ ...item, wage: v })} hint={t("usual for his level: {wage}", { wage: money(tw) })} />
             <label>{t("Years")}<select value={item.years} onChange={(e) => setT({ ...item, years: e.target.value })}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
-            <label>{t("Promised status")}<select value={item.role} onChange={(e) => setT({ ...item, role: e.target.value })}>{Object.entries(x.roles).map(([k, l]) => <option key={k} value={k}>{String(l)}</option>)}</select></label>
+            <label>{t("Promised status")}<select value={item.role} onChange={(e) => setT({ ...item, role: e.target.value })}>{Object.entries(x.roles).map(([k, l]) => <option key={k} value={k}>{srv(String(l))}</option>)}</select></label>
             <Money label={t("Signing bonus (€)")} value={item.signing} set={(v) => setT({ ...item, signing: v })} />
             <Money label={t("Bonus per appearance (€)")} value={item.appearance_bonus} set={(v) => setT({ ...item, appearance_bonus: v })} />
             <Money label={t("Release clause (€, 0 = none)")} value={item.clause} set={(v) => setT({ ...item, clause: v })} />
@@ -257,7 +257,7 @@ export function DirectorActions({ p }: { p: J }) {
             <button onClick={() => run(() => api("/api/director/coach/advise", { body: { kind: "sign", player_id: p.id } }))}>{t("Recommend to the coach")}</button>
             <TextButton label={t("Note")} prompt={t("Note on this player")} onDone={(tt) => run(() => api("/api/director/note", { body: { person_id: p.id, text: tt } }))} />
           </div>
-          {info && <Facts items={[[t("Club says"), info.status], [t("Indicative price"), money(info.fee)], [t("Public value"), money(info.value)], [t("Months left"), info.months_left], [t("Expected wage here"), money(info.wage_hint)], [t("Wage room"), money(info.wage_room)],
+          {info && <Facts items={[[t("Club says"), srv(info.status)], [t("Indicative price"), money(info.fee)], [t("Public value"), money(info.value)], [t("Months left"), info.months_left], [t("Expected wage here"), money(info.wage_hint)], [t("Wage room"), money(info.wage_room)],
             ...(info.clause ? [[t("Release clause"), money(info.clause)] as [string, J]] : [])]} />}
           {open === "offer" && (
             <div>
@@ -276,7 +276,7 @@ export function DirectorActions({ p }: { p: J }) {
                 <span className="muted small">{t("The club decides in its own interest. A high offer does not guarantee a yes.")}</span></div>
             </div>)}
         </>)}
-      {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
+      {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}
     </Card>
   );
 }
@@ -287,6 +287,7 @@ export function SellPage() {
   const { refresh, status } = useWorld();
   const mine = status?.career?.club?.id;
   const p = useApi<J>(`/api/persons/${pid}`, undefined, [pid]);
+  const business = useApi<J>(`/api/persons/${pid}/business`, undefined, [pid, status?.date]);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [price, setPrice] = useState("");
@@ -295,12 +296,13 @@ export function SellPage() {
   const clubs = useApi<J>("/api/clubs", { q, sort: "reputation", order: "desc", size: 9 }, [q]);
   const [item, setT] = useState<J>({ wage: "", years: "3", role: "3", signing: "", appearance_bonus: "", clause: "", option: false });
   if (!p.data) return <Loading error={p.error} loading />;
+  const now = business.data?.contracts?.find((x: J) => x.state === "current");
   const run = async (url: string, body: J) => { setErr(""); setMsg(""); try { const r = await api(url, { body }); setMsg(r.message ?? "Done."); refresh(); } catch (e: J) { setErr(e.message); } };
   const id = Number(pid);
   return (
     <div>
       <div className="page-head"><h1>{p.data.name} <span className="muted small">{t("· sell, loan, renew")}</span></h1><div className="toolbar"><Link to={`/person/${pid}`}>{t("Profile")}</Link> · <Link to="/director/squad">{t("Squad planner")}</Link></div></div>
-      {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
+      {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}
       <div className="grid2">
         <Card title={t("Put on a list")}>
           <p className="muted small">{t("Listed players are noticed by clubs that need his position. Nothing creates a buyer: if no club needs him at that price, nobody will call.")}</p>
@@ -320,10 +322,11 @@ export function SellPage() {
         </Card>
         <Card title={t("Renew his contract")}>
           <div className="grid3">
-            <Money label={t("Wage a year (€)")} value={item.wage} set={(v) => setT({ ...item, wage: v })} />
+            <Money label={t("Wage a year (€)")} value={item.wage} set={(v) => setT({ ...item, wage: v })}
+              hint={now ? t("now {wage} a year, until {date}", { wage: money(now.wage_estimate), date: date(now.end) }) : undefined} />
             <label>{t("Years")}<select value={item.years} onChange={(e) => setT({ ...item, years: e.target.value })}>{[1, 2, 3, 4, 5].map((y) => <option key={y}>{y}</option>)}</select></label>
             <label>{t("Promised status")}<select value={item.role} onChange={(e) => setT({ ...item, role: e.target.value })}>
-              {["", "key player", "important player", "rotation", "backup", "prospect"].map((l, i) => i ? <option key={i} value={i}>{l}</option> : null)}</select></label>
+              {["", "key player", "important player", "rotation", "backup", "prospect"].map((l, i) => i ? <option key={i} value={i}>{srv(l)}</option> : null)}</select></label>
             <Money label={t("Signing bonus (€)")} value={item.signing} set={(v) => setT({ ...item, signing: v })} />
             <Money label={t("Bonus per appearance (€)")} value={item.appearance_bonus} set={(v) => setT({ ...item, appearance_bonus: v })} />
             <Money label={t("Release clause (€)")} value={item.clause} set={(v) => setT({ ...item, clause: v })} />
@@ -361,7 +364,7 @@ export function ScoutReport({ p }: { p: J }) {
         </tbody></table></> : <p className="muted">{t("No report yet. Only the public rating is known.")}</p>}
       <div className="toolbar"><span className="muted small">{t("Send a scout to watch him:")}</span>
         {(sc.data?.scouts ?? []).map((s: J) => <button key={s.id} onClick={() => give(s.id)}>{s.name} ({srv(s.skill)})</button>)}</div>
-      {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
+      {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}
     </Card>
   );
 }
@@ -383,7 +386,7 @@ export function ScoutingPage() {
     <div>
       <div className="page-head"><h1>{t("Scouting")}</h1><div className="toolbar"><Link to="/director/transfers"><button>{t("Transfers")}</button></Link></div></div>
       <div className="muted small">{t("Scouts give estimates, not facts: each has his own blind spots, young players and distant leagues are harder, and every extra viewing narrows the range. Reports from different scouts can disagree.")}</div>
-      {msg && <div className="notice">{msg}</div>}{err && <div className="notice error">{err}</div>}
+      {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}
       <div className="grid2">
         <Card title={t("Your scouts")}><table className="data"><thead><tr><th>{t("Name")}</th><th>{t("Skill")}</th><th>{t("Knows best")}</th><th>{t("Tasks")}</th></tr></thead><tbody>
           {d.data.scouts.map((s: J) => <tr key={s.id}><td>{s.name}</td><td>{srv(s.skill)}</td><td>{srv(s.region)}</td><td>{s.busy}</td></tr>)}</tbody></table>

@@ -129,6 +129,22 @@ def test_workspace_and_squad_planner_show_only_public_values(started):
         WS.set_plan(w, int(w.tables["persons"].id[0]), "sell")               # not his player
 
 
+def test_league_position_is_the_place_in_the_current_table(started):
+    from footballuniverse.api import queries as Q
+    from footballuniverse.api import workspace as WS
+    w, sim, cid = started
+    crow = w.tables["clubs"].row(cid)
+    comp = int(w.tables["clubs"].cols["comp_id"][crow])
+    for _ in range(200):
+        row = next((r for r in Q.standings(w, comp)["rows"] if r["club_id"] == cid), None)
+        if row and row["played"]:
+            break
+        sim.step_day()
+    assert row["played"]
+    assert WS.workspace(w)["league_position"] == row["pos"]
+    assert WS.squad_plan(w)["needs"] == WS.workspace(w)["needs"]                # both screens say the same
+
+
 # ---------------------------------------------------------------------------------------------------- transfers and contracts
 def _buy_target(w, crow):
     from footballuniverse import dealing as DL
@@ -201,7 +217,11 @@ def test_incoming_offer_waits_for_the_user_and_lapses_without_an_answer():
     assert any(m["kind"] == "transfer_offer" and m["action"] for m in D.inbox(w, state="todo")["messages"])
     sim.run_days(10)                                                       # no answer: the offer lapses
     assert deals.cols["stage"][d] == market.FAILED
-    assert not D.inbox(w, state="todo")["messages"] or all(not m["pending"] for m in D.inbox(w, state="todo")["messages"] if m["kind"] == "transfer_offer")
+    waiting = [m["ref"]["deal"] for m in D.inbox(w, state="todo")["messages"] if m["kind"] == "transfer_offer" and m["pending"]]
+    assert int(deals.id[d]) not in waiting
+    now = w.tables["deals"]
+    still = now.col("stage")[np.isin(now.ids(), waiting)]                    # newer offers may have come in: they are open
+    assert len(still) == len(waiting) and (still == market.BID).all()
 
 
 def test_renewal_listing_and_release():

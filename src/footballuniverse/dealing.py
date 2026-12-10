@@ -136,7 +136,7 @@ def make_offer(w: World, pid: int, terms: dict) -> dict:
     if kind is None:
         raise D.DirectorError("kind must be transfer or loan")
     if not D.window_state(w, cid):
-        raise D.DirectorError("the transfer window is closed")
+        raise D.DirectorError(f"the transfer window is closed until {format_day(D.window_opens(w, cid))}")
     if _live(w, pid, "buyer", cid):
         raise D.DirectorError("you are already talking about this player")
     if pt.cols["loan_from"][p]:
@@ -342,7 +342,7 @@ def shop_player(w: World, pid: int, club_id: int, price: int) -> dict:
     if int(pt.cols["club_id"][p]) != cid:
         raise D.DirectorError("he is not your player")
     if not D.window_state(w, cid):
-        raise D.DirectorError("the transfer window is closed")
+        raise D.DirectorError(f"the transfer window is closed until {format_day(D.window_opens(w, cid))}")
     if not ct.has(club_id) or club_id == cid:
         raise D.DirectorError("no such club")
     brow = ct.row(club_id)

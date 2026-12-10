@@ -1251,5 +1251,12 @@
  "· seeding": "· посев",
  "· sell, loan, renew": "· продажа, аренда, продление",
  "· standing:": "· положение:",
- "Seasons already under way on this day are played up to it, with real results where they are known and simulated matches elsewhere. Squads and divisions are the same for any date: those of the downloaded data (2025/26 in most of Europe, 2026 elsewhere).": "Сезоны, которые в этот день уже идут, будут сыграны до него: с настоящими результатами, где они известны, и со смоделированными в остальных случаях. Составы и дивизионы при любой дате одинаковые — из скачанных данных (в большинстве стран Европы это сезон 2025/26, в остальных — 2026)."
+ "Seasons already under way on this day are played up to it, with real results where they are known and simulated matches elsewhere. Squads and divisions are the same for any date: those of the downloaded data (2025/26 in most of Europe, 2026 elsewhere).": "Сезоны, которые в этот день уже идут, будут сыграны до него: с настоящими результатами, где они известны, и со смоделированными в остальных случаях. Составы и дивизионы при любой дате одинаковые — из скачанных данных (в большинстве стран Европы это сезон 2025/26, в остальных — 2026).",
+ "Closed: {reason}.": "Переговоры закрыты: {reason}.",
+ "Selling club": "Клуб-продавец",
+ "Buying club": "Клуб-покупатель",
+ "{wage} a year, years: {years}": "{wage} в год, срок (лет): {years}",
+ "usual for his level: {wage}": "обычная для его уровня: {wage}",
+ "now {wage} a year, until {date}": "сейчас {wage} в год, до {date}",
+ "Estimated market value {value}": "Оценка рыночной стоимости: {value}"
 }
