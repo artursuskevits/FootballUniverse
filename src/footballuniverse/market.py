@@ -490,8 +490,10 @@ def _complete(w: World, d: int, p: int, squads: dict) -> None:
     mine = int(deals.cols["user"][d]) == U_BUY and int(deals.cols["years"][d]) > 0
     if mine:                                                      # the user's own contract terms
         years, signing = int(deals.cols["years"][d]), float(deals.cols["signing"][d])
-        if kind != FREE and not window_open(w, w.tables["assocs"].row(int(ct.cols["assoc_id"][buyer]))):
-            return _fail(w, d, "window closed")
+    # a player under contract moves only while the buyer's window is open, whoever runs the buyer: talks that outlast the
+    # deadline are off. Free agents and agreements for a later date are signed all year.
+    if kind not in (FREE, PRE_CONTRACT) and not window_open(w, w.tables["assocs"].row(int(ct.cols["assoc_id"][buyer]))):
+        return _fail(w, d, "window closed")
     if kind != LOAN and (fee + signing) > max(ct.cols["balance"][buyer], 0) * (1.0 if deals.cols["installments"][d] == 0 else 3.0) + ct.cols["revenue"][buyer] * 0.1:
         return _fail(w, d, "not affordable")
     deals.cols["stage"][d] = DONE

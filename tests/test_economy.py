@@ -1,6 +1,7 @@
 """Economy, owners, contracts and the transfer market: money and contract invariants on a living world."""
 import json
 import shutil
+from datetime import date
 
 import numpy as np
 import pytest
@@ -61,6 +62,19 @@ def test_market_moves_players_between_countries_without_mass_failure(living):
     rows = finance.business_clubs(w)
     assert (ct.col("crisis")[rows] >= 2).mean() < 0.1
     assert w.events.counts.get("ClubBankrupt", 0) == 0                     # nobody goes bankrupt in the first year
+
+
+def test_nobody_under_contract_moves_while_the_buyers_window_is_closed(living):
+    w, _ = living
+    tr, ct, at = w.tables["transfers"], w.tables["clubs"], w.tables["assocs"]
+    late = []
+    for kind, day, buyer in zip(tr.col("kind").tolist(), tr.col("day").tolist(), tr.col("to_club").tolist()):
+        if kind not in (market.TRANSFER, market.LOAN) or not buyer:
+            continue
+        main, mid = market.open_months(int(at.cols["start_month"][at.row(int(ct.cols["assoc_id"][ct.row(buyer)]))]) or 7)
+        if date.fromordinal(day).month not in main + mid:
+            late.append((str(date.fromordinal(day)), buyer, kind))
+    assert not late, f"{len(late)} moves outside the window, e.g. {late[:5]}"
 
 
 def test_owner_strategies_change_budgets(living):
