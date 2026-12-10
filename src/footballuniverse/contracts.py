@@ -206,6 +206,8 @@ def cover(w: World) -> None:
     kind = np.where(staff, STAFF, np.where(age < 18, YOUTH, PRO))
     role = np.where(staff, 0, np.where(age < 19, 5, np.clip(np.rint(2.5 - (ability - ct.cols["level_anchor"][payer]) / 10.0), 1, 4)))
     sign(w, need, payer, wage, years, role, kind=kind, origin=ESTIMATED)
+    if opening:
+        refresh_wage_scale(w)       # or every wage asked before the first month-end would be priced on a rough fallback
 
 
 def monthly_wages(w: World) -> None:
