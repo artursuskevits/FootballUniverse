@@ -62,7 +62,7 @@ function Coach() {
         <p className="muted small">{t("If he agrees, the advice tilts his selection for eight weeks: a nudge, not an order. He may drop it, and a clearly better player still plays. Active now:")}{" "}{d.data.active.players}{" "}{t("player(s)")}{d.data.active.formation ? t(", a formation") : ""}{d.data.active.youth ? t(", youth minutes") : ""}.</p>
         <p className="muted small">{t("To recommend a signing, open the player's page, and tell the coach there.")}</p>
         <table className="data"><thead><tr><th>{t("Date")}</th><th>{t("Advice")}</th><th>{t("Player")}</th><th>{t("Reply|noun")}</th></tr></thead><tbody>
-          {(d.data.advice ?? []).map((a: J, i: number) => <tr key={i}><td className="muted">{srv(a.date)}</td><td>{srv(a.kind)}</td><td>{a.name}</td><td>{a.accepted ? "✓ " : "✗ "}{srv(a.reply)} <span className="muted">{srv(a.effect)}</span></td></tr>)}</tbody></table>
+          {(d.data.advice ?? []).map((a: J, i: number) => <tr key={i}><td className="muted">{srv(a.date)}</td><td>{srv(a.kind)}</td><td>{a.kind === "youth" ? "–" : a.name}</td><td>{a.accepted ? "✓ " : "✗ "}{srv(a.reply)} <span className="muted">{srv(a.effect)}</span></td></tr>)}</tbody></table>
       </Card>}
     </div>
   );
