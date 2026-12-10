@@ -493,3 +493,7 @@ button.mode svg.icon { width: 24px; height: 24px; color: var(--accent); }
 .result-line:hover { text-decoration: none; background: var(--surface-2); }
 .result-line .who { flex: 1; min-width: 0; } .result-line .who small { display: block; color: var(--text-3); font-size: var(--fs-micro); }
 .result-line b { font: 700 18px var(--display); white-space: nowrap; }
+
+/* row actions stay compact so that wide tables fit */
+table.data td button { height: 26px; padding: 0 var(--s-2); font-size: var(--fs-micro); }
+table.data td select { height: 26px; max-width: 120px; font-size: var(--fs-micro); }

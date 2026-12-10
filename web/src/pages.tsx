@@ -97,7 +97,7 @@ export function AssociationPage() {
   const cal = a.calendar;
   return (
     <div>
-      <PageHeader title={a.name} crumbs={[{ label: t("Associations"), to: "/associations" }, { label: a.confed, to: `/confederation/${a.confed_id}` }, { label: a.name }]}
+      <PageHeader title={country(a.name)} flag={a.name} crumbs={[{ label: t("Associations"), to: "/associations" }, { label: a.confed, to: `/confederation/${a.confed_id}` }, { label: country(a.name) }]}
                   chips={<><span className="pill">{a.code}</span><span className="chip">{srv(cal.state)}</span>{a.national_team?.team_id && <Link to={`/national-team/${a.national_team.team_id}`}>{t("National team (#")}{a.national_team.elo})</Link>}</>} />
       <Facts items={[[t("Season starts (typical)"), MONTHS[cal.season_start_month]], [t("Current / last season"), cal.current_or_last_season ?? "—"],
         [t("Next season starts"), cal.next_season_starts], [t("Clubs"), fmt(a.clubs)], [t("Active players (nationality)"), fmt(a.players_of_nationality)]]} />
@@ -137,7 +137,7 @@ function GroupsView({ g }: { g: J }) {
       <div className="grid-groups">
         {g.groups.map((gr: J) => (
           <div key={gr.group} className="card"><header><h3>{gr.name}</h3></header>
-            <div className="body"><table className="data table-league"><thead><tr><th>#</th><th>{t("Club")}</th><th>P</th><th>W</th><th>D</th><th>L</th><th>{t("GD")}</th><th>{t("Pts")}</th></tr></thead>
+            <div className="body"><table className="data table-league"><thead><tr><th>#</th><th>{t("Club")}</th><th>{t("P|played")}</th><th>{t("W|won")}</th><th>{t("D|drawn")}</th><th>{t("L|lost")}</th><th>{t("GD")}</th><th>{t("Pts")}</th></tr></thead>
               <tbody>{gr.rows.map((r: J) => (
                 <tr key={r.club_id} className={r.advances ? "zone-up" : ""}><td>{r.pos}</td><td><ClubLink id={r.club_id} name={r.club} /></td>
                   <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.gd}</td><td><b>{r.pts}</b></td></tr>))}</tbody></table></div></div>))}
@@ -200,7 +200,7 @@ export function CompetitionPage() {
   const koStage = pick && pick.type === "knockout";
   return (
     <div>
-      <PageHeader title={c.name} crumbs={[{ label: t("Associations"), to: "/associations" }, ...(c.assoc_id ? [{ label: c.assoc, to: `/association/${c.assoc_id}` }] : []), { label: c.name }]}
+      <PageHeader title={srv(c.name)} crumbs={[{ label: t("Associations"), to: "/associations" }, ...(c.assoc_id ? [{ label: country(c.assoc), to: `/association/${c.assoc_id}` }] : []), { label: srv(c.name) }]}
                   chips={<><span className="chip">{srv(c.kind)}</span><span className="chip">{t("tier")}{" "}{c.tier}</span>{c.origin && <span className="chip">{srv(c.origin)}</span>}{c.existence && <span className="chip">{srv(c.existence)}</span>}{c.format && <StatusPill status={c.format.status} />}</>} />
       {c.format_reliability && <p className="muted small">{t("Format:")}{" "}{srv(c.format_reliability)}.</p>}
       {!c.simulated ? <NotImplemented>{srv(c.note)}</NotImplemented> : (
@@ -453,7 +453,7 @@ export function NationalTeamsPage() {
       {r.data && (
         <>
           <table className="data"><thead><tr><th>#</th><th>{t("Team")}</th><th>{t("Conf.")}</th><th style={{ textAlign: "right" }}>{t("Rating")}</th><th style={{ textAlign: "right" }}>{t("Peak")}</th>
-            <th>P</th><th>W</th><th>D</th><th>L</th><th>{t("GF")}</th><th>{t("GA")}</th></tr></thead>
+            <th>{t("P|played")}</th><th>{t("W|won")}</th><th>{t("D|drawn")}</th><th>{t("L|lost")}</th><th>{t("GF")}</th><th>{t("GA")}</th></tr></thead>
             <tbody>{r.data.rows.map((tt: J) => (
               <tr key={tt.team_id} className={tt.active ? "" : "muted"}><td>{tt.rank}</td><td><Link to={`/national-team/${tt.team_id}`}>{tt.name}</Link>{!tt.active && <span className="chip">{t("inactive")}</span>}</td>
                 <td>{srv(tt.confed)}</td><td style={{ textAlign: "right" }}><b>{tt.elo}</b></td><td style={{ textAlign: "right" }}>{tt.peak}</td>

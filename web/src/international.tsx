@@ -36,7 +36,7 @@ function Matches({ rows }: { rows: J[] }) {
 
 function Table({ rows, marks = 0 }: { rows: J[]; marks?: number }) {
   return (
-    <table className="data"><thead><tr><th>#</th><th>{t("Team")}</th><th className="num">P</th><th className="num">W</th><th className="num">D</th><th className="num">L</th>
+    <table className="data"><thead><tr><th>#</th><th>{t("Team")}</th><th className="num">{t("P|played")}</th><th className="num">{t("W|won")}</th><th className="num">{t("D|drawn")}</th><th className="num">{t("L|lost")}</th>
       <th className="num">{t("GF")}</th><th className="num">{t("GA")}</th><th className="num">{t("GD")}</th><th className="num">{t("Pts")}</th></tr></thead>
       <tbody>{rows.map((r: J) => (
         <tr key={r.club.id} className={r.pos <= marks ? "zone-promo" : ""}><td className="num">{r.pos}</td><td><Team t={r.club} /></td><td className="num">{r.p}</td>
@@ -65,7 +65,7 @@ export function InternationalHub() {
       <p className="muted small">{srv(h.note)}</p>
       <div className="grid2">
         {h.confederations.map((c: J) => (
-          <Card key={c.code} title={c.name} right={c.code !== "FIFA" && c.modelled ? <Link to={`/international/coefficients/${c.code}`} className="small">{t("Coefficients")}</Link> : null}>
+          <Card key={c.code} title={srv(c.name)} right={c.code !== "FIFA" && c.modelled ? <Link to={`/international/coefficients/${c.code}`} className="small">{t("Coefficients")}</Link> : null}>
             {!c.modelled && <div className="muted small">{t("Club competitions of this confederation are not set up in this world.")}</div>}
             {c.club_competitions.length > 0 && <table className="data"><thead><tr><th>{t("Club competition")}</th><th>{t("Holder")}</th><th className="num">{t("Editions")}</th></tr></thead>
               <tbody>{c.club_competitions.map((k: J) => (
@@ -100,7 +100,7 @@ export function IntlClubCompPage() {
   const reg = c.regulation;
   return (
     <div>
-      <PageHeader title={c.name} crumbs={[{ label: t("International"), to: "/international" }, { label: confed ?? "" }, { label: c.name }]}
+      <PageHeader title={srv(c.name)} crumbs={[{ label: t("International"), to: "/international" }, { label: confed ?? "" }, { label: srv(c.name) }]}
                   chips={<><span className="chip">{confed}</span><span className="pill">{srv(c.label)}</span></>}
                   actions={<SeasonSelect seasons={c.seasons} value={c.season} onChange={setSeason} />} />
       <Facts items={[[t("Edition"), c.label], [t("Participants"), c.participants.filter((p: J) => p.club).length],
@@ -194,7 +194,7 @@ export function NtCompPage() {
         <p className="small"><Status s={item.status} /> {srv(item.status)}</p>
         <Facts items={[[t("Entrants"), item.entrants.length], [t("Qualified"), item.qualified.map((q: J) => q.name).join(", ") || "—"]]} />
         <Card title={t("Paths")}>{item.paths.map((p: J[], i: number) => <div key={i} className="small">{t("Path")}{" "}{i + 1}: {p.map((x: J) => x.name).join(", ")}</div>)}</Card>
-        {item.rounds.map((r: J, i: number) => <Card key={i} title={r.name}><Matches rows={r.matches} /></Card>)}
+        {item.rounds.map((r: J, i: number) => <Card key={i} title={srv(r.name)}><Matches rows={r.matches} /></Card>)}
       </div>);
   }
   return (
@@ -228,7 +228,7 @@ export function NationsLeaguePage() {
   const L = n.leagues.find((x: J) => x.league === league) ?? n.leagues[0];
   return (
     <div>
-      <PageHeader title={n.name} crumbs={[{ label: t("International"), to: "/international" }, { label: n.name }]}
+      <PageHeader title={srv(n.name)} crumbs={[{ label: t("International"), to: "/international" }, { label: srv(n.name) }]}
                   chips={<><span className="pill">{srv(n.season)}–{String((n.season + 1) % 100).padStart(2, "0")}</span><Status s={n.status} /></>}
                   actions={<SeasonSelect seasons={n.seasons} value={n.season} onChange={setSeason} />} />
       <Facts items={[[t("Phase"), n.phase], [t("Winner"), n.winner ? <Team t={n.winner} /> : "—"], [t("Promoted"), n.promoted.length], [t("Relegated"), n.relegated.length]]} />
@@ -251,7 +251,7 @@ export function RankingsPage() {
   const pages = Math.max(1, Math.ceil(r.total / r.size));
   return (
     <div>
-      <PageHeader title={r.name} crumbs={[{ label: t("International"), to: "/international" }, { label: t("Ranking") }]}
+      <PageHeader title={srv(r.name)} crumbs={[{ label: t("International"), to: "/international" }, { label: t("Ranking") }]}
                   actions={<select aria-label={t("Confederation")} value={confed} onChange={(e) => { setConfed(e.target.value); setPage(1); }}>
                     <option value="">{t("All confederations")}</option>{["UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC"].map((c) => <option key={c} value={c}>{c}</option>)}</select>} />
       <p className="small"><Status s={r.status} /> {srv(r.status)}{r.as_of ? ` · as of ${r.as_of}` : ""}</p>

@@ -1,11 +1,11 @@
-import { srv } from "./i18n";
+import { srv, country, date } from "./i18n";
 import { t, N_ } from "./i18n";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, J, useApi } from "./api";
 import { money } from "./business";
 import { ConfirmButton, TextButton } from "./dialogs";
-import { Card, ClubLink, Facts, Loading, PlayerLink, Rating, Tabs, fmt, useWorld } from "./ui";
+import { Card, ClubLink, Facts, Loading, PlayerLink, Rating, Tabs, fmt, useWorld, Nation, Pos } from "./ui";
 
 const POS = ["GK", "DEF", "MID", "FWD"];
 const num = (v: string) => (v === "" ? 0 : Number(v));
@@ -50,15 +50,15 @@ function PlayerSearch() {
   return (
     <div>
       <div className="toolbar">
-        <input placeholder={t("Name…")} value={f.q ?? ""} onChange={(e) => set("q", e.target.value)} />
+        <input placeholder={t("Player name…")} value={f.q ?? ""} onChange={(e) => set("q", e.target.value)} />
         {POS.map((p) => <label key={p} className="check"><input type="checkbox" checked={(f.positions ?? []).includes(p)}
-          onChange={(e) => set("positions", e.target.checked ? [...(f.positions ?? []), p] : (f.positions ?? []).filter((x: string) => x !== p))} />{p}</label>)}
+          onChange={(e) => set("positions", e.target.checked ? [...(f.positions ?? []), p] : (f.positions ?? []).filter((x: string) => x !== p))} />{t(p)}</label>)}
         <select value={f.assoc ?? ""} onChange={(e) => set("assoc", e.target.value)} aria-label={t("Country of the club")}>
-          <option value="">{t("Any country")}</option>{(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+          <option value="">{t("Any country")}</option>{(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{country(a.name)}</option>)}</select>
         <select value={f.status ?? ""} onChange={(e) => set("status", e.target.value)} aria-label={t("Status")}>
           <option value="">{t("Any status")}</option><option value="free">{t("Free agents")}</option><option value="expiring">{t("Contract ends within 6 months")}</option><option value="employed">{t("Under contract")}</option><option value="loan">{t("On loan")}</option></select>
       </div>
-      <div className="toolbar">{range("age", "Age")}{range("rating", "Rating")}{range("value", "Value €")}{range("wage", "Wage €")}{range("months", "Months left")}
+      <div className="toolbar">{range("age", t("Age"))}{range("rating", t("Rating"))}{range("value", t("Value €"))}{range("wage", t("Wage €"))}{range("months", t("Months left"))}
         <select value={f.sort} onChange={(e) => set("sort", e.target.value)} aria-label={t("Sort")}><option value="rating">{t("Rating")}</option><option value="value">{t("Value")}</option><option value="age">{t("Age")}</option>
           <option value="wage">{t("Wage")}</option><option value="contract">{t("Contract end")}</option><option value="name">{t("Name")}</option></select>
         <select value={f.order} onChange={(e) => set("order", e.target.value)} aria-label={t("Order")}><option value="desc">{t("High first")}</option><option value="asc">{t("Low first")}</option></select>
@@ -71,9 +71,9 @@ function PlayerSearch() {
       <table className="data"><thead><tr><th>{t("Pos")}</th><th>{t("Name")}</th><th>{t("Age")}</th><th>{t("Nation")}</th><th>{t("Club")}</th><th>{t("Rating")}</th><th>{t("Value")}</th><th>{t("Wage")}</th><th>{t("Contract")}</th><th /></tr></thead>
         <tbody>
           {rows.map((p) => (
-            <tr key={p.id}><td>{srv(p.position)}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td><td>{srv(p.nation)}</td>
+            <tr key={p.id}><td><Pos value={p.position} /></td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td><td><Nation name={p.nation} /></td>
               <td>{p.club_id ? <ClubLink id={p.club_id} name={p.club} /> : <span className="chip">{t("free agent")}</span>}</td>
-              <td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td>{p.wage ? money(p.wage) : "–"}</td><td>{p.contract ?? "–"}</td>
+              <td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td>{p.wage ? money(p.wage) : "–"}</td><td>{p.contract ? date(p.contract) : "–"}</td>
               <td className="nowrap"><button onClick={() => watch(p.id, !p.watched)}>{p.watched ? "★" : "☆"}</button></td></tr>))}
         </tbody></table>
       </div>
@@ -95,7 +95,7 @@ function Watchlist() {
   return (
     <table className="data"><thead><tr><th>{t("Pos")}</th><th>{t("Name")}</th><th>{t("Age")}</th><th>{t("Club")}</th><th>{t("Rating")}</th><th>{t("Value")}</th><th>{t("Note")}</th></tr></thead><tbody>
       {d.data.rows.length === 0 && <tr><td colSpan={7} className="muted">{t("Nobody is on your shortlist yet.")}</td></tr>}
-      {d.data.rows.map((p: J) => <tr key={p.id}><td>{srv(p.position)}</td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td>
+      {d.data.rows.map((p: J) => <tr key={p.id}><td><Pos value={p.position} /></td><td><PlayerLink id={p.id} name={p.name} /></td><td>{p.age}</td>
         <td>{p.club_id ? <ClubLink id={p.club_id} name={p.club} /> : t("free agent")}</td><td><Rating value={p.perceived} /></td><td>{money(p.value)}</td><td className="muted">{srv(p.note)}</td></tr>)}
     </tbody></table>
   );
@@ -393,7 +393,7 @@ export function ScoutingPage() {
             <label>{t("Scout")}<select value={scout} onChange={(e) => setF({ ...f, scout: Number(e.target.value) })}>{d.data.scouts.map((s: J) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
             <label>{t("Task")}<select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="region">{t("Scout a country")}</option><option value="profile">{t("Search for a profile")}</option></select></label>
             {f.kind === "region" && <label>{t("Country")}<select value={f.target} onChange={(e) => setF({ ...f, target: Number(e.target.value) })}><option value={0}>{t("Choose…")}</option>
-              {(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}
+              {(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{country(a.name)}</option>)}</select></label>}
             <label>{t("Position")}<select value={f.pos} onChange={(e) => setF({ ...f, pos: e.target.value })}><option value="">{t("Any")}</option>{POS.map((p) => <option key={p}>{p}</option>)}</select></label>
             <Money label={t("Max age")} value={f.age_max} set={(v) => setF({ ...f, age_max: v })} />
             <Money label={t("Min public rating")} value={f.rating_min} set={(v) => setF({ ...f, rating_min: v })} />

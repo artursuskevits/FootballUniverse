@@ -1,4 +1,4 @@
-import { srv } from "./i18n";
+import { srv, country } from "./i18n";
 import { money } from "./i18n";
 import { t, N_ } from "./i18n";
 import { useState } from "react";
@@ -189,7 +189,7 @@ export function CountryEconomyPage() {
   const years = c.years.map((y: J) => ({ ...y, label: String(y.year) }));
   return (
     <div>
-      <PageHeader title={`${c.name}: football economy`} crumbs={[{ label: t("Economy"), to: "/economy" }, { label: c.name }]} chips={<AssocLink id={c.id} name={c.name} />} />
+      <PageHeader title={t("{name}: football economy", { name: country(c.name) })} crumbs={[{ label: t("Economy"), to: "/economy" }, { label: country(c.name) }]} chips={<AssocLink id={c.id} name={c.name} />} />
       <Facts items={[[t("Population (m)"), c.now.population.toFixed(1)], [t("Income per head"), money(c.now.gdp)], [t("Domestic football market"), money(c.now.market)],
         [t("League reputation"), c.now.league_rep.toFixed(1)], [t("Prize pool a season"), money(c.prize_pool)]]} />
       <Card title={t("Domestic football market by year")}>

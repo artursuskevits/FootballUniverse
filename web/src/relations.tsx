@@ -41,7 +41,7 @@ function Coach() {
     <div>
       {note}
       {!c ? <div className="notice">{srv(d.data.note)}</div> : <div className="grid2">
-        <Card title={c.name}><Facts items={[[t("Formation"), c.formation], [t("Wants from his career"), c.goal], [t("Trust in you"), c.trust_in_you]]} />
+        <Card title={c.name}><Facts items={[[t("Formation"), c.formation], [t("Wants from his career"), srv(c.goal)], [t("Trust in you"), c.trust_in_you]]} />
           <p className="muted small">{t("You advise, he decides. He remembers how you treat him: repeated disregard for his wishes costs trust.")}</p></Card>
         <Card title={t("What he asks for")}>{d.data.wishes.length ? <ul className="plain">{d.data.wishes.map((x: J) => <li key={x.position}>A {srv(x.position)}{t(": has")}{" "}{x.have}{t(", would like")}{" "}{x.wants}</li>)}</ul> : <p className="muted">{t("He is content with the squad's depth.")}</p>}</Card>
       </div>}

@@ -1,3 +1,4 @@
+import { N_ } from "./i18n";
 import { srv } from "./i18n";
 import { t } from "./i18n";
 // Competition formats in the browser (subphases B-D): zones, stages, groups, knockout stages, pyramid and the
@@ -19,8 +20,8 @@ export function rowZone(r: J, zones: J[]): string | null {
 }
 
 const CAT_LABEL: J = {
-  promotion: "Promotion", relegation: "Relegation", playoff: "Play-off place", relegation_playoff: "Relegation play-off",
-  continental: "Continental qualification", title: t("Title / final stage"), other: "Other zone",
+  promotion: N_("Promotion"), relegation: N_("Relegation"), playoff: N_("Play-off place"), relegation_playoff: N_("Relegation play-off"),
+  continental: N_("Continental qualification"), title: N_("Title / final stage"), other: N_("Other zone"),
 };
 
 export function ZoneLegend({ s }: { s: J }) {
@@ -30,7 +31,7 @@ export function ZoneLegend({ s }: { s: J }) {
   if (!used.size) return null;
   return (
     <div className="legend small">
-      {ZONE_ORDER.filter((c) => used.has(c)).map((c) => <span key={c}><i className={`zm zm-${c}`} />{CAT_LABEL[c]}</span>)}
+      {ZONE_ORDER.filter((c) => used.has(c)).map((c) => <span key={c}><i className={`zm zm-${c}`} />{t(CAT_LABEL[c])}</span>)}
       <span className="muted">{s.zones_state === "final" ? t("Final: places and movements as applied at the end of the season.")
         : t("Projected from the current table; knockout-decided places appear when decided.")}</span>
     </div>
@@ -39,12 +40,12 @@ export function ZoneLegend({ s }: { s: J }) {
 
 export function LeagueRows({ rows, s }: { rows: J[]; s: J }) {
   return (
-    <table className="data table-league"><thead><tr><th>#</th><th>{t("Club")}</th><th>P</th><th>W</th><th>D</th><th>L</th><th>{t("GF")}</th><th>{t("GA")}</th><th>{t("GD")}</th><th>{t("Pts")}</th></tr></thead>
+    <table className="data table-league"><thead><tr><th>#</th><th>{t("Club")}</th><th>{t("P|played")}</th><th>{t("W|won")}</th><th>{t("D|drawn")}</th><th>{t("L|lost")}</th><th>{t("GF")}</th><th>{t("GA")}</th><th>{t("GD")}</th><th>{t("Pts")}</th></tr></thead>
       <tbody>{rows.map((r: J) => {
         const z = rowZone(r, s.zones ?? []);
         return (
           <tr key={r.club_id} className={`${r.overall === 1 && !s.stage?.groups ? "first" : ""} ${z ? `zm-row zr-${z}` : ""}`}
-              title={(r.zones ?? []).length ? (r.zones as string[]).map((n) => s.zones.find((x: J) => x.name === n)?.label ?? n).join(", ") : undefined}>
+              title={(r.zones ?? []).length ? (r.zones as string[]).map((n) => s.zones.find((x: J) => x.name === n)?.label ?? n).map((x: string) => srv(x)).join(", ") : undefined}>
             <td>{r.pos}</td><td><ClubLink id={r.club_id} name={r.club} />{r.carried_pts && r.carried_pts !== r.pts ? <span className="muted small" title={t("points carried over from an earlier stage")}> ({r.carried_pts}{" "}{t("carried)")}</span> : null}</td>
             <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td><td><b>{r.pts}</b></td></tr>);
       })}</tbody></table>
@@ -132,14 +133,14 @@ export function KnockoutView({ cid, season, stage, tick, empty }: { cid: string 
 
 export function StatusPill({ status }: { status: string }) {
   const cls = status === "VERIFIED" ? "ok" : status === "PARTIAL" ? "part" : status === "SYNTHETIC" ? "syn" : "todo";
-  return <span className={`pill ${cls}`} title={STATUS_HELP[status]}>{status}</span>;
+  return <span className={`pill ${cls}`} title={STATUS_HELP[status] ? t(STATUS_HELP[status]) : undefined}>{srv(status)}</span>;
 }
 
 const STATUS_HELP: J = {
-  VERIFIED: "Every section checked against an official source that was read",
-  PARTIAL: "Some sections verified, others assumed or unknown",
-  UNKNOWN: "Not checked",
-  SYNTHETIC: "Engine default or generated: not taken from a regulation",
+  VERIFIED: N_("Every section checked against an official source that was read"),
+  PARTIAL: N_("Some sections verified, others assumed or unknown"),
+  UNKNOWN: N_("Not checked"),
+  SYNTHETIC: N_("Engine default or generated: not taken from a regulation"),
 };
 
 /** Where the competition's format comes from, how reliable each part is, and what differs from the real season. */
