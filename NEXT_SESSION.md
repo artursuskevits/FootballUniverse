@@ -1,5 +1,14 @@
 # NEXT_SESSION — start here
 
+**Latest stage: Gameplay QA & World Consistency Audit (2026-12-10), branch `develop`; report with every finding:
+`docs/GAMEPLAY_QA_REPORT.md`.** Seasons already under way are now played up to the world's first day, which the player chooses.
+Waiting for the owner's decisions (do not start them without one): club economy of the giants (QA-004), Europe's divisions being
+2025/26 data (QA-002), South American and Oceanian cups of 2026 (QA-024), no free agents at start (QA-006), the tiny synthetic
+preset (QA-016), and the new mechanics listed under "Чего не хватает". `master` and tag `v0.1-alpha` stay untouched.
+Worlds created before this stage keep their skipped season; the other fixes apply to old saves too.
+
+---
+
 **v0.2 (UI/UX & Localization) is on branch `develop`; report: `docs/UI_UX_LOCALIZATION_REPORT.md`. Current status: waiting for the
 owner's own evaluation of the new interface. Do not start new work before that feedback, and do not update `master`.** The v0.1
 Alpha is tagged `v0.1-alpha`. The text below describes the state at v0.1.

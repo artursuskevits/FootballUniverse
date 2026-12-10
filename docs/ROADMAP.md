@@ -92,6 +92,10 @@
 **ЭТАП (2026-12-09):** Alpha stabilization завершена — v0.1 Alpha играбельна (`docs/ALPHA_RELEASE_NOTES.md`, `docs/WORLD_BALANCING_REPORT.md`).
 Следующий этап — личное игровое тестирование; новых профессий (Owner/Federation/Agent) не добавлять до его результатов.
 
+**ЭТАП (2026-12-10):** проведён Gameplay QA & World Consistency Audit (`docs/GAMEPLAY_QA_REPORT.md`). Дальше — решения владельца
+по открытым вопросам отчёта; кандидаты в механики: цели владельца на сезон, связанные новости, переговоры с аргументами,
+ценность скаутинга, экран итогов сезона.
+
 ## 5. Owner / Federation / дальнейшие расширения
 Owner, Federation, World Simulator, Empire, Agent, моды и редактор — архитектурно не блокировать, не реализовывать.
 
