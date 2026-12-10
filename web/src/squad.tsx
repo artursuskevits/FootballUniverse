@@ -67,12 +67,12 @@ export function SquadPlanner() {
                 <td className="num">{p.stats ? p.stats.apps : "–"}</td><td className="num">{p.stats?.rating ? dec(p.stats.rating, 2) : "–"}</td>
                 <td><select value={p.plan} disabled={busy} onChange={(e) => act("/api/director/plan", { player_id: p.id, status: e.target.value })} aria-label={t("Plan")}>
                   {PLAN.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select></td>
-                <td className="nowrap">
+                <td><div className="cell-actions">
                   {key === "first" && p.age < 22 && <button disabled={busy} onClick={() => act("/api/director/move-team", { player_id: p.id, team: "youth" })}>{t("To youth")}</button>}
                   {key === "youth" && <button disabled={busy} onClick={() => act("/api/director/move-team", { player_id: p.id, team: "first" })}>{t("To first team")}</button>}{" "}
                   <TextButton label={t("Note")} prompt={t("Note on this player")} initial={p.note ?? ""} onDone={(text) => act("/api/director/note", { person_id: p.id, text })} />{" "}
                   {(key === "first" || key === "reserve") && <Link className="btn" to={`/director/sell/${p.id}`}>{t("Sell or loan")}</Link>}
-                </td>
+                </div></td>
               </tr>))}
           </tbody></table>
       </div>
