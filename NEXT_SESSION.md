@@ -1,6 +1,9 @@
 # NEXT_SESSION — start here
 
-Football Universe = simulation FOUNDATION, not a finished game. Historical reports: `docs/DEV_JOURNAL.md`, `docs/WEEKEND_REPORT.md`.
+Football Universe v0.1 Alpha: a playable Football Director game on top of the simulation foundation.
+**Current status: stabilization is finished; the next stage is the owner's own play-testing (`docs/ALPHA_RELEASE_NOTES.md`). Do not
+start new mechanics before that feedback.** Sections below marked "history" describe earlier stages as they were then; where they
+disagree with section 2c, section 2c wins. Historical reports: `docs/DEV_JOURNAL.md`, `docs/WEEKEND_REPORT.md`.
 Read first: `CLAUDE.md`, `AGENTS.md`, this file, `docs/DECISIONS.md`, `docs/PLAYER_DATA_SOURCES.md`, `DESIGN.md` (UI).
 
 ## 1. Repository
@@ -8,7 +11,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, this file, `docs/DECISIONS.md`, `docs/PLAY
 The owner allows push after successful checks. Legacy `FootballGame` is never modified. One agent per repository at a time.
 Hourly scheduled task stays OFF.
 
-## 2a. In progress: Autonomous Football World and World Balancing (2026-12-09, base checkpoint `6cc10e8`)
+## 2a. History: Autonomous Football World and World Balancing (done; results in `docs/WORLD_BALANCING_REPORT.md`)
 Task text: blocks A-F (free agents/youth/bankruptcies, Personality Engine + staff market, registration rules, balancing,
 history/performance/Browser, final integration). Final report goes to `docs/WORLD_BALANCING_REPORT.md`.
 - **A done (checkpoint 1)**: `labour.py` (free agents compare their level with the market they can reach, lower demands,
@@ -27,9 +30,8 @@ history/performance/Browser, final integration). Final report goes to `docs/WORL
 - Test changes this stage: `test_phase1a::test_retired_keep_ids...` also counts `NewCareerStarted` (former players who start a
   staff career keep their identity; same accounting, nothing weakened); invariant "active manager without club" is replaced,
   when the staff engine is on, by `staff.check` (a manager may be between jobs).
-- Next: D balancing (baselines at 6cc10e8 in `experiments/results/`), E history/Browser rest, F full checks.
 
-## 2. Status (2026-12-08)
+## 2. History: status on 2026-12-08
 - **Living Football World, blocks A-F implemented** (youth competitions, history chunks, economy, owners, contracts, transfer
   market, Browser pages, news): `docs/LIVING_WORLD.md` (SYNTHETIC rules and limits to review). Block G checks done and measured
   (see `docs/LIVING_WORLD.md`, section G); balancing is only preliminary.
@@ -44,10 +46,10 @@ history/performance/Browser, final integration). Final report goes to `docs/WORL
 - **Match Engine done** (2026-12-07, D-075..D-078): `matchengine.py`, `tactics.py`, `matchday.py`; match page `/match/:id`.
   Mechanics, calibration and limits: `docs/MATCH_ENGINE_PLAN.md`.
 - Browser: player attributes and `/compare` (up to four players), checked dark 1440x900 and light 1024x768.
-- No career gameplay. `academy.sign_free_agents` is now only an emergency step when the economy is on.
+- `academy.sign_free_agents` is now only an emergency step when the economy is on.
 
 ## 3. Save schema
-`state.SCHEMA_VERSION = 13` (v13: economy, contracts, market, news) (older saves migrate on load; v7 `dna`, v8 `dna_obs`, v9 `dna_src`, v10 match records, player
+`state.SCHEMA_VERSION = 14` (v14: staff market, distress, registration; v13: economy, contracts, market, news) (older saves migrate on load; v7 `dna`, v8 `dna_obs`, v9 `dna_src`, v10 match records, player
 condition and extended `pstats`; v11 development, academy columns and the archive). Worlds saved before DNA v2 keep their old abilities: create a new world to get them.
 
 ## 3a. Real data (local only, never in Git)
@@ -76,7 +78,7 @@ Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 club
 - API + Browser: real zones per table row, tie-break caption, stage selector, group tables, knockout stages, play-off pages,
   format and reliability panel, association Pyramid tab (D-045).
 
-## 5. Verified results (measured, files in `experiments/results/`)
+## 5. History: verified results of earlier stages (alpha results are in 2c)
 - Match Engine (2026-12-07): full suite 457 passed; stress on the full pinned snapshot (4 tests) passed, three seasons of it
   simulated in 516 s; one season 91,018 matches in 196 s, peak 0.94 GB. Calibration: `docs/MATCH_ENGINE_PLAN.md`.
 - Real world with pilots, 2.2 years (`real_formats_run_2026-12-03.json`): 73,027 matches, 0 consistency violations, 0 invariant
@@ -106,8 +108,8 @@ Snapshot: `$env:FU_TM_SNAPSHOT="data\tm_live\snapshots\latest.json"` (7,359 club
 - Clean install was checked statically only (no network, no setuptools in `.venv`): dependencies declared in `pyproject.toml`
   (`.[api,dev]`, `httpx` for the API tests; data JSON packaged).
 
-## 7. Next stage: owner's decision. Candidates: performance (+70% per season), economic balancing (`docs/LIVING_WORLD.md`)
-Not started on purpose: career gameplay, owner/federation/agent modes, editor.
+## 7. Next stage: the owner's play-testing of v0.1 Alpha
+Not started on purpose: owner/federation/agent modes, editor.
 Match Engine debt: `docs/MATCH_ENGINE_PLAN.md`. Open DNA limits (do not spend long on them): too little statistics coverage;
 J1 median about 96 and K League 92 on the 1-200 scale are probably low; StatsBomb samples per player are small in
 tournaments; DM/AM read as CM; Sofascore: no automated collection (D-068). The owner should register at StatsBomb.
@@ -164,24 +166,33 @@ Tool quirk: bash heredocs with apostrophes fail; write such files with the Write
   assignments (player/country/profile) with weekly viewings and inbox reports, candidates go to the shortlist. UI `/director/scouting`, report card on player page.
   Search/sort/API expose only public ratings (test checks no `ability` in scouting payloads). Limit: own-squad players are not scouted (public view only);
   attribute-level scout opinions not yet.
-- **E, F done**: `relations.py` — head coach (advice play/rest; he decides from trust and character; wishes from his formation), staff hire/fire (user hires his own
+- **E, F done** (limits as of then; coach selection effect and the director contract came later, see 2c): `relations.py` — head coach (advice play/rest; he decides from trust and character; wishes from his formation), staff hire/fire (user hires his own
   staff; only a caretaker manager is auto-appointed), owner (budget requests with 60-day gap; monthly dismissal review with the same formula as AI directors),
   job market (vacant or "owner would consider a change" clubs, applications answered in 7–14 days, approaches when unemployed, dismissal never ends the career).
   UI `/director/people`, `/director/jobs`. Limits: coach advice changes trust/answers only, not lineups; no director wage/contract; academy tools = squad planner youth group + renew/release.
 - **G, H done**: compare/shortlist/saved searches; headless scenarios `experiments/director_scenarios.py`; report `docs/FOOTBALL_DIRECTOR_V1_REPORT.md`.
-  Time bar and wide tables fixed for 1024 px. Open: World Balancing remainder (see 2a) and the director known limits in the report.
+  Time bar and wide tables fixed for 1024 px. Director limits are listed in the report.
 
 
 ## 2c. Alpha stabilization (2026-12-09) — STOP here, next stage is the user's own play-testing
 Checkpoint 6ff4749 accepted as v0.1 Alpha; this stage added no big mechanics.
 - **Budgets** (`contracts.OPENING_FILL=0.78`, wage unit from the same number, renewals room, AI ceiling in `market.plan_club`, `wage_hint`/`wage_room` in availability and UI): see `docs/WORLD_BALANCING_REPORT.md` §1.
 - **Director influence**: coach advice (give/rest, formation, youth games, recommend signing) feeds `relations.coach_nudges` into `matchday.select` (added to `lift`) for 8 weeks; the coach can drop it (`weekly`) or refuse. Director contract (wage, term, renewal, resignation, dismissal pay up to one year; a new appointment gets 2 years). Job offers are `job_offer` inbox actions: they stop time, last 30 days, lapse with a message.
-- **Real-snapshot browser verification** (small real world seed 1; giant world seed 2): career creation, search with country filter, free-agent signing (Estonian club), buying with counter and terms at Real Madrid, transfer list, resign / apply / approach / accept (new employer), scouting assignment, coach advice, Inbox, Continue, Save, and load after a full close of the app through the launcher.
+- **Real-snapshot browser verification** (real world seed 1; giant world seed 2): career creation, search with country filter, free-agent signing (Estonian club), buying with counter and terms at Real Madrid, transfer list, resign / apply / approach / accept (new employer), scouting assignment, coach advice, Inbox, Continue, Save, and load after a full close of the app through the launcher.
 - **Bugs found by real play and fixed** (tests added): Save under another name wrote an unloadable save (event log not copied; `persistence.save_world` now copies persisted history when the target folder differs); applying to a club from the job search failed ("no vacancy") because the check used the top-60 list; job offers never stopped time; native `confirm/prompt` dialogs (silently "no" in embedded browsers) replaced by inline `ConfirmButton`/`TextButton`; Continue disabled while unemployed; date/search overlap in the top bar; own club offered in "sell to a club"; raw day number shown for offer expiry; career start did not run the opening day (budgets were 0 until the first advance); public market value of stars inflated (log knee at 80m).
 - **Tech debt / open questions** (do not fix without a decision):
   1. Small/medium synthetic worlds drift (players +4%/yr, ability +0.7/yr, free agents ≈ 15% mostly amateurs): intake not tied to demand.
-  2. A latent staff invariant ("open post at a club the person is not at" / "a person has two open posts") appeared when renewal acceptance was made stricter (reverted); the root is in how retiring or refusing players who are also staff candidates are moved — look at `staff._leave`/`market._complete` ordering before changing renewals again.
+  2. Staff who give up after 2.5 unemployed years retire at any age (intended); the staff market has no owner memory or player grudges yet.
   3. Real data: J1/K League flat (sd 2–3); ability is an estimate from market value; ESP 3-non-EU quota without dual passports leaves stars unregistered; top public values still €200–260m.
   4. Mid-level European club scenario was verified only via job market and the headless bot; CA drift by cohort not decomposed; 100-year runs not repeated; the unemployed Continue button now works but the "status" message of the last advance stays visible.
   5. Wage bill creep: median bill/budget 0.81 → 0.96 in three tiny years (levels off).
-- Tests: see the checks list in `docs/ALPHA_RELEASE_NOTES.md`/the final commit message; one data/test fact worth knowing: `tests/test_registration.py` asserts ESP `foreigners.max == 3` (unchanged).
+  6. Cosmetic: in Real mode the world notice shows the base dataset's 825 clubs / 58 leagues (the world has 7,359 clubs), and the default world name is `small-1`.
+  7. Stress on the full snapshot now takes 2 h (it took 12 min before the autonomous-world and director stages): simulation speed on the full world is worth profiling.
+- **Defects found by the final full suite and fixed** (all existed at checkpoint 6ff4749): a goal could be credited to an empty
+  squad slot when a side had one player left (`matchengine._pick`); a swap partner who had meanwhile become staff was still moved
+  (`market._complete`); former players starting a staff career stayed "retired" and could never be hired (`staff.new_careers`);
+  the `AppointStaff` command opened no post (`systems.cmd_appoint_staff`); the yearly staff retirement could retire the user's director.
+- Test changes: two tests in `tests/test_foundation_fixes.py` were written before the autonomous staff market (owner approved the update):
+  "no staff under 60 is retired" became "every such retirement is a StaffRetired exit and holds no post"; "StaffAppointed count == 1"
+  became "exactly one user-issued appointment of this person at that club"; "one manager per club" counts managers in post.
+- Final check results: `docs/ALPHA_RELEASE_NOTES.md`, section "Checks".

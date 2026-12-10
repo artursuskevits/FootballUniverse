@@ -101,8 +101,8 @@ evidence for long-term stability of money, the small run for the drift.
 
 CA drift by cohort was **not** separately decomposed; the aggregate (mean club ability) is the only drift measure reported. Next stage.
 
-## 5. Real-snapshot behaviour seen in the browser (small real world, seed 1)
-- 22,266 real players, 825 clubs, 58 leagues; world creation ≈ 4 min (256 s), loading a save ≈ 1 s, one simulated day ≈ 1–7 s,
+## 5. Real-snapshot behaviour seen in the browser (full real world, seed 1)
+- 7,359 clubs, 196,033 real players (Real mode ignores the size setting; the "825 clubs / 58 leagues" in the UI notice counts only the base dataset); world creation ≈ 4 min (256 s), loading a save ≈ 1 s, one simulated day ≈ 1–7 s,
   a month ≈ 55 s, 61 days ≈ 190 s (10.7k matches).
 - Public player values of the very top are inflated by the noisy public rating (e.g. 1.0bn for a rating-20 midfielder); fixed with a logarithmic
   knee above €80m (`market.VALUE_KNEE`): the top is now ≈ €200–260m. Order is unchanged.

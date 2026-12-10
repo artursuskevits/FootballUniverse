@@ -60,10 +60,7 @@ Search itself takes about 1 ms on a small world (vectorised). A simulated year w
 - Competition lost / player counter / expiry flows are covered by the market logic and the one end-to-end test; the competing-bid case has no dedicated test.
 
 ## Checks
-Fast suite (`scripts/test.py fast -- -n 4`) found 3 failures, all the same staff invariant ("open post at a club the person is not at"), also reproducible at the balancing commit `e568459`
-before any director code: a player who retired during an open transfer and became staff was still moved by `market._complete`. Root cause fixed in `market._complete`
-(deals for people who are no longer active players fail with "no longer available"); no test expectation was changed. The 3 tests and `test_director.py` pass afterwards
-(`test_competition_engine.py`, `test_match_engine.py`, `test_director.py`: all green). The fast suite was not rerun in full after that one-line fix; the full suite and stress were not run.
+Final alpha checks (full suite, stress, save/load) are recorded in `docs/ALPHA_RELEASE_NOTES.md`, section "Checks".
 
 ## Run
 ```powershell
@@ -78,5 +75,5 @@ Open http://localhost:8000, go to "Worlds & saves", create a world (synthetic is
 4. Director → Scouting: send a scout; reports narrow the range, scouts may disagree.
 5. Director → Coach, staff, owner: advise, hire, ask for budget. Jobs: apply when unemployed.
 
-## Not done in this session (World Balancing remainder)
-Small-world free-agent surge diagnosis, club-strength spread, CA drift by cohort, 30y/100y/real runs, full suite and stress, `docs/WORLD_BALANCING_REPORT.md` — still open; see `NEXT_SESSION.md`.
+## World balancing
+Done in the alpha stabilization stage: `docs/WORLD_BALANCING_REPORT.md`.

@@ -16,11 +16,31 @@ Requirements: Windows 10/11, Python 3.11+ (installed once), Node.js 18+ (only ne
 2. **Worlds & saves** → create a world.
    - *Synthetic* — fully offline, always available (all names are generated and labelled "synthetic"). Start with `tiny` (the fastest) or `small`.
    - *Real* / *Hybrid* — real clubs and players from a local snapshot (`data\tm_live\snapshots\latest.json`). The snapshot is **not** in Git
-     (licence: local use only); without it these modes are unavailable. A `small` real world takes about **4 minutes** to create, then loads from a save in ≈ 1 s.
+     (licence: local use only); without it these modes are unavailable. See **Full real world** below.
 3. The career wizard opens: name, background (sets starting reputation), time-stop preferences, then **a club** (any club in any country is open to you) or "start unemployed".
 4. **Continue ▶** advances until something needs you. Look in **Inbox**, **Director → Transfers / Squad planner / Scouting / Coach, staff, owner / Jobs**.
 5. **Save** stores the game under the world's name (one click; Shift-click asks for another name). Autosave `<name>-auto` runs after long advances.
    Close the app any time; start it again and use *Worlds & saves → Load*. Saves are never deleted by the game.
+
+## Full real world (7,359 clubs)
+
+1. In PowerShell:
+
+   ```powershell
+   cd "$HOME\source\repos\FootballUniverse"
+   ```
+
+   ```powershell
+   .\Start-FootballUniverse.bat
+   ```
+
+   The window must print `Real-data snapshot: ...\data\tm_live\snapshots\latest.json`. If it says no snapshot was found, the real world cannot be built.
+2. **Worlds & saves** → *Database*: **Real Database — only countries with real data** → **Create world**. The *Database size* list is greyed out:
+   Real mode is always the full world (7,359 clubs, 211 associations, 196,033 real players plus 25,999 labelled synthetic people).
+3. Creation takes about **4 minutes**. Then the career wizard opens. Press **Save**; later use *Worlds & saves → Load* (≈ 1 s).
+
+Do **not** pick *Synthetic* or *Hybrid* if you want the full real world. The notice on the world page says "825 real clubs / 58 leagues":
+that counts only the older base dataset; the *Clubs* figure below it (7,359) is the real size.
 
 ## What you can do
 - **Search** every player (public view only: perceived rating ±3, value, wage, contract; filters by country, age, rating, value, wage, months left, free agents).
@@ -39,13 +59,21 @@ Requirements: Windows 10/11, Python 3.11+ (installed once), Node.js 18+ (only ne
 - **Real snapshot:** public values at the very top are still high (≈ €200–260m); J1 and K League are very flat leagues (club strength nearly equal);
   Spain's 3-non-EU registration limit is applied without dual passports, so Real Madrid starts with several stars unregistered (and some foreign signings are refused with
   "could not be registered").
-- Performance: real small world creation ≈ 4 min; ≈ 1–7 s per simulated day, ≈ 55 s per month. `medium`/`large` worlds are much slower and were not played.
+- Performance of the full real world: creation ≈ 4 min; ≈ 1–7 s per simulated day, ≈ 55 s per month. `medium`/`large` synthetic worlds are slow too and were not played.
 - A *Continue* advance has a 400-day safety limit; a long fixed advance (1y) simulates everything but still stops for actions you enabled in the wizard.
 - Scenario coverage in the browser: small Estonian club (free-agent signing), European giant (buy with counter and terms, listing a player), unemployed
   director (apply, approach, accept, new employer), real save/load after full restart. A **mid-level European club** was only checked through the job market and the headless scenario bot.
 - Scouting: own-squad players are not scouted; there is no attribute-level scout opinion; availability enquiries each post an Inbox message.
 - No manual tactics or line-up by design. No owner, federation or agent modes (not in this alpha).
 - Tooling: native browser dialogs are no longer used (inline confirmations) — if a confirmation looks different from earlier versions, that is intended.
+
+## Checks (2026-12-10, final code)
+- Full test suite: 524 of 524 passed.
+- Stress on the full pinned snapshot: 4 of 4 passed in 2 h 04 min (two real seasons 23 min; hybrid season + save/load equals continuous 40 min;
+  three seasons of international editions + reload mid-edition 43 min; synthetic large season 18 min). Invariants and competition consistency clean after every season.
+- Save/load determinism: the state hash after load equals the continuous run (stress and test suite).
+- Frontend production build passes.
+- Full real world created, saved and loaded through the launcher.
 
 ## Where things are
 - Saves: `saves\` next to the launcher (or the `-Saves` folder). Real snapshot: `data\tm_live\snapshots\latest.json` (local only).
