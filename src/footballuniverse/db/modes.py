@@ -97,6 +97,8 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     w.meta["generator"] = {"name": f"real-{mode}", "seed": seed, "scale": scale if mode == "hybrid" else None}
     wikidata.apply_world_extras(w, wd_rep)
     tm_world.apply_world_extras(w, tmw_rep)
+    from . import stadiums
+    stadiums.apply(w, cat, layer)                       # real stadium capacities where the snapshot has them
     progress.stage("calendars")
     from .. import realformats
     fmt_rep = realformats.apply(w)                     # pilot real regulations (subphase D); others keep the labelled default

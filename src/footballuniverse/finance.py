@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import archive, owners
+from . import archive, economy2, owners
 from .ids import Kind
 from .state import World
 
@@ -28,7 +28,7 @@ CATEGORIES = ("opening balance", "match tickets", "season tickets", "broadcastin
               "loan", "player wages", "staff wages", "stadium upkeep", "training ground", "academy", "scouting",
               "matchday costs", "travel", "transfer fees paid", "debt interest", "loan repayment", "infrastructure",
               "signing bonuses and compensation", "performance bonuses", "dividends", "unpaid obligations", "arrears paid",
-              "liquidation settlement")
+              "liquidation settlement", "hospitality", "sponsor bonuses", "administration")
 C = {n: i for i, n in enumerate(CATEGORIES)}
 MARKET_SHARE = 0.0009        # football's share of national income, before interest and appeal
 TV, SPONSOR, MERCH, PRIZE, CUP_PRIZE, CONT = 0.40, 0.28, 0.14, 0.08, 0.03, 0.07
@@ -156,6 +156,8 @@ def price_level(w, club_rows: np.ndarray) -> np.ndarray:
 
 def forecast(w) -> None:
     """Share every country's football market between its clubs and estimate each club's season income."""
+    if economy2.active(w):
+        return economy2.forecast(w)
     ct, e = w.tables["clubs"], w.tables["economy"]
     rows = business_clubs(w)
     if not len(rows) or not e.n:
@@ -185,6 +187,8 @@ def forecast(w) -> None:
 
 def budgets(w) -> None:
     """Wage and transfer budgets from the forecast, the owner's strategy and the state of the books."""
+    if economy2.active(w):
+        return economy2.budgets(w)
     ct = w.tables["clubs"]
     rows = business_clubs(w)
     if not len(rows):
@@ -212,13 +216,20 @@ def ensure(w: World) -> None:
         return
     rng = w.rng.get("economy")
     rep = ct.cols["reputation"][new].astype(float)
-    ct.cols["capacity"][new] = np.clip(np.rint(700 * np.exp(rep / 23.0) * np.exp(rng.normal(0, 0.3, len(new)))), 300, 95_000)
+    if not (ct.col("owner") > 0).any():
+        w.meta.setdefault("economy_model", 2)                     # a new world; saved worlds already have owners
+    guess = np.clip(np.rint(700 * np.exp(rep / 23.0) * np.exp(rng.normal(0, 0.3, len(new)))), 300, 95_000)
+    known = ct.cols["capacity"][new] > 0                          # a stadium the data names (db/stadiums.py)
+    ct.cols["capacity"][new] = np.where(known, ct.cols["capacity"][new], guess)
     ct.cols["balance"][new] = 0                                   # older worlds held a placeholder number here
     ct.cols["booked"][new] = 0
+    if economy2.active(w):
+        economy2.start_following(w, business_clubs(w))
     forecast(w)
     revenue = ct.cols["revenue"][new].astype(float)
     owners.appoint(w, new, revenue, "world start")
-    post(w, new, "opening balance", revenue * np.exp(rng.normal(np.log(0.12), 0.5, len(new))))
+    cash = 0.16 if economy2.active(w) else 0.12
+    post(w, new, "opening balance", revenue * np.exp(rng.normal(np.log(cash), 0.5, len(new))))
     budgets(w)
 
 
@@ -232,6 +243,9 @@ def match_income(w: World, match_rows: np.ndarray) -> None:
     noise = rng.normal(1.0, 0.08, len(match_rows))
     hosts, takings, att_rows, travel_rows, travel, cont_rows, cont = [], [], [], [], [], [], []
     e, where = w.tables["economy"], country_of(w)
+    boxes = []
+    second = economy2.active(w)
+    confed = dict(zip(w.tables["confeds"].ids().tolist(), w.tables["confeds"].str_cols["code"])) if second else {}
     for k, (h, a, c) in enumerate(zip(home.tolist(), away.tolist(), comp.tolist())):
         if not (ct.has(h) and ct.has(a)):
             continue                                             # national teams: federations are not clubs
@@ -249,6 +263,7 @@ def match_income(w: World, match_rows: np.ndarray) -> None:
         crowd = int(ct.cols["capacity"][hr] * fill)
         hosts.append(hr)
         takings.append(crowd * float(ct.cols["ticket"][hr]))
+        boxes.append(crowd * float(ct.cols["ticket"][hr]) * float(ct.cols["hospitality"][hr]))
         att_rows.append((hr, crowd))
         if ct.cols["owner"][ar]:
             abroad = ct.cols["assoc_id"][ar] != ct.cols["assoc_id"][hr]
@@ -259,11 +274,17 @@ def match_income(w: World, match_rows: np.ndarray) -> None:
                 if ct.cols["owner"][r]:
                     er = where.get(int(ct.cols["assoc_id"][r]))
                     cont_rows.append(r)
-                    cont.append(float(e.cols["market"][er]) * CONT / 40.0 if er is not None else 0.0)
+                    if second:
+                        code = confed.get(int(co.cols["confed_id"][cr]), "FIFA")
+                        cont.append(economy2.continental_fee(w, r, code, int(co.cols["tier"][cr])))
+                    else:
+                        cont.append(float(e.cols["market"][er]) * CONT / 40.0 if er is not None else 0.0)
     if hosts:
         rows = np.array(hosts)
         post(w, rows, "match tickets", takings)
-        post(w, rows, "matchday costs", -0.12 * np.array(takings))
+        if second:
+            post(w, rows, "hospitality", boxes)
+        post(w, rows, "matchday costs", -0.12 * (np.array(takings) + (np.array(boxes) if second else 0.0)))
         for r, crowd in att_rows:
             ct.cols["att_sum"][r] += crowd
             ct.cols["att_n"][r] += 1
@@ -284,7 +305,7 @@ def season_prizes(w: World, assoc_id: int, orders: dict) -> None:
     r = country_of(w).get(assoc_id)
     if r is None:
         return
-    pool = float(e.cols["market"][r]) * PRIZE
+    pool = float(e.cols["market"][r]) * PRIZE * (economy2.PRIZE_SHARE * 1.5 if economy2.active(w) else 1.0)
     share = {cid: _TIER[min(int(co.cols["tier"][co.row(cid)]), len(_TIER) - 1)] for cid in orders}
     total = sum(share.values()) or 1.0
     for cid, clubs in orders.items():
@@ -327,8 +348,11 @@ def _monthly(w: World) -> None:
     post(w, rows, "broadcasting", ct.cols["tv"][rows] / 12.0)
     post(w, rows, "sponsorship", ct.cols["sponsor"][rows] / 12.0)
     post(w, rows, "merchandising", ct.cols["merch"][rows] / 12.0)
-    post(w, rows, "staff wages", -revenue * 0.10 / 12.0)
-    post(w, rows, "stadium upkeep", -revenue * 0.04 / 12.0)
+    second = economy2.active(w)
+    post(w, rows, "staff wages", -revenue * (economy2.STAFF if second else 0.10) / 12.0)
+    post(w, rows, "stadium upkeep", -revenue * (economy2.UPKEEP if second else 0.04) / 12.0)
+    if second:
+        post(w, rows, "administration", -revenue * economy2.ADMIN / 12.0)
     post(w, rows, "training ground", -revenue * 0.004 * ct.cols["facilities"][rows] / 12.0)
     post(w, rows, "academy", -revenue * 0.003 * ct.cols["youth_facilities"][rows] / 12.0)
     post(w, rows, "scouting", -revenue * 0.0015 * ct.cols["scouting"][rows] / 12.0)
@@ -399,6 +423,33 @@ def _yearly(w: World) -> None:
     rows = business_clubs(w)
     rows = rows[ct.cols["owner"][rows] > 0]
     _countries_year(w)
+    _club_year(w, rows)
+    _compact_ledger(w)
+
+
+def _world_year(w: World, month: int) -> None:
+    """Second model, first of a month: countries, audiences and broadcasting deals move in July; each club closes its own
+    year before its own season, in January for calendar-year leagues and in July for the others."""
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    rows = business_clubs(w)
+    rows = rows[ct.cols["owner"][rows] > 0]
+    if month == 7:
+        _countries_year(w)
+        economy2.update_following(w, rows)
+        economy2.renegotiate_tv(w, rows)
+    fiscal = {int(i): economy2.fiscal_month(int(m)) for i, m in zip(at.ids().tolist(), at.col("start_month").tolist())}
+    mine = rows[np.array([fiscal.get(int(a), 7) == month for a in ct.cols["assoc_id"][rows]], dtype=bool)]
+    if len(mine):
+        economy2.sponsor_bonuses(w, mine)
+        _club_year(w, mine)
+    if month == 7:
+        _compact_ledger(w)
+
+
+def _club_year(w: World, rows: np.ndarray) -> None:
+    """The yearly business of these clubs: owners judge, the next year is forecast, money moves between club and owner,
+    building starts, season tickets are sold and budgets are set."""
+    ct = w.tables["clubs"]
     expected = np.zeros(len(rows))
     # owners compare the league finish with the club's standing in its division
     for comp in np.unique(ct.cols["comp_id"][rows]).tolist():
@@ -417,18 +468,21 @@ def _yearly(w: World) -> None:
     gift = np.where(keen, np.minimum(ow.cols["wealth"][o] * 0.12, revenue * 0.35), 0.0)
     ow.cols["wealth"][o] -= gift
     post(w, rows, "owner investment", gift)
-    excess = np.clip(ct.cols["balance"][rows] - 0.4 * revenue, 0, None) * 0.6
+    keep, out = (0.22, 0.7) if economy2.active(w) else (0.4, 0.6)
+    excess = np.clip(ct.cols["balance"][rows] - keep * revenue, 0, None) * out
     ow.cols["wealth"][o] += excess
     post(w, rows, "dividends", -excess)
     ow.cols["wealth"][o] *= np.exp(rng.normal(0.02, 0.1, len(rows)))
     _start_projects(w, rows)
-    # season tickets are sold in summer, to the spectators the club can expect
+    # season tickets are sold before the season, to the spectators the club can expect
     sold = ct.cols["capacity"][rows] * np.clip(0.05 + 0.2 * ct.cols["form"][rows] / 100.0, 0, 0.3)
     post(w, rows, "season tickets", sold * ct.cols["ticket"][rows] * 12 * (ct.cols["comp_id"][rows] != 0))
-    budgets(w)
+    if economy2.active(w):
+        economy2.budgets(w, rows)
+    else:
+        budgets(w)
     ct.cols["att_sum"][rows] = 0
     ct.cols["att_n"][rows] = 0
-    _compact_ledger(w)
 
 
 def _compact_ledger(w: World) -> None:
@@ -469,6 +523,8 @@ def sys_finance(w: World) -> None:
     d = w.calendar.date
     if d.day != 1 or w.calendar.today == w.calendar.start_day:
         return
-    if d.month == 7:
+    if economy2.active(w):
+        _world_year(w, d.month)
+    elif d.month == 7:
         _yearly(w)
     _monthly(w)

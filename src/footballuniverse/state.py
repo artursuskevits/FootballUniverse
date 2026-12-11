@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 N_ATTRS = 37                      # len(dna.VISIBLE); tested
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
@@ -174,6 +174,8 @@ def _business_tables() -> dict:
                  sellon="i1", installments="i1"),
         _records("loans", **ids("person_id", "parent", "host", "option"), obligation="i1", state="i1"),
         _records("obligations", **ids("payer", "payee", "amount", "person_id"), due="i4", apps="i2", paid="i1"),
+        # sponsorship contracts (economy2.py): state 0 running, 1 ended
+        _records("sponsors", **ids("club_id", "value", "bonus"), start="i4", end="i4", category="i1", state="i1"),
         _records("news", **ids("person_id", "club_id", "other_id", "comp_id", "number"), day="i4", etype="i1", note="i2"),
     )
     return {t.name: t for t in tables}
@@ -275,7 +277,10 @@ def make_tables() -> dict:
                               "st_coach": "f4", "st_scout": "f4", "st_youth": "f4", "st_medic": "f4", "st_judge": "f4",
                               "st_negot": "f4", "st_form": "i1",
                               # yearly wage of a player at the club's level, from its wage budget and squad (contracts.refresh_wage_scale)
-                              "wage_unit": "f8"}, str_columns=("name",)),
+                              "wage_unit": "f8",
+                              # second economy model (economy2.py): yearly euros the club's following abroad is worth, and
+                              # hospitality income as a share of ticket money
+                              "following": "f8", "hospitality": "f4"}, str_columns=("name",)),
         "persons": EntityTable("persons", Kind.PERSON,
                                {"birth_day": "i4", "ability": "i2", "potential": "i2", "club_id": "i8",
                                 "status": "i1", "created_day": "i4", "retired_day": "i4", "nation_assoc": "i8", "role": "i1", "position": "i1", "staff_role": "i1", "origin": "i1",
