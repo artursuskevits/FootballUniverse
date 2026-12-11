@@ -94,12 +94,12 @@ def load_snapshot() -> dict | None:
 
 # words that say what kind of club it is, not which one
 _LEGAL_WORDS = {"ca", "cd", "cf", "ec", "se", "sc", "sv", "fc", "afc", "sfc", "fk", "as", "s", "c", "de", "club", "clube", "atletico",
-                "sociedade", "esportiva", "associacao", "deportivo", "futebol", "futbol", "football"}
+                "sociedade", "esportiva", "esporte", "associacao", "deportivo", "futebol", "futbol", "football"}
 
 
 def loose_key(name: str) -> str:
     """Name without the words for the kind of club ("CA Boca Juniors" == "Boca Juniors"). Far too weak to match clubs on its
-    own: used only between two lists of the SAME division, and only when it is unique in both."""
+    own: used only for a league both sources describe, within one country, and only when it is unique on both sides."""
     toks = [t for t in norm(name).split() if t not in _LEGAL_WORDS]
     return " ".join(toks) or norm(name)
 
@@ -384,11 +384,12 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
                     refs.append((SOURCE, "competition", lid, comp, f"shared-clubs:{n}", 0.9))
                     claimed.add(comp)
                 rep["equivalent_divisions"].append((lid, L["name"], comp, n))
-                # the same division written two ways: a member still unmatched and a club of the division still without a
-                # Transfermarkt id are one club when their names agree apart from the words for the kind of club
+                # the same league written two ways: a member still unmatched and a league club of the country still without
+                # a Transfermarkt id are one club when their names agree apart from the words for the kind of club. Any
+                # division of the country: the two sources may be a season apart, with a promotion in between
                 here: dict = defaultdict(list)
                 for k, (a, c_, n_) in club_info.items():
-                    if c_ == comp and k not in has_tm:
+                    if a == aid and c_ and k not in has_tm:
                         here[loose_key(n_)].append(k)
                 missing: dict = defaultdict(list)
                 for c in sorted(L["members"]):
@@ -397,7 +398,7 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
                 for key_, theirs in sorted(missing.items()):
                     if len(theirs) == 1 and len(here.get(key_, ())) == 1:
                         c, k = theirs[0], here[key_][0]
-                        refs.append((SOURCE, "club", c, k, "name+division", 0.7))
+                        refs.append((SOURCE, "club", c, k, "name+league country", 0.7))
                         tm_club[c] = in_world[c] = k
                         has_tm.add(k)
                         rep["clubs_matched_by_name_association"].append((c, L["names"][c], k))

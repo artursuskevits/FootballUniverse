@@ -63,8 +63,12 @@ def max_table(fifa_code: str, confed: str, start_year: int) -> int:
 
 def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", start_year: int = 2026,
                    total_clubs: int | None = None, squad: int | None = None,
-                   exclude_assoc_codes: frozenset | set = frozenset(), start_day: int | None = None) -> tuple:
-    """Return ``(world, catalog)``. Ids in the world and catalog are identical."""
+                   exclude_assoc_codes: frozenset | set = frozenset(), start_day: int | None = None, min_league: int = 0) -> tuple:
+    """Return ``(world, catalog)``. Ids in the world and catalog are identical.
+
+    ``min_league``: when the number of clubs cannot give every association a league of at least this many, only the
+    strongest associations of each confederation get one. All associations stay in the world (their players play abroad),
+    so continental and national competitions work as before. 0 = every association gets a league, however small."""
     refdata.assert_reference_complete()
     tc, sq = SCALES[scale] if scale in SCALES else SCALES["tiny"]
     if total_clubs is not None:
@@ -74,7 +78,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     afull = refdata.associations_full()
     assocs = [(c, n, 'member') for c, _, n in afull]
     incl = np.array([code not in exclude_assoc_codes for _, code, _ in afull], dtype=bool)
-    if tc < 2 * int(incl.sum()):
+    if tc < 2 * int(incl.sum()) and not min_league:
         raise ValueError(f"need at least {2 * int(incl.sum())} clubs to give every association a league")
     w = new_world(seed, start_day or ymd_to_day(start_year, 7, 1))
     rng = w.rng.get("worldgen")
@@ -95,9 +99,18 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
 
     # --- clubs per association: everyone gets 2, the rest by (strength * lognormal) weight
     wgt = (a_strength / 50.0) ** 2 * rng.lognormal(0, 0.6, n_a) * incl
-    extra = tc - 2 * int(incl.sum())
-    share = wgt / wgt.sum() * extra
-    n_clubs = 2 * incl.astype(np.int64) + np.floor(share).astype(np.int64)
+    active, floor = incl, 2
+    if min_league and tc < min_league * int(incl.sum()):
+        floor = min_league
+        room = tc // (min_league + 2)                           # leagues the clubs can fill, with some to spare for the strong
+        active = np.zeros(n_a, dtype=bool)
+        for code, _ in refdata.CONFEDERATIONS:
+            members = [i for i in range(n_a) if assocs[i][0] == code and incl[i]]
+            take = min(len(members), max(4, int(round(room * len(members) / max(int(incl.sum()), 1)))))
+            active[sorted(members, key=lambda i: (-wgt[i], i))[:take]] = True
+    extra = tc - floor * int(active.sum())
+    share = wgt * active / (wgt * active).sum() * extra
+    n_clubs = floor * active.astype(np.int64) + np.floor(share).astype(np.int64)
     rem = tc - int(n_clubs.sum())
     order = np.argsort(-(share - np.floor(share)), kind="stable")
     n_clubs[order[:rem]] += 1

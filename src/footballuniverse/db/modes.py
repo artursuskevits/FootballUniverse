@@ -26,7 +26,7 @@ def available_modes(legacy_dir=None) -> list:
 
 
 def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, legacy_dir=None, start_year: int = 2026,
-                 start_day: int | None = None, play_elapsed: bool = True):
+                 start_day: int | None = None, play_elapsed: bool = True, min_league: int = 0):
     """Returns ``(world, catalog, report)``. ``scale`` only sizes the synthetic part (ignored for ``real``).
     ``start_day``: the world's first day (default 1 July of ``start_year``). Seasons already under way on that day are
     played up to it (``preplay``) unless ``play_elapsed`` is False."""
@@ -37,7 +37,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
         raise ValueError(f"start date must be between {format_day(preplay.FIRST_START)} and {format_day(preplay.LAST_START)}")
     start_year = day_to_date(start_day).year
     if mode == "synthetic":
-        w, cat = generate_world(scale, seed=seed, start_year=start_year, start_day=start_day)
+        w, cat = generate_world(scale, seed=seed, start_year=start_year, start_day=start_day, min_league=min_league)
         rep = {"mode": mode}
         if play_elapsed:
             rep["preseason"] = preplay.run(w)
@@ -78,6 +78,8 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     tmw_rep = tm_world.import_into_catalog(ids_world, cat, layer)
     xreg = registry.apply_cross_pyramid_registration(cat)
     coverage = registry.add_registered_clubs(ids_world, cat, placements=placements)      # registered clubs absent from the dataset (e.g. Liechtenstein)
+    from . import season_update
+    updated = season_update.apply(cat, start_year)                                       # promotions and relegations up to the start season
     progress.stage("build_world")
     w = world_from_catalog(cat, seed=seed, start_year=start_year, start_day=start_day)
     n_real = int(cat.scalar("SELECT COUNT(*) FROM persons WHERE origin NOT LIKE 'synthetic%'"))
@@ -90,6 +92,7 @@ def create_world(mode: str = "synthetic", scale: str = "small", seed: int = 1, l
     w.meta["transfermarkt_ids"] = tm_ids
     w.meta["transfermarkt_live"] = tmw_rep
     w.meta["cross_pyramid_registration"] = xreg
+    w.meta["season_update"] = updated
     w.meta["real_data"] = {"source": realdata.SOURCE, "license": realdata.LICENSE, "players": rep.players, "clubs": rep.clubs,
                            "leagues": rep.leagues, "ability": "estimated from market value + competition strength (no match stats)",
                            "managers": "synthetic (no real manager data)", "synthetic_persons": n_syn, "real_persons": n_real,

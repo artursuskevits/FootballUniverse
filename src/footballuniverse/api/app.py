@@ -168,6 +168,10 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
             raise HTTPException(400, f"start date must be between {format_day(preplay.FIRST_START)} and {format_day(preplay.LAST_START)}")
         return day
 
+    def league_floor(body: NewWorld) -> int:
+        """A small invented world has fewer leagues of a playable size rather than 211 leagues of two to six clubs."""
+        return 10 if body.mode == "synthetic" and body.scale == "small" else 0
+
     def default_name(body: NewWorld) -> str:
         base = {"real": f"real-world-{body.seed}", "hybrid": f"hybrid-{body.scale}-{body.seed}"}.get(body.mode, f"{body.scale}-{body.seed}")
         name, n = base, 1
@@ -182,7 +186,7 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         name = body.name or default_name(body)
 
         def work():
-            world, _cat, _rep = create_world(body.mode, body.scale, body.seed, start_day=start_of(body))
+            world, _cat, _rep = create_world(body.mode, body.scale, body.seed, start_day=start_of(body), min_league=league_floor(body))
             progress.stage("prepare_world")
             with sess.lock:
                 sess.set_world(world, name)
@@ -235,7 +239,7 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         t0 = time.perf_counter()
         with sess.lock:
             try:
-                world, _cat, _rep = create_world(body.mode, body.scale, body.seed, start_day=start_of(body))
+                world, _cat, _rep = create_world(body.mode, body.scale, body.seed, start_day=start_of(body), min_league=league_floor(body))
             except (ValueError, FileNotFoundError) as e:
                 raise HTTPException(400, str(e))
             sess.set_world(world, body.name or default_name(body))

@@ -224,6 +224,8 @@ def ensure(w: World) -> None:
     ct.cols["balance"][new] = 0                                   # older worlds held a placeholder number here
     ct.cols["booked"][new] = 0
     if economy2.active(w):
+        if not (ct.col("owner") > 0).any():
+            w.meta["opening_free_agents"] = economy2.open_free_agents(w, business_clubs(w))
         economy2.start_following(w, business_clubs(w))
     forecast(w)
     revenue = ct.cols["revenue"][new].astype(float)

@@ -413,6 +413,33 @@ def continental_fee(w: World, club_row: int, confed_code: str, tier: int) -> flo
     return full * (0.08 if confed_code == "UEFA" and w.calendar.date.month in (6, 7, 8) else 1.0)
 
 
+def open_free_agents(w: World, rows: np.ndarray) -> int:
+    """An invented world begins with some players between clubs, as a real market does: about one in three large squads has
+    one. Only INVENTED players are used. A world of real people starts with none, because the data lists squads and a name
+    missing from them does not show that the person is without a club."""
+    if w.meta.get("data_origin") == "real":
+        return 0
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    rng = w.rng.get("free_agents")
+    sel = np.nonzero((pt.col("status") == 0) & (pt.col("role") == 0) & (pt.col("club_id") != 0) & (pt.col("origin") == 0)
+                     & (pt.col("loan_from") == 0) & (pt.col("contract") == 0))[0]
+    if not len(sel):
+        return 0
+    club = pt.cols["club_id"][sel]
+    order = np.lexsort((-pt.cols["ability"][sel], club))
+    sel, club = sel[order], club[order]
+    first = np.searchsorted(club, club, "left")
+    rank = np.arange(len(sel)) - first
+    size = np.searchsorted(club, club, "right") - first
+    age = (w.calendar.today - pt.cols["birth_day"][sel]) / 365.25
+    spare = (size >= 20) & (rank >= 16) & (age >= 21) & (age <= 34)
+    mine = set(ct.ids()[rows].tolist())
+    out = [int(r) for r, c, s in zip(sel.tolist(), club.tolist(), spare.tolist()) if s and c in mine and rng.random() < 0.09]
+    pt.cols["club_id"][out] = 0
+    pt.cols["released_day"][out] = w.calendar.today
+    return len(out)
+
+
 def fiscal_month(start_month: int) -> int:
     """Clubs close their year before the season: January for calendar-year leagues, July for the rest."""
     return 1 if 1 <= start_month <= 4 else 7
