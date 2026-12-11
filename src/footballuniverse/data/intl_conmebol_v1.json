@@ -36,6 +36,7 @@
  },
  "prohibited_pairs": [],
  "initial": {
+  "running": {"season": 2026, "note": "The 2026 edition is under way when a world starts on 1 July 2026. Its field follows the real participants where the local file has them; every result is simulated.", "participants_file": "south-america/copa-libertadores/2026_copal.txt", "title_holders": {"LIB": {"club": "CR Flamengo", "transfermarkt": "614", "won": "2025 Copa Libertadores", "status": "PARTIAL"}, "SUD": {"club": "CA Lanus", "transfermarkt": "333", "won": "2025 Copa Sudamericana", "status": "PARTIAL"}}},
   "season": 2027,
   "previous_finalists": {},
   "title_holders": {

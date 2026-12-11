@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "checked_on": "2026-12-11",
+ "note": "Registration periods of 2026 as reported by press sources, not read from the associations' own circulars (Estonia: read from the federation's 2027 regulations, clauses 32.8-32.9): status PARTIAL. Dates are repeated in later years (projection). An association or a window not listed here follows the game's SYNTHETIC calendar around the start of its season.",
+ "sources": [
+  "https://www.skysports.com/football/news/13546220/summer-transfer-window-2026-dates-when-is-deadline-day-for-premier-league-and-efl-clubs-to-sign-players",
+  "https://www.si.com/soccer/when-does-2026-summer-transfer-window-open",
+  "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/05/summer-transfer-window-2026-date-times-open-close-premier-league-la-liga-serie-a-bundesliga-ligue-1-saudi-arabia",
+  "https://www.jalgpall.ee/docs/1%20Eesti%202027.%20a%20meistriv%F5istluste%20Premium%20ja%20Esiliigade%20juhend.pdf"
+ ],
+ "associations": {
+  "ENG": {
+   "status": "PARTIAL",
+   "windows": [
+    [
+     "06-15",
+     "09-01"
+    ],
+    [
+     "01-01",
+     "02-01"
+    ]
+   ]
+  },
+  "ESP": {
+   "status": "PARTIAL",
+   "windows": [
+    [
+     "07-01",
+     "09-01"
+    ]
+   ],
+   "mid": "synthetic"
+  },
+  "ITA": {
+   "status": "PARTIAL",
+   "windows": [
+    [
+     "06-29",
+     "09-01"
+    ]
+   ],
+   "mid": "synthetic"
+  },
+  "GER": {
+   "status": "PARTIAL (sources differ on the closing day: 31 August or 1 September)",
+   "windows": [
+    [
+     "07-01",
+     "08-31"
+    ]
+   ],
+   "mid": "synthetic"
+  },
+  "FRA": {
+   "status": "PARTIAL (sources differ on both days)",
+   "windows": [
+    [
+     "07-01",
+     "09-01"
+    ]
+   ],
+   "mid": "synthetic"
+  },
+  "KSA": {
+   "status": "PARTIAL",
+   "windows": [
+    [
+     "07-22",
+     "10-12"
+    ]
+   ],
+   "mid": "synthetic"
+  },
+  "EST": {
+   "status": "PARTIAL",
+   "windows": [
+    [
+     "01-01",
+     "03-04"
+    ],
+    [
+     "07-01",
+     "08-16"
+    ]
+   ]
+  }
+ }
+}

@@ -102,7 +102,14 @@ def league_order(w, aid: int, season: int, initial: bool, tier: int = 1) -> tupl
             return [c for c in prov if c in mem] + rest, f"PROVISIONAL table {season} on the allocation date (season not finished)"
     basis = "estimated_initial: order by reputation (no final table before the world)" if initial else \
         f"estimated: no {season} table of this league in the world (order by reputation)"
-    return _by_reputation(w, comp), basis
+    order = _by_reputation(w, comp)
+    if initial:
+        real = [c for confed in w.meta.get("intl", {}).get("confeds", {}).values() for c in confed.get("participants", [])]
+        first = [c for c in real if c in set(order)]
+        if first:                                   # who really took part leads; their order among themselves is by reputation
+            return [c for c in order if c in first] + [c for c in order if c not in first], \
+                "participants of the real edition first (OpenFootball), order by reputation (estimated_initial)"
+    return order, basis
 
 
 def _by_reputation(w, comp: int) -> list:

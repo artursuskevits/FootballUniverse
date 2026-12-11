@@ -62,6 +62,8 @@ def run(w) -> dict:
         return report
     progress.stage("preseason")
     _first_day_setup(w)
+    from . import intl
+    report["international_editions"] = intl.open_running_editions(w)
     at = w.tables["assocs"]
     for r, first, _ in targets:
         at.cols["next_start"][r] = first

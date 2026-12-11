@@ -10,9 +10,14 @@ Registration rules: real foreign-player limits and work permits are UNKNOWN and 
 """
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
+
 import numpy as np
 
 from . import director, contracts, dna, economy2, finance, owners, registration, staff
+from .calendar import day_to_date
 from .ids import Kind
 from .state import ACTIVE, ROLE_PLAYER, World
 
@@ -71,10 +76,28 @@ def open_months(start_month: int) -> tuple:
     return (wrap(start_month - 1), wrap(start_month), wrap(start_month + 1)), (7 if start_month <= 5 else 1,)
 
 
-def window_open(w: World, assoc_row: int) -> bool:
-    month = int(w.tables["assocs"].cols["start_month"][assoc_row]) or 7
+@lru_cache(maxsize=1)
+def window_rules() -> dict:
+    """Registration periods taken from published dates (``data/transfer_windows_v1.json``)."""
+    return json.loads((Path(__file__).with_name("data") / "transfer_windows_v1.json").read_text(encoding="utf-8"))
+
+
+def window_open(w: World, assoc_row: int, ahead: int = 0) -> bool:
+    """May a club of this association register a player from another club, today or ``ahead`` days from now? Talks, free
+    agents and pre-contracts are not bound by it."""
+    at = w.tables["assocs"]
+    date = day_to_date(w.calendar.today + ahead)
+    month = int(at.cols["start_month"][assoc_row]) or 7
     main, mid = open_months(month)
-    return w.calendar.date.month in main + mid
+    rule = None
+    if economy2.active(w) and w.meta.get("data_origin") in ("real", "hybrid"):
+        rule = window_rules()["associations"].get(at.str_cols["code"][assoc_row])
+    if rule is None:
+        return date.month in main + mid
+    today = f"{date.month:02d}-{date.day:02d}"
+    if any(a <= today <= b for a, b in rule["windows"]):
+        return True
+    return rule.get("mid") == "synthetic" and date.month in mid
 
 
 def may_register(w: World, person_row: int, club_row: int, squads: dict) -> bool:

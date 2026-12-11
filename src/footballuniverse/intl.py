@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -236,11 +237,76 @@ def setup(w, cat=None, confeds=None) -> dict:
                 {"club": 0, "basis": "UNKNOWN", "note": f"{t['club']} (Transfermarkt id {t.get('transfermarkt')}) is not resolvable in "
                                                        "this world (unknown, not absent)"}
         st["confeds"][confed] = {"data": data, "confed_id": conf_id, "comps": comps, "initial_title_holders": th}
+        running = reg["initial"].get("running")
+        if running:                                  # the edition under way on the day a mid-year world starts
+            holders = {}
+            for code, t in running.get("title_holders", {}).items():
+                club = cat.resolve_ref("transfermarkt", "club", t["transfermarkt"]) if cat is not None else None
+                if club and cl.has(int(club)):
+                    holders[code] = {"club": int(club), "basis": f"{t['status']}: {t['won']} (Transfermarkt id {t['transfermarkt']})"}
+            st["confeds"][confed]["running"] = {"season": int(running["season"]), "title_holders": holders,
+                                                "participants_file": running.get("participants_file")}
         if known:
             st["confeds"][confed]["known_champions"] = known
         report[confed] = {"comps": comps, "title_holders": th, "regulation": reg["version"], "status": reg["status"]}
         w.log_event("IntlRegulationAttached", {"confed": confed, "regulation": reg["version"], "comps": comps})
     return report
+
+
+def first_season(w, confed: str, reg: dict) -> int:
+    """The first edition this world plays: the data's, or the one that was under way when the world started."""
+    return int(w.meta["intl"]["confeds"][confed].get("first_season") or reg["initial"]["season"])
+
+
+def open_running_editions(w) -> list:
+    """Called before the elapsed part of the year is played: a competition whose edition of this calendar year had already
+    begun is allocated and played up to the start date like any season in progress. Who took part comes from the local
+    OpenFootball file where there is one; the results up to the start date are SIMULATED."""
+    opened = []
+    st = w.meta.get("intl")
+    if not st:
+        return opened
+    for confed, c in st["confeds"].items():
+        running = c.get("running")
+        if not running or running["season"] != w.calendar.date.year or w.calendar.date.month < 3:
+            continue
+        c["first_season"] = running["season"]
+        c["initial_title_holders"] = {**{code: {"club": 0, "basis": "UNKNOWN"} for code in c["initial_title_holders"]},
+                                      **running["title_holders"]}
+        if running.get("participants_file"):
+            c["participants"] = _participants(w, c["confed_id"], running["participants_file"])
+        opened.append(f"{confed}:{running['season']}")
+    return opened
+
+
+def _participants(w, confed_id: int, file: str) -> list:
+    """Club ids named in an OpenFootball cup file ("Name (CCC)"), matched inside the country; unmatched names are left out."""
+    from .db import openfootball, season_update
+    path = openfootball.default_root() / file
+    if not path.is_file():
+        return []
+    at, cl = w.tables["assocs"], w.tables["clubs"]
+    text = path.read_text(encoding="utf-8")
+    names = {}
+    for line in text.splitlines():
+        for side in re.split(r"\s+v\s+", re.sub(r"^\s*(\d{1,2}:\d{2})?\s*", "", line)):
+            found = re.match(r"(.+?)\s+\(([A-Z]{3})\)", side.strip())
+            if found:
+                names[(found.group(1), found.group(2))] = None
+    aliases = season_update._aliases()
+    by_code = dict(zip(at.str_cols["code"], at.ids().tolist()))
+    out = []
+    for name, code in names:
+        aid = by_code.get(code)
+        if aid is None:
+            continue
+        rows = [i for i in np.nonzero((cl.col("assoc_id") == aid) & (cl.col("alive") == 1) & (cl.col("comp_id") != 0))[0].tolist()
+                if cl.cols["team_type"][i] == 0]
+        clubs = {int(cl.id[i]): (cl.str_cols["name"][i], 1) for i in rows}
+        club = season_update.match(name, clubs, aliases)
+        if club and club not in out:
+            out.append(club)
+    return out
 
 
 # ------------------------------------------------------------------------------------------------------------ dates
@@ -482,7 +548,7 @@ def daily(w, rt) -> None:
     year = _dt.date.fromordinal(today).year
     for confed in st["confeds"]:
         reg = regulation(w, confed)
-        s0 = int(reg["initial"]["season"])
+        s0 = first_season(w, confed, reg)
         stg = _stages(reg)
         for season in (year - 1, year, year + 1):
             if season < s0:
@@ -512,7 +578,7 @@ def daily(w, rt) -> None:
 
 def _title_holders(w, confed: str, season: int, reg: dict) -> dict:
     st = w.meta["intl"]
-    if season == int(reg["initial"]["season"]):
+    if season == first_season(w, confed, reg):
         return st["confeds"][confed]["initial_title_holders"]
     out = {}
     for code in reg["competitions"]:
@@ -524,7 +590,7 @@ def _title_holders(w, confed: str, season: int, reg: dict) -> dict:
 
 def _finalists(w, confed: str, season: int, reg: dict) -> dict:
     """{comp: [association codes of the previous edition's two finalists]} (initial edition: from the data)."""
-    if season == int(reg["initial"]["season"]):
+    if season == first_season(w, confed, reg):
         return dict(reg["initial"].get("previous_finalists", {}))
     out = {}
     for code in reg["competitions"]:
@@ -554,7 +620,7 @@ def _held(ed: dict, reg: dict, pending_only: bool = False) -> dict:
 def _allocate(w, rt, confed: str, season: int, stage: str) -> None:
     from . import qualification
     reg = regulation(w, confed)
-    initial = season == int(reg["initial"]["season"])
+    initial = season == first_season(w, confed, reg)
     key = f"{confed}:{season}"
     ed = w.meta["intl"]["editions"].get(key)
     prior = _held(ed, reg) if ed else {}

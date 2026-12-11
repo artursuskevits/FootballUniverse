@@ -340,10 +340,7 @@ def window_state(w: World, club_id: int, ahead: int = 0) -> bool:
     """Is the club's transfer window open (``ahead`` days from today)?"""
     from . import market
     at, ct = w.tables["assocs"], w.tables["clubs"]
-    r = at.row(int(ct.cols["assoc_id"][ct.row(club_id)]))
-    month = int(at.cols["start_month"][r]) or 7
-    main, mid = market.open_months(month)
-    return day_to_date(w.calendar.today + ahead).month in main + mid
+    return market.window_open(w, at.row(int(ct.cols["assoc_id"][ct.row(club_id)])), ahead)
 
 
 def window_opens(w: World, club_id: int) -> int:

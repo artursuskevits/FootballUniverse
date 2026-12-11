@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "player-registration-rules",
-  "policy": "Rules are DATA, not exceptions in code. An association (or a division tier, or a season range) without an entry is UNKNOWN and is NOT restricted: nothing is invented where there is no reliable data. Every entry carries its status: VERIFIED (read from a primary source on the check date), PARTIAL (the general shape is right, numbers or exceptions unverified), SYNTHETIC (a game rule standing in for something the model cannot represent). Entries below were written from general knowledge of the regulations without consulting a primary source in this task (no network use), so none is VERIFIED; they are pilots that show the architecture on substantially different systems and must be checked against the association's own regulations before being presented as fact.",
+  "policy": "Rules are DATA, not exceptions in code. An association (or a division tier, or a season range) without an entry is UNKNOWN and is NOT restricted: nothing is invented where there is no reliable data. Every entry carries its status: VERIFIED (read from a primary source on the check date), PARTIAL (the general shape is right, numbers or exceptions unverified), SYNTHETIC (a game rule standing in for something the model cannot represent). Entries below, unless their source says otherwise, were written from general knowledge of the regulations without consulting a primary source in this task (no network use), so none is VERIFIED; they are pilots that show the architecture on substantially different systems and must be checked against the association's own regulations before being presented as fact.",
   "groups": {
     "UK_IRL": {"status": "PARTIAL", "members": ["ENG", "WAL", "SCO", "NIR", "IRL"]},
     "EU_EEA_CH": {"status": "PARTIAL", "members": ["ESP", "FRA", "POR", "BEL", "NED", "GER", "ITA", "CRO", "NOR", "DEN", "AUT", "SWE", "POL", "GRE", "SVK", "SVN", "CZE", "IRL", "ROU", "HUN", "BUL", "FIN", "EST", "LVA", "LTU", "LUX", "MLT", "CYP", "ISL", "LIE", "SUI"]}
@@ -73,6 +73,7 @@
          "foreigners": null,
          "permit": null}
       ]
-    }
-  ]
+    },
+  {"code": "EST", "status": "PARTIAL", "source": "Estonian Football Association, 2027 regulations of the Premium liiga and Esiliiga, clauses 32.13-32.15: https://www.jalgpall.ee/docs/1%20Eesti%202027.%20a%20meistriv%F5istluste%20Premium%20ja%20Esiliigade%20juhend.pdf . Approximated: the real limit counts players not trained in Estonia, the game counts players without Estonian citizenship; the match sheet, on-pitch and club-trained rules (55.11-55.15) are not modelled", "checked": "2026-12-11 (primary source)", "rules": [{"tiers": [1], "from_season": 2026, "to_season": null, "list": {"max": 30}, "homegrown": null, "foreigners": {"max": 12, "outside_group": null, "of": "list"}, "permit": null}, {"tiers": [2], "from_season": 2027, "to_season": null, "list": {"max": 30}, "homegrown": null, "foreigners": {"max": 5, "outside_group": null, "of": "list"}, "permit": null}, {"tiers": [3], "from_season": 2027, "to_season": null, "list": {"max": 30}, "homegrown": null, "foreigners": {"max": 3, "outside_group": null, "of": "list"}, "permit": null}]}
+ ]
 }
