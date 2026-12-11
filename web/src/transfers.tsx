@@ -369,7 +369,7 @@ export function ScoutReport({ p }: { p: J }) {
           {r.reports.map((x: J) => <tr key={x.scout_id}><td>{x.scout}</td><td>{srv(x.date)}</td><td>{x.views}</td><td>{x.lo}–{x.hi}</td><td>{x.plo}–{x.phi}</td><td>{srv(x.confidence)}</td></tr>)}
         </tbody></table></> : <p className="muted">{t("No report yet. Only the public rating is known.")}</p>}
       <div className="toolbar"><span className="muted small">{t("Send a scout to watch him:")}</span>
-        {(sc.data?.scouts ?? []).map((s: J) => <button key={s.id} onClick={() => give(s.id)}>{s.name} ({srv(s.skill)})</button>)}</div>
+        {(sc.data?.scouts ?? []).map((s: J) => <button key={s.id} onClick={() => give(s.id)}>{srv(s.name)} ({srv(s.skill)})</button>)}</div>
       {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}
     </Card>
   );
@@ -395,11 +395,11 @@ export function ScoutingPage() {
       {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}
       <div className="grid2">
         <Card title={t("Your scouts")}><table className="data"><thead><tr><th>{t("Name")}</th><th>{t("Skill")}</th><th>{t("Knows best")}</th><th>{t("Tasks")}</th></tr></thead><tbody>
-          {d.data.scouts.map((s: J) => <tr key={s.id}><td>{s.name}</td><td>{srv(s.skill)}</td><td>{srv(s.region)}</td><td>{s.busy}</td></tr>)}</tbody></table>
+          {d.data.scouts.map((s: J) => <tr key={s.id}><td>{srv(s.name)}</td><td>{srv(s.skill)}</td><td>{srv(s.region)}</td><td>{s.busy}</td></tr>)}</tbody></table>
           <p className="muted small">{t("More scouts: hire them on the Staff page.")}</p></Card>
         <Card title={t("New assignment")}>
           <div className="grid3">
-            <label>{t("Scout")}<select value={scout} onChange={(e) => setF({ ...f, scout: Number(e.target.value) })}>{d.data.scouts.map((s: J) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+            <label>{t("Scout")}<select value={scout} onChange={(e) => setF({ ...f, scout: Number(e.target.value) })}>{d.data.scouts.map((s: J) => <option key={s.id} value={s.id}>{srv(s.name)}</option>)}</select></label>
             <label>{t("Task")}<select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="region">{t("Scout a country")}</option><option value="profile">{t("Search for a profile")}</option></select></label>
             {f.kind === "region" && <label>{t("Country")}<select value={f.target} onChange={(e) => setF({ ...f, target: Number(e.target.value) })}><option value={0}>{t("Choose…")}</option>
               {(assocs.data?.rows ?? []).map((a: J) => <option key={a.id} value={a.id}>{country(a.name)}</option>)}</select></label>}

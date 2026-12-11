@@ -79,7 +79,7 @@ function StaffTab() {
     <div>{note}
       {d.data.vacancies.length > 0 && <div className="notice">{t("Vacant:")}{" "}{d.data.vacancies.join(", ")}{t(". Without a head coach the owner appoints a caretaker.")}</div>}
       <Card title={t("Your staff")}><table className="data"><thead><tr><th>{t("Name")}</th><th>{t("Role")}</th><th>{t("Skill")}</th><th>{t("Wage")}</th><th>{t("Contract")}</th><th /></tr></thead><tbody>
-        {d.data.staff.map((s: J) => <tr key={s.id}><td>{s.you ? s.name + " (you)" : <PlayerLink id={s.id} name={s.name} />}</td><td>{srv(s.role)}</td><td>{srv(s.skill)}</td><td>{money(s.wage)}</td><td>{srv(s.until ?? "–")}</td>
+        {d.data.staff.map((s: J) => <tr key={s.id}><td>{s.you ? srv(`${s.name} (you)`) : <PlayerLink id={s.id} name={s.name} />}</td><td>{srv(s.role)}</td><td>{srv(s.skill)}</td><td>{money(s.wage)}</td><td>{srv(s.until ?? "–")}</td>
           <td>{!s.you && <ConfirmButton label={t("Dismiss")} question={`Dismiss ${s.name}? Compensation is paid at once.`} onYes={() => act("/api/director/staff/fire", { person_id: s.id })} />}</td></tr>)}</tbody></table></Card>
       <Card title={t("Hire")}>
         <div className="toolbar"><select value={role} onChange={(e) => setRole(e.target.value)} aria-label={t("Role")}>{Object.entries(d.data.roles).map(([k, v]) => <option key={k} value={k}>{String(v)}</option>)}</select></div>

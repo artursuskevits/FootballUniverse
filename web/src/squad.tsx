@@ -50,9 +50,9 @@ export function SquadPlanner() {
       <div className="wide-table">
         <table className="data"><thead><tr><th>{t("Pos.")}</th><th>{t("Name")}</th><th className="num">{t("Age")}</th><th>{t("Nationality")}</th><th>{t("Rating")}</th>
           <th className="num">{t("Value")}</th><th className="num">{t("Wage")}</th><th>{t("Contract until")}</th><th className="num">{t("Apps")}</th><th className="num">{t("Avg. mark")}</th>
-          <th>{t("Plan")}</th><th /></tr></thead>
+          <th>{t("Plan")}</th></tr></thead>
           <tbody>
-            {rows.length === 0 && <tr><td colSpan={12} className="empty">{t("Nobody is in this group.")}</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={11} className="empty">{t("Nobody is in this group.")}</td></tr>}
             {rows.map((p) => (
               <tr key={p.id}>
                 <td><Pos value={p.position} /></td>
@@ -65,9 +65,8 @@ export function SquadPlanner() {
                 <td className="num">{money(p.value)}</td><td className="num">{money(p.wage)}</td>
                 <td className={p.contract_months <= 6 ? "loss" : ""}>{p.contract_end ? date(p.contract_end) : srv("–")}</td>
                 <td className="num">{p.stats ? p.stats.apps : "–"}</td><td className="num">{p.stats?.rating ? dec(p.stats.rating, 2) : "–"}</td>
-                <td><select value={p.plan} disabled={busy} onChange={(e) => act("/api/director/plan", { player_id: p.id, status: e.target.value })} aria-label={t("Plan")}>
-                  {PLAN.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select></td>
-                <td><div className="cell-actions">
+                <td><div className="cell-actions"><select value={p.plan} disabled={busy} onChange={(e) => act("/api/director/plan", { player_id: p.id, status: e.target.value })} aria-label={t("Plan")}>
+                  {PLAN.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select>
                   {key === "first" && p.age < 22 && <button disabled={busy} onClick={() => act("/api/director/move-team", { player_id: p.id, team: "youth" })}>{t("To youth")}</button>}
                   {key === "youth" && <button disabled={busy} onClick={() => act("/api/director/move-team", { player_id: p.id, team: "first" })}>{t("To first team")}</button>}{" "}
                   <TextButton label={t("Note")} prompt={t("Note on this player")} initial={p.note ?? ""} onDone={(text) => act("/api/director/note", { person_id: p.id, text })} />{" "}
