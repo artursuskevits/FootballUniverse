@@ -6,6 +6,8 @@ Waiting for the owner's decisions (do not start them without one): club economy 
 2025/26 data (QA-002), South American and Oceanian cups of 2026 (QA-024), no free agents at start (QA-006), the tiny synthetic
 preset (QA-016), and the new mechanics listed under "Чего не хватает". `master` and tag `v0.1-alpha` stay untouched.
 Worlds created before this stage keep their skipped season; the other fixes apply to old saves too.
+Final checks (2026-12-11): full suite 550 passed, 7 failed on QA-029 and one club-count expectation; fixed, those 7 re-run green
+(the whole suite was not run a second time). Stress on the full snapshot: 4 of 4 passed. The stage is finished.
 
 ---
 
