@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import director, contracts, dna, finance, owners, registration, staff
+from . import director, contracts, dna, economy2, finance, owners, registration, staff
 from .ids import Kind
 from .state import ACTIVE, ROLE_PLAYER, World
 
@@ -28,6 +28,10 @@ NEED = np.array([3, 8, 8, 5])
 XI = np.array([1, 4, 4, 2])
 SAMPLE = 48
 VALUE_KNEE = 8e7
+# euros a 27-year-old of level 100 is worth. The second economy model uses the scale the imported levels were read from
+# (``db.realdata.estimate_ability`` turns a market value into a level; this is that curve backwards). The first model keeps
+# its old, much lower one.
+VALUE_BASE, VALUE_BASE_V1 = 550_000.0, 250_000.0
 
 
 def market_value(w: World, rows: np.ndarray, perceived_ability=None) -> np.ndarray:
@@ -37,13 +41,17 @@ def market_value(w: World, rows: np.ndarray, perceived_ability=None) -> np.ndarr
     seen = perceived(w, rows, 0, 10) if perceived_ability is None else perceived_ability
     age = (today - pt.cols["birth_day"][rows]) / 365.25
     young = np.clip((24.0 - age) / 6.0, 0, 1)
-    value = 250_000.0 * np.exp((seen + 14.0 * young - 100.0) * 0.075)
+    value = _value_base(w) * np.exp((seen + 14.0 * young - 100.0) * 0.075)
     value *= np.interp(age, [16, 19, 23, 27, 30, 33, 36], [0.7, 0.95, 1.1, 1.0, 0.65, 0.3, 0.1])
     c = pt.cols["contract"][rows] - 1
     left = np.where(c >= 0, (co.cols["end"][np.maximum(c, 0)] - today) / 365.25, 0.0) if co.n else np.zeros(len(rows))
     value = value * np.clip(0.35 + 0.33 * left, 0.2, 1.25)
     over = value > VALUE_KNEE                                      # above the knee growth is logarithmic: noise in the public opinion must not price a star at a billion
     return np.where(over, VALUE_KNEE * (1.0 + 0.9 * np.log(np.maximum(value, 1.0) / VALUE_KNEE)), value)
+
+
+def _value_base(w: World) -> float:
+    return VALUE_BASE if economy2.active(w) else VALUE_BASE_V1
 
 
 def perceived(w: World, rows: np.ndarray, club_id: int, scouting: int) -> np.ndarray:
@@ -192,6 +200,8 @@ def asking_price(w: World, person_row: int, seller_row: int, squads: dict, value
         listed = c.get("listed", {}).get(str(int(pt.id[person_row])))
         if listed:
             return float(listed)                                  # the director named the price
+    if economy2.active(w) and contracts.status_of(w, np.array([person_row]))[0] < contracts.PROFESSIONAL:
+        return 0.0                                                # nobody is paid for a player who is not a professional
     sell = owners.of(w, seller_row)["plan"]["sell"]
     crisis = (1.0, 0.9, 0.75, 0.65)[int(ct.cols["crisis"][seller_row])]
     return value * importance * (1.35 - 0.5 * sell) * crisis
@@ -221,7 +231,8 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
     _, pos, level = needs[0]
     budget = float(ct.cols["transfer_budget"][club_row])
     # look at players of the club's own level, not at everybody the money could theoretically buy
-    sensible = 250_000.0 * np.exp((float(ct.cols["level_anchor"][club_row]) + 10.0 - 100.0) * 0.075)
+    stretch = 22.0 if economy2.active(w) else 10.0          # a club with the money may try for a player clearly better than its own
+    sensible = _value_base(w) * np.exp((float(ct.cols["level_anchor"][club_row]) + stretch - 100.0) * 0.075)
     ceiling = max(min(budget * 1.1, sensible), 20_000.0)
     cands = index.candidates(rng, pos, int(ct.cols["assoc_id"][club_row]), int(ct.cols["reach"][club_row]), ceiling)
     cands = cands[(pt.cols["club_id"][cands] != cid) & (pt.cols["loan_from"][cands] == 0) & (pt.cols["status"][cands] == ACTIVE)]

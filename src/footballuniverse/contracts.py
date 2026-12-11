@@ -52,6 +52,27 @@ def refresh_wage_scale(w: World) -> None:
     ct.cols["wage_unit"][:ct.n] = np.where(total > 0, ct.cols["wage_budget"][:ct.n] * OPENING_FILL / np.maximum(total, 1e-9), 0.0)   # the pay scale at which a normal squad costs OPENING_FILL of the budget
 
 
+AMATEUR_PLAYER, SEMI_PROFESSIONAL, PROFESSIONAL = 0, 1, 2
+STATUS_NAMES = ("amateur", "semi-professional", "professional")
+
+
+def status_of(w: World, person_rows: np.ndarray) -> np.ndarray:
+    """Whether a player lives from football, by his wage against the income of the country that pays it: under a twelfth of
+    it he is an amateur who gets expenses, under half of it he needs another job (SYNTHETIC thresholds; no register of real
+    playing statuses is available)."""
+    pt, ct, co = w.tables["persons"], w.tables["clubs"], w.tables["contracts"]
+    c = pt.cols["contract"][person_rows] - 1
+    if not co.n:
+        return np.full(len(person_rows), PROFESSIONAL, dtype=np.int8)
+    have = c >= 0
+    wage = np.where(have, co.cols["wage"][np.maximum(c, 0)], 0).astype(float)
+    club = rows_of_clubs(w, pt.cols["club_id"][person_rows])
+    income = np.where(club >= 0, finance.price_level(w, np.maximum(club, 0)), 15_000.0)
+    out = np.where(wage >= 0.5 * income, PROFESSIONAL, np.where(wage >= income / 12.0, SEMI_PROFESSIONAL, AMATEUR_PLAYER))
+    lost = (club >= 0) & (ct.cols["amateur"][np.maximum(club, 0)] == 1)          # a club that lost professional status
+    return np.where(lost, np.minimum(out, SEMI_PROFESSIONAL), out).astype(np.int8)
+
+
 def current(w: World, person_row: int) -> int:
     """Row of the person's contract, -1 without one."""
     return int(w.tables["persons"].cols["contract"][person_row]) - 1
