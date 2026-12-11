@@ -37,6 +37,27 @@ def find_club(ct, name: str):
     return None
 
 
+# one ordinary club from further down: the one with the middle income of that division when the run starts
+LEVELS = {"small professional (England, tier 4)": ("ENG", 4), "semi-professional (Estonia, tier 2)": ("EST", 2),
+          "amateur (Estonia, tier 4)": ("EST", 4)}
+_picked: dict = {}
+
+
+def level_clubs(w) -> dict:
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    if not _picked:
+        rows = finance.business_clubs(w)
+        tier = finance._club_tiers(w)
+        for label, (code, t) in LEVELS.items():
+            if code not in at.str_cols["code"]:
+                continue
+            aid = int(at.id[at.str_cols["code"].index(code)])
+            m = rows[(ct.cols["assoc_id"][rows] == aid) & (tier[rows] == t)]
+            if len(m):
+                _picked[label] = int(ct.id[m[np.argsort(ct.cols["revenue"][m], kind="stable")][len(m) // 2]])
+    return {label: ct.row(cid) for label, cid in _picked.items()}
+
+
 def clubs_now(w) -> dict:
     ct, co = w.tables["clubs"], w.tables["contracts"]
     bill = {}
@@ -44,8 +65,9 @@ def clubs_now(w) -> dict:
     for c, wage in zip(co.col("club_id")[act].tolist(), co.col("wage")[act].tolist()):
         bill[c] = bill.get(c, 0) + wage
     out = {}
-    for name in CLUBS:
-        r = find_club(ct, name)
+    wanted = {name: find_club(ct, name) for name in CLUBS}
+    wanted.update(level_clubs(w))
+    for name, r in wanted.items():
         if r is None:
             out[name] = None
             continue

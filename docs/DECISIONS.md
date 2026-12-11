@@ -132,3 +132,23 @@ Reserve teams of an organisation are filled separately, so a scheduled team can 
 ## D-083 Strength gap is a data question
 The narrow gap between clubs comes from the compressed market value -> ability estimate, not from the engine. No favourite
 bonus; the mapping is to be recalibrated in a data stage.
+
+## D-084 Club income is built from sources, not sliced from a national market
+Broadcasting pools, sponsorship contracts, a home market, a following abroad, match days and competitions. Published
+revenue of a few clubs calibrates their starting following. Only new worlds (`economy_model` 2); old saves keep the first
+model.
+
+## D-085 Budgets come from what the club can afford
+Wage and transfer budgets follow forecast revenue, cash, obligations, debt and the owner's approach, in the club's own
+financial year. No fixed share of revenue is handed out as free money.
+
+## D-086 Fresher data only where it matches completely
+A division is moved to the starting season only when the participant list matches one to one. Missing data is labelled,
+not filled with invented real players or clubs.
+
+## D-087 A running continental season is simulated, not reconstructed
+Participants from open data where listed, matches simulated, no results after the start date.
+
+## D-088 Dated registration windows are data with a status
+Published dates for the associations in `data/transfer_windows_v1.json`; the synthetic calendar elsewhere; the same
+function for the user and the AI.
