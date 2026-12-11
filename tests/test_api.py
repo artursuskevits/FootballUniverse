@@ -46,8 +46,11 @@ def test_full_navigation_confederation_to_player(client):
     uefa = next(c for c in confs if c["code"] == "UEFA")
     assocs = client.get("/api/associations", params={"confed": uefa["id"], "size": 100}).json()
     assert assocs["total"] == 55
-    a = client.get(f"/api/associations/{assocs['rows'][0]['id']}").json()
-    assert a["competitions"] and a["national_team"]["implemented"] is True      # national teams exist since Phase 1D
+    first = client.get(f"/api/associations/{assocs['rows'][0]['id']}").json()
+    assert first["competitions"] and first["national_team"]["implemented"] is True      # national teams exist since Phase 1D
+    # a small world gives leagues of a playable size to the strong associations only, so walk to the first one with a league
+    profiles = (client.get(f"/api/associations/{r['id']}").json() for r in assocs["rows"])
+    a = next(p for p in profiles if any(c["kind"] == "league" for c in p["competitions"]))
     league = next(c for c in a["competitions"] if c["kind"] == "league")
     advance(client, 400)
     comp = client.get(f"/api/competitions/{league['id']}").json()

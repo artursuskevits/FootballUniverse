@@ -415,7 +415,7 @@ def continental_fee(w: World, club_row: int, confed_code: str, tier: int) -> flo
 
 def open_free_agents(w: World, rows: np.ndarray) -> int:
     """An invented world begins with some players between clubs, as a real market does: about one in three large squads has
-    one. Only INVENTED players are used. A world of real people starts with none, because the data lists squads and a name
+    one, and no squad is left with fewer than twenty. Only INVENTED players are used. A world of real people starts with none, because the data lists squads and a name
     missing from them does not show that the person is without a club."""
     if w.meta.get("data_origin") == "real":
         return 0
@@ -434,7 +434,11 @@ def open_free_agents(w: World, rows: np.ndarray) -> int:
     age = (w.calendar.today - pt.cols["birth_day"][sel]) / 365.25
     spare = (size >= 20) & (rank >= 16) & (age >= 21) & (age <= 34)
     mine = set(ct.ids()[rows].tolist())
-    out = [int(r) for r, c, s in zip(sel.tolist(), club.tolist(), spare.tolist()) if s and c in mine and rng.random() < 0.09]
+    out, room = [], {}
+    for r, c, n, s in zip(sel.tolist(), club.tolist(), size.tolist(), spare.tolist()):
+        if s and c in mine and rng.random() < 0.09 and room.setdefault(c, n - 20) > 0:
+            room[c] -= 1
+            out.append(r)
     pt.cols["club_id"][out] = 0
     pt.cols["released_day"][out] = w.calendar.today
     return len(out)
