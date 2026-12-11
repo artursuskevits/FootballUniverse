@@ -109,3 +109,14 @@ def test_created_club_never_name_matched_to_a_second_tm_id(world_and_snapshot, t
     rep = tm_world.import_into_catalog(w, cat, tm_world.Layer.pinned(), EMPTY_CW)
     assert cat.integrity_check() == []
     assert not any(c == "51" for c, _, _ in rep["clubs_matched_by_name_association"])
+
+
+def test_one_division_written_two_ways_is_one_set_of_clubs():
+    """The words for the kind of club are dropped, the words that name it are not."""
+    k = tm_world.loose_key
+    assert k("CA Boca Juniors") == k("Boca Juniors")
+    assert k("Sociedade Esportiva Palmeiras") == k("SE Palmeiras")
+    assert k("Al-Hilal SFC") == k("Al Hilal")
+    assert k("América Futebol Clube (MG)") == k("América MG")
+    assert k("América Futebol Clube (MG)") != k("América Futebol Clube (RN)")
+    assert k("CA River Plate") != k("CA Boca Juniors")

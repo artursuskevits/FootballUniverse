@@ -31,7 +31,7 @@ from pathlib import Path
 
 from .. import progress
 from . import tm_global
-from .openfootball import core, is_reserve, organisation
+from .openfootball import core, is_reserve, norm, organisation
 
 SOURCE = "transfermarkt"
 LICENCE = "Transfermarkt data, owner-confirmed permission 2026-12-02 (non-commercial, attribution, no redistribution)"
@@ -90,6 +90,18 @@ def load_snapshot() -> dict | None:
     if not f.exists():
         return None
     return json.loads(f.read_text(encoding="utf-8"))
+
+
+# words that say what kind of club it is, not which one
+_LEGAL_WORDS = {"ca", "cd", "cf", "ec", "se", "sc", "sv", "fc", "afc", "sfc", "fk", "as", "s", "c", "de", "club", "clube", "atletico",
+                "sociedade", "esportiva", "associacao", "deportivo", "futebol", "futbol", "football"}
+
+
+def loose_key(name: str) -> str:
+    """Name without the words for the kind of club ("CA Boca Juniors" == "Boca Juniors"). Far too weak to match clubs on its
+    own: used only between two lists of the SAME division, and only when it is unique in both."""
+    toks = [t for t in norm(name).split() if t not in _LEGAL_WORDS]
+    return " ".join(toks) or norm(name)
 
 
 class Layer:
@@ -372,6 +384,23 @@ def import_into_catalog(world, cat, layer: Layer | None, crosswalk: dict | None 
                     refs.append((SOURCE, "competition", lid, comp, f"shared-clubs:{n}", 0.9))
                     claimed.add(comp)
                 rep["equivalent_divisions"].append((lid, L["name"], comp, n))
+                # the same division written two ways: a member still unmatched and a club of the division still without a
+                # Transfermarkt id are one club when their names agree apart from the words for the kind of club
+                here: dict = defaultdict(list)
+                for k, (a, c_, n_) in club_info.items():
+                    if c_ == comp and k not in has_tm:
+                        here[loose_key(n_)].append(k)
+                missing: dict = defaultdict(list)
+                for c in sorted(L["members"]):
+                    if in_world[c] is None and L["names"].get(c):
+                        missing[loose_key(L["names"][c])].append(c)
+                for key_, theirs in sorted(missing.items()):
+                    if len(theirs) == 1 and len(here.get(key_, ())) == 1:
+                        c, k = theirs[0], here[key_][0]
+                        refs.append((SOURCE, "club", c, k, "name+division", 0.7))
+                        tm_club[c] = in_world[c] = k
+                        has_tm.add(k)
+                        rep["clubs_matched_by_name_association"].append((c, L["names"][c], k))
                 why_new = f"member of {L['name']} ({lid}); that league is already simulated from another source: club kept without a division"
                 for rank, c in enumerate(sorted(L["members"])):
                     if in_world[c] is None and c in layer.squads and len(layer.squads[c]) >= MIN_REAL:
