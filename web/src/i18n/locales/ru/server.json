@@ -208,6 +208,7 @@
  "kind must be transfer or loan": "Выберите трансфер или аренду.",
  "the transfer window is closed until {d:date}": "Трансферное окно закрыто — откроется {d}.",
  "the transfer window is closed": "Трансферное окно закрыто.",
+ "Offer sent. If it is agreed, he joins when your window opens on {d:date}.": "Предложение отправлено. Если договоритесь, игрок присоединится, когда {d} откроется ваше окно.",
  "you are already talking about this player": "Переговоры по этому игроку уже идут.",
  "he is on loan: his parent club must be approached": "Игрок в аренде — обращайтесь в клуб, которому он принадлежит.",
  "that team does not sell players": "Эта команда не продаёт игроков.",

@@ -135,8 +135,6 @@ def make_offer(w: World, pid: int, terms: dict) -> dict:
     kind = {"transfer": TRANSFER, "loan": LOAN}.get(str(terms.get("kind", "transfer")))
     if kind is None:
         raise D.DirectorError("kind must be transfer or loan")
-    if not D.window_state(w, cid):
-        raise D.DirectorError(f"the transfer window is closed until {format_day(D.window_opens(w, cid))}")
     if _live(w, pid, "buyer", cid):
         raise D.DirectorError("you are already talking about this player")
     if pt.cols["loan_from"][p]:
@@ -180,7 +178,10 @@ def make_offer(w: World, pid: int, terms: dict) -> dict:
         raise D.DirectorError("he could not be registered by your club under the rules in force")
     base["next_day"] = w.calendar.today + int(rng.integers(2, 6))
     row = _append(w, base)
-    return {"deal_id": int(deals.id[row]), "message": "Offer sent. The club will answer in a few days."}
+    message = "Offer sent. The club will answer in a few days."
+    if not D.window_state(w, cid):
+        message = f"Offer sent. If it is agreed, he joins when your window opens on {format_day(D.window_opens(w, cid))}."
+    return {"deal_id": int(deals.id[row]), "message": message}
 
 
 def _append(w, base: dict) -> int:
@@ -341,8 +342,6 @@ def shop_player(w: World, pid: int, club_id: int, price: int) -> dict:
     p = _player_row(w, pid)
     if int(pt.cols["club_id"][p]) != cid:
         raise D.DirectorError("he is not your player")
-    if not D.window_state(w, cid):
-        raise D.DirectorError(f"the transfer window is closed until {format_day(D.window_opens(w, cid))}")
     if not ct.has(club_id) or club_id == cid:
         raise D.DirectorError("no such club")
     brow = ct.row(club_id)
