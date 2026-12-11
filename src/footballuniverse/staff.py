@@ -388,8 +388,8 @@ def _leave(w: World, person_row: int, reason: int) -> None:
     w.version += 1
 
 
-def _expectation_gap(w: World, rows: np.ndarray) -> np.ndarray:
-    """Finish below (positive) or above (negative) what the club's standing in its division promises, last season."""
+def _expected_place(w: World, rows: np.ndarray) -> np.ndarray:
+    """Where each club's standing says it should finish in its division: 0 = top, 1 = bottom."""
     ct = w.tables["clubs"]
     expected = np.zeros(len(rows))
     for comp in np.unique(ct.cols["comp_id"][rows]).tolist():
@@ -400,12 +400,42 @@ def _expectation_gap(w: World, rows: np.ndarray) -> np.ndarray:
         rank[order] = np.arange(len(peers)) / max(len(peers) - 1, 1)
         pos = {int(p): rank[i] for i, p in enumerate(peers)}
         expected[sel] = [pos[int(r)] for r in rows[sel]]
-    return ct.cols["last_pos"][rows] / 100.0 - expected
+    return expected
+
+
+def _expectation_gap(w: World, rows: np.ndarray) -> np.ndarray:
+    """Finish below (positive) or above (negative) what the club's standing in its division promises, last season."""
+    ct = w.tables["clubs"]
+    expected = _expected_place(w, rows)
+    # a division where nobody has a finishing place yet has not completed a season: there is nothing to judge by it
+    played = {int(c): bool(ct.cols["last_pos"][np.nonzero((ct.col("comp_id") == c) & (ct.col("alive") == 1))[0]].any())
+              for c in np.unique(ct.cols["comp_id"][rows]).tolist()}
+    done = np.array([played[int(c)] for c in ct.cols["comp_id"][rows]], dtype=bool)
+    return np.where(done, ct.cols["last_pos"][rows] / 100.0 - expected, 0.0)
+
+
+def _form_shortfall(w: World, club: np.ndarray) -> np.ndarray:
+    """How far recent results are below what the club's standing promises (positive = below). The form runs from 0 to 100
+    (a win counts 100, a draw 45); the best side of a division is expected to hold about 68, the weakest about 28."""
+    form = w.tables["clubs"].cols["form"][club].astype(float)
+    expected = _expected_place(w, club)
+    return np.where(form > 0, (68.0 - 40.0 * expected - form) / 100.0, 0.0)
+
+
+def _severance(w: World, rows: np.ndarray, club: np.ndarray) -> np.ndarray:
+    """True where paying off the rest of the contract would hurt the club's cash."""
+    pt, ct, co = w.tables["persons"], w.tables["clubs"], w.tables["contracts"]
+    c = pt.cols["contract"][rows] - 1
+    if not co.n:
+        return np.zeros(len(rows), dtype=bool)
+    left = np.where(c >= 0, np.clip(co.cols["end"][np.maximum(c, 0)] - w.calendar.today, 0, 365), 0) / 365.0
+    cost = np.where(c >= 0, co.cols["wage"][np.maximum(c, 0)], 0) * left
+    return cost > 0.3 * np.clip(ct.cols["balance"][club], 0, None) + 0.02 * ct.cols["revenue"][club]
 
 
 def review(w: World) -> None:
     """Monthly: owners judge their managers and directors; staff judge their owners. Sackings and resignations."""
-    from . import owners
+    from . import finance, owners
     pt, ct, st = w.tables["persons"], w.tables["clubs"], w.tables["staff"]
     if not st.n:
         return
@@ -425,14 +455,17 @@ def review(w: World) -> None:
         rows, club, s = rows[ok], club[ok], s[ok]
         tenure = today - st.cols["since"][s]
         gap = _expectation_gap(w, club)
-        form = ct.cols["form"][club] / 100.0 - 0.5
+        shortfall = _form_shortfall(w, club)
         pat_o, amb_o = owners.trait(w, "patience", club), owners.trait(w, "ambition", club)
         crisis = (ct.cols["crisis"][club] >= 2) * 1.0
         trust, conflict = st.cols["m_owner"][s] / 100.0, st.cols["m_conflict"][s] / 100.0
-        pressure = (1.6 * gap - 1.1 * form) * (0.6 + amb_o / 20.0)
+        pressure = (1.0 * gap + 2.2 * shortfall) * (0.6 + amb_o / 20.0)
         u = 2.4 * pressure - 1.6 * (pat_o / 20.0) - 0.9 - 0.7 * trust + 0.9 * conflict + 0.35 * crisis \
-            + (0.5 if role == STAFF_DIRECTOR else 0.0)
-        p = np.clip(1.0 / (1.0 + np.exp(-u)) * 0.045, 0.0, 0.06) * (tenure > MIN_TENURE)
+            + (0.5 if role == STAFF_DIRECTOR else 0.0) - 0.7 * _severance(w, rows, club)
+        # where football is a job the coach is judged hard; a club of part-time players rarely changes in mid-season
+        job = ct.cols["wage_budget"][club] / 25.0 >= 0.5 * finance.price_level(w, club)
+        hazard = np.where(job, 0.12, 0.05) * (0.6 if role == STAFF_DIRECTOR else 1.0)
+        p = 1.0 / (1.0 + np.exp(-u)) * hazard * (tenure > MIN_TENURE)
         sacked = rng.random(len(rows)) < p
         for i in np.nonzero(sacked)[0].tolist():
             r, sr = int(rows[i]), int(s[i])
