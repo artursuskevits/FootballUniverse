@@ -26,7 +26,7 @@ function Bars({ rows, series, format }: { rows: J[]; series: { key: string; labe
 
 const Lines = ({ title, rows, total }: { title: string; rows: J[]; total: number }) => (
   <Card title={title} right={<b>{money(total)}</b>}>
-    <table className="data"><tbody>{rows.map((l) => <tr key={l.name}><td>{l.name}</td><td style={{ textAlign: "right" }}>{money(l.amount)}</td></tr>)}</tbody></table>
+    <table className="data"><tbody>{rows.map((l) => <tr key={l.name}><td>{srv(l.name)}</td><td style={{ textAlign: "right" }}>{money(l.amount)}</td></tr>)}</tbody></table>
   </Card>
 );
 
@@ -39,22 +39,50 @@ export function ClubFinanceView({ id }: { id: string }) {
   const year = f.years.find((y: J) => y.season === season) ?? f.years[0];
   return (
     <div>
-      <p className="muted small">{srv(f.note)}{" "}{t("Budgets are outside estimates.")}</p>
-      <Facts items={[[t("Cash"), money(f.cash)], [t("Debt"), money(f.debt)], [t("Position"), f.status], [t("Expected yearly income (est.)"), money(f.expected_income)],
-        [t("Wage budget (est.)"), money(f.wage_budget_estimate)], [t("Transfer budget (est.)"), money(f.transfer_budget_estimate)]]} />
+      <p className="muted small">{srv(f.note)}{" "}{f.own_club ? t("This is your club: its budgets and contracts are exact.") : t("Budgets are outside estimates.")}</p>
+      <Facts items={[[t("Cash"), money(f.cash)], [t("Debt"), money(f.debt)], [t("Position"), srv(f.status)], [t("Expected yearly income (est.)"), money(f.expected_income)],
+        ...(f.budgets ? [[t("Wage budget"), money(f.budgets.wage)], [t("Transfer budget"), money(f.budgets.transfer)], [t("Wage bill a year"), money(f.wage_bill)]] as [string, any][]
+          : [[t("Wage budget (est.)"), money(f.wage_budget_estimate)], [t("Transfer budget (est.)"), money(f.transfer_budget_estimate)], [t("Wage bill a year (est.)"), money(f.wage_bill)]] as [string, any][])]} />
+      <div className="grid2">
+        <Card title={t("Expected income by source")}>
+          <Bars rows={f.forecast.map((x: J) => ({ label: x.name, amount: x.amount }))} format={money} series={[{ key: "amount", label: t("Income"), token: "--accent" }]} />
+        </Card>
+        <Card title={t("Obligations")}>
+          <Facts items={[[t("Transfer instalments to pay"), money(f.obligations.to_pay)], [t("Transfer instalments to receive"), money(f.obligations.to_receive)],
+            [t("Unpaid bills"), money(f.obligations.overdue)], [t("Debt"), money(f.debt)]]} />
+        </Card>
+      </div>
       {!year ? <div className="notice">{t("No money has moved yet.")}</div> : <>
         <Card title={t("Income and expenses by financial year")}>
           <Bars rows={[...f.years].reverse()} format={money} series={[{ key: "income", label: t("Income"), token: "--accent" }, { key: "expenses", label: t("Expenses"), token: "--warn" }]} />
         </Card>
+        <Card title={t("Profit and cash flow by financial year")}>
+          <table className="data"><thead><tr><th>{t("Year")}</th><th>{t("Operating income")}</th><th>{t("Operating costs")}</th><th>{t("Operating profit")}</th>
+            <th>{t("Transfers, net")}</th><th>{t("Building")}</th><th>{t("Owner, loans, dividends")}</th><th>{t("Change in cash")}</th></tr></thead>
+            <tbody>{f.years.map((y: J) => <tr key={y.season}><td>{y.label}</td><td>{money(y.operating_income)}</td><td>{money(y.operating_expenses)}</td><td>{money(y.operating_result)}</td>
+              <td>{money(y.net_transfers)}</td><td>{money(y.investment)}</td><td>{money(y.financing)}</td><td><b>{money(y.result)}</b></td></tr>)}</tbody></table>
+        </Card>
         <div className="toolbar">{f.years.map((y: J) => <button key={y.season} className={y.season === year.season ? "on" : ""} onClick={() => setSeason(y.season)}>{y.label}</button>)}
           <span className="muted small">{t("Result")}{" "}{money(year.result)}</span></div>
-        <div className="grid2"><Lines title={`Income ${year.label}`} rows={year.income_lines} total={year.income} />
-          <Lines title={`Expenses ${year.label}`} rows={year.expense_lines} total={year.expenses} /></div>
+        <div className="grid2"><Lines title={t("Income {year}", { year: year.label })} rows={year.income_lines} total={year.income} />
+          <Lines title={t("Expenses {year}", { year: year.label })} rows={year.expense_lines} total={year.expenses} /></div>
       </>}
+      {f.model === 2 && <Card title={t("Sponsorship contracts")}>
+        {!f.sponsors.length ? <div className="muted">{t("No sponsorship contracts.")}</div> :
+          <table className="data"><thead><tr><th>{t("Contract")}</th><th>{f.own_club ? t("A year") : t("A year (est.)")}</th><th>{t("Until")}</th></tr></thead>
+            <tbody>{f.sponsors.map((s: J, i: number) => <tr key={i}><td>{srv(s.kind)}</td><td>{money(s.yearly)}</td><td>{srv(s.until)}</td></tr>)}</tbody></table>}
+        <p className="muted small">{t("Sponsors are synthetic.")}</p>
+      </Card>}
+      <Card title={t("Where this data comes from")}>
+        <Facts items={[[t("World"), srv(f.data.origin)], [t("Squads as of"), f.data.squads_as_of ?? t("unknown")],
+          [t("Divisions"), f.data.division_season ? `${f.data.division_season}: ${srv(f.data.division_note)}` : srv(f.data.division_note)]]} />
+        {f.reported ? <p className="small">{t("Published revenue {amount} ({period}), {source}. The simulated figures start from it.", { amount: money(f.reported.revenue), period: f.reported.period, source: f.reported.source })}</p>
+          : <p className="muted small">{t("No published accounts on file for this club: its income is an estimate of the model.")}</p>}
+      </Card>
       <div className="grid2">
-        <Card title={t("Infrastructure")}>
-          <Facts items={[[t("Stadium capacity"), fmt(f.stadium_capacity)], [t("Average attendance"), fmt(f.average_attendance)], [t("Ticket price"), money(f.ticket_price)],
-            ...Object.entries(f.facilities).map(([k, v]) => [`${k} (1–20)`, v as number] as [string, any])]} />
+        <Card title={t("Stadium and infrastructure")}>
+          <Facts items={[...(f.stadium_name ? [[t("Stadium"), f.stadium_name]] as [string, any][] : []), [t("Stadium capacity"), fmt(f.stadium_capacity)], [t("Average attendance"), fmt(f.average_attendance)], [t("Ticket price"), money(f.ticket_price)],
+            ...Object.entries(f.facilities).map(([k, v]) => [`${srv(k)} (1–20)`, v as number] as [string, any])]} />
           {f.projects.length === 0 ? <div className="muted">{t("No building projects.")}</div> :
             <table className="data"><thead><tr><th>{t("Project")}</th><th>{t("Started")}</th><th>{t("Due")}</th><th>{t("Cost")}</th><th>{t("State")}</th></tr></thead>
               <tbody>{f.projects.map((p: J, i: number) => <tr key={i}><td>{srv(p.kind)}</td><td>{srv(p.start)}</td><td>{srv(p.due)}</td><td>{money(p.cost)}</td><td>{p.done ? t("complete") : t("in progress")}</td></tr>)}</tbody></table>}
@@ -174,9 +202,9 @@ export function EconomyPage() {
       <PageHeader title={t("Football economies")} crumbs={[{ label: t("Economy") }]} tile={false} />
       <p className="muted small">{srv(data.note)}</p>
       {!data.rows.length ? <div className="notice">{t("Economies are set up when the simulation advances.")}</div> :
-        <table className="data"><thead><tr><th>{t("Country")}</th><th>{t("Population (m)")}</th><th>{t("Income per head")}</th><th>{t("Football interest")}</th><th>{t("League reputation")}</th><th>{t("Domestic football market")}</th></tr></thead>
-          <tbody>{data.rows.map((r: J) => <tr key={r.id}><td><Link to={`/economy/${r.id}`}>{r.name}</Link></td><td>{r.population_m}</td><td>{money(r.income_per_head)}</td>
-            <td>{r.interest}</td><td>{r.league_reputation}</td><td>{money(r.football_market)}</td></tr>)}</tbody></table>}
+        <div className="tablewrap"><table className="data"><thead><tr><th>{t("Country")}</th><th>{t("Clubs' expected income")}</th><th>{t("Broadcasting")}</th><th>{t("Average wage")}</th><th>{t("Transfer spend, 12 months")}</th><th>{t("League reputation")}</th><th>{t("Income per head")}</th><th>{t("Domestic football market")}</th></tr></thead>
+          <tbody>{data.rows.map((r: J) => <tr key={r.id}><td><Link to={`/economy/${r.id}`}>{country(r.name)}</Link></td><td>{money(r.club_income)}</td><td>{money(r.broadcasting)}</td><td>{money(r.average_wage)}</td>
+            <td>{money(r.transfer_spend)}</td><td>{r.league_reputation}</td><td>{money(r.income_per_head)}</td><td>{money(r.football_market)}</td></tr>)}</tbody></table></div>}
     </div>
   );
 }
@@ -191,15 +219,16 @@ export function CountryEconomyPage() {
     <div>
       <PageHeader title={t("{name}: football economy", { name: country(c.name) })} crumbs={[{ label: t("Economy"), to: "/economy" }, { label: country(c.name) }]} chips={<AssocLink id={c.id} name={c.name} />} />
       <Facts items={[[t("Population (m)"), c.now.population.toFixed(1)], [t("Income per head"), money(c.now.gdp)], [t("Domestic football market"), money(c.now.market)],
-        [t("League reputation"), c.now.league_rep.toFixed(1)], [t("Prize pool a season"), money(c.prize_pool)]]} />
+        [t("League reputation"), c.now.league_rep.toFixed(1)], [t("Prize pool a season"), money(c.prize_pool)], [t("Clubs' expected income"), money(c.club_income)],
+        [t("Average wage"), money(c.average_wage)], [t("Transfer spend, 12 months"), money(c.transfer_spend)]]} />
       <Card title={t("Domestic football market by year")}>
         {years.length < 2 ? <div className="muted">{t("The history grows by one entry each simulated year.")}</div> :
           <Bars rows={years} format={money} series={[{ key: "market", label: t("Market"), token: "--accent" }]} />}
       </Card>
       <Card title={t("Leagues")}>
-        <table className="data"><thead><tr><th>{t("League")}</th><th>{t("Tier")}</th><th>{t("Reputation")}</th><th>{t("Broadcasting")}</th><th>{t("Sponsorship")}</th><th>{t("Clubs' expected income")}</th><th>{t("Average attendance")}</th></tr></thead>
+        <table className="data"><thead><tr><th>{t("League")}</th><th>{t("Tier")}</th><th>{t("Reputation")}</th><th>{t("Broadcasting")}</th><th>{t("Sponsorship")}</th><th>{t("Clubs' expected income")}</th><th>{t("Average attendance")}</th><th>{t("Television deal")}</th></tr></thead>
           <tbody>{c.leagues.map((l: J) => <tr key={l.id}><td><CompLink id={l.id} name={l.name} /></td><td>{l.tier}</td><td>{l.reputation}</td><td>{money(l.broadcasting)}</td>
-            <td>{money(l.sponsorship)}</td><td>{money(l.club_income)}</td><td>{fmt(l.average_attendance)}</td></tr>)}</tbody></table>
+            <td>{money(l.sponsorship)}</td><td>{money(l.club_income)}</td><td>{fmt(l.average_attendance)}</td><td>{l.tv_deal ? t("{amount} a year until {year}", { amount: money(l.tv_deal.yearly), year: l.tv_deal.until }) : "—"}</td></tr>)}</tbody></table>
       </Card>
     </div>
   );

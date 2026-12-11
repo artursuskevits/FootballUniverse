@@ -13,6 +13,11 @@ from ..state import ACTIVE, ROLE_PLAYER
 
 CRISIS = ("stable", "running a deficit", "financial difficulties", "in administration")
 NOTE = "All money figures are SIMULATED estimates, not real accounts."
+# money that is not the running of the club: players bought and sold, capital and loans
+TRANSFERS = ("transfer income", "transfer fees paid")
+FINANCING = ("owner investment", "loan", "loan repayment", "dividends", "unpaid obligations", "arrears paid", "liquidation settlement")
+INVESTMENT = ("infrastructure",)
+SPONSOR_NAMES = ("shirt sponsor", "kit supplier", "stadium partner", "other partners")
 
 
 def _round(x: float) -> int:
@@ -64,7 +69,13 @@ def club_finance(w, cid: int) -> dict:
             sums[finance.C["opening balance"]] = 0
             income = [{"name": finance.CATEGORIES[i], "amount": _round(v)} for i, v in enumerate(sums) if v > 0]
             spend = [{"name": finance.CATEGORIES[i], "amount": _round(-v)} for i, v in enumerate(sums) if v < 0]
-            years.append({"season": int(y), "label": f"{y}/{(y + 1) % 100:02d}", "income": _round(sums[sums > 0].sum()),
+            part = lambda names: float(sum(sums[finance.C[n]] for n in names))  # noqa: E731
+            outside = {finance.C[n] for n in TRANSFERS + FINANCING + INVESTMENT}
+            running = np.array([v for i, v in enumerate(sums) if i not in outside])
+            years.append({"operating_income": _round(running[running > 0].sum()), "operating_expenses": _round(-running[running < 0].sum()),
+                          "operating_result": _round(running.sum()), "net_transfers": _round(part(TRANSFERS)),
+                          "financing": _round(part(FINANCING)), "investment": _round(part(INVESTMENT)),
+                          "season": int(y), "label": f"{y}/{(y + 1) % 100:02d}", "income": _round(sums[sums > 0].sum()),
                           "expenses": _round(-sums[sums < 0].sum()), "result": _round(sums.sum()),
                           "income_lines": sorted(income, key=lambda x: -x["amount"]),
                           "expense_lines": sorted(spend, key=lambda x: -x["amount"])})
@@ -83,7 +94,46 @@ def club_finance(w, cid: int) -> dict:
             "transfer_budget_estimate": _estimate(w, ct.cols["transfer_budget"][r], cid + 2),
             "stadium_capacity": int(ct.cols["capacity"][r]), "average_attendance": att, "ticket_price": round(float(ct.cols["ticket"][r]), 1),
             "facilities": {"training ground": int(ct.cols["facilities"][r]), "academy": int(ct.cols["youth_facilities"][r])},
-            "projects": projects, "owners": history[::-1], "years": years}
+            "projects": projects, "owners": history[::-1], "years": years, **_finance_detail(w, cid, r)}
+
+
+def _finance_detail(w, cid: int, r: int) -> dict:
+    """What the club page shows besides the yearly accounts. Its own director sees the exact figures; everybody else sees
+    rounded outside estimates. Owners' wealth is never included."""
+    ct = w.tables["clubs"]
+    own = cid == director.user_club_id(w)
+    show = (lambda x, key: _round(x)) if own else (lambda x, key: _estimate(w, x, key))
+    ob = w.tables["obligations"]
+    open_ = ob.col("paid") == 0 if ob.n else np.zeros(0, dtype=bool)
+    owed = {"to_pay": _round(ob.col("amount")[open_ & (ob.col("payer") == cid)].sum()) if ob.n else 0,
+            "to_receive": _round(ob.col("amount")[open_ & (ob.col("payee") == cid)].sum()) if ob.n else 0,
+            "overdue": _round(ct.cols["overdue"][r])}
+    sp = w.tables["sponsors"]
+    deals = [{"kind": SPONSOR_NAMES[int(sp.cols["category"][i])], "yearly": show(int(sp.cols["value"][i]), int(sp.id[i]) & 0x7FFFFFFF),
+              "until": format_day(int(sp.cols["end"][i]))}
+             for i in (np.nonzero((sp.col("club_id") == cid) & (sp.col("state") == 0))[0].tolist() if sp.n else [])]
+    co = w.tables["contracts"]
+    bill = float(co.col("wage")[(co.col("state") == contracts.ACTIVE_C) & (co.col("club_id") == cid)].sum()) if co.n else 0.0
+    parts = {"broadcasting": float(ct.cols["tv"][r]), "sponsorship": float(ct.cols["sponsor"][r]), "commercial and merchandising": float(ct.cols["merch"][r])}
+    parts["match days and competitions"] = max(0.0, float(ct.cols["revenue"][r]) - sum(parts.values()))
+    reported = w.meta.get("finance_reports", {}).get(str(cid))
+    snap = (w.meta.get("transfermarkt_live") or {}).get("snapshot")
+    at = w.tables["assocs"]
+    code = at.str_cols["code"][at.row(int(ct.cols["assoc_id"][r]))]
+    updated = (w.meta.get("season_update") or {}).get("updated", {}).get(code)
+    real = w.meta.get("data_origin") in ("real", "hybrid")
+    return {"own_club": own, "model": 2 if w.meta.get("economy_model") == 2 else 1,
+            "forecast": [{"name": k, "amount": show(v, cid + 10 + i)} for i, (k, v) in enumerate(parts.items())],
+            "wage_bill": show(bill, cid + 3),
+            "budgets": {"wage": _round(ct.cols["wage_budget"][r]), "transfer": _round(ct.cols["transfer_budget"][r])} if own else None,
+            "obligations": owed, "sponsors": deals,
+            "stadium_name": w.meta.get("stadiums", {}).get(str(cid)),
+            "reported": reported,
+            "data": {"origin": w.meta.get("data_origin") or "synthetic",
+                     "squads_as_of": snap["created"][:10] if isinstance(snap, dict) else None,
+                     "division_season": updated["season"] if updated else None,
+                     "division_note": ("participant list of the start season" if updated else
+                                       "latest completed season in the data" if real else "invented world")}}
 
 
 def _person_name(w, pid: int) -> str:
@@ -208,16 +258,44 @@ def expiring(w, page: int = 1, size: int = 25, months: int = 6) -> dict:
                                               for i, p in zip(sel[cut].tolist(), rows[cut].tolist())]}
 
 
+def _by_country(w) -> dict:
+    """Income, average player wage, transfer spending of the last twelve months and broadcasting money per association."""
+    ct, co, tr = w.tables["clubs"], w.tables["contracts"], w.tables["transfers"]
+    rows = finance.business_clubs(w)
+    if not len(rows):
+        return {}
+    size = ct.n
+    row_assoc = ct.col("assoc_id")
+    wage_sum, wage_n, spend = np.zeros(size), np.zeros(size), np.zeros(size)
+    if co.n:
+        act = np.nonzero((co.col("state") == contracts.ACTIVE_C) & (co.col("kind") == contracts.PRO))[0]
+        club = contracts.rows_of_clubs(w, co.col("club_id")[act])
+        np.add.at(wage_sum, club[club >= 0], co.col("wage")[act][club >= 0])
+        np.add.at(wage_n, club[club >= 0], 1)
+    if tr.n:
+        sel = np.nonzero((tr.col("day") > w.calendar.today - 365) & (tr.col("fee") > 0))[0]
+        buyer = contracts.rows_of_clubs(w, tr.col("to_club")[sel])
+        np.add.at(spend, buyer[buyer >= 0], tr.col("fee")[sel][buyer >= 0])
+    out = {}
+    for aid in np.unique(row_assoc[rows]).tolist():
+        m = rows[row_assoc[rows] == aid]
+        n = float(wage_n[m].sum())
+        out[int(aid)] = {"club_income": _round(ct.cols["revenue"][m].sum()), "average_wage": _round(wage_sum[m].sum() / n) if n else 0,
+                         "transfer_spend": _round(spend[m].sum()), "broadcasting": _round(ct.cols["tv"][m].sum())}
+    return out
+
+
 def countries(w) -> dict:
     e, at = w.tables["economy"], w.tables["assocs"]
+    business = _by_country(w)
     rows = []
     for r in range(e.n):
         aid = int(e.cols["assoc_id"][r])
-        rows.append({"id": aid, "name": at.str_cols["name"][at.row(aid)], "population_m": round(float(e.cols["population"][r]), 1),
+        rows.append({**business.get(aid, {"club_income": 0, "average_wage": 0, "transfer_spend": 0, "broadcasting": 0}), "id": aid, "name": at.str_cols["name"][at.row(aid)], "population_m": round(float(e.cols["population"][r]), 1),
                      "income_per_head": _round(e.cols["gdp"][r]), "interest": round(float(e.cols["interest"][r]), 2),
                      "league_reputation": round(float(e.cols["league_rep"][r]), 1), "football_market": _round(e.cols["market"][r])})
     return {"note": "SIMULATED estimates; population and income per head are rounded general-knowledge inputs.",
-            "rows": sorted(rows, key=lambda x: -x["football_market"])}
+            "rows": sorted(rows, key=lambda x: (-x["club_income"], -x["football_market"]))}
 
 
 def country(w, aid: int) -> dict:
@@ -242,7 +320,12 @@ def country(w, aid: int) -> dict:
                         "club_income": _round(ct.cols["revenue"][m].sum()),
                         "average_attendance": int(ct.cols["att_sum"][m].sum() / played) if played else None,
                         "reputation": round(float(ct.cols["reputation"][m].mean()), 1)})
-    return {"id": aid, "name": at.str_cols["name"][at.row(aid)], "now": now, "years": years, "leagues": leagues,
+    deals = w.meta.get("tv_deals", {})
+    for league in leagues:
+        d = deals.get(f"{aid}:{league['tier']}")
+        league["tv_deal"] = {"yearly": _round(d["pool"]), "status": d["status"], "until": d["until"]} if d else None
+    business = _by_country(w).get(aid, {})
+    return {**business, "id": aid, "name": at.str_cols["name"][at.row(aid)], "now": now, "years": years, "leagues": leagues,
             "prize_pool": _round(e.cols["market"][r] * finance.PRIZE)}
 
 
