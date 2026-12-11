@@ -140,3 +140,18 @@ synthetic worlds the number levels off around season five. The full world has no
 v0.2 recorded 319 sackings in nine months across the full world. Managers are now judged on current results against what
 the squad and money promise, with the cost of dismissal weighed against it. No quota and no random sackings. A club's
 first season has no expectation to compare with until the division has finished one.
+
+## Director scenarios (full real world, 1 July 2026)
+
+Run through the game's own API, then checked in the browser (Real Madrid, Flora). No integrity violations in any.
+
+| Club | Budgets: wages / transfers | Buy | Sell | Contract | Registration |
+|---|---|---|---|---|---|
+| Flora | €1.1m / €0.57m | signed a player for €230k | listed, several offers arrived | renewed | Estonian limits, PARTIAL |
+| Dinamo Zagreb | €13m / €6.1m | signed for €2.6m | listed, offers arrived | renewed | Croatia UNKNOWN, said so |
+| Real Madrid | €610m / €280m | signed for €111m; three targets refused by the non-EU limit | listed, offers arrived | renewed | Spain, PARTIAL |
+| Flamengo | €120m / €90m | club agreed €50m; the player's wage did not fit the wage budget, so the deal lapsed | listed, no offer in the period | renewed | Brazil UNKNOWN |
+| Al Hilal | €17m / €17m | agreed while the window was shut, joined after it opened on 22 July | listed, small offers arrived | renewed | foreign limit refused most targets |
+
+The Al Hilal run exposed that offers were refused outright while a window was shut; this was fixed during v0.3.
+

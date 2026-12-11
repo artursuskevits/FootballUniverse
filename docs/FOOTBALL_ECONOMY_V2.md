@@ -50,7 +50,9 @@ Set in each club's own financial year: January for calendar-year leagues, July o
 * Playing status follows from the wage against the country's income (professional / semi-professional / amateur,
   synthetic thresholds); nobody is paid a fee for a player who is not a professional.
 * Registration windows use published 2026 dates for six associations and a synthetic calendar elsewhere. Talks,
-  pre-contracts and free agents are not bound by them; the user and the AI follow the same function.
+  pre-contracts and free agents are not bound by them: a deal opened while the buyer's window is shut waits for it and
+  registers the player then, while talks opened inside a window end if they miss the deadline. The user and the AI follow
+  the same functions (the AI itself only starts bids while its window is open).
 
 ## What changes over time
 
