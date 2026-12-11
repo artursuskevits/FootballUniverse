@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from footballuniverse import finance, market  # noqa: E402
+from footballuniverse import archive, finance, market, staff  # noqa: E402
 from footballuniverse.db.modes import create_world  # noqa: E402
 from footballuniverse.invariants import check_invariants  # noqa: E402
 from footballuniverse.sim import Simulation  # noqa: E402
@@ -99,6 +99,32 @@ def world_now(w) -> dict:
         wages_by_tier=by_tier, countries=countries)
 
 
+def health_between(w, first_day: int, last_day: int) -> dict:
+    """Slow-moving signs of a world going wrong: squad levels, money from owners, failed clubs, sackings, how unequal the
+    divisions are and how far league standing has moved apart."""
+    ct, pt, sj = w.tables["clubs"], w.tables["persons"], w.tables["staff_jobs"]
+    players = (pt.col("status") == 0) & (pt.col("role") == 0)
+    ledger = archive.view(w, "ledger", where=lambda c: (c["day"] >= first_day) & (c["day"] < last_day))
+    cat, amount = ledger.col("cat"), ledger.col("amount").astype(float)
+    managers = (sj.col("role") == staff.STAFF_MANAGER) & (sj.col("end") >= first_day) & (sj.col("end") < last_day)
+    rows = finance.business_clubs(w)
+    tier = finance._club_tiers(w)
+    top = rows[(tier[rows] == 1) & (ct.cols["comp_id"][rows] != 0)]
+    ratios = []
+    for comp in np.unique(ct.cols["comp_id"][top]).tolist():
+        rev = ct.cols["revenue"][top[ct.cols["comp_id"][top] == comp]].astype(float)
+        if len(rev) >= 8:
+            ratios.append(rev.max() / max(float(np.median(rev)), 1.0))
+    reps = w.tables["economy"].col("league_rep").astype(float)
+    return dict(mean_ability=round(float(pt.col("ability")[players].mean()), 2),
+                best_500_ability=round(float(np.sort(pt.col("ability")[players])[-500:].mean()), 2),
+                owner_investment=int(amount[cat == finance.C["owner investment"]].sum()),
+                clubs_gone=int((ct.col("alive") == 0).sum()),
+                managers_sacked=int((managers & (sj.col("reason") == staff.R_SACKED)).sum()),
+                richest_to_median_revenue=round(float(np.median(ratios)), 2) if ratios else None,
+                league_reputation_mean=round(float(reps.mean()), 1), league_reputation_spread=round(float(reps.std()), 1))
+
+
 def market_between(w, first_day: int, last_day: int) -> dict:
     tr, ct = w.tables["transfers"], w.tables["clubs"]
     sel = (tr.col("day") >= first_day) & (tr.col("day") < last_day)
@@ -138,7 +164,8 @@ def main():
         first = w.calendar.today
         sim.run_days(365)
         out["seasons"].append(dict(season=s + 1, seconds=round(time.time() - t), market=market_between(w, first, w.calendar.today),
-                                   world=world_now(w), clubs=clubs_now(w), violations=check_invariants(w)))
+                                   world=world_now(w), clubs=clubs_now(w), health=health_between(w, first, w.calendar.today),
+                                   violations=check_invariants(w)))
         path.write_text(json.dumps(out, indent=1), encoding="utf-8")
         print("season", s + 1, "done in", out["seasons"][-1]["seconds"], "s", flush=True)
 
