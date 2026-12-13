@@ -406,6 +406,9 @@ def _restore(snap: Path, meta: dict, root: Path) -> World:
     if migrated and w.meta.get("career"):
         from . import knowledge
         knowledge.convert_legacy(w)
+        if w.meta["career"].get("club_id") and "objectives" not in w.meta["career"]:
+            from . import owner_goals                         # a career from before objectives gets them now, not next season
+            owner_goals.set_objectives(w)
     w.events.persisted_seq = ev["last_seq"]
     w.log_home = str(root)
     w.events.counts = dict(ev["counts"])
