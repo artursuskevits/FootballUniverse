@@ -34,8 +34,8 @@ def _position_rivals(w: World, person_row: int, club_row: int) -> int:
     rows = rows[rows != person_row]
     if not len(rows):
         return 0
-    view = K.perceived(w, cid, np.append(rows, person_row))
-    return int((view[:-1] > view[-1]).sum())
+    candidate = K.perceived(w, cid, np.array([person_row]))[0]
+    return int((K.training_view(w, cid, rows) > candidate).sum())
 
 
 def plays_continentally(w: World, club_id: int) -> bool:

@@ -28,6 +28,7 @@ class Simulation:
             w.log_event("DayCompleted", {})
             w.calendar.advance(1)
             w.day_counter += 1
+            w._knowledge = None                 # and again for whoever looks between two days (the user, a loaded save)
         except BaseException:
             w.poisoned = True
             raise

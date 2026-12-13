@@ -54,21 +54,15 @@ def moves(w, since: int) -> dict:
 
 
 def minutes_after(w, movers) -> tuple:
-    """Minutes for the new club in the 180 days after the move (only movers that old)."""
-    mp = w.tables["mplayers"]
-    old_enough = [m for m in movers if m[2] <= w.calendar.today - 180]
-    if not old_enough or not mp.n:
+    """League and cup minutes for the club joined, over the seasons recorded (only moves at least 180 days old)."""
+    st = w.tables["pstats"]
+    old_enough = [(p, c) for p, c, day in movers if day <= w.calendar.today - 180 and c]
+    if not old_enough or not st.n:
         return None, None
-    order = np.argsort(mp.col("person_id"), kind="stable")
-    pid, day = mp.col("person_id")[order], mp.col("day")[order]
-    played = (mp.col("off_min") - mp.col("on_min"))[order].astype(np.int64)
-    team = mp.col("team_id")[order]
-    totals = []
-    for person, club, moved in old_enough:
-        a, b = np.searchsorted(pid, person, "left"), np.searchsorted(pid, person, "right")
-        sel = (day[a:b] >= moved) & (day[a:b] < moved + 180) & (team[a:b] == club)
-        totals.append(int(np.clip(played[a:b][sel], 0, None).sum()))
-    totals = np.array(totals)
+    played: dict = {}
+    for p, c, m in zip(st.col("person_id").tolist(), st.col("club_id").tolist(), st.col("minutes").tolist()):
+        played[(p, c)] = played.get((p, c), 0) + m
+    totals = np.array([played.get(key, 0) for key in old_enough])
     return float(np.median(totals)), round(float((totals > 0).mean()), 3)
 
 
@@ -88,7 +82,7 @@ def people(w, since: int) -> dict:
            "free_agents_never_under_contract": int((free & (pt.col("released_day") == 0)).sum()),
            "free_agents_by_age": {f"{a}-{b}": int((free & (age >= a) & (age < b)).sum()) for a, b in AGES},
            "players_created_this_year": int((player & (pt.col("created_day") >= since)).sum()),
-           "retired_this_year": int(((pt.col("role") == 0) & (pt.col("retired_day") >= since)).sum()),
+           "retired_this_year": int((pt.col("retired_day") >= since).sum()),
            "clubs": int(alive.sum()), "squad_mean": round(float(squads.mean()), 2), "squad_target_mean": round(float(target.mean()), 2),
            "places_below_target": int(np.clip(target - squads, 0, None).sum()), "clubs_below_16": int((squads < 16).sum())}
     wages = ct.col("wage_budget")[alive]

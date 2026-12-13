@@ -118,10 +118,8 @@ def _signal(w: World, rows: np.ndarray) -> tuple:
     return pt.cols["ability"][rows] + so * _z(w.seed ^ _SEED_PUBLIC, pt.id[rows]), so
 
 
-def public(w: World, rows: np.ndarray) -> tuple:
-    """(estimate, sd) of what is known to everybody."""
+def _public_of(w: World, rows: np.ndarray) -> tuple:
     pt = w.tables["persons"]
-    rows = np.asarray(rows, dtype=np.int64)
     levels, free = _squad_levels(w)
     cr = club_rows(w, pt.cols["club_id"][rows])
     prior = np.where(cr >= 0, levels[np.maximum(cr, 0)], free) + PRIOR_OFFSET[np.searchsorted(PRIOR_AGES, ages(w, rows), "right")]
@@ -131,6 +129,24 @@ def public(w: World, rows: np.ndarray) -> tuple:
     return np.clip(prior + k * (signal - prior), 10.0, 195.0), sd
 
 
+def public(w: World, rows: np.ndarray) -> tuple:
+    """(estimate, sd) of what is known to everybody. Worked out once a day for the whole world, and again only for people
+    who have changed clubs since."""
+    pt = w.tables["persons"]
+    rows = np.asarray(rows, dtype=np.int64)
+    cache = _cache(w)
+    key = (w.calendar.today, pt.n, w.tables["clubs"].n)
+    if cache.get("public_key") != key:
+        mu, sd = _public_of(w, np.arange(pt.n))
+        cache["public_key"], cache["public"] = key, (mu, sd, pt.col("club_id").copy())
+    mu, sd, club = cache["public"]
+    moved = rows[pt.cols["club_id"][rows] != club[rows]]
+    if len(moved):
+        mu[moved], sd[moved] = _public_of(w, moved)
+        club[moved] = pt.cols["club_id"][moved]
+    return mu[rows], sd[rows]
+
+
 def public_rating(w: World, rows: np.ndarray) -> np.ndarray:
     """The public rating 1-20 shown in lists."""
     return np.clip(np.rint(public(w, rows)[0] / 10.0), 1, 20).astype(np.int16)
@@ -138,18 +154,19 @@ def public_rating(w: World, rows: np.ndarray) -> np.ndarray:
 
 # ------------------------------------------------------------------------------------------------------------ club evidence
 def _index(w: World) -> dict:
-    """{club id: {person id: [rows of the know table]}}."""
-    cache = _cache(w)
+    """{club id: {person id: [rows of the know table]}}. Kept between days and only extended: rebuilding it every day was a
+    large share of the day. It starts again when rows have been removed."""
     t = w.tables["know"]
-    done, idx, stamp = cache.get("index") or (0, {}, None)
-    if stamp != cache.get("generation", 0) or done > t.n:
+    done, idx, last = getattr(w, "_know_index", None) or (0, {}, None)
+    if done > t.n or (done and t.id[done - 1] != last):
         done, idx = 0, {}
     if done < t.n:
         clubs = t.cols["club_id"][done:t.n].tolist()
         persons = t.cols["person_id"][done:t.n].tolist()
         for i, (c, p) in enumerate(zip(clubs, persons), start=done):
             idx.setdefault(c, {}).setdefault(p, []).append(i)
-    cache["index"] = (t.n, idx, cache.get("generation", 0))
+        done = t.n
+    w._know_index = (done, idx, t.id[done - 1] if done else None)
     return idx
 
 
@@ -176,40 +193,59 @@ def evidence_var(w: World, rows_know: np.ndarray, age: np.ndarray) -> np.ndarray
             + (drift_per_year(age) * years) ** 2)
 
 
-def estimate(w: World, club_id: int, rows: np.ndarray) -> dict:
-    """What a club believes about players: arrays ``mu, sd, pot, pot_sd, views`` in the order of ``rows``."""
+def training_view(w: World, club_id: int, rows: np.ndarray) -> np.ndarray:
+    """What a club believes about the level of its own players (it sees them every day)."""
+    pt = w.tables["persons"]
+    level = pt.cols["ability"][rows] + TRAINING_SD * _z(w.seed ^ _SEED_PAIR ^ int(club_id), pt.id[rows])
+    return np.clip(level, 10.0, 195.0)
+
+
+def _level(w: World, club_id: int, rows: np.ndarray) -> tuple:
+    """(mu, sd, views, age, own players, evidence) of what a club believes about the level of players."""
     pt, t = w.tables["persons"], w.tables["know"]
-    rows = np.asarray(rows, dtype=np.int64)
     n = len(rows)
     mu, sd = public(w, rows)
     precision = 1.0 / sd ** 2
     total = mu * precision
     age = ages(w, rows)
-    pot_total, pot_precision, views = np.zeros(n), np.zeros(n), np.zeros(n)
+    views, evidence = np.zeros(n), None
     known = studied(w, club_id) if club_id else {}
     if known:
         at, ev = [], []
         for i, pid in enumerate(pt.id[rows].tolist()):
-            for r in known.get(pid, ()):
-                at.append(i)
-                ev.append(r)
+            found = known.get(pid)
+            if found:
+                at.extend([i] * len(found))
+                ev.extend(found)
         if at:
             at, ev = np.array(at), np.array(ev)
             var = evidence_var(w, ev, age[at])
-            np.add.at(precision, at, 1.0 / var)
-            np.add.at(total, at, t.cols["level"][ev] / var)
-            np.add.at(pot_total, at, t.cols["pot"][ev] / var)
-            np.add.at(pot_precision, at, 1.0 / var)
-            np.add.at(views, at, t.cols["views"][ev])
+            precision = precision + np.bincount(at, 1.0 / var, minlength=n)
+            total = total + np.bincount(at, t.cols["level"][ev] / var, minlength=n)
+            views = np.bincount(at, t.cols["views"][ev], minlength=n)
+            evidence = (at, ev, var)
     mu = total / precision
     var = 1.0 / precision
     var = var + np.where(views > 0, COMMON_SD ** 2 * np.clip(views / 4.0, 0, 1) * 0.5, 0.0)
     own = (pt.cols["club_id"][rows] == club_id) & (club_id != 0)
     if own.any():
         o = np.nonzero(own)[0]
-        mu[o] = pt.cols["ability"][rows[o]] + TRAINING_SD * _z(w.seed ^ _SEED_PAIR ^ int(club_id), pt.id[rows[o]])
+        mu[o] = training_view(w, club_id, rows[o])
         var[o] = TRAINING_SD ** 2
-    sd = np.sqrt(var)
+    return mu, np.sqrt(var), views, age, own, evidence
+
+
+def estimate(w: World, club_id: int, rows: np.ndarray) -> dict:
+    """What a club believes about players: arrays ``mu, sd, pot, pot_sd, views`` in the order of ``rows``."""
+    pt, t = w.tables["persons"], w.tables["know"]
+    rows = np.asarray(rows, dtype=np.int64)
+    n = len(rows)
+    mu, sd, views, age, own, evidence = _level(w, club_id, rows)
+    pot_total, pot_precision = np.zeros(n), np.zeros(n)
+    if evidence is not None:
+        at, ev, var = evidence
+        pot_total = np.bincount(at, t.cols["pot"][ev] / var, minlength=n)
+        pot_precision = np.bincount(at, 1.0 / var, minlength=n)
     # potential: the age curve as a prior, then what observers saw; it can never be below the level itself
     room = np.clip(24.0 - age, 0.0, 8.0) * 4.0
     pot_prior, pot_prior_sd = mu + room, 6.0 + np.clip(25.0 - age, 0, 9) * 2.5
@@ -228,7 +264,11 @@ def estimate(w: World, club_id: int, rows: np.ndarray) -> dict:
 
 
 def perceived(w: World, club_id: int, rows: np.ndarray) -> np.ndarray:
-    return estimate(w, club_id, rows)["mu"]
+    """The level only (the same numbers as ``estimate``, without working out potential)."""
+    rows = np.asarray(rows, dtype=np.int64)
+    if club_id and len(rows) and (w.tables["persons"].cols["club_id"][rows] == club_id).all():
+        return training_view(w, club_id, rows)
+    return np.clip(_level(w, club_id, rows)[0], 10.0, 195.0)
 
 
 def bias_sd(skill, familiarity, age) -> np.ndarray:
@@ -294,8 +334,7 @@ def forget(w: World) -> None:
     if drop.any():
         from . import archive
         archive._drop(t, drop)
-        cache = _cache(w)
-        cache["generation"] = cache.get("generation", 0) + 1
+        w._know_index = None
 
 
 # ------------------------------------------------------------------------------------------------------------------ networks
@@ -339,6 +378,17 @@ def network(w: World, club_id: int) -> dict:
     return out
 
 
+def _grouped(clubs: np.ndarray, values: np.ndarray) -> dict:
+    """{club id: the values that belong to it, in their original order}."""
+    if not len(clubs):
+        return {}
+    order = np.argsort(clubs, kind="stable")
+    clubs, values = clubs[order], values[order].tolist()
+    ids, start = np.unique(clubs, return_index=True)
+    ends = start.tolist()[1:] + [len(values)]
+    return {c: values[a:b] for c, a, b in zip(ids.tolist(), start.tolist(), ends)}
+
+
 def _club_index(w: World) -> tuple:
     """Per day: ({club: countries of its players}, {club: countries of its staff and of their former clubs},
     {club: countries it has signed players from})."""
@@ -350,20 +400,33 @@ def _club_index(w: World) -> tuple:
     staff_of: dict = {}
     moves: dict = {}
     m = (pt.col("status") == ACTIVE) & (pt.col("club_id") != 0)
-    for c, n, role in zip(pt.col("club_id")[m].tolist(), pt.col("nation_assoc")[m].tolist(), pt.col("role")[m].tolist()):
-        (squad if role == ROLE_PLAYER else staff_of).setdefault(c, []).append(n)
-    club_assoc = dict(zip(ct.ids().tolist(), ct.col("assoc_id").tolist()))
+    club, nation, role = pt.col("club_id")[m], pt.col("nation_assoc")[m], pt.col("role")[m]
+    player = role == ROLE_PLAYER
+    squad = _grouped(club[player], nation[player])
+    ids, assoc = ct.ids(), ct.col("assoc_id")
+    order = np.argsort(ids, kind="stable")
+    ids, assoc = ids[order], assoc[order]
+
+    def assoc_for(clubs: np.ndarray) -> np.ndarray:
+        at = np.minimum(np.searchsorted(ids, clubs), max(len(ids) - 1, 0))
+        return np.where(ids[at] == clubs, assoc[at], 0) if len(ids) else np.zeros_like(clubs)
+
+    staff_club, staff_assoc = [club[~player]], [nation[~player]]
     if jobs.n:
-        worked: dict = {}
-        for p, c in zip(jobs.col("person_id").tolist(), jobs.col("club_id").tolist()):
-            worked.setdefault(p, []).append(club_assoc.get(c, 0))
+        person, worked = jobs.col("person_id"), assoc_for(jobs.col("club_id"))
         now = (jobs.col("end") == 0) & (jobs.col("club_id") != 0)
-        for p, c in zip(jobs.col("person_id")[now].tolist(), jobs.col("club_id")[now].tolist()):
-            staff_of.setdefault(c, []).extend(worked.get(p, []))
+        by_person = np.argsort(person, kind="stable")
+        person, worked = person[by_person], worked[by_person]
+        start = np.searchsorted(person, jobs.col("person_id")[now], "left")
+        count = np.searchsorted(person, jobs.col("person_id")[now], "right") - start
+        take = np.arange(count.sum()) - np.repeat(np.cumsum(count) - count - start, count)
+        staff_club.append(np.repeat(jobs.col("club_id")[now], count))
+        staff_assoc.append(worked[take])
+    staff_of = _grouped(np.concatenate(staff_club), np.concatenate(staff_assoc))
+    moves: dict = {}
     if tr.n:
-        for f, t in zip(tr.col("from_club").tolist(), tr.col("to_club").tolist()):
-            if f and t:
-                moves.setdefault(t, []).append(club_assoc.get(f, 0))
+        both = (tr.col("from_club") != 0) & (tr.col("to_club") != 0)
+        moves = _grouped(tr.col("to_club")[both], assoc_for(tr.col("from_club")[both]))
     cache["club_index"] = (squad, staff_of, moves)
     return cache["club_index"]
 

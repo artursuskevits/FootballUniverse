@@ -39,11 +39,17 @@ VALUE_KNEE = 8e7
 VALUE_BASE, VALUE_BASE_V1 = 550_000.0, 250_000.0
 
 
+PRICE_CENTRE, PRICE_STRETCH = 85.0, 1.15
+
+
 def market_value(w: World, rows: np.ndarray, perceived_ability=None) -> np.ndarray:
     """Public estimate of what a player is worth: level, age, years left on the contract and (for the young) promise."""
     pt, co = w.tables["persons"], w.tables["contracts"]
     today = w.calendar.today
     seen = knowledge.public(w, rows)[0] if perceived_ability is None else perceived_ability
+    # an estimate is drawn towards the level of the squad around the player, so it spreads less than real levels do; the
+    # money in the market was set for the real spread, and prices are stretched back to it (measured, see docs)
+    seen = PRICE_CENTRE + PRICE_STRETCH * (np.asarray(seen, dtype=np.float64) - PRICE_CENTRE)
     age = (today - pt.cols["birth_day"][rows]) / 365.25
     young = np.clip((24.0 - age) / 6.0, 0, 1)
     value = _value_base(w) * np.exp((seen + 14.0 * young - 100.0) * 0.075)

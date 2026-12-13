@@ -152,3 +152,21 @@ Participants from open data where listed, matches simulated, no results after th
 ## D-088 Dated registration windows are data with a status
 Published dates for the associations in `data/transfer_windows_v1.json`; the synthetic calendar elsewhere; the same
 function for the user and the AI.
+
+## D-089 One knowledge model for everybody
+The public, the user's club and every AI club see players through `knowledge.py`: a public estimate plus the club's own
+observations. No screen, filter, sort or AI decision reads true ability or potential (up to v0.3 AI clubs and market
+values did).
+
+## D-090 Prices come from the public estimate, stretched to the old money
+An estimate is drawn towards the level of the squad around a player, so it spreads less than real levels. Priced as it is,
+the total value of players fell by 42% and club crises doubled in the second season. `market_value` stretches the estimate
+around 85 by 1.15 (fitted to the v0.3 distribution on the synthetic small world: total 91%, median 88%, top 1% 93%).
+
+## D-091 Public knowledge is cached for one day
+Derived, never saved; dropped at the start and at the end of each day; a player who changed club during the day is worked
+out again. Without it two-season runs took 1.85 times as long as in v0.3, with it about 1.1 times.
+
+## D-092 Test categories and the world cache
+See `docs/TESTING.md`. A cached world is keyed by the hash of every package file, so it cannot hide a code change; tests of
+determinism do not use it.
