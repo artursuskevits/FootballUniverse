@@ -253,3 +253,17 @@ def test_national_team_api_rankings_profile_and_no_hidden_fields(client):
     cid = fr["groups"][0]["items"][0]["id"]
     cp = client.get(f"/api/competitions/{cid}").json()
     assert cp["simulated"] and cp["layout"] == "matches"
+
+
+def test_scout_task_with_the_filters_of_the_form(client):
+    """The form sends age, position and rating inside ``filters``; three of them are also plain arguments."""
+    new_world(client)
+    w = client.app.state.session.world
+    ct = w.tables["clubs"]
+    club = next(int(c) for c, t, alive in zip(ct.ids(), ct.col("team_type"), ct.col("alive")) if t == 0 and alive)
+    r = client.post("/api/career/new", json={"name": "Tester", "age": 40, "nation": "ENG", "experience": "scout", "club_id": club})
+    assert r.status_code == 200, r.text
+    scout = client.get("/api/director/scouting").json()["scouts"][0]["id"]
+    r = client.post("/api/director/scouting/assign", json={"kind": "profile", "scout": scout, "target": 0, "weeks": 4,
+                                                          "filters": {"pos": "DEF", "age_max": 23, "rating_min": 5}})
+    assert r.status_code == 200, r.text

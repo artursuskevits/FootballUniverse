@@ -410,9 +410,14 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
 
     @app.post("/api/director/scouting/assign")
     def dir_assign(body: dict):
-        return user(lambda: SC.assign(w(), str(body.get("kind", "")), int(body.get("scout", 0)), int(body.get("target", 0)), str(body.get("pos", "")),
-                                      int(body.get("age_max", 0)), int(body.get("rating_min", 0)), int(body.get("weeks", 6)),
-                                      **{k: body["filters"][k] for k in SC.FILTERS if (body.get("filters") or {}).get(k)}))
+        given = body.get("filters") or {}
+        filters = {k: given[k] for k in SC.FILTERS if given.get(k) not in (None, "")}
+        # three of the filters are also plain arguments of an assignment: one value each, the filter form wins
+        pos = str(filters.pop("pos", body.get("pos", "")))
+        age_max = int(filters.pop("age_max", body.get("age_max", 0)))
+        rating_min = int(filters.pop("rating_min", body.get("rating_min", 0)))
+        return user(lambda: SC.assign(w(), str(body.get("kind", "")), int(body.get("scout", 0)), int(body.get("target", 0)), pos,
+                                      age_max, rating_min, int(body.get("weeks", 6)), **filters))
 
     @app.post("/api/director/scouting/automation")
     def dir_scout_auto(body: dict):
