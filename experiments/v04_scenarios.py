@@ -59,7 +59,7 @@ class Game:
             elif x.get("needs") == "terms":
                 wage = int(x["hints"]["typical_wage"] * 1.3)
                 self.post(f"/api/director/negotiation/{n['id']}/terms",
-                          {"terms": {"wage": wage, "years": 3, "role": 3, "promises": ["playing_time"]}}, f"offer contract, wage {wage}")
+                          {"terms": {"wage": wage, "years": 3, "role": 3, "promises": ["playing time"]}}, f"offer contract, wage {wage}")
             elif x.get("needs") == "answer_offer":
                 self.post(f"/api/director/negotiation/{n['id']}/answer", {"action": "accept"}, "accept an offer for our player")
 
@@ -87,20 +87,20 @@ def squad_facts(g):
             "outlook": [{k: s.get(k) for k in ("season", "players", "wages", "needs")} for s in out.get("seasons", [])][:2]}
 
 
-def shortlist(g, max_value=None, max_age=23):
+def shortlist(g, max_value=None, max_age=25, min_age=18):
     """Young players the scouts have watched, best first by what the scouts believe."""
-    rows = [r for r in g.get("/api/director/scouting").get("studied", []) if r["age"] <= max_age and r.get("club")]
+    rows = [r for r in g.get("/api/director/scouting").get("studied", []) if min_age <= r["age"] <= max_age and r.get("club")]
     if max_value:
         rows = [r for r in rows if r["value"] <= max_value]
     rows.sort(key=lambda r: -(r["range"][0] + r["range"][1]))
     return rows
 
 
-def market_round(g, log, scout_days=60, spend_share=0.4):
+def market_round(g, log, scout_days=60, spend_share=0.8):
     g.post("/api/director/scouting/automation", {"on": True}, "idle scouts look for cover by themselves")
     sc = g.get("/api/director/scouting")
     for scout in sc.get("scouts", [])[:3]:
-        g.post("/api/director/scouting/assign", {"scout": scout["id"], "kind": "profile", "weeks": 8, "filters": {"age_max": 23}},
+        g.post("/api/director/scouting/assign", {"scout": scout["id"], "kind": "profile", "weeks": 8, "filters": {"age_min": 18, "age_max": 23}},
                f"scout {scout['name']}: young players")
     g.advance(scout_days)
     over = g.get("/api/director/workspace")
@@ -172,10 +172,10 @@ def main():
             for round_ in range(6):
                 jobs = g.get("/api/director/jobs")
                 for offer in jobs.get("offers", []):
-                    g.post("/api/director/jobs/accept", {"offer_id": offer.get("id")}, "accept a job offer")
+                    g.post("/api/director/jobs/accept", {"club_id": offer["club_id"]}, "accept a job offer")
                 if g.get("/api/career").get("club"):
                     break
-                for job in (jobs.get("vacancies") or jobs.get("rows") or [])[:4]:
+                for job in (jobs.get("openings") or [])[:4]:
                     g.post("/api/director/jobs/apply", {"club_id": job.get("club_id")}, f"apply to {job.get('club')}")
                 g.advance(20)
             career = g.get("/api/career")
@@ -185,7 +185,7 @@ def main():
                 g.advance(30)
                 g.post("/api/director/resign", {}, "leave the club")
                 g.advance(30)
-                for job in (g.get("/api/director/jobs").get("vacancies") or [])[:5]:
+                for job in (g.get("/api/director/jobs").get("openings") or [])[:5]:
                     g.post("/api/director/jobs/apply", {"club_id": job.get("club_id")}, f"apply to {job.get('club')}")
                 g.advance(30)
         life = g.get("/api/director/life")
