@@ -1,9 +1,17 @@
 # NEXT_SESSION — start here
 
-**Latest stage: v0.3 Football Economy & Data Accuracy (2026-12-11), branch `develop`; summary and known limits:
+**Latest: Football Intelligence Tools Audit (2026-12-13), documentation and developer tools only; no game code changed.**
+Read `docs/FOOTBALL_INTELLIGENCE_ROADMAP.md` (code comparison, v0.4-v0.6 proposals), `docs/FOOTBALL_DOCS_AUDIT.md`,
+`docs/FOOTBALL_DATA_OPPORTUNITIES.md`, `docs/TEST_INFRASTRUCTURE_AUDIT.md`. **v0.4 is not started and its plan is not approved:
+wait for the owner.** Main measured finding: a scout report is less accurate than the free public rating, and AI clubs know
+players better than the user's scouts can (roadmap section 0). Football Docs MCP is registered at user scope
+(`~/.claude/tools/football-docs`); it is a developer tool, the game must never depend on it.
+
+---
+
+**Previous stage: v0.3 Football Economy & Data Accuracy (2026-12-11), branch `develop`; summary and known limits:
 `docs/V03_RELEASE_NOTES.md`.** The task said to stop after the final report: do not start new game mechanics without the owner.
-Queued by the owner for after v0.3: audit of Football Docs, Nutmeg and Campos (`docs/FOOTBALL_DOCS_AUDIT.md`, development
-tools only; the game stays offline). `master` and tag `v0.1-alpha` stay untouched. The new economy applies to new worlds
+`master` and tag `v0.1-alpha` stay untouched. The new economy applies to new worlds
 only (`meta["economy_model"] == 2`). Do not edit files in `src/footballuniverse/data/` while tests are running: worlds
 built before and after the edit differ and the determinism tests fail.
 
