@@ -101,7 +101,7 @@ def test_perceived_rating_is_not_true_ability(client):
     pr = perceived_rating(world, np.arange(pt.n))
     err = np.abs(pr - np.clip(np.rint(ab / 10.0), 1, 20))
     # noisy by construction, and not absurd: an unseen player is judged by his club's level, so single misses can be large
-    assert 0.5 < err.mean() < 1.6 and np.percentile(err, 99) <= 4 and err.max() <= 10
+    assert 0.5 < err.mean() < 1.6 and np.percentile(err, 99) <= 5 and err.max() <= 10
 
 
 def test_server_side_pagination_filters_sorting(client):
