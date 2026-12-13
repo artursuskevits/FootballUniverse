@@ -7,9 +7,9 @@ Speed comes only from choosing **which** tests run when, from shared fixtures an
 Run from the repo root (`.venv\Scripts\python scripts\test.py <mode>`). Extra pytest arguments go after `--`.
 | mode | what | when | measured 2026-12-13, 12 logical cores, 16 GB |
 |---|---|---|---|
-| `smoke` | 15 tests across all areas | after every edit | ~13 s |
+| `smoke` | 15 tests across all areas | after every edit | ~9 s |
 | `changed [BASE] [--deep]` | test files that import a changed module, plus smoke (or `fast` for core changes) | while working | depends |
-| `fast` | `unit` tests | before every commit | see `TEST_INFRASTRUCTURE_V2_REPORT.md` |
+| `fast` | `unit` tests | before every commit | 2 min 38 s with `-n 6` (224 tests) |
 | `gameplay` | director, knowledge, scouting, preplay, windows, economy | after gameplay changes | minutes |
 | `integration` | integration tests that are not slow | after data / world-building changes | |
 | `full` | everything except stress | end of a stage, core changes | about 2 h with `-n 2` (v0.3) |

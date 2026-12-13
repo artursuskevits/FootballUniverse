@@ -1,9 +1,15 @@
 # NEXT_SESSION — start here
 
-**Latest: Football Intelligence Tools Audit (2026-12-13), documentation and developer tools only; no game code changed.**
+**Latest: v0.4 Director Gameplay Depth (2026-12-14), branch `develop`.** Summary and known limits:
+`docs/V04_RELEASE_NOTES.md`; measurements and scenarios: `docs/V04_GAMEPLAY_QA_REPORT.md`; decisions D-089..D-092.
+The task said to stop after the final report: **do not start v0.5 without the owner.** Open points for the owner: speed
+against v0.3, AI club crises in season two, the free-agent pile. `master` and tag `v0.1-alpha` stay untouched.
+
+---
+
+**Earlier: Football Intelligence Tools Audit (2026-12-13), documentation and developer tools only; no game code changed.**
 Read `docs/FOOTBALL_INTELLIGENCE_ROADMAP.md` (code comparison, v0.4-v0.6 proposals), `docs/FOOTBALL_DOCS_AUDIT.md`,
-`docs/FOOTBALL_DATA_OPPORTUNITIES.md`, `docs/TEST_INFRASTRUCTURE_AUDIT.md`. **v0.4 is not started and its plan is not approved:
-wait for the owner.** Main measured finding: a scout report is less accurate than the free public rating, and AI clubs know
+`docs/FOOTBALL_DATA_OPPORTUNITIES.md`, `docs/TEST_INFRASTRUCTURE_AUDIT.md`. **(v0.4 has since been built; see above.)** Main measured finding: a scout report is less accurate than the free public rating, and AI clubs know
 players better than the user's scouts can (roadmap section 0). Football Docs MCP is registered at user scope
 (`~/.claude/tools/football-docs`); it is a developer tool, the game must never depend on it.
 
