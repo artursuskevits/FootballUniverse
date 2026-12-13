@@ -22,6 +22,7 @@ from footballuniverse.db.generator import generate_world
 from footballuniverse.invariants import check_invariants
 from footballuniverse.persistence import load_world, save_world
 from footballuniverse.sim import Simulation
+from worldcache import world_after
 
 CONMEBOL = intl.load("intl_conmebol_v1.json")
 CONCACAF = intl.load("intl_concacaf_v1.json")
@@ -38,9 +39,7 @@ def _world(seed=3):
 def world():
     """Three confederations, July 2026 -> January 2028: CONMEBOL 2027 and Concacaf 2026 complete, UEFA 2026 complete,
     CONMEBOL 2028 allocated (Recopa 2028 drawn)."""
-    w = _world(3)
-    Simulation(w).run_days(570)
-    return w
+    return world_after(570, seed=3, confeds=("UEFA", "CONMEBOL", "CONCACAF"))
 
 
 def _ed(w, key):

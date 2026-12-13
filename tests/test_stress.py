@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+import stress_expectations as X
 from footballuniverse.competition_checks import check_competition_consistency
 from footballuniverse.db import realdata
 from footballuniverse.db.modes import create_world
@@ -124,20 +125,20 @@ def test_real_world_international_editions_over_three_seasons_then_reload_mid_ed
     w, _cat, rep = create_world("real")
     t1 = time.time()
     _describe(w, rep, capsys, "intl stress")
-    _seasons_clean(w, 3)
+    _seasons_clean(w, X.STRESS_SEASONS)
     t2 = time.time()
     eds = w.meta["intl"]["editions"]
-    assert set(w.meta["intl"]["confeds"]) == {"UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC", "FIFA"}
-    for s in (2026, 2027, 2028):
+    assert set(w.meta["intl"]["confeds"]) == X.CONFEDS
+    for s in X.UEFA_SEASONS:
         ed = eds[f"UEFA:{s}"]
         assert ed["finished"], s
         clubs = [e["club"] for e in ed["entries"] if e["club"]]
         assert len(clubs) == len(set(clubs)) > 150
         lps = [c for k in ("UCL-LP", "UEL-LP", "UECL-LP") for c in ed["rounds"][k]["entrants"]]
-        assert len(lps) == len(set(lps)) == 108
-    for code in ("UCL", "UEL", "UECL"):
-        assert [h[0] for h in w.meta["intl"]["history"][f"UEFA:{code}"]] == [2026, 2027, 2028]
-    for key in ("CONMEBOL:2026", "CONMEBOL:2027", "CONMEBOL:2028", "CONCACAF:2026", "CONCACAF:2027", "CONCACAF:2028"):
+        assert len(lps) == len(set(lps)) == X.UEFA_LEAGUE_PHASE_CLUBS
+    for code in X.UEFA_CUPS:
+        assert [h[0] for h in w.meta["intl"]["history"][f"UEFA:{code}"]] == list(X.UEFA_SEASONS)
+    for key in X.FINISHED_EDITIONS:
         assert eds[key]["finished"], key
     h = w.meta["intl"]["history"]
     assert [x[0] for x in h["CONMEBOL:LIB"]] == [2026, 2027, 2028] and [x[0] for x in h["CONCACAF:CC"]] == [2026, 2027, 2028]

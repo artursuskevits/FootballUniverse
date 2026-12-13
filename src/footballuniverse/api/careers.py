@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from .. import archive, development, dna
+from .. import knowledge
 from ..calendar import day_to_date, format_day
 from ..state import ACTIVE, RETIRED, ROLE_PLAYER
 
@@ -13,7 +14,6 @@ _YEAR = 365.25
 
 def attribute_history(w, pid: int) -> list:
     """Yearly public view: [{date, age, rating, club_id, attributes}] oldest first, ending with today."""
-    from .queries import perceived_rating
     pt = w.tables["persons"]
     r = pt.row(pid)
     rows = []
@@ -28,8 +28,10 @@ def attribute_history(w, pid: int) -> list:
     if pt.cols["status"][r] == ACTIVE:
         rows.append((w.calendar.today, int(pt.cols["ability"][r]), int(pt.cols["club_id"][r]), pt.cols["attr_d"][r] / 100.0))
     out = []
+    now = float(knowledge.public(w, np.array([r]))[0][0])
+    current = float(pt.cols["ability"][r])
     for day, ability, club, shape in rows:
-        rating = int(perceived_rating(np.array([pid]), np.array([ability]))[0])
+        rating = int(np.clip(np.rint((now + ability - current) / 10.0), 1, 20))       # public opinion then, moved as he did
         public = dna.public_profile(w, pid, rating - ability / 10.0, level=ability, shape=shape[None, :], day=day)
         out.append({"date": format_day(day), "age": int((day - int(pt.cols["birth_day"][r])) / _YEAR), "rating": rating,
                     "club_id": club or None, "attributes": public["attributes"]})
@@ -96,7 +98,7 @@ def academy_view(w, cid: int) -> dict:
         year = np.array([day_to_date(int(d)).year for d in pt.col("created_day")[joined]])
         for y in sorted(set(year.tolist()), reverse=True):
             rows = joined[year == y]
-            people = _person_rows(w, rows[np.argsort(-pt.col("ability")[rows] // 25, kind="stable")])
+            people = _person_rows(w, rows[np.argsort(-knowledge.public(w, rows)[0], kind="stable")])
             intakes.append({"year": y, "count": len(rows), "players": sorted(people, key=lambda p: (-p["perceived"], p["name"]))[:25]})
     played = np.isin(pt.ids(), ps.col("person_id")[ps.col("apps") > 0])
     graduates = np.nonzero((pt.col("academy") == cid) & played)[0]

@@ -16,7 +16,7 @@ SORTS = {"rating": "perceived", "value": "value", "age": "age", "wage": "wage", 
 def _arrays(w, rows: np.ndarray) -> dict:
     pt, co = w.tables["persons"], w.tables["contracts"]
     today = w.calendar.today
-    perc = Q.perceived_rating(pt.id[rows], pt.cols["ability"][rows])
+    perc = Q.perceived_rating(w, rows)
     value = market.market_value(w, rows, perc.astype(float) * 10.0 + 5.0)
     c = pt.cols["contract"][rows] - 1
     months = np.where(c >= 0, (co.cols["end"][np.maximum(c, 0)] - today) / 30.4, -1) if co.n else np.full(len(rows), -1.0)

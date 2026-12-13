@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from .. import archive, contracts, director, dna, finance, market, news, owners
+from .. import knowledge
 from ..calendar import day_to_date, format_day
 from ..state import ACTIVE, ROLE_PLAYER
 
@@ -176,7 +177,7 @@ def person_business(w, pid: int) -> dict:
     if pt.cols["status"][p] == ACTIVE and pt.cols["role"][p] == ROLE_PLAYER and w.tables["contracts"].n:
         from .queries import perceived_rating                         # the same public opinion the squad and search lists price him by
         rows = np.array([p])
-        seen = perceived_rating(pt.id[rows], pt.cols["ability"][rows]).astype(float) * 10.0 + 5.0
+        seen = perceived_rating(w, rows).astype(float) * 10.0 + 5.0
         value = _round(market.market_value(w, rows, seen)[0])
     return {"market_value": value, "loan_from_id": int(pt.cols["loan_from"][p]) or None,
             "loan_from": _name(w, int(pt.cols["loan_from"][p])),
@@ -237,7 +238,7 @@ def free_agents(w, page: int = 1, size: int = 25, position: str = "") -> dict:
     if position in POSITIONS[:4]:
         rows = rows[pt.cols["position"][rows] == POSITIONS.index(position)]
     if len(rows):
-        rows = rows[np.argsort(-market.perceived(w, rows, 0, 10), kind="stable")]
+        rows = rows[np.argsort(-knowledge.public(w, rows)[0], kind="stable")]
     out = []
     for p in rows[_page(len(rows), page, size)].tolist():
         out.append(dict(_player_line(w, p), since=format_day(int(pt.cols["released_day"][p]))))
@@ -251,7 +252,7 @@ def expiring(w, page: int = 1, size: int = 25, months: int = 6) -> dict:
                      & (co.col("end") <= today + 31 * max(1, min(months, 24))))[0]
     rows = np.array([pt.row(int(i)) for i in co.col("person_id")[sel]], dtype=np.int64)
     if len(rows):
-        order = np.argsort(-market.perceived(w, rows, 0, 10), kind="stable")
+        order = np.argsort(-knowledge.public(w, rows)[0], kind="stable")
         sel, rows = sel[order], rows[order]
     cut = _page(len(rows), page, size)
     return {"total": int(len(rows)), "rows": [dict(_player_line(w, p), ends=format_day(int(co.cols["end"][i])))

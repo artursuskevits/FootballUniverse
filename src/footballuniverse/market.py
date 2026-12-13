@@ -2,8 +2,8 @@
 days; sellers and players can say no.
 
 Search never scans the world per club: once per pass the players are indexed by position (and by country) and a club draws a
-bounded sample from the slice it can reach. No club knows true ability or potential: it sees an estimate whose error shrinks
-with its scouting (``perceived``).
+bounded sample from the slice it can reach. No club knows true ability or potential: it sees only what
+``knowledge`` gives it: public information plus what its own scouting department has watched.
 
 Registration rules: real foreign-player limits and work permits are UNKNOWN and not applied unless set in
 ``meta["foreign_limit"]``; international moves of minors are limited by a simplified SYNTHETIC rule.
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import director, contracts, dna, economy2, finance, owners, registration, staff
+from . import director, contracts, dna, economy2, finance, knowledge, owners, registration, staff
 from .calendar import day_to_date
 from .ids import Kind
 from .state import ACTIVE, ROLE_PLAYER, World
@@ -43,7 +43,7 @@ def market_value(w: World, rows: np.ndarray, perceived_ability=None) -> np.ndarr
     """Public estimate of what a player is worth: level, age, years left on the contract and (for the young) promise."""
     pt, co = w.tables["persons"], w.tables["contracts"]
     today = w.calendar.today
-    seen = perceived(w, rows, 0, 10) if perceived_ability is None else perceived_ability
+    seen = knowledge.public(w, rows)[0] if perceived_ability is None else perceived_ability
     age = (today - pt.cols["birth_day"][rows]) / 365.25
     young = np.clip((24.0 - age) / 6.0, 0, 1)
     value = _value_base(w) * np.exp((seen + 14.0 * young - 100.0) * 0.075)
@@ -57,13 +57,6 @@ def market_value(w: World, rows: np.ndarray, perceived_ability=None) -> np.ndarr
 
 def _value_base(w: World) -> float:
     return VALUE_BASE if economy2.active(w) else VALUE_BASE_V1
-
-
-def perceived(w: World, rows: np.ndarray, club_id: int, scouting: int) -> np.ndarray:
-    """Level as a club (id 0 = public opinion) believes it to be; the same club keeps the same opinion."""
-    pt = w.tables["persons"]
-    u = dna._uniform(w.seed ^ 0x5CAB ^ (int(club_id) & 0xFFFFFF), pt.id[rows], 2)
-    return pt.cols["ability"][rows] + (11.0 - 0.4 * scouting) * dna._normal(u[:, 0], u[:, 1])
 
 
 # -------------------------------------------------------------------------------------------------------------- windows
@@ -165,12 +158,17 @@ class Index:
             lr = lr[(pt.cols["status"][lr] == ACTIVE) & (pt.cols["position"][lr] < 4)] if len(lr) else lr
             self.listed = [lr[pt.cols["position"][lr] == p] for p in range(4)]
 
-    def candidates(self, rng, pos: int, assoc: int, reach: int, ceiling: float) -> np.ndarray:
+    def candidates(self, rng, pos: int, assoc: int, reach: int, ceiling: float, network: dict | None = None) -> np.ndarray:
         """A bounded sample of players a club could look at: mostly the upper part of what it can pay for."""
         out = []
         lists = [(self.home[pos].get(assoc), SAMPLE if reach == 0 else SAMPLE // 2)]
-        if reach > 0:
-            lists.append((self.world[pos], SAMPLE // (2 if reach == 2 else 4)))
+        abroad = sorted(((s, a) for a, s in (network or {}).items() if a != assoc and s >= (0.3 if reach == 0 else 0.1)),
+                        reverse=True)[:2 + 2 * reach]
+        share = (SAMPLE // 4) * (1 + reach)                       # the countries the club knows, by how well it knows them
+        total = sum(s for s, _a in abroad)
+        lists += [(self.home[pos].get(a), max(2, int(share * s / total))) for s, a in abroad]
+        if reach > 0:                                             # and a few looks further afield: this is how new links begin
+            lists.append((self.world[pos], SAMPLE // (6 if reach == 2 else 12)))
         for entry, k in lists:
             if entry is None:
                 continue
@@ -193,7 +191,7 @@ def squad_needs(w: World, club_row: int, rows: np.ndarray) -> list:
     anchor = float(ct.cols["level_anchor"][club_row])
     today = w.calendar.today
     pos = pt.cols["position"][rows]
-    ability = pt.cols["ability"][rows].astype(float)
+    ability = knowledge.estimate(w, int(ct.id[club_row]), rows)["mu"]             # the club's own judgement, not the truth
     age = (today - pt.cols["birth_day"][rows]) / 365.25
     c = pt.cols["contract"][rows] - 1
     leaving = (c >= 0) & (co.cols["end"][np.maximum(c, 0)] < today + 200) if co.n else np.zeros(len(rows), dtype=bool)
@@ -232,7 +230,8 @@ def _attraction(w: World, person_row: int, club_row: int, role: int) -> float:
 def asking_price(w: World, person_row: int, seller_row: int, squads: dict, value: float) -> float:
     pt, ct = w.tables["persons"], w.tables["clubs"]
     rows = squads.get(int(ct.id[seller_row]), np.zeros(0, dtype=np.int64))
-    better = int((pt.cols["ability"][rows] > pt.cols["ability"][person_row]).sum())
+    view = knowledge.perceived(w, int(ct.id[seller_row]), np.append(rows, person_row))        # the seller's own judgement
+    better = int((view[:-1] > view[-1]).sum())
     importance = 1.8 if better < 5 else 1.4 if better < 11 else 1.1 if better < 18 else 0.8
     c = w.meta.get("career")
     if c and c.get("active") and int(ct.id[seller_row]) == int(c["club_id"]):
@@ -246,6 +245,32 @@ def asking_price(w: World, person_row: int, seller_row: int, squads: dict, value
     return value * importance * (1.35 - 0.5 * sell) * crisis
 
 
+def scouting_skill(w: World, club_row: int) -> float:
+    """1-20: how good the club's scouting department is (its head scout, else what the club itself can do)."""
+    ct = w.tables["clubs"]
+    staffed = float(ct.cols["st_scout"][club_row])
+    return float(np.clip(staffed if staffed > 0 else 0.7 * float(ct.cols["scouting"][club_row]), 1.0, 20.0))
+
+
+def _study(w: World, club_row: int, cands: np.ndarray, promise: np.ndarray) -> None:
+    """Before deciding, the scouting department watches the most promising candidates it does not know well yet: as many as
+    its scouts can see in the fortnight between two planning days. The same observations as the director's scouts make."""
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    cid = int(ct.id[club_row])
+    skill = scouting_skill(w, club_row)
+    known = knowledge.studied(w, cid)
+    views = w.tables["know"].cols["views"]
+    order = cands[np.argsort(-promise, kind="stable")]
+    fresh = [int(p) for p in order.tolist() if sum(float(views[r]) for r in known.get(int(pt.id[p]), ())) < 4.0]
+    fresh = np.array(fresh[:3 + int(skill // 3)], dtype=np.int64)
+    if not len(fresh):
+        return
+    ages = knowledge.ages(w, fresh)
+    played = np.clip(0.35 + pt.cols["exposure"][fresh] / 100.0, 0.0, 1.0)             # little to see of a man who does not play
+    knowledge.observe(w, np.full(len(fresh), cid), np.full(len(fresh), cid), fresh,
+                      knowledge.bias_sd(skill, knowledge.familiarity(w, cid, fresh), ages), played)
+
+
 def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: set) -> bool:
     """One planning session: the most urgent need, the best target within reach, an opening bid. Returns True if a talk
     started."""
@@ -255,7 +280,9 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
     if director.is_user_club(w, cid):
         return False                                            # the user's director plans for his club
     rows = squads.get(cid, np.zeros(0, dtype=np.int64))
-    rows = rows[(w.calendar.today - pt.cols["birth_day"][rows]) >= 19 * 365]          # the academy is not the senior squad
+    anchor = float(ct.cols["level_anchor"][club_row])
+    if len(rows):                                              # teenagers count once the club judges them ready
+        rows = rows[((w.calendar.today - pt.cols["birth_day"][rows]) >= 19 * 365) | (knowledge.perceived(w, cid, rows) >= anchor - 10)]
     if len(rows) >= (int(ct.cols["squad_target"][club_row]) or 24) + 4:
         return False
     plan = owners.of(w, club_row)
@@ -265,7 +292,7 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
         if rng.random() > 0.015 * plan["ambition"] / 10.0 + 0.04 * plan["plan"]["resale"]:
             return False
         p = int(rng.integers(0, 4))
-        mine = np.sort(pt.cols["ability"][rows[pt.cols["position"][rows] == p]])[::-1]
+        mine = np.sort(knowledge.perceived(w, cid, rows[pt.cols["position"][rows] == p]))[::-1]
         needs = [(0.5, p, float(mine[:XI[p]].min()) if len(mine) else 40.0)]
     _, pos, level = needs[0]
     budget = float(ct.cols["transfer_budget"][club_row])
@@ -273,14 +300,17 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
     stretch = 22.0 if economy2.active(w) else 10.0          # a club with the money may try for a player clearly better than its own
     sensible = _value_base(w) * np.exp((float(ct.cols["level_anchor"][club_row]) + stretch - 100.0) * 0.075)
     ceiling = max(min(budget * 1.1, sensible), 20_000.0)
-    cands = index.candidates(rng, pos, int(ct.cols["assoc_id"][club_row]), int(ct.cols["reach"][club_row]), ceiling)
+    cands = index.candidates(rng, pos, int(ct.cols["assoc_id"][club_row]), int(ct.cols["reach"][club_row]), ceiling,
+                             knowledge.network(w, cid))
     cands = cands[(pt.cols["club_id"][cands] != cid) & (pt.cols["loan_from"][cands] == 0) & (pt.cols["status"][cands] == ACTIVE)]
     cands = cands[w.calendar.today - pt.cols["moved_day"][cands] > 200]
     if not len(cands):
         return False
-    seen = perceived(w, cands, cid, float(ct.cols["scouting"][club_row]) + float(ct.cols["st_scout"][club_row]))
     age = (w.calendar.today - pt.cols["birth_day"][cands]) / 365.25
     low, high = plan["plan"]["age"]
+    _study(w, club_row, cands, knowledge.perceived(w, cid, cands) - level - np.clip(low - age, 0, None) * 3.0 - np.clip(age - high, 0, None) * 3.0
+           - 6.0 * index.value[cands] / max(budget, 20_000.0))
+    seen = knowledge.perceived(w, cid, cands)
     fit = seen - level
     fit -= np.clip(low - age, 0, None) * 3.0 + np.clip(age - high, 0, None) * 3.0
     fit += plan["plan"]["resale"] * np.clip(23 - age, 0, None) * 2.5
@@ -756,6 +786,8 @@ def sys_market(w: World) -> None:
         contracts.renewals(w)
         if date.month == 7:
             contracts.compact(w)
+    if date.day == 1 and date.month == 7:
+        knowledge.forget(w)
     loan_returns(w)
     contracts.expire(w)
     pay_obligations(w)

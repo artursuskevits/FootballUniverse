@@ -19,6 +19,7 @@ from footballuniverse.db.generator import generate_world
 from footballuniverse.invariants import check_invariants
 from footballuniverse.persistence import load_world, save_world
 from footballuniverse.sim import Simulation
+from worldcache import world_after
 
 REG = intl.load("intl_uefa_v1.json")
 STATUSES = {"VERIFIED", "PARTIAL", "UNKNOWN", "SYNTHETIC"}
@@ -32,9 +33,7 @@ def _world(seed=3):
 
 @pytest.fixture(scope="module")
 def season():
-    w = _world(3)
-    Simulation(w).run_days(365)
-    return w
+    return world_after(365, seed=3)
 
 
 def _ed(w, s=2026):

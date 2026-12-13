@@ -23,6 +23,7 @@ from footballuniverse.db.generator import generate_world
 from footballuniverse.invariants import check_invariants
 from footballuniverse.persistence import load_world, save_world
 from footballuniverse.sim import Simulation
+from worldcache import world_after
 
 AFC = intl.load("intl_afc_v1.json")
 CAF = intl.load("intl_caf_v1.json")
@@ -40,9 +41,7 @@ def _world(seed=3, confeds=E4):
 @pytest.fixture(scope="module")
 def world():
     """AFC, CAF and OFC, July 2026 -> October 2028: AFC/CAF 2026 and 2027 and OFC 2027 and 2028 complete."""
-    w = _world(3)
-    Simulation(w).run_days(830)
-    return w
+    return world_after(830, seed=3, confeds=E4)
 
 
 def _ed(w, key):

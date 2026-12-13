@@ -23,6 +23,7 @@ from footballuniverse.db.generator import generate_world
 from footballuniverse.invariants import check_invariants
 from footballuniverse.persistence import load_world, save_world
 from footballuniverse.sim import Simulation
+from worldcache import world_after
 
 FIFA = intl.load("intl_fifa_v1.json")
 STATUSES = {"VERIFIED", "PARTIAL", "UNKNOWN", "SYNTHETIC", "ESTIMATED"}
@@ -30,10 +31,7 @@ STATUSES = {"VERIFIED", "PARTIAL", "UNKNOWN", "SYNTHETIC", "ESTIMATED"}
 
 @pytest.fixture(scope="module")
 def world():
-    w, _ = generate_world("small", seed=3)
-    intl.setup(w)
-    Simulation(w).run_days(1103)                  # -> 2029-07-08: Club World Cup semi-finals pending
-    return w
+    return world_after(1103, seed=3)                  # -> 2029-07-08: Club World Cup semi-finals pending
 
 
 def _ed(w, key):

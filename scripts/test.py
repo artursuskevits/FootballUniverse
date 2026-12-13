@@ -30,6 +30,9 @@ MODES = {
     "fast": ["-m", "not integration and not slow and not stress"],
     "integration": ["-m", "integration and not slow and not stress"],
     "full": ["-m", "not stress"],
+    # the director's game: career, knowledge, scouting, market and club business
+    "gameplay": ["-m", "not stress", "tests/test_director.py", "tests/test_knowledge.py", "tests/test_preplay.py",
+                 "tests/test_windows.py", "tests/test_economy2.py"],
     "stress": ["-m", "stress"],
 }
 # a change here can affect any test: `changed` then runs the fast set plus the affected tests
@@ -123,6 +126,18 @@ def main(argv: list[str]) -> int:
     py = [sys.executable, "-m", "pytest"]
     if mode in MODES:
         cmd = py + MODES[mode]
+        if mode in ("fast", "integration", "full", "stress"):              # every long run keeps its durations
+            report = ROOT / "experiments" / "results" / f"durations_{mode}.txt"
+            report.parent.mkdir(parents=True, exist_ok=True)
+            extra = ["--durations=50", *extra]
+            print(" ".join(cmd[2:] + extra), flush=True)
+            with report.open("w", encoding="utf-8") as out:
+                p = subprocess.Popen(cmd + extra, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                     encoding="utf-8", errors="replace")
+                for line in p.stdout:
+                    print(line, end="", flush=True)
+                    out.write(line)
+            return p.wait()
     elif mode == "files":
         cmd = py + argv[1:]
     elif mode == "changed":

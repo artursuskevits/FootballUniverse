@@ -61,7 +61,7 @@ def _exposure(w: World) -> tuple:
     """(sorted person ids, minutes of the last two seasons, national team member ids) of today."""
     cache = _cache(w)
     st = w.tables["pstats"]
-    key = (w.calendar.today, st.n, w.tables["nt_squad"].n)
+    key = w.calendar.today
     if cache.get("exposure_key") != key:
         if st.n:
             season = st.col("season")
@@ -98,7 +98,7 @@ def _squad_levels(w: World) -> tuple:
     Built from public signals only, so it needs no hidden club attribute."""
     pt, ct = w.tables["persons"], w.tables["clubs"]
     cache = _cache(w)
-    key = (w.calendar.today, pt.n, ct.n, w.version)
+    key = (w.calendar.today, pt.n, ct.n)
     if cache.get("levels_key") != key:
         rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER))[0]
         signal = _signal(w, rows)[0]
@@ -266,11 +266,12 @@ def observe(w: World, club_ids: np.ndarray, observers: np.ndarray, rows: np.ndar
         t.cols["pot"][r] = (t.cols["pot"][r] * keep + pot[seen] * q) / (keep + q)
         t.cols["views"][r] = keep + q
         t.cols["bias_sd"][r] = sd_bias[seen]
+        t.cols["looks"][r] = np.minimum(t.cols["looks"][r] + 1, 9999)
         t.cols["last_day"][r] = w.calendar.today
     new = ~seen
     if new.any():
         t.append(w.ids.allocate_many(Kind.RECORD, int(new.sum())), club_id=np.asarray(club_ids)[new], person_id=pid[new],
-                 observer=np.asarray(observers)[new], views=quality[new], level=level[new], pot=pot[new],
+                 observer=np.asarray(observers)[new], views=quality[new], looks=1, level=level[new], pot=pot[new],
                  bias_sd=sd_bias[new], last_day=np.full(int(new.sum()), w.calendar.today))
 
 
@@ -291,3 +292,114 @@ def forget(w: World) -> None:
         archive._drop(t, drop)
         cache = _cache(w)
         cache["generation"] = cache.get("generation", 0) + 1
+
+
+# ------------------------------------------------------------------------------------------------------------------ networks
+def assoc_of(w: World, rows: np.ndarray) -> np.ndarray:
+    """The country whose football a player is seen in: his club's, else his own."""
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    cr = club_rows(w, pt.cols["club_id"][rows])
+    return np.where(cr >= 0, ct.cols["assoc_id"][np.maximum(cr, 0)], pt.cols["nation_assoc"][rows])
+
+
+def network(w: World, club_id: int) -> dict:
+    """{association id: 0..1}: where a club has eyes. It is derived from what really happened: the players it has, the people
+    it employs and where they have worked, the moves it has made and the players it has watched. Nothing is assigned for good:
+    links appear with work there and fade when the observations are forgotten."""
+    cache = _cache(w).setdefault("network", {})
+    club_id = int(club_id)
+    if club_id in cache:
+        return cache[club_id]
+    pt, ct = w.tables["persons"], w.tables["clubs"]
+    weight: dict = {}
+
+    def add(assoc: int, x: float) -> None:
+        if assoc:
+            weight[assoc] = weight.get(assoc, 0.0) + x
+
+    squad, staff_of, moves = _club_index(w)
+    for a in squad.get(club_id, ()):
+        add(a, 1.0)
+    for a in staff_of.get(club_id, ()):
+        add(a, 3.0)
+    for a in moves.get(club_id, ()):
+        add(a, 1.0)
+    seen = [p for p in studied(w, club_id) if pt.has(p)]
+    if seen:
+        for a in assoc_of(w, np.array([pt.row(p) for p in seen])).tolist():
+            add(int(a), 0.2)
+    out = {a: min(1.0, x / 8.0) for a, x in weight.items()}
+    if ct.has(club_id):
+        out[int(ct.cols["assoc_id"][ct.row(club_id)])] = 1.0
+    cache[club_id] = out
+    return out
+
+
+def _club_index(w: World) -> tuple:
+    """Per day: ({club: countries of its players}, {club: countries of its staff and of their former clubs},
+    {club: countries it has signed players from})."""
+    cache = _cache(w)
+    if "club_index" in cache:
+        return cache["club_index"]
+    pt, ct, jobs, tr = (w.tables[k] for k in ("persons", "clubs", "staff_jobs", "transfers"))
+    squad: dict = {}
+    staff_of: dict = {}
+    moves: dict = {}
+    m = (pt.col("status") == ACTIVE) & (pt.col("club_id") != 0)
+    for c, n, role in zip(pt.col("club_id")[m].tolist(), pt.col("nation_assoc")[m].tolist(), pt.col("role")[m].tolist()):
+        (squad if role == ROLE_PLAYER else staff_of).setdefault(c, []).append(n)
+    club_assoc = dict(zip(ct.ids().tolist(), ct.col("assoc_id").tolist()))
+    if jobs.n:
+        worked: dict = {}
+        for p, c in zip(jobs.col("person_id").tolist(), jobs.col("club_id").tolist()):
+            worked.setdefault(p, []).append(club_assoc.get(c, 0))
+        now = (jobs.col("end") == 0) & (jobs.col("club_id") != 0)
+        for p, c in zip(jobs.col("person_id")[now].tolist(), jobs.col("club_id")[now].tolist()):
+            staff_of.setdefault(c, []).extend(worked.get(p, []))
+    if tr.n:
+        for f, t in zip(tr.col("from_club").tolist(), tr.col("to_club").tolist()):
+            if f and t:
+                moves.setdefault(t, []).append(club_assoc.get(f, 0))
+    cache["club_index"] = (squad, staff_of, moves)
+    return cache["club_index"]
+
+
+def confederations(w: World) -> dict:
+    cache = _cache(w)
+    if "confeds" not in cache:
+        at = w.tables["assocs"]
+        cache["confeds"] = dict(zip(at.ids().tolist(), at.col("confed_id").tolist()))
+    return cache["confeds"]
+
+
+def familiarity(w: World, club_id: int, rows: np.ndarray, personal: set | None = None) -> np.ndarray:
+    """0.75 (knows that football well) .. 1.35 (never looked at it) for each player. ``personal``: countries a particular
+    observer knows from his own life and career."""
+    confeds, net = confederations(w), network(w, club_id)
+    ct = w.tables["clubs"]
+    home = confeds.get(int(ct.cols["assoc_id"][ct.row(club_id)])) if ct.has(club_id) else None
+    out = []
+    for a in assoc_of(w, rows).tolist():
+        base = 1.0 if confeds.get(a) == home else 1.35
+        strength = 1.0 if personal and a in personal else net.get(a, 0.0)
+        out.append(base - strength * (base - 0.75))
+    return np.array(out)
+
+
+def convert_legacy(w: World) -> None:
+    """Saves made before schema 16 kept scouting reports in the career: they become observations."""
+    c = w.meta.get("career")
+    old = c.pop("know", None) if c else None
+    if not old or not c.get("club_id"):
+        return
+    pt, t = w.tables["persons"], w.tables["know"]
+    club = int(c["club_id"])
+    for pid, k in old.items():
+        if not pt.has(int(pid)):
+            continue
+        for scout, rep in k.get("reports", {}).items():
+            level = 5.0 * (float(rep["lo"]) + float(rep["hi"]))          # 1-20 range -> ability points
+            pot = 5.0 * (float(rep["plo"]) + float(rep["phi"]))
+            t.append(w.ids.allocate_many(Kind.RECORD, 1), club_id=club, person_id=int(pid), observer=int(scout),
+                     views=float(rep["views"]), looks=int(rep["views"]), level=level, pot=pot, bias_sd=max(4.0, float(rep.get("sd", 10.0))),
+                     last_day=int(rep["day"]))

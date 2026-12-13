@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from . import owners
+from . import knowledge
 from .ids import Kind
 from .state import World
 
@@ -68,7 +69,7 @@ def squad_quality(w: World, rows: np.ndarray) -> np.ndarray:
         org = dict(zip(ct.ids().tolist(), ct.col("org_id").tolist()))
         row_of = {int(i): r for r, i in enumerate(ct.ids().tolist())}
         home = np.array([row_of.get(int(org.get(int(c)) or c), -1) for c in club], dtype=np.int64)
-        value = 250_000.0 * np.exp((market.perceived(w, have, 0, 10) - 100.0) * 0.045)
+        value = 250_000.0 * np.exp((knowledge.public(w, have)[0] - 100.0) * 0.045)
         keep = home >= 0
         home, value = home[keep], value[keep]
         order = np.lexsort((-value, home))

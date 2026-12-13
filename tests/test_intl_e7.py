@@ -14,15 +14,14 @@ from footballuniverse import intl
 from footballuniverse.api.app import create_app
 from footballuniverse.db.generator import generate_world
 from footballuniverse.sim import Simulation
+from worldcache import world_after
 
 HIDDEN = re.compile(r"'(ability|potential|ca|pa|hidden|professionalism|ambition|consistency)'")
 
 
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
-    w, _ = generate_world("small", seed=3)
-    intl.setup(w)
-    Simulation(w).run_days(400)
+    w = world_after(400, seed=3)
     tmp = tmp_path_factory.mktemp("e7")
     app = create_app(tmp / "saves", static_dir=tmp / "nostatic")
     app.state.session.set_world(w, "e7")

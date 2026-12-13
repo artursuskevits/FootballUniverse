@@ -407,7 +407,12 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.post("/api/director/scouting/assign")
     def dir_assign(body: dict):
         return user(lambda: SC.assign(w(), str(body.get("kind", "")), int(body.get("scout", 0)), int(body.get("target", 0)), str(body.get("pos", "")),
-                                      int(body.get("age_max", 0)), int(body.get("rating_min", 0)), int(body.get("weeks", 6))))
+                                      int(body.get("age_max", 0)), int(body.get("rating_min", 0)), int(body.get("weeks", 6)),
+                                      **{k: body["filters"][k] for k in SC.FILTERS if (body.get("filters") or {}).get(k)}))
+
+    @app.post("/api/director/scouting/automation")
+    def dir_scout_auto(body: dict):
+        return user(lambda: SC.set_automation(w(), bool(body.get("on"))))
 
     @app.post("/api/director/scouting/cancel")
     def dir_assign_cancel(body: dict):

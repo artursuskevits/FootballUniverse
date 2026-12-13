@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from .. import archive
+from .. import knowledge
 
 from .. import dna
 from ..calendar import age_years, day_to_date, format_day
@@ -36,11 +37,9 @@ def _i(x):
     return int(x)
 
 
-def perceived_rating(ids: np.ndarray, ability: np.ndarray) -> np.ndarray:
-    """Public perceived rating 1-20 (int). Deterministic error in [-3, +3] per person; never the true ability."""
-    h = (ids.astype(np.uint64) * np.uint64(11400714819323198485)) >> np.uint64(54)
-    noise = (h.astype(np.float64) / 1024.0 - 0.5) * 6.0
-    return np.clip(np.rint(ability.astype(np.float64) / 10.0 + noise), 1, 20).astype(np.int16)
+def perceived_rating(w: World, rows: np.ndarray) -> np.ndarray:
+    """Public rating 1-20 (int) of the persons in table rows ``rows``: what everybody knows, never the true ability."""
+    return knowledge.public_rating(w, np.asarray(rows, dtype=np.int64))
 
 
 class Views:
@@ -425,7 +424,7 @@ def national_team_profile(w: World, tid: int) -> dict:
             squad.append({"id": int(pt.id[pr]), "name": pt.str_cols["name"][pr], "position": POSITIONS[int(pt.cols["position"][pr])],
                           "age": int(age_years(pt.col("birth_day")[pr:pr + 1], w.calendar.today)[0]), "club_id": club or None,
                           "club": _club_name(w, club) or None,
-                          "perceived": int(perceived_rating(pt.ids()[pr:pr + 1], pt.col("ability")[pr:pr + 1])[0])})
+                          "perceived": int(perceived_rating(w, np.array([pr]))[0])})
         squad.sort(key=lambda p: (-p["perceived"], p["name"]))
     out["squad"] = squad
     out["squad_note"] = "Current call-up (international windows only); players stay registered with their clubs." if squad else "No squad is called up right now (outside an international window)."
@@ -1046,7 +1045,7 @@ def _player_rows(w: World, rows: np.ndarray, with_stats: bool = False) -> list:
         return []
     ids = pt.ids()[rows]
     ages = age_years(pt.col("birth_day")[rows], w.calendar.today)
-    perc = perceived_rating(ids, pt.col("ability")[rows])
+    perc = perceived_rating(w, rows)
     stats = _stats_for(w, ids) if with_stats else {}
     out = []
     for j, r in enumerate(rows.tolist()):
@@ -1105,7 +1104,7 @@ def players(w: World, views: Views, q: str = "", nation: int = 0, confed: int = 
     if perceived_min:
         idx0 = np.nonzero(mask)[0]
         pm = np.zeros(pt.n, dtype=bool)
-        pm[idx0] = perceived_rating(pt.ids()[idx0], pt.col("ability")[idx0]) >= perceived_min
+        pm[idx0] = perceived_rating(w, idx0) >= perceived_min
         mask &= pm
     if q:
         mask &= views.name_mask(q)
@@ -1118,7 +1117,7 @@ def players(w: World, views: Views, q: str = "", nation: int = 0, confed: int = 
     elif sort == "position":
         key = pt.col("position")[idx].astype(np.int64)
     else:
-        key = perceived_rating(pt.ids()[idx], pt.col("ability")[idx]).astype(np.int64)
+        key = perceived_rating(w, idx).astype(np.int64)
     o = np.lexsort((pt.ids()[idx], key))
     if order == "desc":
         o = o[::-1]
@@ -1211,7 +1210,7 @@ def person_profile(w: World, pid: int) -> dict:
         base["coach_of"] = {"team_id": int(nt.id[s[0]]), "nation": _club_name(w, int(nt.id[s[0]]))} if len(s) else None
     from .. import scouting as _sc, director as _D
     if _D.career(w) is not None and _D.user_club_id(w):
-        v = _sc.view(w, pid)
+        v = _sc.report(w, pid)
         base["scouting"] = {"implemented": True, "report": v, "note": "Your scouts' estimates. They can be wrong and can disagree; more viewings narrow the range but never remove a scout's own bias."}
     else:
         base["scouting"] = {"implemented": False, "note": "Start a career to get scouting reports; only public information is shown."}
@@ -1221,8 +1220,8 @@ def person_profile(w: World, pid: int) -> dict:
         base["position"] = POSITIONS[int(pt.cols["position"][r])]
         from .careers import development_view
         base["development"] = development_view(w, pid)
-        base["perceived"] = int(perceived_rating(pt.ids()[r:r + 1], pt.col("ability")[r:r + 1])[0])
-        base["perceived_note"] = "Public perceived rating (1-20, margin of error about 3). Not the true ability."
+        base["perceived"] = int(perceived_rating(w, np.array([r]))[0])
+        base["perceived_note"] = "Public perceived rating (1-20). It is an opinion: the less a player is seen, the further it can be from the truth."
         shown = base["perceived"]
         base["profile"] = dna.public_profile(w, pid, shown - float(pt.cols["ability"][r]) / 10.0)
         age = (w.calendar.today - int(pt.cols["birth_day"][r])) / 365.25

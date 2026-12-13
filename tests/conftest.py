@@ -28,13 +28,51 @@ os.environ.setdefault("FU_NET_STATE", str(Path(tempfile.mkdtemp(prefix="fu_test_
 # modules whose tests (or module fixtures) build the real / hybrid world, the full global synthetic world or a served world
 INTEGRATION_MODULES = {
     "test_api.py", "test_realdata.py", "test_regulations.py", "test_openfootball.py", "test_special_cases_real.py",
-    "test_nations.py", "test_continental.py", "test_cups.py", "test_competitions.py", "test_intl_real.py",
+    "test_nations.py", "test_continental.py",
+    "test_competition_engine.py", "test_development.py", "test_intl.py", "test_intl_e3.py", "test_intl_e4.py", "test_intl_e5.py", "test_intl_e6.py", "test_intl_e7.py", "test_match_engine.py", "test_registration.py", "test_cups.py", "test_competitions.py", "test_intl_real.py",
 }
 INTEGRATION_TESTS = {
     "test_wikidata.py::test_real_world_with_wikidata_is_offline_labelled_consistent_and_free_of_reserve_clubs",
 }
 # measured >= 5 s (call + setup), 2026-12-04, slowest first
 SLOW_TESTS = {
+    # measured 2026-12-13 (pytest --durations=0, -n 4)
+    "test_api_formats.py::test_engine_default_is_labelled_in_the_api",
+    "test_api_formats.py::test_final_zones_are_the_movements_actually_applied",
+    "test_api_formats.py::test_playoff_competition_bracket_format_and_pyramid_view",
+    "test_api_formats.py::test_projected_zones_mid_season_follow_regulation_and_pyramid",
+    "test_competition_rules.py::test_avoid_same_group_draw",
+    "test_competition_rules.py::test_byes_for_top_seeds",
+    "test_competition_rules.py::test_play_in_then_playoffs_and_zones",
+    "test_competition_rules.py::test_two_points_for_a_win",
+    "test_coverage_matrix.py::test_coverage_endpoint",
+    "test_dna_v2.py::test_match_skills_follow_level_and_describe_a_lineup",
+    "test_dna_v2.py::test_observations_shape_style_fade_with_age_and_survive_save_load",
+    "test_foundation_fixes.py::test_catalog_world_consistency_holds_and_detects_drift",
+    "test_ops.py::test_cancel_keeps_the_loaded_world",
+    "test_ops.py::test_career_and_load_as_operations",
+    "test_ops.py::test_create_reports_real_stages_and_builds_the_same_world",
+    "test_ops.py::test_default_name_never_points_at_an_existing_save",
+    "test_ops.py::test_second_operation_is_refused_and_status_answers_while_running",
+    "test_ops.py::test_time_job_reports_its_target",
+    "test_phase1b.py::test_generated_world_runs_saves_and_reloads",
+    "test_phase1b.py::test_legacy_import_and_world_from_catalog",
+    "test_preplay.py::test_a_spring_season_is_under_way_and_an_autumn_one_is_not",
+    "test_preplay.py::test_a_winter_start_has_the_european_season_in_progress",
+    "test_preplay.py::test_real_results_replace_simulation_and_the_future_is_not_read",
+    "test_preplay.py::test_same_seed_same_world",
+    "test_preplay.py::test_save_and_load_then_continue_like_without_the_break",
+    "test_pyramid.py::test_long_second_tier_leaves_room_for_its_playoff",
+    "test_pyramid.py::test_participant_count_changes_next_season_and_league_still_fits",
+    "test_pyramid.py::test_promotion_relegation_playoff_between_divisions",
+    "test_pyramid.py::test_save_reload_mid_playoff_equals_continuous",
+    "test_pyramid.py::test_stepladder_playoff_uses_participant_seeds",
+    "test_pyramid.py::test_unequal_flows_and_regional_relegation",
+    "test_real_formats.py::test_championship_six_club_playoffs",
+    "test_real_formats.py::test_conference_groups_by_region_and_conference_brackets",
+    "test_real_formats.py::test_unknown_regions_fall_back_to_a_labelled_draw",
+    "test_windows.py::test_a_deal_agreed_while_the_window_is_shut_is_completed_when_it_opens",
+    # measured 2026-12-04
     "test_intl.py::test_save_load_mid_qualification_and_mid_league_phase_resumes_identically",
     "test_intl.py::test_draws_are_deterministic",
     "test_intl_e3.py::test_save_load_mid_qualification_and_mid_group_stage_resumes_identically",

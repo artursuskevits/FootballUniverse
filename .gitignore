@@ -33,3 +33,5 @@ web/tsconfig.tsbuildinfo
 # Overnight integration cycles list club and player names from the live Transfermarkt layer (no redistribution): local only
 experiments/results/overnight_cycle_*.json
 web/dist-dev/
+
+experiments/results/durations_*.txt

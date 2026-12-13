@@ -403,6 +403,9 @@ def _restore(snap: Path, meta: dict, root: Path) -> World:
         w.archive.append({**c, "size": size, "path": str(path), "blob": None})
     ev = meta["events"]
     w.events.last_seq, w.events.last_hash = ev["last_seq"], ev["last_hash"]
+    if migrated and w.meta.get("career"):
+        from . import knowledge
+        knowledge.convert_legacy(w)
     w.events.persisted_seq = ev["last_seq"]
     w.log_home = str(root)
     w.events.counts = dict(ev["counts"])

@@ -4,20 +4,27 @@ Goal: a fast daily development loop while keeping every existing check. No test 
 Speed comes only from choosing **which** tests run when, from shared fixtures and from parallel runs.
 
 ## Commands
-
 Run from the repo root (`.venv\Scripts\python scripts\test.py <mode>`). Extra pytest arguments go after `--`.
-
-| mode | what | when | time (measured 2026-12-04) |
+| mode | what | when | measured 2026-12-13, 12 logical cores, 16 GB |
 |---|---|---|---|
-| `smoke` | 15 fast tests across all areas | after every edit | ~5 s |
-| `changed [BASE] [--deep]` | every test file that imports a module changed vs BASE (default HEAD, untracked files included), with all its tests including slow ones, plus smoke. Widened to `fast` when the core, conftest/pyproject or a module no test imports changed | while working | depends on the change |
-| `fast` | all `unit` tests (no integration / slow / stress) | before every commit | 65 s; `-- -n 6 --dist loadfile` 30–40 s |
-| `integration` | integration tests that are not slow | after data-layer / world-building changes | see below |
-| `full` | everything except stress | end of a major stage, architectural change, before pushing such a change | 507 s; `-- -n 6 --dist loadfile` 263 s |
-| `stress` | multi-season runs and load checks; `FU_STRESS_WORLD=full` uses the pinned 190k-player world | on demand, end of a stage | 4 tests; E7 run on the full snapshot 2026-12-07: about 11 min (the intl test covers all confederations, FIFA and national teams) |
-| `files <paths>` | given test files / node ids | targeted | — |
+| `smoke` | 15 tests across all areas | after every edit | ~13 s |
+| `changed [BASE] [--deep]` | test files that import a changed module, plus smoke (or `fast` for core changes) | while working | depends |
+| `fast` | `unit` tests | before every commit | see `TEST_INFRASTRUCTURE_V2_REPORT.md` |
+| `gameplay` | director, knowledge, scouting, preplay, windows, economy | after gameplay changes | minutes |
+| `integration` | integration tests that are not slow | after data / world-building changes | |
+| `full` | everything except stress | end of a stage, core changes | about 2 h with `-n 2` (v0.3) |
+| `stress` | multi-season runs, load checks; `FU_STRESS_WORLD=full` = pinned 190k-player world | end of a stage | about 1 h 50 min (v0.3) |
+| `files <paths>` | given files / node ids | targeted | |
 
-Plain `pytest` = `full` (pyproject `addopts` deselects `stress`). `pytest -m stress` overrides that.
+`fast`, `integration`, `full` and `stress` write the 50 slowest tests to `experiments/results/durations_<mode>.txt`.
+`pyproject` deselects stress by default: to run a stress test by node id add `-m stress`.
+
+## World cache and early warnings
+- `tests/worldcache.py`: `world_after(days, seed=..., confeds=...)` gives a private copy of a synthetic world in a given state.
+  The key covers all package source and data files, the save schema, Python/NumPy and the parameters; states are continued
+  from the nearest earlier day. `FU_TEST_CACHE=off` disables it. Never use it where building or saving is what is tested.
+- `tests/test_stress_structure.py`: seconds-long checks that the stress expectations (`tests/stress_expectations.py`) match
+  the regulations.
 
 ## Categories (pytest markers)
 

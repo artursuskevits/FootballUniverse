@@ -67,7 +67,7 @@ def squad_plan(w) -> dict:
     in_on_loan = np.nonzero(base & np.isin(pt.col("club_id"), teams) & (pt.col("loan_from") != 0))[0]
     rows = np.unique(np.concatenate([own, out_on_loan, in_on_loan]))
     ids = pt.id[rows]
-    perc = Q.perceived_rating(ids, pt.cols["ability"][rows])
+    perc = Q.perceived_rating(w, rows)
     value = market.market_value(w, rows, perc.astype(float) * 10.0 + 5.0)
     stats = Q._stats_for(w, ids)
     where = {int(r): j for j, r in enumerate(rows.tolist())}
@@ -169,7 +169,7 @@ def workspace(w) -> dict:
     cr = pt.cols["contract"][sq] - 1
     left = np.where(cr >= 0, co.cols["end"][np.maximum(cr, 0)] - today, 9999)
     exp = sq[(left <= 200) & (left > 0)]
-    perc = Q.perceived_rating(pt.id[exp], pt.cols["ability"][exp]) if len(exp) else np.zeros(0)
+    perc = Q.perceived_rating(w, exp) if len(exp) else np.zeros(0)
     expiring = [{"id": int(pt.id[r]), "name": pt.str_cols["name"][r], "age": int((today - pt.cols["birth_day"][r]) / 365.25),
                  "position": POS[int(pt.cols["position"][r])], "perceived": int(perc[i]), "months": int(left[np.nonzero(sq == r)[0][0]] / 30.4)}
                 for i, r in enumerate(exp.tolist())]

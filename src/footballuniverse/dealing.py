@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import contracts, director as D, finance, market, registration
+from . import knowledge
 from .calendar import format_day
 from .market import BID, DONE, FAILED, KIND_NAMES, LOAN, REASONS, TERMS, TRANSFER, FREE
 from .market import U_BUY, U_COUNTER, U_NONE, U_OFFER, U_TERMS
@@ -58,7 +59,7 @@ def _typical_wage(w, p: int, club_row: int) -> float:
     """What a club like yours pays a player the market sees like this one (public estimate)."""
     from .api import queries as Q
     pt = w.tables["persons"]
-    perc = float(Q.perceived_rating(pt.id[p:p + 1], pt.cols["ability"][p:p + 1])[0]) * 10.0 + 5.0
+    perc = float(Q.perceived_rating(w, np.array([p]))[0]) * 10.0 + 5.0
     base = float(contracts.market_wage(w, np.array([perc]), np.array([club_row]))[0])
     c = int(pt.cols["contract"][p]) - 1
     paid = float(w.tables["contracts"].cols["wage"][c]) if c >= 0 else 0.0          # his current pay is public: few ask for less than they earn
@@ -69,7 +70,7 @@ def _typical_wage(w, p: int, club_row: int) -> float:
 def _public_value(w, p: int) -> float:
     from .api import queries as Q
     pt = w.tables["persons"]
-    perc = float(Q.perceived_rating(pt.id[p:p + 1], pt.cols["ability"][p:p + 1])[0]) * 10.0 + 5.0
+    perc = float(Q.perceived_rating(w, np.array([p]))[0]) * 10.0 + 5.0
     return float(market.market_value(w, np.array([p]), np.array([perc]))[0])
 
 
@@ -358,7 +359,7 @@ def shop_player(w: World, pid: int, club_id: int, price: int) -> dict:
     needs = market.squad_needs(w, brow, rows)
     pos = int(pt.cols["position"][p])
     want = [n for n in needs if n[1] == pos]
-    seen = float(market.perceived(w, np.array([p]), club_id, float(ct.cols["scouting"][brow]))[0])
+    seen = float(knowledge.perceived(w, club_id, np.array([p]))[0])
     budget = float(ct.cols["transfer_budget"][brow])
     value = _public_value(w, p)
     if not want or seen < want[0][2] - 2:
@@ -460,7 +461,7 @@ def negotiation(w: World, deal_id: int) -> dict:
     user = int(deals.cols["user"][d])
     other = int(deals.cols["seller"][d] if buying else deals.cols["buyer"][d])
     out = {"id": deal_id, "player": {"id": pid, "name": pt.str_cols["name"][p], "age": int((w.calendar.today - pt.cols["birth_day"][p]) / 365.25),
-                                      "position": Q.POSITIONS[int(pt.cols["position"][p])], "perceived": int(Q.perceived_rating(pt.id[p:p + 1], pt.cols["ability"][p:p + 1])[0]),
+                                      "position": Q.POSITIONS[int(pt.cols["position"][p])], "perceived": int(Q.perceived_rating(w, np.array([p]))[0]),
                                       "club": Q._club_name(w, int(pt.cols["club_id"][p])), "club_id": int(pt.cols["club_id"][p]) or None},
            "side": "buying" if buying else "selling", "kind": KIND_NAMES[int(deals.cols["kind"][d])], "other_club": Q._club_name(w, other) if other else None,
            "other_club_id": other or None, "closed": stage >= DONE, "done": stage == DONE, "reason": REASONS[int(deals.cols["reason"][d])] if stage == FAILED else "",

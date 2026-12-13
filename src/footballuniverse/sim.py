@@ -21,6 +21,7 @@ class Simulation:
         if w.poisoned:
             raise WorldPoisoned("world is poisoned by an earlier failure; reload from the last save")
         try:
+            w._knowledge = None                 # derived public knowledge is rebuilt at first use of the day
             w.bus.drain(w)
             for s in self.systems:
                 s(w)
