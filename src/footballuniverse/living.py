@@ -208,7 +208,7 @@ def personal_news(w: World, limit: int = 40) -> dict:
             why, weight = "an academy graduate", 1
         if level == "important" and weight < 2:
             continue
-        rows.append({"date": format_day(int(nw.cols["day"][i])), "type": etype, "why": why, "important": weight >= 2,
+        rows.append({"row": i, "date": format_day(int(nw.cols["day"][i])), "type": etype, "why": why, "important": weight >= 2,
                      "player_id": person or None, "player": pt.str_cols["name"][pt.row(person)] if person and pt.has(person) else None,
                      "club_id": club or None, "club": ct.str_cols["name"][ct.row(club)] if club and ct.has(club) else None,
                      "other": ct.str_cols["name"][ct.row(other)] if other and ct.has(other) else None})
@@ -243,7 +243,7 @@ def tasks(w: World) -> list:
     squad = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == cid) & (pt.col("loan_from") == 0))[0]
     cr = pt.cols["contract"][squad] - 1
     left = np.where(cr >= 0, co.cols["end"][np.maximum(cr, 0)] - today, 9999)
-    add("contracts ending within six months", int(((left > 0) & (left <= 183)).sum()), "/director/squad")
+    add("contracts ending within six months", int(((left > 0) & (left <= 200)).sum()), "/director/squad")
     loaned = np.nonzero((pt.col("loan_from") == cid) & (pt.col("status") == ACTIVE))[0]
     played = _season_minutes(w, pt.id[loaned], today - 60) if len(loaned) else {}
     add("loaned players who hardly play", sum(1 for p in pt.id[loaned].tolist() if played.get(p, 0) < 90), "/director/squad")

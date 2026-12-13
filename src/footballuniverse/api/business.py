@@ -374,6 +374,15 @@ def _sentence(w, etype: str, person, club, other, comp, number: int, note: str) 
             "YouthSeasonEnded": f"{club} win the {cname}"}[etype]
 
 
+def news_text(w, i: int) -> str:
+    """The headline of one news row, the same words the news page uses."""
+    nw = w.tables["news"]
+    pid, cid, oid, comp = (int(nw.cols[k][i]) for k in ("person_id", "club_id", "other_id", "comp_id"))
+    notes = w.meta.get("news_notes", [""])
+    return _sentence(w, news.TYPES[int(nw.cols["etype"][i])], _person_name(w, pid) if pid else "", _name(w, cid) or "",
+                     _name(w, oid) or "", comp, int(nw.cols["number"][i]), notes[int(nw.cols["note"][i])])
+
+
 def news_feed(w, page: int = 1, size: int = 30, category: str = "", club: int = 0) -> dict:
     nw = w.tables["news"]
     mask = np.ones(nw.n, dtype=bool)

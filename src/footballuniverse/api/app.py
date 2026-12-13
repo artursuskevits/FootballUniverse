@@ -569,8 +569,12 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
 
     @app.get("/api/director/life")
     def dir_life():
-        return user(lambda: {"news": LV.personal_news(w()), "tasks": LV.tasks(w()) if D.user_club_id(w()) else [],
-                             "career": LV.career_record(w())})
+        def build():
+            found = LV.personal_news(w())
+            for row in found["rows"]:
+                row["text"] = B.news_text(w(), row.pop("row"))
+            return {"news": found, "tasks": LV.tasks(w()) if D.user_club_id(w()) else [], "career": LV.career_record(w())}
+        return user(build)
 
     @app.post("/api/director/news-level")
     def dir_news_level(body: dict):

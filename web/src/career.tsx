@@ -10,9 +10,10 @@ const POS = ["GK", "DEF", "MID", "FWD"];
 const range = (a: number[]) => `${a[0]}–${a[1]}`;
 
 /** An estimate as a bar from its low to its high end on the 1–20 scale. */
+const COVER: Record<string, string> = { strong: N_("knows it well"), fair: N_("knows it somewhat"), weak: N_("barely knows it") };
 export function RangeBar({ value }: { value: number[] }) {
   const left = ((value[0] - 1) / 19) * 100, width = Math.max(((value[1] - value[0]) / 19) * 100, 2);
-  return <div className="rangebar" title={range(value)}><i style={{ left: `${left}%`, width: `${width}%` }} /><span>{range(value)}</span></div>;
+  return <div className="rangebar" title={range(value)}><div><i style={{ left: `${left}%`, width: `${width}%` }} /></div><span>{range(value)}</span></div>;
 }
 
 /** What the club knows: estimated level against public value. Players high and to the left may be bargains. */
@@ -93,7 +94,7 @@ export function ScoutingCentre() {
         </Card>
         <div className="wide-table"><table className="data"><thead><tr><th>{t("Scout")}</th><th>{t("Task")}</th><th>{t("Target")}</th><th>{t("Progress")}</th><th>{t("Found")}</th><th /></tr></thead><tbody>
           {x.assignments.length === 0 && <tr><td colSpan={6} className="muted">{t("No assignments.")}</td></tr>}
-          {x.assignments.map((a: J) => <tr key={a.id}><td>{srv(a.scout)}</td><td>{srv(a.kind)}{a.filters?.pos ? ` · ${t(a.filters.pos)}` : ""}</td>
+          {x.assignments.map((a: J) => <tr key={a.id}><td>{srv(a.scout)}</td><td>{srv(a.kind)}{a.filters?.pos || a.pos ? ` · ${t(a.filters?.pos || a.pos)}` : ""}</td>
             <td>{a.player_id ? <PlayerLink id={a.player_id} name={a.target} /> : a.kind === "region" ? country(a.target) : srv(a.target) || "–"}</td>
             <td>{a.done ? t("finished") : a.weeks ? t("week {n} of {total}", { n: a.week, total: a.weeks }) : t("week {n}", { n: a.week })}</td><td>{a.found}</td>
             <td>{!a.done && <button onClick={() => run("/api/director/scouting/cancel", { id: a.id })}>{t("Call off")}</button>}</td></tr>)}
@@ -114,7 +115,7 @@ export function ScoutingCentre() {
       </tbody></table><p className="muted small">{t("More scouts: hire them on the Staff page.")}</p></div>}
       {tab === "Network" && <Card title={t("Where the club has eyes")}>
         <p className="muted small">{t("Built from your players, your staff, past signings and watched players. Known football is judged more accurately.")}</p>
-        <Facts items={x.network.map((a: J) => [country(a.country), srv(a.strength)])} />
+        <Facts items={x.network.map((a: J) => [country(a.country), t(COVER[a.strength] ?? a.strength)])} />
       </Card>}
     </div>
   );
@@ -279,7 +280,7 @@ export function LifePage() {
         <option value="all">{t("All of it")}</option><option value="important">{t("Important only")}</option><option value="off">{t("Off")}</option></select>}>
         {x.news.rows.length === 0 ? <p className="muted">{t("No news yet.")}</p> : <ul>{x.news.rows.map((r: J, i: number) => {
           const to = r.player_id ? linkTo({ type: "person", id: r.player_id }) : linkTo({ type: "club", id: r.club_id });
-          return <li key={i}>{date(r.date)} — {srv(r.type)}: {to ? <Link to={to}>{r.player ?? r.club}</Link> : r.player ?? r.club}{r.player && r.club ? `, ${r.club}` : ""} <span className="chip">{srv(r.why)}</span></li>; })}</ul>}
+          return <li key={i}>{date(r.date)} — {to ? <Link to={to}>{srv(r.text)}</Link> : srv(r.text)} <span className="chip">{srv(r.why)}</span></li>; })}</ul>}
       </Card>}
       {tab === "Record" && <><p>{t("Reputation")}: {srv(x.career.reputation)}</p>
         <div className="wide-table"><table className="data"><thead><tr><th>{t("Club")}</th><th>{t("From")}</th><th>{t("To")}</th><th>{t("Why you left")}</th><th>{t("Seasons")}</th><th>{t("In / out")}</th><th>{t("Spent")}</th><th>{t("Income")}</th><th>{t("Objectives met")}</th><th>{t("Best signing")}</th></tr></thead><tbody>

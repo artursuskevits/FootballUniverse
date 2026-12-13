@@ -147,6 +147,7 @@ svg.flag { flex: none; display: inline-block; vertical-align: -2px; border-radiu
 .hero-name h1 { font-size: var(--fs-hero); line-height: 44px; text-transform: uppercase; text-shadow: 0 2px 12px #0008; overflow-wrap: anywhere; }
 .hero-name .meta { display: flex; gap: var(--s-3); flex-wrap: wrap; align-items: center; color: #ffffffd0; font-size: var(--fs-small); margin-top: 4px; }
 .hero a { color: #fff; text-decoration: underline; text-decoration-color: #ffffff55; }
+.hero a.btn { background: #ffffff1c; border-color: #ffffff38; text-decoration: none; } .hero a.btn:hover { background: #ffffff33; }
 .hero .chip { background: #ffffff1c; border-color: #ffffff38; color: #fff; }
 .hero .star { color: #ffffffa0; } .hero .star.on { color: var(--gold); }
 .hero-side { display: flex; align-items: stretch; gap: var(--s-3); flex-wrap: wrap; }
@@ -233,6 +234,7 @@ table.data td.win { color: var(--win); } table.data td.loss { color: var(--loss)
 .chip.err { border-color: var(--err); color: var(--text); background: var(--err-weak); }
 .chip.ok { border-color: var(--win); color: var(--text); background: var(--accent-weak); }
 .chip.active { color: var(--text); border-color: var(--text-2); }
+.hero .chip.err { color: #fff; background: #b91c1ccc; } .hero .chip.warn { color: #fff; background: #92400ecc; }
 .res { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: var(--rad-1); font: 700 12px var(--display); flex: none; background: var(--surface-4); color: var(--text); }
 .res.W { background: var(--win); color: var(--accent-ink); } .res.L { background: var(--loss); color: #fff; } .res.D { background: var(--draw); color: #1d1400; }
 .res.none { background: transparent; border: 1px dashed var(--line-strong); }
@@ -507,10 +509,10 @@ div.start-date { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var
 .start-date p { flex-basis: 100%; margin: 0; }
 
 /* v0.4: estimates shown as ranges, never as one number */
-.rangebar { position: relative; min-width: 110px; height: 16px; }
-.rangebar::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 3px; background: var(--line); }
-.rangebar i { position: absolute; top: 5px; height: 7px; background: var(--accent); border-radius: 4px; }
-.rangebar span { position: absolute; right: 0; top: -3px; font-size: var(--fs-micro); color: var(--text-2); background: var(--surface-1); padding: 0 3px; }
+.rangebar { display: flex; align-items: center; gap: 8px; min-width: 150px; white-space: nowrap; }
+.rangebar > div { position: relative; flex: 1; height: 7px; border-radius: 4px; background: var(--line); }
+.rangebar i { position: absolute; top: 0; height: 7px; background: var(--accent); border-radius: 4px; }
+.rangebar span { font-size: var(--fs-micro); color: var(--text-2); min-width: 58px; text-align: right; }
 .scatter { width: 100%; max-width: 760px; height: auto; display: block; }
 .scatter line { stroke: var(--line-strong); } .scatter text { fill: var(--text-3); font-size: 11px; }
 .scatter circle { fill: var(--accent); opacity: .75; } .scatter circle:hover { opacity: 1; }

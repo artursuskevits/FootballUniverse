@@ -68,10 +68,9 @@ def _typical_wage(w, p: int, club_row: int) -> float:
 
 
 def _public_value(w, p: int) -> float:
-    from .api import queries as Q
-    pt = w.tables["persons"]
-    perc = float(Q.perceived_rating(w, np.array([p]))[0]) * 10.0 + 5.0
-    return float(market.market_value(w, np.array([p]), np.array([perc]))[0])
+    """The same public value every screen and every club starts from (from the finer public estimate, not the rounded
+    1-20 rating, which would move a price by up to half)."""
+    return float(market.market_value(w, np.array([p]))[0])
 
 
 # ------------------------------------------------------------------------------------------------------------------ buying

@@ -13,7 +13,7 @@ const BLOCKS: Record<string, { label: string; token: string }> = {
   physical: { label: N_("Physical"), token: "--warn" },
 };
 const blockLabel = (b: string) => t(BLOCKS[b]?.label ?? b);
-const attrName = (k: string) => t(`attr.${k.replace(/^gk_/, "")}`).replace(/^attr\./, "").replace(/_/g, " ");
+export const attrName = (k: string) => t(`attr.${k.replace(/^gk_/, "")}`).replace(/^attr\./, "").replace(/_/g, " ");
 const mean = (o: Record<string, number>) => {
   const v = Object.values(o);
   return v.reduce((s, x) => s + x, 0) / Math.max(1, v.length);

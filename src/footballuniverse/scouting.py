@@ -536,6 +536,7 @@ def overview(w: World) -> dict:
     if club:
         known = K.studied(w, club)
         total = len(known)
+        from . import market
         t = w.tables["know"]
         recent = sorted(known, key=lambda p: (-max(int(t.cols["last_day"][r]) for r in known[p]), p))[:40]
         for pid in recent:
@@ -547,7 +548,7 @@ def overview(w: World) -> dict:
             studied.append({"id": int(pid), "name": pt.str_cols["name"][r], "age": int((w.calendar.today - pt.cols["birth_day"][r]) / 365.25),
                             "position": POSITIONS[int(pt.cols["position"][r])], "club": ct.str_cols["name"][ct.row(cl)] if cl else None,
                             "range": v["range"], "potential": v["potential"], "confidence": v["confidence"], "views": v["views"],
-                            "last": v["last"]})
+                            "last": v["last"], "value": int(market.market_value(w, np.array([r]))[0])})
         net = sorted(K.network(w, club).items(), key=lambda kv: (-kv[1], kv[0]))[:20]
         network = [{"id": int(a), "country": _assoc_name(w, a), "strength": "strong" if s >= 0.75 else "fair" if s >= 0.35 else "weak"}
                    for a, s in net if _assoc_name(w, a)]

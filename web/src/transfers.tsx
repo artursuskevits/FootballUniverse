@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, J, useApi } from "./api";
 import { money } from "./business";
+import { attrName } from "./player";
 import { ConfirmButton, TextButton } from "./dialogs";
 import { Card, ClubLink, Facts, Loading, PlayerLink, Rating, Tabs, fmt, useWorld, Nation, Pos } from "./ui";
 
@@ -375,12 +376,13 @@ export function ScoutReport({ p }: { p: J }) {
         </tbody></table>
         {r.attributes && <>
           <Facts items={[[t("Role"), srv(r.role)], [t("Squad status"), srv(r.squad_status)], [t("Expected wage"), money(r.expected_wage)], [t("Public value"), money(r.public_value)],
-            [t("Adaptation"), srv(r.adaptation)], [t("Resale"), srv(r.resale)], [t("Recommendation"), <b>{srv(r.recommendation)}</b>]]} />
-          <p>{t("Strengths")}: {r.strengths.map((a: string) => srv(a)).join(", ")}. {t("Weaknesses")}: {r.weaknesses.map((a: string) => srv(a)).join(", ")}.</p>
+            [t("Adaptation"), srv(r.adaptation)], [t("Resale"), srv(r.resale)]]} />
+          <p>{t("Recommendation")}: <b>{srv(r.recommendation)}</b></p>
+          <p>{t("Strengths")}: {r.strengths.map(attrName).join(", ")}. {t("Weaknesses")}: {r.weaknesses.map(attrName).join(", ")}.</p>
           <p className="muted">{r.reasons.map((a: string) => srv(a)).join("; ")}.{r.risks.length > 0 && <> {t("Risks")}: {r.risks.map((a: string) => srv(a)).join("; ")}.</>}</p>
           <div className="grid3">{Object.entries(r.attributes).map(([block, values]) => (
             <table className="data" key={block}><thead><tr><th>{srv(block)}</th><th className="num">{srv(r.reliability[block])}</th></tr></thead><tbody>
-              {Object.entries(values as J).map(([a, v]) => <tr key={a}><td>{srv(a)}</td><td className="num">≈{v as number}</td></tr>)}</tbody></table>))}</div>
+              {Object.entries(values as J).map(([a, v]) => <tr key={a}><td>{attrName(a)}</td><td className="num">≈{v as number}</td></tr>)}</tbody></table>))}</div>
         </>}</> : <p className="muted">{t("No report yet. Only the public rating is known.")}</p>}
       <div className="toolbar"><span className="muted small">{t("Send a scout to watch him:")}</span>
         {(sc.data?.scouts ?? []).map((s: J) => <button key={s.id} onClick={() => give(s.id)}>{srv(s.name)} ({srv(s.skill)})</button>)}</div>
