@@ -403,10 +403,25 @@ def _start_deal(w, index, p: int, buyer: int, role: int, wage: float, budget: fl
                     extra.update(swap=int(pt.id[swap]))
                     offer = max(0.0, offer - 0.7 * float(index.value[swap]))
                 base.update(kind=TRANSFER, seller=int(ct.id[seller]), asking=int(asking), offer=int(offer), **extra)
+    if seller >= 0 and director.is_user_club(w, int(ct.id[seller])) and _turned_down(w, int(pt.id[p]), int(ct.id[buyer])):
+        return False
     if seller >= 0 and base.get("stage") == BID and director.is_user_club(w, int(ct.id[seller])):
         base.update(user=U_OFFER, exp=today + 8)                 # the user's director decides on offers for his players
     deals.append(w.ids.allocate_many(Kind.RECORD, 1), **base)
     return True
+
+
+ASK_AGAIN_DAYS = 180
+
+
+def _turned_down(w, person_id: int, buyer_id: int) -> bool:
+    """Was this club told no for this player (by him or by the seller) in the last half year?"""
+    d = w.tables["deals"]
+    if not d.n:
+        return False
+    said_no = [REASONS.index(r) for r in ("seller refused", "player refused", "player chose another club")]
+    return bool(((d.col("person_id") == person_id) & (d.col("buyer") == buyer_id) & (d.col("stage") == FAILED)
+                 & np.isin(d.col("reason"), said_no) & (d.col("day") >= w.calendar.today - ASK_AGAIN_DAYS)).any())
 
 
 def _swap_candidate(w, own: np.ndarray, theirs, wanted_pos: int):

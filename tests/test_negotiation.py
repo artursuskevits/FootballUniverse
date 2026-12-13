@@ -96,3 +96,17 @@ def test_clubs_plan_free_and_expiring_players_outside_their_window(world):
             market.plan_club(w, index, int(r), squads, set(), later=True)
     new = range(before, deals.n)
     assert all(int(deals.cols["kind"][d]) in (market.FREE, market.PRE_CONTRACT) for d in new)
+
+
+def test_a_club_told_no_does_not_come_back_at_once():
+    """For the user's players only: the same bid every few days after a refusal was noise."""
+    from footballuniverse.db.generator import generate_world
+    from footballuniverse.ids import Kind
+    w = generate_world("tiny", seed=1)[0]
+    d = w.tables["deals"]
+    d.append(w.ids.allocate_many(Kind.RECORD, 1), person_id=7, buyer=8, seller=9, stage=market.FAILED,
+             reason=market.REASONS.index("player refused"), day=w.calendar.today)
+    assert market._turned_down(w, 7, 8)
+    assert not market._turned_down(w, 7, 10)
+    w.calendar.advance(market.ASK_AGAIN_DAYS + 1)
+    assert not market._turned_down(w, 7, 8)
