@@ -137,13 +137,13 @@ def test_real_world_international_editions_over_three_seasons_then_reload_mid_ed
         assert len(lps) == len(set(lps)) == 108
     for code in ("UCL", "UEL", "UECL"):
         assert [h[0] for h in w.meta["intl"]["history"][f"UEFA:{code}"]] == [2026, 2027, 2028]
-    for key in ("CONMEBOL:2027", "CONMEBOL:2028", "CONCACAF:2026", "CONCACAF:2027", "CONCACAF:2028"):
+    for key in ("CONMEBOL:2026", "CONMEBOL:2027", "CONMEBOL:2028", "CONCACAF:2026", "CONCACAF:2027", "CONCACAF:2028"):
         assert eds[key]["finished"], key
     h = w.meta["intl"]["history"]
-    assert [x[0] for x in h["CONMEBOL:LIB"]] == [2027, 2028] and [x[0] for x in h["CONCACAF:CC"]] == [2026, 2027, 2028]
+    assert [x[0] for x in h["CONMEBOL:LIB"]] == [2026, 2027, 2028] and [x[0] for x in h["CONCACAF:CC"]] == [2026, 2027, 2028]
     assert {x[0] for x in h["CONMEBOL:REC"]} >= {2027, 2028, 2029}
     rec28 = eds["CONMEBOL:2028"]["rounds"]["REC-F"]["entrants"]
-    assert set(rec28) == {h["CONMEBOL:LIB"][0][1], h["CONMEBOL:SUD"][0][1]}         # results feed the next edition
+    assert set(rec28) == {next(x[1] for x in h[f"CONMEBOL:{c}"] if x[0] == 2027) for c in ("LIB", "SUD")}         # results feed the next edition
     for key, ed in eds.items():
         reg = intl.regulation(w, ed["confed"])
         per_group = collections.defaultdict(list)
