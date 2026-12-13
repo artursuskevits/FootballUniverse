@@ -788,6 +788,7 @@ def sys_market(w: World) -> None:
             contracts.compact(w)
     if date.day == 1 and date.month == 7:
         knowledge.forget(w)
+        registration.record_training(w)
     loan_returns(w)
     contracts.expire(w)
     pay_obligations(w)

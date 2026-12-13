@@ -31,7 +31,7 @@ MODES = {
     "integration": ["-m", "integration and not slow and not stress"],
     "full": ["-m", "not stress"],
     # the director's game: career, knowledge, scouting, market and club business
-    "gameplay": ["-m", "not stress", "tests/test_director.py", "tests/test_knowledge.py", "tests/test_preplay.py",
+    "gameplay": ["-m", "not stress", "tests/test_director.py", "tests/test_knowledge.py", "tests/test_planning.py", "tests/test_preplay.py",
                  "tests/test_windows.py", "tests/test_economy2.py"],
     "stress": ["-m", "stress"],
 }

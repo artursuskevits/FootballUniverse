@@ -163,6 +163,10 @@ def drift_per_year(age: np.ndarray) -> np.ndarray:
     return np.select([age < 21, age < 24, age < 31], [14.0, 10.0, 5.0], 7.0)
 
 
+def drift_per_year_array(age: np.ndarray) -> np.ndarray:
+    return np.select([age < 21, age < 24, age < 31], [14.0, 10.0, 5.0], 7.0)
+
+
 def evidence_var(w: World, rows_know: np.ndarray, age: np.ndarray) -> np.ndarray:
     """Variance of each observer's reading today (without the shared part)."""
     t = w.tables["know"]

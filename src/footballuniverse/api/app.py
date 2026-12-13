@@ -19,6 +19,7 @@ from . import workspace as WS
 from . import search as SR
 from . import ops as OPS
 from .. import progress
+from .. import planning as PL
 from .. import scouting as SC
 from .. import relations as RL
 from .. import dealing as DL
@@ -553,6 +554,18 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.get("/api/director/workspace")
     def ws_home():
         return user(lambda: WS.workspace(w()))
+
+    @app.get("/api/director/plan/outlook")
+    def plan_outlook():
+        return user(lambda: PL.outlook(w()))
+
+    @app.post("/api/director/plan/policy")
+    def plan_policy(body: dict):
+        return user(lambda: PL.set_policy(w(), dict(body.get("policy") or {})))
+
+    @app.get("/api/director/plan/registration/{pid}")
+    def plan_registration(pid: int):
+        return user(lambda: PL.registration_view(w(), pid))
 
     @app.get("/api/director/squad")
     def ws_squad():

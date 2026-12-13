@@ -86,7 +86,55 @@ def homegrown_level(w: World, person_rows: np.ndarray, club_row: int) -> np.ndar
         level = np.where(academy[known] == org, HOMEGROWN_CLUB, np.where(same_assoc, HOMEGROWN_ASSOC, HOMEGROWN_NO))
         out[known] = level
     out[~known] = np.where(pt.cols["nation_assoc"][person_rows[~known]] == aid, HOMEGROWN_UNKNOWN, HOMEGROWN_NO)
+    _from_history(w, person_rows, org, aid, out)
     return out
+
+
+TRAINING_YEARS = 3                                   # seasons between 15 and 21 that make a player homegrown
+
+
+def _from_history(w: World, person_rows: np.ndarray, org: int, aid: int, out: np.ndarray) -> None:
+    """Training recorded in the simulation itself: enough seasons at the club or in the country make him homegrown."""
+    t = w.tables["training"]
+    if not t.n:
+        return
+    ids = w.tables["persons"].id[person_rows]
+    mine = np.isin(t.col("person_id"), ids)
+    if not mine.any():
+        return
+    who, club, assoc, years = (t.col(k)[mine] for k in ("person_id", "club_id", "assoc_id", "years"))
+    for keep, level in ((assoc == aid, HOMEGROWN_ASSOC), (club == org, HOMEGROWN_CLUB)):
+        if not keep.any():
+            continue
+        u, inv = np.unique(who[keep], return_inverse=True)
+        total = np.bincount(inv, years[keep])
+        done = u[total >= TRAINING_YEARS]
+        out[np.isin(ids, done)] = level
+
+
+def record_training(w: World) -> None:
+    """Once a season: a year of training for everybody aged 15-21 at a club."""
+    pt, ct, t = w.tables["persons"], w.tables["clubs"], w.tables["training"]
+    age = (w.calendar.today - pt.col("birth_day")) / 365.25
+    rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") != 0) & (age >= 15) & (age < 22))[0]
+    if not len(rows):
+        return
+    from . import contracts
+    club = pt.cols["club_id"][rows]
+    cr = contracts.rows_of_clubs(w, club)
+    ok = cr >= 0
+    rows, club, cr = rows[ok], club[ok], cr[ok]
+    org = np.where(ct.cols["org_id"][cr] != 0, ct.cols["org_id"][cr], club)
+    ids = pt.id[rows]
+    seen = {(p, c): r for r, (p, c) in enumerate(zip(t.col("person_id").tolist(), t.col("club_id").tolist()))}
+    hit = np.array([seen.get(k, -1) for k in zip(ids.tolist(), org.tolist())], dtype=np.int64)
+    old = hit >= 0
+    t.cols["years"][hit[old]] += 1
+    new = ~old
+    if new.any():
+        from .ids import Kind
+        t.append(w.ids.allocate_many(Kind.RECORD, int(new.sum())), person_id=ids[new], club_id=org[new],
+                 assoc_id=ct.cols["assoc_id"][cr][new], years=1)
 
 
 def passports(w: World, rows: np.ndarray) -> list:

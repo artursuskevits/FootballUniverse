@@ -283,6 +283,9 @@ def report(w: World, pid: int) -> dict | None:
         reasons.append("clear room to grow")
     if v["views"] < 4:
         reasons.append("more viewings are needed")
+    from . import planning
+    if label := planning.fit_label(float(planning.policy_fit(w, rows)[0])):
+        reasons.append(label)
     return dict(v, attributes=attrs, reliability=reliability, role=base["role"], foot=base["foot"],
                 strengths=[a for _x, a in flat[:3]], weaknesses=[a for _x, a in flat[-3:]], squad_status=status,
                 expected_wage=int(wage), public_value=int(value), adaptation=adaptation, risks=risks,
@@ -396,6 +399,7 @@ def pool(w: World, a: dict) -> np.ndarray:
 def _choose(w: World, a: dict, rows: np.ndarray, n: int) -> np.ndarray:
     """Whom to watch this week: a second look at the best already seen (half), and new names, the most promising on public
     information with the scout's own hunches."""
+    from . import planning
     pt = w.tables["persons"]
     club = D.user_club_id(w)
     known = K.studied(w, club)
@@ -411,12 +415,15 @@ def _choose(w: World, a: dict, rows: np.ndarray, n: int) -> np.ndarray:
     fresh = rows[~seen]
     if len(fresh):
         mu = K.public(w, fresh)[0] + young[~seen] + rng.normal(0.0, 12.0, len(fresh))
+        if len(fresh) > 4 * n:                                   # the director's policy decides between near equals
+            close = np.argsort(-mu, kind="stable")[: 8 * n]
+            fresh, mu = fresh[close], mu[close] + 15.0 * planning.policy_fit(w, fresh[close])
         out.extend(fresh[np.argsort(-mu, kind="stable")][: n - len(out)].tolist())
     return np.array(out[:n], dtype=np.int64)
 
 
 def _auto(w: World) -> None:
-    from . import market
+    from . import market, planning
     c = D.career(w)
     if not c.get("scout_auto"):
         return
@@ -426,7 +433,7 @@ def _auto(w: World) -> None:
     needs = [p for _u, p, _l in market.squad_needs(w, D.user_club_row(w), rows)] or [2, 1, 3]
     idle = [s["id"] for s in scouts(w) if not s["busy"] and s["id"] != D.user_person_id(w)]
     for i, scout in enumerate(idle):
-        assign(w, "profile", scout, pos=POSITIONS[needs[i % len(needs)]], age_max=27, weeks=8)
+        assign(w, "profile", scout, pos=POSITIONS[needs[i % len(needs)]], age_max=planning.max_age(w), weeks=8)
 
 
 def weekly(w: World) -> None:
