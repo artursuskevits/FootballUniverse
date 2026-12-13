@@ -1,6 +1,7 @@
 import { PersonPage } from "./player";
 import { JobsPage as JobsRoute, PeoplePage } from "./relations";
-import { ScoutingPage, NegotiationPage, SellPage, TransferHub } from "./transfers";
+import { NegotiationPage, SellPage, TransferHub } from "./transfers";
+import { AcademyPage, LifePage, OutlookPage, OwnerPage, ScoutingCentre } from "./career";
 import { CareerStart, ContinueButton, Inbox } from "./director";
 import { DirectorHome } from "./office";
 import { SquadPlanner } from "./squad";
@@ -28,10 +29,11 @@ const GROUPS: Record<string, string> = {
 // ------------------------------------------------------------------------------------------------ sections of the game
 type Section = { key: string; label: string; icon: string; group: "club" | "world" | ""; pages: [string, string][]; match: RegExp; career?: boolean };
 const SECTIONS: Section[] = [
-  { key: "office", label: N_("Office"), icon: "office", group: "club", career: true, match: /^\/(director(\/(people|jobs))?$|career)/,
-    pages: [["/director", N_("Overview")], ["/director/people", N_("Coach, staff, owner")], ["/director/jobs", N_("Job market")]] },
+  { key: "office", label: N_("Office"), icon: "office", group: "club", career: true, match: /^\/(director(\/(people|jobs|owner|life))?$|career)/,
+    pages: [["/director", N_("Overview")], ["/director/life", N_("Your career")], ["/director/owner", N_("Objectives")], ["/director/people", N_("Coach, staff, owner")], ["/director/jobs", N_("Job market")]] },
   { key: "inbox", label: N_("Inbox"), icon: "inbox", group: "club", career: true, match: /^\/inbox/, pages: [["/inbox", N_("Inbox")]] },
-  { key: "squad", label: N_("Squad"), icon: "squad", group: "club", career: true, match: /^\/director\/squad/, pages: [["/director/squad", N_("Squad planner")]] },
+  { key: "squad", label: N_("Squad"), icon: "squad", group: "club", career: true, match: /^\/director\/(squad|outlook|academy)/,
+    pages: [["/director/squad", N_("Squad planner")], ["/director/outlook", N_("Squad outlook")], ["/director/academy", N_("Academy")]] },
   { key: "market", label: N_("Transfers"), icon: "market", group: "club", match: /^\/(director\/(transfers|scouting|negotiation|sell)|transfers)/,
     pages: [["/director/transfers", N_("Transfer desk")], ["/director/scouting", N_("Scouting")], ["/transfers", N_("World market")]] },
   { key: "world", label: N_("World"), icon: "world", group: "world", match: /^\/($|associations|association|confederation|national|history|coverage)/,
@@ -253,7 +255,11 @@ function Shell() {
       <Route path="/inbox" element={<Inbox />} />
       <Route path="/director" element={<DirectorHome />} />
       <Route path="/director/squad" element={<SquadPlanner />} />
-      <Route path="/director/scouting" element={<ScoutingPage />} />
+      <Route path="/director/scouting" element={<ScoutingCentre />} />
+      <Route path="/director/outlook" element={<OutlookPage />} />
+      <Route path="/director/academy" element={<AcademyPage />} />
+      <Route path="/director/owner" element={<OwnerPage />} />
+      <Route path="/director/life" element={<LifePage />} />
       <Route path="/director/people" element={<PeoplePage />} />
       <Route path="/director/jobs" element={<JobsRoute />} />
       <Route path="/director/transfers" element={<TransferHub />} />
