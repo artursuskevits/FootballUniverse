@@ -259,6 +259,8 @@ def take_post(w: World, club_id: int) -> None:
     post(w, "owner", f"Welcome to {ct.str_cols['name'][crow]}", "The owner expects you to run the club's sporting side. Open your workspace.",
          {"type": "club", "id": club_id}, key=f"start{club_id}{w.calendar.today}")
     w.log_event("DirectorAppointed", {"person_id": int(c["person_id"]), "club_id": club_id})
+    from . import owner_goals
+    owner_goals.set_objectives(w)
     w.version += 1
 
 
@@ -470,6 +472,8 @@ def daily(w: World) -> None:
     if w.calendar.date.day % 7 == 1:                              # weekly: scouting, contracts and injuries
         from . import scouting
         scouting.weekly(w)
+        from . import living
+        living.review_plans(w)
         from . import relations as _rl
         _rl.weekly(w)
         squad = squad_rows(w, cid)
@@ -500,10 +504,13 @@ def _season_messages(w: World, c: dict, crow: int) -> None:
     if before is None or before[0] != cid or before == now:             # first look, or a new job: nothing has happened
         return
     _, season, running = now
+    from . import owner_goals
     if running and season != before[1]:
+        owner_goals.set_objectives(w)
         post(w, "news", "A new season has begun", "The fixtures are in your office, and every table starts from nothing.",
              {"type": "competition", "id": comp} if comp else None, key=f"start{cid}:{season}")
     elif not running and before[2]:
+        owner_goals.season_review(w, season)
         sr = w.tables["season_results"]
         mine = np.nonzero((sr.col("club_id") == cid) & (sr.col("season") == season))[0] if sr.n else []
         if not len(mine):

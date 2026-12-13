@@ -19,7 +19,9 @@ from . import workspace as WS
 from . import search as SR
 from . import ops as OPS
 from .. import progress
+from .. import living as LV
 from .. import negotiation as NG
+from .. import owner_goals as OG
 from .. import planning as PL
 from .. import scouting as SC
 from .. import relations as RL
@@ -555,6 +557,33 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.get("/api/director/workspace")
     def ws_home():
         return user(lambda: WS.workspace(w()))
+
+    @app.get("/api/director/academy")
+    def dir_academy():
+        return user(lambda: {**LV.academy_overview(w()), "history": LV.academy_history(w())})
+
+    @app.post("/api/director/academy/plan")
+    def dir_academy_plan(body: dict):
+        return user(lambda: LV.set_development_plan(w(), int(body["player_id"]), str(body.get("role", "")), int(body.get("minutes", 0)),
+                                                    int(body.get("months", 6))))
+
+    @app.get("/api/director/life")
+    def dir_life():
+        return user(lambda: {"news": LV.personal_news(w()), "tasks": LV.tasks(w()) if D.user_club_id(w()) else [],
+                             "career": LV.career_record(w())})
+
+    @app.post("/api/director/news-level")
+    def dir_news_level(body: dict):
+        return user(lambda: LV.set_news_level(w(), str(body.get("level", ""))))
+
+    @app.get("/api/director/goals")
+    def owner_goals():
+        return user(lambda: {"objectives": OG.objectives(w()), "topics": list(OG.TOPICS),
+                             "talks": D.career(w()).get("talks", [])[::-1], "reviews": D.career(w()).get("reviews", [])[::-1]})
+
+    @app.post("/api/director/goals/discuss")
+    def owner_discuss(body: dict):
+        return user(lambda: OG.discuss(w(), str(body.get("topic", ""))))
 
     @app.get("/api/director/promises")
     def promises():

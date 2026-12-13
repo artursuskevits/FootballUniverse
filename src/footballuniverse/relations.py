@@ -9,6 +9,7 @@ import numpy as np
 
 from . import contracts, director as D, owners, staff
 from .calendar import format_day
+from . import scouting
 from .state import ACTIVE, ROLE_PLAYER, ROLE_STAFF, STAFF_DIRECTOR, STAFF_MANAGER, STAFF_SCOUT, World
 
 ASK_GAP = 60                       # days between two budget requests
@@ -41,6 +42,18 @@ def staff_view(w: World) -> dict:
     return {"staff": mine, "vacancies": need, "roles": {str(k): v for k, v in staff.ROLE_NAMES.items() if k != STAFF_DIRECTOR}}
 
 
+def _country(w: World, aid: int) -> str:
+    at = w.tables["assocs"]
+    return str(at.str_cols["name"][at.row(aid)]) if at.has(aid) else ""
+
+
+def _too_small(w: World, person_id: int) -> bool:
+    """Somebody with a big name does not take a post far below it."""
+    st, ct = w.tables["staff"], w.tables["clubs"]
+    s = staff.row_of(w, person_id)
+    return s >= 0 and float(st.cols["reputation"][s]) > float(ct.cols["reputation"][_crow(w)]) + 30.0
+
+
 def candidates(w: World, role: int) -> list:
     if role not in staff.ROLE_NAMES or role == STAFF_DIRECTOR:
         raise D.DirectorError("choose a role you can hire for")
@@ -54,8 +67,19 @@ def candidates(w: World, role: int) -> list:
         if s < 0:
             continue
         sk = int(st.cols[staff.SKILL_OF[role]][s])
-        out.append({"id": int(pt.id[r]), "name": pt.str_cols["name"][r], "age": int((w.calendar.today - pt.cols["birth_day"][r]) / 365.25),
-                    "skill": _label(sk), "_sk": sk, "standing": D.reputation_label(float(st.cols["reputation"][s])), "ask": int(wage_scale * (0.7 + sk / 20.0 * 0.6))})
+        pid = int(pt.id[r])
+        row = {"id": pid, "name": pt.str_cols["name"][r], "age": int((w.calendar.today - pt.cols["birth_day"][r]) / 365.25),
+               "skill": _label(sk), "_sk": sk, "standing": D.reputation_label(float(st.cols["reputation"][s])), "ask": int(wage_scale * (0.7 + sk / 20.0 * 0.6)),
+               "countries": sorted(x for x in (_country(w, a) for a in scouting.countries(w, pid)) if x),
+               "would_join": not _too_small(w, pid)}
+        if role == STAFF_SCOUT:
+            spec = scouting.speciality(w, pid)
+            row.update(position=scouting.POSITIONS[spec["pos"]] if spec["pos"] >= 0 else None, ages=spec["age"] or None,
+                       potential_skill=_label(spec["potential"]))
+        if role == STAFF_MANAGER:
+            ch = staff.character(w, pid)
+            row.update(formation=staff._forms()[int(ch["formation"])], goal=staff.GOALS[int(ch["goal"])])
+        out.append(row)
     out.sort(key=lambda x: -x["_sk"])
     for o in out:
         o.pop("_sk")
@@ -74,6 +98,8 @@ def hire(w: World, person_id: int, role: int) -> dict:
     r = pt.row(person_id)
     if int(pt.cols["role"][r]) != ROLE_STAFF or int(pt.cols["staff_role"][r]) != role or int(pt.cols["club_id"][r]) != 0:
         raise D.DirectorError("he is not available for this post")
+    if _too_small(w, person_id):
+        raise D.DirectorError("he is not interested: he wants a bigger club")
     have = staff.holders(w).get((cid, role), [])
     cap = staff.plan_for(int(staff._tiers(w)[_crow(w)])).get(role, 1) + 1
     if len(have) >= cap:
@@ -105,6 +131,8 @@ def fire(w: World, person_id: int) -> dict:
     name = pt.str_cols["name"][r]
     s = staff.row_of(w, person_id)
     staff.remember(w, s, "m_director", -40)
+    if role == STAFF_MANAGER and w.calendar.today - int(D.career(w).get("coach_change_approved", -999)) > 90:
+        staff.remember(w, staff.row_of(w, D.user_person_id(w)), "m_owner", -8)     # done without asking the owner
     staff._leave(w, r, staff.R_SACKED)
     if role == STAFF_MANAGER:
         D.post(w, "coach", "You dismissed the head coach", "The owner will appoint a caretaker; you can hire a new one from the staff page.", {"type": "staff"}, action=False,

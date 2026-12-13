@@ -644,6 +644,9 @@ def _complete(w: World, d: int, p: int, squads: dict) -> None:
         if deals.cols["addon"][d]:
             _owe(w, new, old, int(deals.cols["addon"][d]), today + 360, pid, apps=15)
         _sell_on(w, pid, old, fee)
+        if director.is_user_club(w, old):                  # the owner may have agreed that sales pay for purchases
+            back = int(fee / parts * float(w.meta["career"].get("may_keep_sales", 0.0)))
+            ct.cols["transfer_budget"][seller] = int(ct.cols["transfer_budget"][seller]) + back
         at_home = int(ct.cols["assoc_id"][seller])
         if at_home != int(ct.cols["assoc_id"][buyer]):
             exports = w.meta.setdefault("exports", {})

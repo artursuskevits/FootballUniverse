@@ -1,0 +1,71 @@
+"""Owner objectives, discussions and the season review."""
+import json
+
+import numpy as np
+import pytest
+
+from footballuniverse import director as D, owner_goals as OG
+from footballuniverse.db.modes import create_world
+from footballuniverse.sim import Simulation
+
+
+def _career(position):
+    w = create_world("synthetic", "small", 3)[0]
+    Simulation(w).run_days(2)
+    ct = w.tables["clubs"]
+    top = np.nonzero((ct.col("comp_id") != 0) & (ct.col("team_type") == 0))[0]
+    order = top[np.argsort(-ct.cols["reputation"][top])]
+    D.create(w, "Goal Director", 41, "ENG", "scout", int(ct.id[order[int(position * (len(order) - 1))]]))
+    return w
+
+
+@pytest.fixture(scope="module")
+def big():
+    return _career(0.0)
+
+
+def test_objectives_differ_with_the_club(big):
+    small = _career(0.98)
+    a, b = OG.objectives(big), OG.objectives(small)
+    assert a and b
+    assert [(o["kind"], o["target"]) for o in a] != [(o["kind"], o["target"]) for o in b]
+    assert "avoid relegation" not in [o["kind"] for o in a]
+
+
+def test_discussion_changes_expectations_or_costs_trust(big):
+    w = big
+    before = {o["kind"]: o["target"] for o in OG.objectives(w)}
+    st = w.tables["staff"]
+    from footballuniverse import staff
+    s = staff.row_of(w, D.user_person_id(w))
+    trust = int(st.cols["m_owner"][s])
+    out = OG.discuss(w, "lower expectations")
+    assert out["answer"] in ("agrees", "compromise", "refuses")
+    if out["answer"] == "refuses":
+        assert int(st.cols["m_owner"][s]) < trust
+    else:
+        assert {o["kind"]: o["target"] for o in OG.objectives(w)} != before
+    with pytest.raises(D.DirectorError):
+        OG.discuss(w, "lower expectations")
+    with pytest.raises(D.DirectorError):
+        OG.discuss(w, "buy me a yacht")
+
+
+def test_season_review_splits_the_work_into_areas(big):
+    w = big
+    season = int(w.tables["assocs"].cols["season_year"][0])
+    r = OG.season_review(w, season)
+    assert set(r["areas"]) == set(OG.AREAS) and all(0 <= v <= 100 for v in r["areas"].values())
+    assert r["goals"] and r["owner"] and r["tasks"]
+    assert D.career(w)["reviews"][-1]["season"] == season
+    assert any(m["title"] == "Season review is ready" for m in D.career(w)["inbox"])
+    json.dumps(r)                                    # it travels to the browser and into the save
+
+
+def test_objectives_and_review_survive_saving(big, tmp_path):
+    from footballuniverse.persistence import load_world, save_world
+    save_world(big, tmp_path / "s")
+    again = load_world(tmp_path / "s")
+    again = again[0] if isinstance(again, tuple) else again
+    assert again.meta["career"]["objectives"] == json.loads(json.dumps(big.meta["career"]["objectives"]))
+    assert again.meta["career"]["reviews"][-1]["overall"] == big.meta["career"]["reviews"][-1]["overall"]
