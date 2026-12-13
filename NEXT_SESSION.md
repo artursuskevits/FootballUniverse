@@ -1,6 +1,15 @@
 # NEXT_SESSION — start here
 
-**Latest stage: Gameplay QA & World Consistency Audit (2026-12-10), branch `develop`; report with every finding:
+**Latest stage: v0.3 Football Economy & Data Accuracy (2026-12-11), branch `develop`; summary and known limits:
+`docs/V03_RELEASE_NOTES.md`.** The task said to stop after the final report: do not start new game mechanics without the owner.
+Queued by the owner for after v0.3: audit of Football Docs, Nutmeg and Campos (`docs/FOOTBALL_DOCS_AUDIT.md`, development
+tools only; the game stays offline). `master` and tag `v0.1-alpha` stay untouched. The new economy applies to new worlds
+only (`meta["economy_model"] == 2`). Do not edit files in `src/footballuniverse/data/` while tests are running: worlds
+built before and after the edit differ and the determinism tests fail.
+
+---
+
+**Earlier: Gameplay QA & World Consistency Audit (2026-12-10), branch `develop`; report with every finding:
 `docs/GAMEPLAY_QA_REPORT.md`.** Seasons already under way are now played up to the world's first day, which the player chooses.
 Waiting for the owner's decisions (do not start them without one): club economy of the giants (QA-004), Europe's divisions being
 2025/26 data (QA-002), South American and Oceanian cups of 2026 (QA-024), no free agents at start (QA-006), the tiny synthetic
