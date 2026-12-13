@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import contracts, director as D, finance, market, registration
-from . import knowledge
+from . import knowledge, negotiation as N
 from .calendar import format_day
 from .market import BID, DONE, FAILED, KIND_NAMES, LOAN, REASONS, TERMS, TRANSFER, FREE
 from .market import U_BUY, U_COUNTER, U_NONE, U_OFFER, U_TERMS
@@ -138,6 +138,8 @@ def make_offer(w: World, pid: int, terms: dict) -> dict:
         raise D.DirectorError("kind must be transfer or loan")
     if _live(w, pid, "buyer", cid):
         raise D.DirectorError("you are already talking about this player")
+    if N.has_future_contract(w, pid):
+        raise D.DirectorError("he has already agreed to join another club")
     if pt.cols["loan_from"][p]:
         raise D.DirectorError("he is on loan: his parent club must be approached")
     if int(ct.cols["org_id"][seller]) or ct.cols["owner"][seller] == 0:
@@ -158,6 +160,8 @@ def make_offer(w: World, pid: int, terms: dict) -> dict:
     if kind == LOAN:
         base.update(asking=int(value * 0.06), offer=fee, share=int(np.clip(int(terms.get("share", 100)), 0, 100)),
                     option=max(0, int(terms.get("option", 0))), obligation=int(bool(terms.get("obligation"))))
+        if base["obligation"] and base["option"] > budget:
+            raise D.DirectorError("an obligation to buy is a commitment: the fee must fit your transfer budget")
     else:
         c = contracts.current(w, p)
         clause = int(w.tables["contracts"].cols["clause"][c]) if c >= 0 else 0
@@ -202,6 +206,8 @@ def free_terms(w: World, pid: int, terms: dict) -> dict:
                 next_day=w.calendar.today + 1, wage=0, role=3)
     if _live(w, pid, "buyer", cid):
         raise D.DirectorError("you are already talking about this player")
+    if N.has_future_contract(w, pid):
+        raise D.DirectorError("he has already agreed to join another club")
     if club < 0:
         base.update(kind=FREE, stage=TERMS)
     else:
@@ -272,11 +278,18 @@ def player_terms(w: World, deal_id: int, terms: dict) -> dict:
     deals.cols["wage"][d], deals.cols["years"][d], deals.cols["signing"][d] = wage, years, signing
     deals.cols["bonus"][d], deals.cols["clause"][d], deals.cols["role"][d] = bonus, clause, role
     deals.cols["opt"][d] = 1 if terms.get("option") else 0
+    promises = [str(x) for x in terms.get("promises", [])]
+    if any(x not in N.PROMISES for x in promises):
+        raise D.DirectorError("unknown promise")
+    D.career(w).setdefault("deal_promises", {})[str(deal_id)] = promises
     deals.cols["user"][d] = U_BUY
     deals.cols["next_day"][d] = w.calendar.today + int(w.rng.get("market").integers(1, 4))
     deals.cols["wage_ask"][d] = 0
     D.resolve(w, "negotiation", "deal", deal_id)
-    return {"message": "Your offer is with the player."}
+    doubted = [x for x in promises if not N.credible(w, p, crow, x)]
+    return {"message": "Your offer is with the player.", "doubted": doubted,
+            "cost": N.deal_cost(int(deals.cols["offer"][d]), int(deals.cols["installments"][d]), int(deals.cols["addon"][d]),
+                                int(deals.cols["sellon"][d]), wage, years, signing, bonus)}
 
 
 def withdraw(w: World, deal_id: int) -> dict:
@@ -303,6 +316,8 @@ def respond_offer(w: World, deal_id: int, action: str, price: int | None = None)
     rng = w.rng.get("market")
     D.resolve(w, "transfer_offer", "deal", deal_id)
     if action == "reject":
+        if int(deals.cols["offer"][d]) >= 1.2 * float(deals.cols["value"][d]):
+            D.career(w).setdefault("refused_moves", {})[str(int(deals.cols["person_id"][d]))] = w.calendar.today
         market._fail(w, d, "seller refused")
         return {"message": "Offer rejected."}
     if action == "accept":

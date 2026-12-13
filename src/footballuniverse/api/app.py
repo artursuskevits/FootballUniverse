@@ -19,6 +19,7 @@ from . import workspace as WS
 from . import search as SR
 from . import ops as OPS
 from .. import progress
+from .. import negotiation as NG
 from .. import planning as PL
 from .. import scouting as SC
 from .. import relations as RL
@@ -554,6 +555,10 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.get("/api/director/workspace")
     def ws_home():
         return user(lambda: WS.workspace(w()))
+
+    @app.get("/api/director/promises")
+    def promises():
+        return user(lambda: {"rows": NG.view(w(), D.user_club_id(w())), "kinds": list(NG.PROMISES)})
 
     @app.get("/api/director/plan/outlook")
     def plan_outlook():

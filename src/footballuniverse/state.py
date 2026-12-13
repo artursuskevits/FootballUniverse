@@ -150,6 +150,8 @@ def _business_tables() -> dict:
         # what clubs have seen of players (knowledge.py): one row per (club, player, observer); sparse
         # years a young player (15-21) spent at a club: "trained in a country" is a fact of his history, not his passport
         _records("training", person_id="i8", club_id="i8", assoc_id="i8", years="i2"),
+        # what the director promised a player when he signed; state 0 open, 1 kept, 2 broken (negotiation.py)
+        _records("promises", person_id="i8", club_id="i8", kind="i1", made="i4", due="i4", state="i1"),
         _records("know", club_id="i8", person_id="i8", observer="i8", views="f4", looks="i2", level="f4", pot="f4", bias_sd="f4",
                  last_day="i4"),
         _records("economy", **econ), _records("econ_hist", year="i2", **econ),
