@@ -1,3 +1,4 @@
+import { WorldTrendsPage } from "./world";
 import { PersonPage } from "./player";
 import { JobsPage as JobsRoute, PeoplePage } from "./relations";
 import { NegotiationPage, SellPage, TransferHub } from "./transfers";
@@ -36,8 +37,8 @@ const SECTIONS: Section[] = [
     pages: [["/director/squad", N_("Squad planner")], ["/director/outlook", N_("Squad outlook")], ["/director/academy", N_("Academy")]] },
   { key: "market", label: N_("Transfers"), icon: "market", group: "club", match: /^\/(director\/(transfers|scouting|negotiation|sell)|transfers)/,
     pages: [["/director/transfers", N_("Transfer desk")], ["/director/scouting", N_("Scouting")], ["/transfers", N_("World market")]] },
-  { key: "world", label: N_("World"), icon: "world", group: "world", match: /^\/($|associations|association|confederation|national|history|coverage)/,
-    pages: [["/", N_("Overview")], ["/associations", N_("Countries")], ["/national-teams", N_("National teams")], ["/history", N_("History")], ["/coverage", N_("About the data")]] },
+  { key: "world", label: N_("World"), icon: "world", group: "world", match: /^\/($|world|associations|association|confederation|national|history|coverage)/,
+    pages: [["/", N_("Overview")], ["/world", N_("World trends")], ["/associations", N_("Countries")], ["/national-teams", N_("National teams")], ["/history", N_("History")], ["/coverage", N_("About the data")]] },
   { key: "comps", label: N_("Cups"), icon: "trophy", group: "world", match: /^\/(international|competition|match)/,
     pages: [["/international", N_("International")], ["/international/rankings", N_("Rankings")]] },
   { key: "players", label: N_("Players"), icon: "squad", group: "world", match: /^\/(players|person|staff|compare|club)/,
@@ -289,6 +290,7 @@ function Shell() {
       <Route path="/economy" element={<EconomyPage />} />
       <Route path="/economy/:id" element={<CountryEconomyPage />} />
       <Route path="/youth" element={<YouthPage />} />
+      <Route path="/world" element={<WorldTrendsPage />} />
       <Route path="/news" element={<NewsPage />} />
       <Route path="*" element={<div className="notice error">{t("This page does not exist.")}</div>} />
     </Routes>

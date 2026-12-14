@@ -16,6 +16,7 @@ from . import business as B
 from . import management as M
 from .. import director as D
 from . import workspace as WS
+from . import world_views as WV
 from . import search as SR
 from . import ops as OPS
 from .. import progress
@@ -825,6 +826,18 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     @app.get("/api/economy/{aid}")
     def economy_country(aid: int):
         return guarded(lambda: B.country(w(), aid))
+
+    @app.get("/api/world/dashboard")
+    def world_dashboard(metric: str = "league_rep", span: int = 10):
+        return guarded(lambda: WV.dashboard(w(), metric, span))
+
+    @app.get("/api/world/club/{cid}")
+    def world_club(cid: int):
+        return guarded(lambda: WV.club_history(w(), cid))
+
+    @app.get("/api/world/country/{aid}")
+    def world_country(aid: int):
+        return guarded(lambda: WV.country_history(w(), aid))
 
     @app.get("/api/youth")
     def youth_competitions():

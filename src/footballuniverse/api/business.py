@@ -367,6 +367,8 @@ def _sentence(w, etype: str, person, club, other, comp, number: int, note: str) 
             "InfrastructureStarted": f"{club} start work on the {note}",
             "InfrastructureCompleted": f"{club} complete work on the {note}",
             "OwnerChanged": f"{club} have a new owner",
+            "InvestmentStarted": f"The owner of {club} commits money to {note} over {number} years",
+            "InvestmentEnded": f"The investment programme at {club} ends after {_money(number)}: {note}",
             "PlayerRetired": f"{person} ends their playing career",
             "YouthIntake": f"{club} welcome {number} players to the academy",
             "SeasonEnded": f"{club} are champions of {cname}",

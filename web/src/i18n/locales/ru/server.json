@@ -732,5 +732,15 @@
  "he would not get a work permit": "ему не дадут разрешение на работу",
  "registration rules would not allow it": "регламент этого не допускает",
  "the rules of this country are not fully confirmed": "правила этой страны подтверждены не полностью",
- "where he trained as a youth is not on record": "где он готовился в юности, не записано"
+ "where he trained as a youth is not on record": "где он готовился в юности, не записано",
+ "The owner of {club} commits money to {note} over {number} years": "Владелец клуба {club} вкладывает деньги: {note:t}, срок в годах — {number}",
+ "The investment programme at {club} ends after {money}: {note}": "Инвестиционная программа клуба {club} закончена, вложено {money}: {note:t}",
+ "squad": "состав",
+ "financial recovery": "финансовое восстановление",
+ "commercial growth": "коммерческое развитие",
+ "completed": "программа выполнена",
+ "the club changed hands": "у клуба сменился владелец",
+ "the owner can no longer afford it": "владелец больше не может себе это позволить",
+ "the owner lost patience with the results": "владелец потерял терпение из-за результатов",
+ "SIMULATED. History is kept from the first season played in this world with this version; earlier years are not reconstructed.": "СИМУЛЯЦИЯ. История ведётся с первого сезона, сыгранного в этом мире на этой версии; прошлые годы не восстанавливаются."
 }

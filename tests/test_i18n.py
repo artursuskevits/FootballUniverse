@@ -75,7 +75,7 @@ def test_news_sentences_of_the_server_have_a_template():
     kinds = ["PlayerTransferred", "ContractRenewed", "PreContractSigned", "FinancialCrisis", "FinancialRecovery", "DebtRestructured",
              "ClubBankrupt", "ClubLiquidated", "SuccessorFounded", "ProfessionalStatusLost", "StaffSacked", "StaffAppointed",
              "StaffResigned", "StaffMoved", "InfrastructureStarted", "InfrastructureCompleted", "OwnerChanged", "PlayerRetired",
-             "YouthIntake", "SeasonEnded", "CupWon", "YouthSeasonEnded"]
+             "YouthIntake", "SeasonEnded", "CupWon", "YouthSeasonEnded", "InvestmentStarted", "InvestmentEnded"]
     for kind in kinds:
         sentence = business._sentence(World(), kind, "Jan Jansen", "Ajax", "PSV", 1, 5, "stadium")
         assert any(t.match(sentence) for t in templates), (kind, sentence)

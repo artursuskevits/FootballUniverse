@@ -1,3 +1,4 @@
+import { ClubHistoryView } from "./world";
 import { country, date, N_, srv, t } from "./i18n";
 import { Crest, Flag } from "./gfx";
 import { Availability } from "./player";
@@ -332,12 +333,13 @@ export function ClubPage() {
           [t("Squad size"), squad.data?.rows.length ?? "…"], [t("Best eleven"), best ?? "…"], [t("Average age"), age ?? "…"],
           ...(row ? [[t("Points"), `${row.pts} · ${row.won}-${row.drawn}-${row.lost}`] as [string, any]] : [])]} />
       {c.coverage && <div className="notice warn"><b>{t("Incomplete data coverage")}.</b> {srv(c.coverage.note)}</div>}
-      <Tabs tabs={[N_("Overview"), N_("Academy"), N_("Management"), N_("Finances"), N_("Contracts"), N_("Transfers"), N_("News")]} active={view} onChange={setView} />
+      <Tabs tabs={[N_("Overview"), N_("Academy"), N_("Management"), N_("Finances"), N_("Contracts"), N_("Transfers"), N_("History"), N_("News")]} active={view} onChange={setView} />
       {view === "Academy" && <AcademyView id={String(id)} />}
       {view === "Management" && <ClubManagementView id={String(id)} />}
       {view === "Finances" && <ClubFinanceView id={String(id)} />}
       {view === "Contracts" && <ClubContractsView id={String(id)} />}
       {view === "Transfers" && <ClubTransfersView id={String(id)} />}
+      {view === "History" && <ClubHistoryView id={String(id)} />}
       {view === "News" && <NewsList club={Number(id)} />}
       {view === "Overview" && <div className="grid-main">
         <Card title={t("Squad")} flush right={<div className="segmented">{([["position", N_("Position")], ["perceived", N_("Rating")], ["age", N_("Age")], ["name", N_("Name")]] as const).map(([k, label]) => (

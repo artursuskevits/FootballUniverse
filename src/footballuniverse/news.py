@@ -10,7 +10,8 @@ from .state import World
 TYPES = ("PlayerTransferred", "ContractRenewed", "PreContractSigned", "FinancialCrisis", "DebtRestructured", "ClubBankrupt",
          "FinancialRecovery", "InfrastructureStarted", "InfrastructureCompleted", "OwnerChanged", "PlayerRetired",
          "YouthIntake", "SeasonEnded", "CupWon", "YouthSeasonEnded", "ClubLiquidated", "SuccessorFounded",
-         "ProfessionalStatusLost", "StaffSacked", "StaffAppointed", "StaffResigned", "StaffMoved")
+         "ProfessionalStatusLost", "StaffSacked", "StaffAppointed", "StaffResigned", "StaffMoved", "InvestmentStarted",
+         "InvestmentEnded")
 KEEP_DAYS = 400
 # a rank so that one bulk event type cannot drown the others: what a person or club must be to make the news
 MIN_REPUTATION = {"ContractRenewed": 65, "PlayerRetired": 55, "YouthIntake": 70, "StaffSacked": 45, "StaffAppointed": 45,
@@ -21,7 +22,8 @@ _CATEGORY = {"PlayerTransferred": "transfers", "PreContractSigned": "transfers",
              "OwnerChanged": "ownership", "PlayerRetired": "careers", "YouthIntake": "youth", "SeasonEnded": "results",
              "CupWon": "results", "YouthSeasonEnded": "youth", "ClubLiquidated": "finance", "SuccessorFounded": "finance",
              "ProfessionalStatusLost": "finance", "StaffSacked": "management", "StaffAppointed": "management",
-             "StaffResigned": "management", "StaffMoved": "management"}
+             "StaffResigned": "management", "StaffMoved": "management", "InvestmentStarted": "investment",
+             "InvestmentEnded": "investment"}
 
 
 def category(code: int) -> str:
@@ -65,6 +67,10 @@ def _items(w: World, etype: str, p: dict):
             yield p["person_id"], p.get("club_id", p.get("to_club", 0)), p.get("from_club", 0), 0, p["staff_role"], ""
     elif etype == "SuccessorFounded":
         yield 0, p["club_id"], p["predecessor"], p.get("comp_id", 0), 0, ""
+    elif etype == "InvestmentStarted":
+        yield 0, p["club_id"], 0, 0, p["years"], p["purpose"]
+    elif etype == "InvestmentEnded":
+        yield 0, p["club_id"], 0, 0, p["total"], p["reason"]
     else:
         yield 0, p["club_id"], 0, 0, p.get("cost", p.get("written_off", p.get("debt", 0))), p.get("kind", p.get("strategy", ""))
 

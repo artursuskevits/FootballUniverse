@@ -1,5 +1,6 @@
 import { srv, country } from "./i18n";
 import { money } from "./i18n";
+import { CountryHistoryCards } from "./world";
 import { t, N_ } from "./i18n";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -225,6 +226,7 @@ export function CountryEconomyPage() {
         {years.length < 2 ? <div className="muted">{t("The history grows by one entry each simulated year.")}</div> :
           <Bars rows={years} format={money} series={[{ key: "market", label: t("Market"), token: "--accent" }]} />}
       </Card>
+      <CountryHistoryCards id={c.id} />
       <Card title={t("Leagues")}>
         <table className="data"><thead><tr><th>{t("League")}</th><th>{t("Tier")}</th><th>{t("Reputation")}</th><th>{t("Broadcasting")}</th><th>{t("Sponsorship")}</th><th>{t("Clubs' expected income")}</th><th>{t("Average attendance")}</th><th>{t("Television deal")}</th></tr></thead>
           <tbody>{c.leagues.map((l: J) => <tr key={l.id}><td><CompLink id={l.id} name={l.name} /></td><td>{l.tier}</td><td>{l.reputation}</td><td>{money(l.broadcasting)}</td>
