@@ -1,0 +1,43 @@
+# Technical debt and open questions
+
+Opened 2026-12-14 with v0.4. Nothing here was fixed for v0.4 unless it says so.
+
+## Open balance questions (measured, not tuned)
+
+Synthetic small world, seed 3, season two, v0.3 against v0.4 (`V04_GAMEPLAY_QA_REPORT.md`):
+
+| | v0.3 | v0.4 |
+|---|---:|---:|
+| clubs in financial crisis (of 1 200) | 37 | 61 |
+| median league minutes of a signed player | 710 | 515 |
+
+One seed and one scale: the causes are not established. Also open: free agents pile up in season two in both versions.
+
+## Scouting and candidate search
+
+- Scout automation and scout tasks ignore what the club can pay unless the director sets "max value" and "max wage". For a
+  small club the department therefore watches players it cannot sign (`V04_GAMEPLAY_QA_REPORT.md`, "Why nothing was
+  bought"). Candidate fix: automatic tasks take the club's budget and wage room as limits.
+- The scouting centre lists only the 40 most recently seen players, without paging, sorting or a price filter.
+- The offer flow does not show before the offer that the typical wage will not fit under the wage budget.
+
+## Knowledge model
+
+- The public estimate has small systematic offsets in some groups (teenagers of a new synthetic world about 11 ability
+  points low; well-known players about 9-10 low on the full world and after 200 days). The stated ranges stay close to
+  nominal overall.
+- A player's wage demand is computed from the true level (as before v0.4), so a counter or refusal gives an indirect hint
+  of hidden ability.
+
+## Missing features
+
+- Radar and percentile comparison charts for scouting (range bars and one value scatter only).
+- Reep identifier pilot.
+- Video, data-analysis or training observation modes; per-position attribute knowledge.
+- Heat, shot and pass maps: the match engine has no coordinates.
+- Hand-clicked pass through gameplay scenarios A-F (they ran through the interface's API).
+
+## Performance and tests
+
+- Slower than v0.3 (full world +22%, second synthetic season +29%) against a guide of 10%.
+- The integration set is long; international module fixtures dominate it.

@@ -5,11 +5,14 @@ Every step records what the game answered, refusals included; a refusal is a res
 """
 import json
 import sys
+import os
 import time
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from footballuniverse import dealing
+from footballuniverse import director as D
 from footballuniverse.api.app import create_app
 from footballuniverse.invariants import check_invariants
 
@@ -97,10 +100,18 @@ def shortlist(g, max_value=None, max_age=25, min_age=18):
 
 
 def market_round(g, log, scout_days=60, spend_share=0.8):
-    g.post("/api/director/scouting/automation", {"on": True}, "idle scouts look for cover by themselves")
+    priced = os.environ.get("FU_SCENARIO_PRICED") == "1"          # tasks limited to what the club can pay
+    limits = {}
+    if priced:
+        cid = D.user_club_id(g.c.app.state.session.world)
+        w = g.c.app.state.session.world
+        crow = w.tables["clubs"].row(cid)
+        limits = {"value_max": int(max(float(w.tables["clubs"].cols["transfer_budget"][crow]) * 0.8, 200_000)),
+                  "wage_max": int(max(dealing._wage_room(w, cid, crow), 0))}
+    g.post("/api/director/scouting/automation", {"on": not priced}, "idle scouts look for cover by themselves")
     sc = g.get("/api/director/scouting")
     for scout in sc.get("scouts", [])[:3]:
-        g.post("/api/director/scouting/assign", {"scout": scout["id"], "kind": "profile", "weeks": 8, "filters": {"age_min": 18, "age_max": 23}},
+        g.post("/api/director/scouting/assign", {"scout": scout["id"], "kind": "profile", "weeks": 8, "filters": {"age_min": 18, "age_max": 23, **limits}},
                f"scout {scout['name']}: young players")
     g.advance(scout_days)
     over = g.get("/api/director/workspace")

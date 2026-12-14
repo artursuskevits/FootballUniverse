@@ -82,6 +82,16 @@ def _homegrown(w: World, crow: int, rows: np.ndarray) -> int:
 
 
 # --------------------------------------------------------------------------------------------------------------- objectives
+def _continental_exists(w: World, crow: int) -> bool:
+    """Is there a continental competition the club's country could play in? (Not every world has them.)"""
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    aid = int(ct.cols["assoc_id"][crow])
+    if not at.has(aid):
+        return False
+    confed = int(at.cols["confed_id"][at.row(aid)])
+    return any(int(c["confed_id"]) == confed for c in w.meta.get("intl", {}).get("confeds", {}).values())
+
+
 def set_objectives(w: World) -> None:
     """At appointment and at the start of each of the club's seasons. Unfinished multi-season objectives are kept."""
     c = D.career(w)
@@ -110,7 +120,7 @@ def set_objectives(w: World) -> None:
         else:
             target = place - (1 if ambition >= 13 else 0) + (1 if ambition <= 7 else 0)
             add("league position", int(np.clip(target, 1, n)), 3.0)
-        if tier == 1 and place <= 4 and ambition >= 11:
+        if tier == 1 and place <= 4 and ambition >= 11 and _continental_exists(w, crow):
             add("continental football", 1, 1.5)
     bill, budget = _wage_bill(w, cid), int(ct.cols["wage_budget"][crow])
     if ct.cols["crisis"][crow] >= 1 or bill > budget:
@@ -336,6 +346,8 @@ def season_review(w: World, season: int) -> dict | None:
     }
     total = sum(o["weight"] for o in goals if o["final"])
     met = sum(o["weight"] for o in goals if o["final"] and o["met"])
+    if place and place <= expected:          # short of the stretch target, but where the club was expected: half credit
+        met += 0.5 * sum(o["weight"] for o in goals if o["final"] and not o["met"] and o["kind"] == "league position")
     goal_score = met / total if total else 0.5
     overall = _score(0.55 * goal_score * 100 + 0.45 * float(np.mean(list(areas.values()))))
     delta = int(np.clip(round((overall - 55) * 0.5), -20, 20))

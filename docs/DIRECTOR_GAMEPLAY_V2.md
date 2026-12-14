@@ -20,3 +20,5 @@ or coach formation and aim, and whether they would join at all.
 
 ## Limits
 Cup runs are not part of the review; staff do not yet weigh competing job offers when the director hires them.
+
+Judging (2026-12-14): a continental target is set only where the club's confederation has such a competition; a league target that is missed by a club finishing where it was expected to counts half, not nothing.

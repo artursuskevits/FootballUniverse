@@ -6,6 +6,7 @@ import pytest
 
 from footballuniverse import director as D, owner_goals as OG
 from footballuniverse.db.modes import create_world
+from footballuniverse.ids import Kind
 from footballuniverse.sim import Simulation
 
 
@@ -69,3 +70,27 @@ def test_objectives_and_review_survive_saving(big, tmp_path):
     again = again[0] if isinstance(again, tuple) else again
     assert again.meta["career"]["objectives"] == json.loads(json.dumps(big.meta["career"]["objectives"]))
     assert again.meta["career"]["reviews"][-1]["overall"] == big.meta["career"]["reviews"][-1]["overall"]
+
+
+def test_no_continental_target_where_there_is_no_continental_competition():
+    w = _career(0.0)
+    assert not w.meta.get("intl")
+    assert "continental football" not in [o["kind"] for o in OG.objectives(w)]
+
+
+def test_finishing_where_expected_is_not_a_total_failure_when_the_stretch_target_is_missed():
+    def judged(place_below_expected):
+        w = _career(0.0)
+        c = D.career(w)
+        crow = w.tables["clubs"].row(int(c["club_id"]))
+        expected = OG._division(w, crow)[1]
+        season = int(w.tables["assocs"].cols["season_year"][0])
+        place = expected + place_below_expected
+        c["objectives"] = [{"kind": "league position", "target": expected - 1, "weight": 3.0, "seasons_left": 1, "seasons": 1,
+                            "club_id": int(c["club_id"]), "set": w.calendar.today, "done": False}]
+        w.tables["season_results"].append(w.ids.allocate_many(Kind.RECORD, 1), club_id=int(c["club_id"]), season=season,
+                                          comp_id=int(w.tables["clubs"].cols["comp_id"][crow]), pos=place)
+        return OG.season_review(w, season)["overall"]
+
+    assert judged(0) - judged(3) >= 20
+
