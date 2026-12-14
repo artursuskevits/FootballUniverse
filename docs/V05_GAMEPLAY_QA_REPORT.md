@@ -21,3 +21,19 @@ Not checked in the interface: mid-size and top European club, South American and
 owner objectives, resolutions other than the default pane, real and hybrid data.
 
 Screenshots: `docs/screenshots/v05/`.
+
+## Second manual pass (2026-12-14, synthetic tiny, own save folder)
+
+| Scenario | Result |
+| --- | --- |
+| New world, club choice by country (Argentina, Japan) | **Defect found and fixed:** youth sides ("U19") could be chosen for a career; now only first teams are offered and the rest refused |
+| Director at an Asian club (Japan) | career starts; overview, squad planner, academy, transfers open |
+| Owner goals | goal shown; "propose a youth project" answered with a refusal and recorded |
+| Academy | one U19 player; potential shown as a range, no hidden values |
+| Budget search and player profile | list filters and opens |
+| Negotiation | fee offered, club accepted after six days, contract form appeared and time stopped on it. **The signing was not completed:** the reply deadline passed during the next advance and the deal closed |
+| Free-agent list | the career-path column shows; the list was empty at that date |
+| World trends at 1024x768 | renders, no console errors |
+
+Not covered by hand: a completed signing, a South American career, a mid and a big European club, real and hybrid data in the
+interface, English and light theme in this pass (checked on some pages in the first pass).
