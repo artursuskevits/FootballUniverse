@@ -27,3 +27,19 @@ as one observation each, not as effect sizes. Country codes are the synthetic wo
 - **CHN** rose in the boom and ended below the control's league reputation; no crisis followed the withdrawal. The effects are
   small against the difference between runs.
 - **Crisis of a great club (ENG)** was not measured by the country figures; see below.
+
+### Crisis of a great club (followed separately)
+
+The most reputed club of the country got debt of twice its revenue, an emptied account and an owner with nothing left.
+
+| Day | Crisis level | Debt, millions | Wage budget, millions | Reputation |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 149 | 68 |
+| 40 | 3 | 669 | 149 | 68 |
+| 400 | 1 | 176 | 128 | 69 |
+| 799 | 1 | 142 | 162 | 70 |
+
+The club reaches the worst level and climbs out within about a year. Debt falls far faster than revenue alone would allow, so
+a creditors' write-down (`distress.py`) is the likely route; the events of this run were not kept to confirm it. **The crisis
+left no sporting mark:** reputation and budgets were back or higher within two years. For a great club this is too forgiving,
+and it is recorded as a model limit.
