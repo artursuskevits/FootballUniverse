@@ -62,6 +62,12 @@ class EventLog:
     def pending(self) -> list[Event]:
         return list(self._pending)
 
+    def since(self, seq: int) -> list[Event]:
+        """Pending events after ``seq``. They are numbered without gaps, so nothing has to be searched."""
+        if not self._pending:
+            return []
+        return self._pending[max(0, int(seq) - self._pending[0].seq + 1):]
+
     def mark_persisted(self) -> None:
         self.persisted_seq = self.last_seq
         self._pending.clear()

@@ -35,6 +35,7 @@ ADULT_AGE = 21.0                  # the level of a squad is that of its adults: 
 PRIOR_AGES = (19.0, 21.0, 24.0, 31.0)
 PRIOR_MINUTES = (1.0, 900.0, 2700.0)         # none, under ten matches, under thirty, more
 PRIOR_MIN_GROUP = 300
+ROUTE_DAYS = 4 * 365        # a move opens a route for this long; a country nobody has been signed from since fades from view
 _SEED_PUBLIC, _SEED_PAIR, _SEED_COMMON = 0x9B1C07, 0x5C0017, 0xC0FFEE
 
 
@@ -460,7 +461,7 @@ def _club_index(w: World) -> tuple:
     staff_of = _grouped(np.concatenate(staff_club), np.concatenate(staff_assoc))
     moves: dict = {}
     if tr.n:
-        both = (tr.col("from_club") != 0) & (tr.col("to_club") != 0)
+        both = (tr.col("from_club") != 0) & (tr.col("to_club") != 0) & (tr.col("day") >= w.calendar.today - ROUTE_DAYS)
         moves = _grouped(tr.col("to_club")[both], assoc_for(tr.col("from_club")[both]))
     cache["club_index"] = (squad, staff_of, moves)
     return cache["club_index"]

@@ -345,7 +345,11 @@ def update_following(w: World, rows: np.ndarray) -> None:
     played = _continental_expected(w, rows, tiers)
     success = np.where(tiers == 1, 1.0 + 0.25 * (0.4 - place) + 0.3 * np.clip(played / 6e7, 0, 1), 0.7)
     scale = float(w.meta.get("following_scale", FOLLOWING_BASE))
-    target = scale * audience(quality) * np.where(tiers == 1, 1.0, 0.45) * success
+    # people follow a name as well as a team: history keeps part of a crowd through a poor spell, and a new side has to
+    # win its following year by year
+    brand = ct.cols["brand"][rows].astype(float)
+    drawn = 0.65 * audience(quality) + 0.35 * audience(brand ** 4) if (brand > 0).any() else audience(quality)
+    target = scale * drawn * np.where(tiers == 1, 1.0, 0.45) * success
     old = ct.cols["following"][rows].astype(float)
     rate = np.where(target > old, 0.14, 0.07)                       # a following is won faster than it is lost
     ct.cols["following"][rows] = np.maximum(0.0, (old + rate * (target - old)) * np.exp(rng.normal(0.015, 0.025, len(rows))))

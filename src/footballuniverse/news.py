@@ -75,8 +75,8 @@ def sys_news(w: World) -> None:
     done = w.meta.get("news_seq", 0)
     notes = w.meta.setdefault("news_notes", [""])
     batch = []
-    for ev in w.events.pending():
-        if ev.seq <= done or ev.type not in TYPES:
+    for ev in w.events.since(done):
+        if ev.type not in TYPES:
             continue
         for person, club, other, comp, number, note in _items(w, ev.type, ev.payload):
             if not _notable(w, ev.type, int(club)):

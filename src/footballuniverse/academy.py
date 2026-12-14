@@ -43,7 +43,7 @@ def nation_traits(w, assoc_row: int) -> dict:
     pop = _population().get(at.str_cols["code"][assoc_row], 8.0) if "code" in at.str_cols else 8.0
     u = dna._uniform(w.seed ^ 0xC0DE, at.id[assoc_row:assoc_row + 1], 2)
     culture = float(dna._normal(u[:, 0], u[:, 1])[0] * 2.0)
-    return {"population": pop, "shift": float(np.clip(2.2 * np.log10(pop / 8.0), -3.0, 4.5)) + culture + float(at.cols["youth_index"][assoc_row]),
+    return {"population": pop, "shift": float(np.clip(2.2 * np.log10(pop / 8.0), -3.0, 4.5)) + culture + float(at.cols["youth_index"][assoc_row]) + float(at.cols["cohort"][assoc_row]),
             "star": float(np.clip(np.sqrt(pop / 8.0), 0.4, 3.0))}
 
 
@@ -353,10 +353,10 @@ def yearly(w: World, month: int) -> None:
     record_attributes(w, people)
 
     # --- countries and academies change slowly
-    for r in here:
-        at.cols["youth_index"][r] = float(np.clip(0.93 * at.cols["youth_index"][r] + rng.normal(0, 1.3), -12, 12))
+    _nations_year(w, here, rng)
+    means = _means(w, club_rows)
     for name in _CLUB_COLS:
-        home = np.clip(ct.cols["reputation"][club_rows] / 5.5 + 1, 1, 20)
+        home = means
         step = rng.random(len(club_rows))
         towards = np.sign(home - ct.cols[name][club_rows]) * (step < 0.12)
         noise = np.where(step > 0.93, 1, 0) - np.where((step > 0.86) & (step <= 0.93), 1, 0)
@@ -409,6 +409,41 @@ def yearly(w: World, month: int) -> None:
         floor = max(MIN_SQUAD, (int(ct.cols["squad_target"][r]) or 24) - 2)
         fill_squad(w, r, row_of.get(int(ct.cols["assoc_id"][r])), rows, floor)
     development.ensure(w)
+
+
+def _nations_year(w: World, here: list, rng) -> None:
+    """How well each country whose season starts raises players: it drifts towards what its football has become (facilities,
+    coaching and interest compared with where it started), with luck, and every year has its own vintage."""
+    at, e = w.tables["assocs"], w.tables["economy"]
+    where = {int(a): k for k, a in enumerate(e.col("assoc_id").tolist())} if e.n else {}
+    for r in here:
+        k = where.get(int(at.id[r]))
+        target = 0.0
+        if k is not None and e.cols["coaching0"][k] > 0:
+            target = (12.0 * (e.cols["infrastructure"][k] - e.cols["infra0"][k]) + 10.0 * (e.cols["coaching"][k] - e.cols["coaching0"][k])
+                      + 10.0 * (e.cols["interest"][k] - e.cols["interest0"][k]))
+        yi = 0.9 * float(at.cols["youth_index"][r]) + 0.1 * float(target) + rng.normal(0, 1.2)
+        at.cols["youth_index"][r] = float(np.clip(yi, -12, 14))
+        # a generation: mostly ordinary, now and then far better or far worse than the country's work explains
+        at.cols["cohort"][r] = float(np.clip(0.35 * at.cols["cohort"][r] + 1.6 * rng.standard_t(4), -10, 12))
+
+
+def _means(w: World, club_rows: np.ndarray) -> np.ndarray:
+    """The level (1-20) of facilities and staff a club's money keeps up: its place among the revenues of the world, on the
+    scale of facilities the world has. A club that earns more can keep more; one that earns less lets things run down."""
+    ct = w.tables["clubs"]
+    revenue = ct.cols["revenue"][club_rows].astype(float)
+    if not len(club_rows) or not (revenue > 0).any():
+        return np.clip(ct.cols["reputation"][club_rows] / 5.5 + 1, 1, 20)
+    scale = w.meta.get("facility_scale")
+    if scale is None:
+        everyone = np.nonzero((ct.col("alive") == 1) & (ct.col("revenue") > 0))[0]
+        q = np.linspace(0, 1, 51)
+        scale = w.meta["facility_scale"] = {
+            "revenue": np.log(np.quantile(ct.cols["revenue"][everyone].astype(float), q)).round(4).tolist(),
+            "level": np.quantile(np.clip(ct.cols["reputation"][everyone] / 5.5 + 1, 1, 20), q).round(3).tolist()}
+    keep = np.interp(np.log(np.maximum(revenue, 1.0)), scale["revenue"], scale["level"])
+    return np.clip(np.where(revenue > 0, keep, ct.cols["reputation"][club_rows] / 5.5 + 1), 1, 20)
 
 
 def sys_careers(w: World) -> None:

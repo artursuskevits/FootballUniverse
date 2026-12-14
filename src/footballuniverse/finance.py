@@ -78,6 +78,7 @@ def business_clubs(w) -> np.ndarray:
 
 
 def league_reputation(w, assoc_id: int) -> float:
+    """Where a league starts: the standing of its leading clubs. Later it is earned (``reputation.league_targets``)."""
     ct = w.tables["clubs"]
     rows = business_clubs(w)
     rows = rows[ct.cols["assoc_id"][rows] == assoc_id]
@@ -109,38 +110,62 @@ def _init_countries(w) -> None:
                  infrastructure=float(np.clip(0.3 + gdp / 60.0, 0.3, 1.3)), investment=float(np.clip(0.5 + gdp / 50.0, 0.5, 1.6)),
                  league_rep=league_reputation(w, int(at.id[a])))
         e.cols["market"][e.n - 1] = _market(e, e.n - 1)
+    ensure_country_base(w)
 
 
 def _countries_year(w) -> None:
-    """Slow drift with causes: income converges and fluctuates; results and exports raise interest and investment;
-    club building raises infrastructure, which feeds the youth system."""
-    e, at, ct = w.tables["economy"], w.tables["assocs"], w.tables["clubs"]
+    """A year in the life of the countries. Money is in constant prices (no inflation): income grows while it is catching
+    up, slows when it is high and has good and bad spells; interest, facilities and coaching follow what really happens in
+    the country's football and the money it has. SYNTHETIC model; no figure here is a statistic of a real country."""
+    from . import reputation
+    e, at = w.tables["economy"], w.tables["assocs"]
     rng = w.rng.get("economy")
     exports = w.meta.pop("exports", {})
     built = w.meta.pop("built", {})
+    reputation.season(w)
+    targets = reputation.league_targets(w)
+    ensure_country_base(w)
     for r in range(e.n):
         aid = int(e.cols["assoc_id"][r])
         gdp = float(e.cols["gdp"][r])
-        growth = 0.012 + 0.012 * max(0.0, (40_000 - gdp) / 40_000) + rng.normal(0, 0.02)
+        cycle = 0.6 * float(e.cols["cycle"][r]) + rng.normal(0, 0.012) - (0.045 if rng.random() < 0.05 else 0.0)
+        e.cols["cycle"][r] = cycle
+        growth = 0.008 + 0.02 * max(0.0, (40_000 - gdp) / 40_000) - 0.01 * max(0.0, (gdp - 70_000) / 70_000) + cycle
         e.cols["gdp"][r] = max(500.0, gdp * (1.0 + growth))
         e.cols["population"][r] *= 1.0 + rng.normal(0.004, 0.003)
-        rep = league_reputation(w, aid)
-        gain = rep - float(e.cols["league_rep"][r])
-        e.cols["league_rep"][r] += 0.25 * gain
-        export = float(exports.get(str(aid), 0.0)) / max(float(e.cols["market"][r]), 1e6)
-        e.cols["interest"][r] = float(np.clip(e.cols["interest"][r] + 0.002 * gain + 0.02 * min(export, 1.0)
+        old = float(e.cols["league_rep"][r])
+        target, strength, _abroad = targets.get(aid, (old, float(e.cols["strength"][r]), old))
+        gain = reputation.LEAGUE_RATE * (target - old)
+        e.cols["league_rep"][r] = old + gain
+        e.cols["strength"][r] = strength
+        export = min(float(exports.get(str(aid), 0.0)) / max(float(e.cols["market"][r]), 1e6), 1.0)
+        interest = float(e.cols["interest"][r])
+        # success draws people in; without it interest sinks back slowly towards what the country started with
+        e.cols["interest"][r] = float(np.clip(interest + 0.006 * gain + 0.012 * export - 0.02 * (interest - float(e.cols["interest0"][r]))
                                               + rng.normal(0, 0.008), 0.1, 1.3))
-        e.cols["investment"][r] = float(np.clip(0.97 * e.cols["investment"][r] + 0.03 + 0.1 * min(export, 1.0) + 0.001 * gain, 0.4, 2.0))
-        e.cols["infrastructure"][r] = float(np.clip(0.995 * e.cols["infrastructure"][r] + 0.004 * built.get(str(aid), 0)
-                                                    + 0.003 * (e.cols["investment"][r] - 0.8), 0.2, 1.6))
+        e.cols["investment"][r] = float(np.clip(0.95 * e.cols["investment"][r] + 0.05 * (0.5 + gdp / 50_000.0) + 0.08 * export
+                                                + 0.002 * gain + 0.3 * cycle + rng.normal(0, 0.02), 0.3, 2.0))
+        money = float(e.cols["investment"][r])
+        # pitches and grounds wear out; public money and clubs' own building keep them up
+        e.cols["infrastructure"][r] = float(np.clip(0.975 * e.cols["infrastructure"][r] + 0.025 * (0.2 + 0.8 * money * float(e.cols["interest"][r]) / 0.65)
+                                                    + 0.004 * built.get(str(aid), 0), 0.15, 1.7))
+        coach_target = 0.25 + 0.35 * money + 0.35 * float(e.cols["interest"][r]) + 0.15 * export
+        e.cols["coaching"][r] = float(np.clip(e.cols["coaching"][r] + 0.06 * (coach_target - e.cols["coaching"][r]) + rng.normal(0, 0.012), 0.15, 1.7))
         e.cols["market"][r] = _market(e, r)
-        if at.has(aid):
-            ar = at.row(aid)
-            at.cols["youth_index"][ar] = float(np.clip(at.cols["youth_index"][ar] + 0.5 * (e.cols["infrastructure"][r] - 0.8), -12, 12))
     h = w.tables["econ_hist"]
     h.append(w.ids.allocate_many(Kind.RECORD, e.n), year=np.full(e.n, w.calendar.date.year),
              **{k: e.col(k) for k in ("assoc_id", "population", "gdp", "interest", "infrastructure", "investment", "appeal",
-                                      "league_rep", "market")})
+                                      "league_rep", "market", "coaching", "cycle", "strength", "interest0", "infra0", "coaching0")})
+
+
+def ensure_country_base(w) -> None:
+    """Remember what each country started with: development is measured against it (also for older saves, from today)."""
+    e = w.tables["economy"]
+    new = np.nonzero(e.col("coaching0") == 0)[0]
+    for r in new.tolist():
+        interest, money = float(e.cols["interest"][r]), float(e.cols["investment"][r])
+        e.cols["coaching"][r] = e.cols["coaching0"][r] = float(np.clip(0.25 + 0.35 * money + 0.35 * interest, 0.15, 1.7))
+        e.cols["interest0"][r], e.cols["infra0"][r] = interest, float(e.cols["infrastructure"][r])
 
 
 def country_of(w) -> dict:
@@ -209,6 +234,8 @@ def ensure(w: World) -> None:
     from . import academy
     academy.ensure_clubs(w)
     _init_countries(w)
+    from . import reputation
+    reputation.ensure(w)
     ct = w.tables["clubs"]
     new = business_clubs(w)
     new = new[ct.cols["owner"][new] == 0]
@@ -292,6 +319,8 @@ def match_income(w: World, match_rows: np.ndarray) -> None:
             ct.cols["att_n"][r] += 1
     post(w, travel_rows, "travel", -np.array(travel))
     post(w, cont_rows, "international competitions", cont)
+    from . import reputation
+    reputation.on_matches(w, np.asarray(match_rows, dtype=np.int64))
     # recent form drives attendance
     for h, a, hg, ag in zip(home.tolist(), away.tolist(), mt.cols["hg"][match_rows].tolist(), mt.cols["ag"][match_rows].tolist()):
         if ct.has(h) and ct.has(a):
@@ -318,6 +347,9 @@ def season_prizes(w: World, assoc_id: int, orders: dict) -> None:
         weight = np.arange(n, 0, -1, dtype=float) + n * 0.5
         post(w, rows, "league prize money", pool * share[cid] / total * weight / weight.sum() * min(1.0, n / 8.0), ref=cid)
         ct.cols["last_pos"][rows] = np.rint(100.0 * np.arange(n) / max(n - 1, 1))
+        if int(co.cols["tier"][co.row(cid)]) == 1:
+            from . import reputation
+            reputation.champion(w, int(rows[0]))
         rep = ct.cols["reputation"][rows].astype(float)
         # reputation follows results slowly: finishing above your standing raises it
         expected = np.argsort(np.argsort(-rep, kind="stable")).astype(float)
@@ -466,10 +498,11 @@ def _club_year(w: World, rows: np.ndarray) -> None:
     ow = w.tables["owners"]
     o = ct.cols["owner"][rows] - 1
     revenue = ct.cols["revenue"][rows].astype(float)
-    keen = rng.random(len(rows)) < ow.cols["ambition"][o].astype(float) * ow.cols["generosity"][o] / 1600.0
-    gift = np.where(keen, np.minimum(ow.cols["wealth"][o] * 0.12, revenue * 0.35), 0.0)
-    ow.cols["wealth"][o] -= gift
-    post(w, rows, "owner investment", gift)
+    paid, repay = owners.invest(w, rows)
+    post(w, rows, "owner investment", paid)
+    clear = np.floor(np.minimum(repay, np.maximum(ct.cols["debt"][rows].astype(float), 0.0)))      # recovery money goes to lenders
+    ct.cols["debt"][rows] -= clear.astype(ct.cols["debt"].dtype)
+    post(w, rows, "loan repayment", -clear)
     keep, out = (0.22, 0.7) if economy2.active(w) else (0.4, 0.6)
     excess = np.clip(ct.cols["balance"][rows] - keep * revenue, 0, None) * out
     ow.cols["wealth"][o] += excess

@@ -98,3 +98,87 @@ def yearly(w, club_rows: np.ndarray, expected: np.ndarray, actual: np.ndarray, r
         elif ct.cols["crisis"][r] == 0 and ow.cols["strategy"][o] == RECOVERY:
             ow.cols["strategy"][o] = 5
             w.log_event("StrategyChanged", {"club_id": int(ct.id[r]), "strategy": "Financial stability"})
+
+
+# ------------------------------------------------------------------------------------------------------ investment cycles
+PURPOSES = ("squad", "academy", "infrastructure", "financial recovery", "commercial growth")
+SQUAD, ACADEMY, GROUND, RECOVER, COMMERCE = range(5)
+RUNNING, COMPLETED, STOPPED = 0, 1, 2
+
+
+def _purpose(w, rng, club_row: int, owner: int) -> int:
+    ct, ow = w.tables["clubs"], w.tables["owners"]
+    if ct.cols["crisis"][club_row] >= 1 or ct.cols["debt"][club_row] > 0.5 * ct.cols["revenue"][club_row]:
+        return RECOVER
+    plan = STRATEGIES[int(ow.cols["strategy"][owner])]
+    weights = np.array([0.5 + plan["spend"], plan["youth"] + 0.1, plan["ground"] + 0.1, 0.0, 0.25])
+    return int(rng.choice(len(PURPOSES), p=weights / weights.sum()))
+
+
+def invest(w, club_rows: np.ndarray) -> tuple:
+    """Once a year: owners start, carry on, or give up multi-year investments. Returns (money put in per club, debt the
+    money is meant to repay). The money leaves the owner's own wealth: a rich owner is not an endless budget, and one who
+    has run out, sold the club or lost patience stops paying."""
+    ct, ow, inv = w.tables["clubs"], w.tables["owners"], w.tables["investments"]
+    rng = w.rng.get("owners")
+    year = w.calendar.date.year
+    paid, repay = np.zeros(len(club_rows)), np.zeros(len(club_rows))
+    at = {int(i): k for k, i in enumerate(ct.id[club_rows].tolist())}
+    busy = set()
+    for i in np.nonzero(inv.col("state") == RUNNING)[0].tolist() if inv.n else []:
+        k = at.get(int(inv.cols["club_id"][i]))
+        if k is None:
+            continue
+        r = int(club_rows[k])
+        busy.add(k)
+        o = int(ct.cols["owner"][r]) - 1
+        why = None
+        if o != int(inv.cols["owner"][i]):
+            why = "the club changed hands"
+        elif ow.cols["wealth"][o] < 0.5 * inv.cols["yearly"][i]:
+            why = "the owner can no longer afford it"
+        elif inv.cols["purpose"][i] == SQUAD and ow.cols["misses"][o] * 3 > ow.cols["patience"][o]:
+            why = "the owner lost patience with the results"
+        if why:
+            inv.cols["state"][i] = STOPPED
+            w.log_event("InvestmentEnded", {"club_id": int(ct.id[r]), "purpose": PURPOSES[int(inv.cols["purpose"][i])],
+                                            "total": int(inv.cols["total"][i]), "reason": why})
+            continue
+        money = float(min(inv.cols["yearly"][i], ow.cols["wealth"][o]))
+        ow.cols["wealth"][o] -= money
+        inv.cols["total"][i] += money
+        inv.cols["left"][i] -= 1
+        paid[k] += money
+        purpose = int(inv.cols["purpose"][i])
+        if purpose == RECOVER:
+            repay[k] += money
+        elif purpose == ACADEMY and inv.cols["left"][i] % 2 == 0:
+            for col in ("youth_facilities", "youth_coaching"):
+                ct.cols[col][r] = min(20, ct.cols[col][r] + 1)
+        elif purpose == GROUND and inv.cols["left"][i] % 2 == 0:
+            ct.cols["facilities"][r] = min(20, ct.cols["facilities"][r] + 1)
+        elif purpose == COMMERCE:
+            ct.cols["following"][r] *= 1.04
+        if inv.cols["left"][i] <= 0:
+            inv.cols["state"][i] = COMPLETED
+            w.log_event("InvestmentEnded", {"club_id": int(ct.id[r]), "purpose": PURPOSES[purpose], "total": int(inv.cols["total"][i]),
+                                            "reason": "completed"})
+    for k, r in enumerate(club_rows.tolist()):
+        o = int(ct.cols["owner"][r]) - 1
+        if o < 0 or k in busy:
+            continue
+        revenue = float(ct.cols["revenue"][r])
+        keen = float(ow.cols["ambition"][o]) * float(ow.cols["generosity"][o]) / 4000.0
+        yearly = min(float(ow.cols["wealth"][o]) * 0.1, revenue * 0.3)
+        if rng.random() >= keen or yearly < 0.03 * revenue or yearly <= 0:
+            continue
+        years = int(rng.integers(2, 6))
+        purpose = _purpose(w, rng, r, o)
+        ow.cols["wealth"][o] -= yearly
+        inv.append(w.ids.allocate_many(Kind.RECORD, 1), club_id=int(ct.id[r]), owner=o, since=year, years=years, left=years - 1,
+                   yearly=yearly, total=yearly, purpose=purpose, state=RUNNING)
+        paid[k] += yearly
+        if purpose == RECOVER:
+            repay[k] += yearly
+        w.log_event("InvestmentStarted", {"club_id": int(ct.id[r]), "purpose": PURPOSES[purpose], "years": years, "yearly": int(yearly)})
+    return paid, repay

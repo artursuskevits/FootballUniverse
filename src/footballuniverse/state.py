@@ -189,6 +189,9 @@ def _business_tables() -> dict:
         _records("sponsors", **ids("club_id", "value", "bonus"), start="i4", end="i4", category="i1", state="i1"),
         # v0.5: one row per notable club and season, for the history pages (reputation.py)
         _records("clubhist", year="i2", club_id="i8", reputation="i1", brand="f4", strength="f4", elo="f4", revenue="i8"),
+        # v0.5: an owner's commitment to put money into the club over several years; state 0 running, 1 completed, 2 stopped
+        _records("investments", club_id="i8", owner="i4", since="i2", years="i1", left="i1", yearly="f8", total="f8",
+                 purpose="i1", state="i1"),
         _records("news", **ids("person_id", "club_id", "other_id", "comp_id", "number"), day="i4", etype="i1", note="i2"),
     )
     return {t.name: t for t in tables}

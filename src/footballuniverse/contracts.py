@@ -265,8 +265,13 @@ def self_level(w: World, person_rows: np.ndarray) -> np.ndarray:
     by a stable streak of self-belief of his own. Never his true level: a wage demand can be probed again and again, so
     whatever it is built on can be read back."""
     pt = w.tables["persons"]
-    u = dna._uniform(w.seed ^ 0x5E1F, pt.id[person_rows], 2)
-    return knowledge.public(w, person_rows)[0] + SELF_SD * dna._normal(u[:, 0], u[:, 1])
+    noise = getattr(w, "_self_belief", None)          # a person's streak never changes: drawn once, never saved
+    if noise is None or len(noise) < pt.n:
+        done = 0 if noise is None else len(noise)
+        u = dna._uniform(w.seed ^ 0x5E1F, pt.id[np.arange(done, pt.n)], 2)
+        fresh = SELF_SD * dna._normal(u[:, 0], u[:, 1])
+        noise = w._self_belief = fresh if noise is None else np.concatenate([noise, fresh])
+    return knowledge.public(w, person_rows)[0] + noise[person_rows]
 
 
 def _interest(w: World, person_rows: np.ndarray) -> np.ndarray:
