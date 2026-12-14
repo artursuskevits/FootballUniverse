@@ -28,7 +28,7 @@ export function CareerStart() {
   const [autosave, setAutosave] = useState(true);
   const { start, pending, error } = useStartOp();
   const assocs = useApi<J>("/api/associations", { size: 300 }, []);
-  const clubs = useApi<J>("/api/clubs", { q, assoc, sort: "reputation", order: "desc", size: 24 }, [q, assoc]);
+  const clubs = useApi<J>("/api/clubs", { first: 1, q, assoc, sort: "reputation", order: "desc", size: 24 }, [q, assoc]);
   useEffect(() => { if (opts.data) setStops(Object.fromEntries(opts.data.stops.map((s: string) => [s, true]))); }, [opts.data]);
   if (status?.career?.active) return <div className="notice">{t("Your career has already started.")} <Link to="/director">{t("Go to the office")}</Link></div>;
   if (!opts.data) return <Loading error={opts.error} loading />;

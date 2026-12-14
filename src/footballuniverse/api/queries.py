@@ -906,9 +906,12 @@ def scorers(w: World, cid: int, season: int | None = None, limit: int = 20) -> d
 
 
 # ------------------------------------------------------------------------------------------------------ clubs
-def clubs(w: World, assoc: int = 0, comp: int = 0, q: str = "", sort: str = "name", order: str = "asc", page: int = 1, size: int = 50) -> dict:
+def clubs(w: World, assoc: int = 0, comp: int = 0, q: str = "", sort: str = "name", order: str = "asc", page: int = 1, size: int = 50,
+          first: bool = False) -> dict:
     cl = w.tables["clubs"]
     mask = np.ones(cl.n, dtype=bool)
+    if first:                                               # clubs a person can work for: not their youth and reserve sides
+        mask &= (cl.col("team_type") == 0) & (cl.col("alive") == 1)
     if assoc:
         mask &= cl.col("assoc_id") == assoc
     if comp:

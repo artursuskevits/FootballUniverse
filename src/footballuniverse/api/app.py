@@ -753,8 +753,9 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
         return guarded(lambda: IV.team_international(w(), tid))
 
     @app.get("/api/clubs")
-    def clubs(assoc: int = 0, comp: int = 0, q: str = "", sort: str = "name", order: str = "asc", page: int = 1, size: int = 50):
-        return guarded(lambda: Q.clubs(w(), assoc, comp, q, sort, order, page, size))
+    def clubs(assoc: int = 0, comp: int = 0, q: str = "", sort: str = "name", order: str = "asc", page: int = 1, size: int = 50,
+              first: int = 0):
+        return guarded(lambda: Q.clubs(w(), assoc, comp, q, sort, order, page, size, bool(first)))
 
     @app.get("/api/clubs/{cid}")
     def club(cid: int):

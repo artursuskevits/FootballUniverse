@@ -187,6 +187,9 @@ def create(w: World, name: str, age: int, nation: str, experience: str, club_id:
     if experience not in EXPERIENCE:
         raise DirectorError(f"experience must be one of {sorted(EXPERIENCE)}")
     pt, ct, at = w.tables["persons"], w.tables["clubs"], w.tables["assocs"]
+    if club_id and (not ct.has(int(club_id)) or int(ct.cols["team_type"][ct.row(int(club_id))]) != 0
+                    or int(ct.cols["alive"][ct.row(int(club_id))]) != 1):
+        raise DirectorError("choose a club, not a youth or reserve team")
     codes = {str(at.str_cols["code"][r]).upper(): int(at.id[r]) for r in range(at.n)}
     if nation.upper() not in codes:
         raise DirectorError(f"unknown nationality {nation!r}")
