@@ -157,3 +157,16 @@ def test_a_route_fades_when_nothing_moves_along_it_any_more(world):
     assert open_route > before
     tr.cols["day"][tr.n - n:tr.n] = w.calendar.today - knowledge.ROUTE_DAYS - 1
     assert eyes() == before
+
+
+def test_saving_and_loading_across_a_season_change_changes_nothing(tmp_path):
+    from footballuniverse.persistence import load_world, save_world
+    from footballuniverse.sim import Simulation
+    a = world_after(360)                    # just before the first 1 July: standing, countries and investments move next
+    save_world(a, tmp_path / "s")
+    b = load_world(tmp_path / "s")
+    b = b[0] if isinstance(b, tuple) else b
+    Simulation(a).run_days(30)
+    Simulation(b).run_days(30)
+    assert a.tables["clubhist"].n > 0
+    assert a.state_hash() == b.state_hash()
