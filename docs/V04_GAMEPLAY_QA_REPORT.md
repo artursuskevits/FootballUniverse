@@ -20,6 +20,48 @@ each scenario: 0 problems.
 | E | semi-professional (Al Orobah) | 88 studied; nobody affordable, squad still short in every line |
 | F | unemployed director | took a job, left it, the spell stayed in the career record, applied to 5 clubs; no second post within 30 days |
 
+## Why nothing was bought (scenarios A and E)
+
+`experiments/v04_affordability.py`, all players of 18-25 under contract elsewhere whom the club rates at least as high as
+its fifteenth man. Each obstacle counted on its own; the shares overlap.
+
+| | Narva Trans | semi-professional |
+|---|---:|---:|
+| transfer budget / free wage room, EUR | 355 942 / 110 195 | 2 279 890 / 930 948 |
+| players good enough | 48 618 | 81 608 |
+| transfer fee above budget | 61% | 9% |
+| wage demand above the room | 33% | 15% |
+| would not come | 46% | 51% |
+| registration rule | 4% | 0% |
+| pass all four (estimate from 1 500 sampled) | about 11 000 | about 39 000 |
+| watched by the scouts and affordable | **0** | **0** |
+
+So the market was not closed to them: **the search was**. Scout tasks and the automatic department ignore the budget unless
+"max value" and "max wage" are set, and the scripted director did not set them. The same scenarios with those two filters
+(already in the task form) found 37 and 40 affordable candidates out of the 40 listed, against 0 before, and bids went
+out. Neither signing was completed within the run: Narva's talks had not concluded, and the small club's scripted wage offer
+(1.3 times the typical wage) did not fit its wage budget. Automatic tasks should take the budget as a limit (technical
+debt, not changed in v0.4).
+
+## The public rating against its own stated error
+
+The old test demanded a largest miss of 4 points, which was how v0.3 built the rating (bounded noise on the truth). The
+estimate now states its error, and the test holds it to that: mean miss near 0.798 sd, the 80% range holding 70-90%, no
+6 sd miss. Measured on 6 seeds each of the tiny and small synthetic worlds, 2 worlds after 200 days and the full hybrid
+world (rating points 1-20, active players):
+
+| | mean miss | 99th percentile | largest | inside the 80% range | spread of error / stated |
+|---|---:|---:|---:|---:|---:|
+| synthetic, 6+6 seeds | 1.33-1.42 | 4-5 | 6-8 | 75-78% | 1.05-1.13 |
+| synthetic after 200 days | 1.31 | 4 | 7-8 | 78-79% | 1.02-1.03 |
+| full hybrid, 257 082 players | 1.16 | 4 | 8 | 84% | 0.92 |
+
+By age, visibility and position the spread stays within 0.89-1.10 and the 80% range holds 70-85%; the four goal positions
+differ by less than 2 points of coverage. Some groups are offset: teenagers of a new synthetic world and well-known players
+are rated about 9-11 ability points (one rating point) low (technical debt). Leaks: the API responses carry no ability or
+potential (existing test), and a new test shuffles every potential and requires the public ratings and a club's estimates of
+players it has not studied to stay identical.
+
 ## Found by these runs and fixed
 
 1. A scout task with an age, position or rating filter from the form failed with a server error. Fixed, test added.
@@ -29,7 +71,9 @@ each scenario: 0 problems.
    crises doubled. Calibrated (D-090).
 4. Speed: two seasons took 1.85 times as long as v0.3. Caching (D-091) brought it to the figures below.
 5. Migrated careers had no owner objectives until the next season. They get them on load.
-6. The interface check also fixed: range bars, the value scatter (NaN positions), English attribute names inside Russian
+6. Found by the full suite: the owner set a continental target in a world without continental competitions, and judged a
+   champion who then finished second, where expected, as a total failure and did not renew the director's contract.
+7. The interface check also fixed: range bars, the value scatter (NaN positions), English attribute names inside Russian
    reports, raw event names in personal news, an unreadable button and chips on the dark banner in the light theme, and two
    different "public values" for one player (profile against negotiation).
 
@@ -58,7 +102,7 @@ Synthetic small world (1 200 clubs), seed 3, two seasons, v0.3 (`e5dd869`) again
 | clubs in financial crisis | 8 / 5 | 37 / 61 |
 | retirements | 987 / 1 040 | 1 386 / 1 291 |
 
-Open points: in the second season v0.4 has more clubs in crisis (61 against 37, of 1 200) with 11% lower fees, and movers
+**Open balance questions** (also in `TECH_DEBT.md`). In the second season v0.4 has more clubs in crisis (61 against 37, of 1 200) with 11% lower fees, and movers
 play less. Both are reported, not tuned away.
 
 **Free-agent growth in season two** (both versions): squads start well above the target (about 29 players against 20,
@@ -82,8 +126,24 @@ equal the continuous run.
 | memory, full world | 459 MB | 485 MB |
 | save, full world | 173.7 MB | 175.6 MB |
 
+| real-world API test, 300 days | 339 s | 461 s (+36%) |
+
 The guide of at most 10% is **not met** after the first months. The extra time is new work: clubs weigh their own knowledge
 of each candidate and also plan outside transfer windows. No country or club was removed to gain speed.
+
+## Test runs
+
+| run | code | result |
+|---|---|---|
+| full (without stress), `-n 6`, 1 h 57 min | `e2eabb3` | 598 passed, 2 failed, 1 skipped |
+| the two failures | | the owner fault above (fixed); the real-world API test exceeded its 600 s guard under parallel load and passes alone in 461 s |
+| owner and director tests | `8b2fa8f` | 29 passed |
+| smoke / fast | `8b2fa8f` | 15 passed / 228 passed, 1 skipped |
+| snapshot check of the structural tests | `3539a75` | 3 passed with `FU_STRESS_WORLD=full` |
+
+The skipped fast test is `test_pinned_full_snapshot_is_complete_when_it_is_asked_for`: it runs only with
+`FU_STRESS_WORLD=full`. It had never run and looked for the files in the wrong folder; fixed. The full suite was **not**
+repeated after the owner fix, so there is no single all-green run of the final code.
 
 ## Not done
 

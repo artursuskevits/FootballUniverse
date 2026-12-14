@@ -28,11 +28,13 @@ v0.4 cannot be opened by v0.3.
 
 ## Known limits
 
-- Slower than v0.3: about 22% on the full world, 29% in the second season of the small synthetic world.
+- Slower than v0.3: about 22% on the full world, 29% in the second season of the small synthetic world, 36% in the
+  real-world API test.
+- Scout tasks ignore what the club can pay unless "max value" and "max wage" are set.
 - Second season: more AI clubs in financial crisis than v0.3 (61 against 37 of 1 200) and movers play fewer minutes.
 - Free agents still pile up in the second season, as in v0.3 (squads start above target, intake exceeds retirements).
 - A listed player who refuses to leave still draws bids from many different clubs.
 - No percentile or radar charts, no video observation, no heat or shot maps (the engine has no coordinates).
 - The gameplay scenarios were run through the interface's API, not clicked through.
 
-Details: `V04_GAMEPLAY_QA_REPORT.md`, `TEST_INFRASTRUCTURE_V2_REPORT.md`.
+Details: `TECH_DEBT.md`, `V04_GAMEPLAY_QA_REPORT.md`, `TEST_INFRASTRUCTURE_V2_REPORT.md`.
