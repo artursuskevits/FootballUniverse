@@ -408,6 +408,10 @@ def network(w: World, club_id: int) -> dict:
         for a in assoc_of(w, np.array([pt.row(p) for p in seen])).tolist():
             add(int(a), 0.2)
     out = {a: min(1.0, x / 8.0) for a, x in weight.items()}
+    from . import migration
+    for a, score in migration.routes_of(w, club_id).items():           # signings that worked open the eyes wider, failures close them
+        now = out.get(a, 0.0)
+        out[a] = min(1.0, now + 0.5 * score) if score > 0 else now * (1.0 + score)
     if ct.has(club_id):
         out[int(ct.cols["assoc_id"][ct.row(club_id)])] = 1.0
     cache[club_id] = out

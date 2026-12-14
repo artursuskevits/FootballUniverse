@@ -60,6 +60,12 @@ export function WorldTrendsPage() {
         <label>{t("Years")} <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>{SPANS.map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
       </div>
       <Card title={t("Leading countries")}><Trend years={c.years} rows={c.leaders} metric={metric} /></Card>
+      <Card title={t("Players by career path")}>
+        {data.population.length < 2 ? <div className="muted">{t("The history grows by one entry each simulated year.")}</div> :
+          <LineChart labels={data.population.map((p: J) => String(p.year))} min={0} max={Math.max(...data.population.map((p: J) => Math.max(p.professional, p.semi, p.amateur)), 1)}
+            height={240} format={(v) => String(Math.round(v))} series={([["professional", N_("Professionals"), "--accent"], ["semi", N_("Semi-professionals"), "--info"], ["amateur", N_("Amateurs"), "--gold"], ["unattached_professional", N_("Professionals without a club"), "--err"]] as const)
+              .map(([key, name, token]) => ({ name: t(name), token, values: data.population.map((p: J) => p[key] as number) }))} />}
+      </Card>
       <div className="grid-main">
         <Movers title={t("Rising")} rows={c.rising} metric={metric} />
         <Movers title={t("Falling")} rows={c.falling} metric={metric} />

@@ -24,6 +24,7 @@ CATEGORIES = {"ENG": (21, 3), "NED": (21, 3), "ITA": (20, 4), "GER": (19, 2), "E
 DEFAULT_CATEGORY = (19, 3)
 OVERAGE_SPAN = 3            # an over-age player is at most this many years above the limit
 CORE = 16                   # the best players of a first team do not play youth football
+FEWEST = 7                  # the Laws of the Game: a match can be played with seven (short of that the academy finds more)
 MIN_POOL, MIN_PART, MAX_GROUP = 14, 5, 20
 CAPACITY = 0.45             # academy capacity (academy.intake_scale) at which a club raises youth players to fill its side
 _TYPE_OF_LIMIT = {19: 5, 20: 4, 21: 4}
@@ -317,8 +318,9 @@ def _available(w, rt, team: int, comp: int) -> np.ndarray:
 
 
 def ensure_fieldable(w, rt, teams: np.ndarray, comps: np.ndarray) -> None:
-    """Before youth matches: compose the borrowed squads; a side that cannot put out eleven (departures, bans, players used
-    by the senior side today) is completed by its academy."""
+    """Before youth matches: compose the borrowed squads. A side short on the day (injuries, bans, players used by the senior
+    side) plays with fewer; only below ``FEWEST`` does the academy take people on. Until v0.5 every shortfall below eleven
+    created new players for good, which was the main source of the pile of players without a club."""
     entries = w.meta.get("youth_teams", {})
     cl, at, pt = w.tables["clubs"], w.tables["assocs"], w.tables["persons"]
     for t, comp in zip(teams.tolist(), comps.tolist()):
@@ -327,7 +329,7 @@ def ensure_fieldable(w, rt, teams: np.ndarray, comps: np.ndarray) -> None:
         if len(have) < 11 and str(t) in entries:
             compose(rt, int(t), widen=True)                    # a young player of the core steps in before anybody is invented
             have = _available(w, rt, int(t), int(comp))
-        short = 11 - len(have)
+        short = FEWEST - len(have)
         if short <= 0:
             continue
         w.log_event("SyntheticYouthPlayers", {"team": int(t), "n": int(short), "note": "no eligible player left to field a side"})

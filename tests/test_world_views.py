@@ -14,6 +14,8 @@ def test_dashboard_and_histories_come_from_recorded_seasons():
     d = WV.dashboard(w, "league_rep", 10)
     assert d["countries"]["leaders"] and len(d["countries"]["years"]) >= 2
     assert d["richest"] and d["exporters"] is not None
+    year = d["population"][-1]
+    assert year["professional"] > 0 and year["unattached_amateur"] <= year["amateur"]
     leader = d["countries"]["leaders"][0]
     h = WV.country_history(w, leader["id"])
     assert h["series"]["league_rep"][-1] == leader["now"]

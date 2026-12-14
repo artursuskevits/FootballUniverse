@@ -78,6 +78,27 @@ def monthly(w: World) -> None:
             w.version += 1
 
 
+def census(w: World) -> dict:
+    """How many people play on each career path just now, and how many of them have no club. An amateur without a club is not
+    a jobless professional: he plays for pleasure."""
+    pt = w.tables["persons"]
+    rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER))[0]
+    path = status_of(w, rows)
+    unattached = pt.cols["club_id"][rows] == 0
+    out = {}
+    for code, name in ((PRO, "professional"), (SEMI, "semi"), (AMATEUR, "amateur")):
+        out[name] = int((path == code).sum())
+        out[f"unattached_{name}"] = int(((path == code) & unattached).sum())
+    return out
+
+
+def record_census(w: World) -> None:
+    """One line a year for the history pages."""
+    year = w.calendar.date.year
+    lines = [x for x in w.meta.get("population", []) if x["year"] != year]
+    w.meta["population"] = (lines + [dict(census(w), year=year)])[-200:]
+
+
 def status_of(w: World, rows: np.ndarray) -> np.ndarray:
     """0 professional, 1 semi-professional, 2 amateur: from the club's division (and status) or, without a club, the scope."""
     pt, ct, co = w.tables["persons"], w.tables["clubs"], w.tables["comps"]

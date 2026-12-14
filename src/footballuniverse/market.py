@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from . import contracts, director, dna, economy2, finance, knowledge, negotiation, owners, registration, staff
+from . import migration
 from .calendar import day_to_date
 from .ids import Kind
 from .state import ACTIVE, ROLE_PLAYER, World
@@ -326,6 +327,7 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
     fit += plan["plan"]["resale"] * np.clip(23 - age, 0, None) * 2.5
     fit += plan["plan"]["local"] * 8.0 * (pt.cols["nation_assoc"][cands] == ct.cols["assoc_id"][club_row])
     fit -= np.clip(seen - (float(ct.cols["level_anchor"][club_row]) + 20), 0, None) * 2.0          # out of reach
+    fit += migration.fit(w, club_row, cands)
     cost = index.value[cands] / max(budget, 20_000.0)
     idle = np.where(pt.cols["club_id"][cands] == 0, (w.calendar.today - pt.cols["released_day"][cands]) / 365.25, 0.0)
     fit -= np.where(pt.cols["club_id"][cands] == 0, 4.0 + 4.0 * np.clip(idle, 0, 2), 0.0)     # nobody has seen him play lately

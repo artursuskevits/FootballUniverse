@@ -117,12 +117,14 @@ def _countries_year(w) -> None:
     """A year in the life of the countries. Money is in constant prices (no inflation): income grows while it is catching
     up, slows when it is high and has good and bad spells; interest, facilities and coaching follow what really happens in
     the country's football and the money it has. SYNTHETIC model; no figure here is a statistic of a real country."""
-    from . import reputation
+    from . import labour, migration, reputation
     e, at = w.tables["economy"], w.tables["assocs"]
     rng = w.rng.get("economy")
     exports = w.meta.pop("exports", {})
     built = w.meta.pop("built", {})
     reputation.season(w)
+    labour.record_census(w)
+    migration.yearly(w)
     targets = reputation.league_targets(w)
     ensure_country_base(w)
     for r in range(e.n):

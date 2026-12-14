@@ -304,7 +304,8 @@ def demand(w: World, person_rows: np.ndarray, club_rows) -> np.ndarray:
     out = (pt.cols["club_id"][person_rows] == 0) & (pt.cols["released_day"][person_rows] > 0)
     months = np.where(out, (w.calendar.today - pt.cols["released_day"][person_rows]) / 30.4, 0.0)
     semi = np.where(pt.cols["scope"][person_rows] >= 1, 0.45, 1.0)               # he has accepted semi-professional pay
-    return base * greed * semi * _interest(w, person_rows) * np.where(out, np.clip(0.92 ** (months / 2.0), 0.3, 1.0), 1.0)
+    from . import migration
+    return base * greed * semi * migration.reluctance(w, person_rows, club_rows) * _interest(w, person_rows) * np.where(out, np.clip(0.92 ** (months / 2.0), 0.3, 1.0), 1.0)
 
 
 def renewals(w: World) -> None:

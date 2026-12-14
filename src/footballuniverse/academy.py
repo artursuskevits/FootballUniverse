@@ -279,12 +279,49 @@ def fill_squad(w: World, club_row: int, assoc_row: int | None, rows: np.ndarray,
     pt, ct = w.tables["persons"], w.tables["clubs"]
     keepers = max(0, 2 - int((pt.cols["position"][rows] == 0).sum()))
     short = floor - len(rows)
+    if keepers <= 0 and short <= 0:
+        return
+    # people who already exist come first: a new boy is made only for a place nobody in the country can take
+    back = _recall(w, club_row, assoc_row, keepers, max(short, keepers))
+    if len(back):
+        rows = np.concatenate([rows, back])
+        keepers -= int((pt.cols["position"][back] == 0).sum())
+        keepers = max(keepers, 0)
+        short -= len(back)
     if keepers:
         ids = youth_intake(w, club_row, assoc_row, keepers, ages=(17, 20))
         pt.cols["position"][[pt.row(int(i)) for i in ids]] = 0
         short -= keepers
     if short > 0:
         youth_intake(w, club_row, assoc_row, short, ages=(17, 20), have=rows)
+
+
+RECALL_AGE = 33.0
+
+
+def _recall(w: World, club_row: int, assoc_row: int | None, keepers: int, short: int) -> np.ndarray:
+    """Unattached players of the club's country who answer a call, amateurs included: a goalkeeper for every keeper place,
+    then whoever is best. An amateur who answers is a semi-professional again. Returns their rows."""
+    pt, ct, at = w.tables["persons"], w.tables["clubs"], w.tables["assocs"]
+    none = np.zeros(0, dtype=np.int64)
+    if assoc_row is None or short <= 0:
+        return none
+    pool = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0)
+                      & (pt.col("released_day") > 0) & (pt.col("nation_assoc") == at.id[assoc_row]))[0]
+    if len(pool):
+        pool = pool[(w.calendar.today - pt.cols["birth_day"][pool]) / 365.25 < RECALL_AGE]
+    if not len(pool):
+        return none
+    pool = pool[np.argsort(-_keep_score(w, pool), kind="stable")]
+    # a club cannot call someone far above its own level back to play for it
+    pool = pool[pt.cols["ability"][pool] <= float(ct.cols["level_anchor"][club_row]) + 15.0]
+    goal = pool[pt.cols["position"][pool] == 0][:keepers]
+    rest = pool[(pt.cols["position"][pool] != 0)][:max(short - len(goal), 0)]
+    back = np.concatenate([goal, rest])
+    if len(back):
+        pt.cols["scope"][back] = np.minimum(pt.cols["scope"][back], 1)
+        _sign(w, club_row, back)
+    return back
 
 
 def squad_moves(w: World) -> None:

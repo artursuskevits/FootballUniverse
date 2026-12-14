@@ -121,7 +121,7 @@ def dashboard(w: World, metric: str = "league_rep", span: int = 10) -> dict:
     traffic = [{"id": int(a), "name": assoc_name.get(int(a), ""), "out": v[0], "in": v[1], "earned": int(v[2]), "spent": int(v[3])}
                for a, v in flows.items()]
     rising, falling = _clubs_change(w, span)
-    return {"note": NOTE, "span": span, "countries": countries_trend(w, metric, span),
+    return {"note": NOTE, "span": span, "countries": countries_trend(w, metric, span), "population": w.meta.get("population", []),
             "clubs_rising": rising, "clubs_falling": falling,
             "richest": [club_row(r, revenue=int(ct.cols["revenue"][r])) for r in rich],
             "crises": {"total": len(bad), "rows": [club_row(r, reputation=int(ct.cols["reputation"][r])) for r in bad[:TOP]]},
