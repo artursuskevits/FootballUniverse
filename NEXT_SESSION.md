@@ -2,7 +2,8 @@
 
 **Latest: v0.5 Dynamic Football Universe, partial (2026-12-14), branch `develop`. Not released: no `v0.5` tag.** What is in,
 what is missing and the measurements: `docs/V05_RELEASE_NOTES.md`, `docs/WORLD_EVOLUTION_REPORT.md`; decisions D-093..D-096.
-Next: the items under "v0.5" in `docs/TECH_DEBT.md` (population of free players first). Do not start v0.6.
+Next: long runs and the full + stress cycle on the final code; then the items listed as partial or missing in the release
+notes. Do not start v0.6.
 
 ---
 
