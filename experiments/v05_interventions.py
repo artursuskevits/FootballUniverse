@@ -14,6 +14,18 @@ from footballuniverse import finance
 
 
 def build(w, spec: str):
+    """One hook for ``NAME:CODE[,NAME:CODE...]``. Several countries can share a test world to save time; say so when
+    reporting, because their markets touch."""
+    hooks = [_one(w, part) for part in spec.split(",")]
+
+    def all_of_them(w_):
+        for h in hooks:
+            h(w_)
+
+    return all_of_them
+
+
+def _one(w, spec: str):
     name, code = spec.split(":")
     at, e, ct, ow = (w.tables[k] for k in ("assocs", "economy", "clubs", "owners"))
     aid = int(at.id[at.str_cols["code"].index(code)])
