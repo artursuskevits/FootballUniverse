@@ -144,3 +144,19 @@ def test_potential_does_not_reach_the_public_or_a_club_that_has_not_studied_a_pl
     pt.cols["potential"][:pt.n] = np.random.default_rng(5).integers(10, 195, pt.n)
     for a, b in zip(before, view()):
         assert np.array_equal(a, b)
+
+
+@pytest.mark.slow
+def test_no_age_group_is_systematically_under_or_over_rated_as_a_world_ages():
+    """v0.5: the prior is read from public data, so a full academy intake must not drag the adults down, and teenagers of a
+    new world (no weaker than their squad there) must not be marked down for their age."""
+    from worldcache import world_after
+    for days in (0, 400):
+        w = world_after(days)
+        pt = w.tables["persons"]
+        rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") != 0))[0]
+        lean = K.public(w, rows)[0] - pt.cols["ability"][rows]
+        age = K.ages(w, rows)
+        for lo, hi in ((0, 19), (19, 21), (21, 24), (24, 31), (31, 60)):
+            group = (age >= lo) & (age < hi)
+            assert abs(float(lean[group].mean())) < 4.0, (days, lo)

@@ -365,6 +365,7 @@ export function ScoutReport({ p }: { p: J }) {
   const sc = useApi<J>(status?.career?.active ? "/api/director/scouting" : null, undefined, [msg]);
   if (!status?.career?.active) return <NotImplementedCard note={p.scouting.note} />;
   const r = p.scouting.report;
+  const reg = useApi<J>(status?.career?.active && status.career.club ? `/api/director/plan/registration/${p.id}` : null, undefined, [msg]).data;
   const give = async (scout: number) => { setErr(""); try { const x = await api("/api/director/scouting/assign", { body: { kind: "player", scout, target: p.id } }); setMsg(x.message); refresh(); } catch (e: J) { setErr(e.message); } };
   return (
     <Card title={t("Scouting report")}>
@@ -386,6 +387,9 @@ export function ScoutReport({ p }: { p: J }) {
             <table className="data" key={block}><thead><tr><th>{srv(block)}</th><th className="num">{srv(r.reliability[block])}</th></tr></thead><tbody>
               {Object.entries(values as J).map(([a, v]) => <tr key={a}><td>{attrName(a)}</td><td className="num">≈{v as number}</td></tr>)}</tbody></table>))}</div>
         </>}</> : <p className="muted">{t("No report yet. Only the public rating is known.")}</p>}
+      {reg && <p className="muted">{t("Registration")}: <b>{reg.can_register ? t("can be registered") : t("cannot be registered")}</b>.{" "}
+        {t("Homegrown status")}: <b>{srv(reg.homegrown)}</b> ({srv(reg.basis)}).
+        {[...reg.problems, ...reg.unknown].map((x: string) => <span key={x}> {srv(x)};</span>)}</p>}
       <div className="toolbar"><span className="muted small">{t("Send a scout to watch him:")}</span>
         {(sc.data?.scouts ?? []).map((s: J) => <button key={s.id} onClick={() => give(s.id)}>{srv(s.name)} ({srv(s.skill)})</button>)}</div>
       {msg && <div className="notice">{srv(msg)}</div>}{err && <div className="notice error">{srv(err)}</div>}

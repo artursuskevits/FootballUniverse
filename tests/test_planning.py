@@ -70,9 +70,26 @@ def test_training_history_makes_a_player_homegrown_not_his_passport(world):
     pt.cols["nation_assoc"][r] = int(next(i for i in at.ids().tolist() if i != aid))          # a foreigner with no recorded academy
     pt.cols["academy"][r] = 0
     assert registration.homegrown_level(w, np.array([r]), crow)[0] == registration.HOMEGROWN_NO
-    for _ in range(registration.TRAINING_YEARS):
-        registration.record_training(w)
-    assert registration.homegrown_level(w, np.array([r]), crow)[0] == registration.HOMEGROWN_CLUB
-    assert w.tables["training"].n                                             # one row per player and club
-    keys = list(zip(w.tables["training"].col("person_id").tolist(), w.tables["training"].col("club_id").tolist()))
-    assert len(keys) == len(set(keys))
+    start = w.calendar.today
+    pt.cols["birth_day"][r] = start - int(16.5 * 365.25)                  # young enough for three full years before 21
+    try:
+        registration.sync_periods(w)                                      # his period starts the day he is seen at the club
+        w.calendar.today = start + registration.TRAINING_DAYS - 30
+        assert registration.homegrown_level(w, np.array([r]), crow)[0] == registration.HOMEGROWN_NO      # a month short
+        w.calendar.today = start + registration.TRAINING_DAYS
+        assert registration.homegrown_level(w, np.array([r]), crow)[0] == registration.HOMEGROWN_CLUB
+        assert registration.homegrown_basis(w, r, crow) == "recorded"
+        # he leaves: the period is closed with its dates and what he did there stays his
+        club = int(pt.cols["club_id"][r])
+        pt.cols["club_id"][r] = 0
+        registration.sync_periods(w)
+        w.calendar.today += 400
+        t = w.tables["regperiods"]
+        mine = np.nonzero(t.col("person_id") == pt.id[r])[0]
+        assert len(mine) == 1 and t.col("end")[mine[0]] == start + registration.TRAINING_DAYS and pt.cols["period"][r] == 0
+        assert registration.homegrown_level(w, np.array([r]), crow)[0] == registration.HOMEGROWN_CLUB
+        pt.cols["club_id"][r] = club
+    finally:
+        w.calendar.today = start
+
+

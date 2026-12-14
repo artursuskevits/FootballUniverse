@@ -1453,5 +1453,8 @@
  "affordable in instalments": "доступен в рассрочку",
  "beyond our means": "не по средствам",
  "out of date": "устарел",
- "unlikely to come": "вряд ли согласится"
+ "unlikely to come": "вряд ли согласится",
+ "can be registered": "можно зарегистрировать",
+ "cannot be registered": "нельзя зарегистрировать",
+ "Homegrown status": "Статус воспитанника"
 }

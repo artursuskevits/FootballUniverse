@@ -227,4 +227,4 @@ def registration_view(w: World, pid: int) -> dict:
     return {"can_register": bool(can), "rule_status": about["status"], "problems": problems, "unknown": unknown,
             "homegrown": {registration.HOMEGROWN_CLUB: "trained at this club", registration.HOMEGROWN_ASSOC: "trained in this country",
                           registration.HOMEGROWN_UNKNOWN: "unknown"}.get(hg, "not homegrown"),
-            "places": places}
+            "basis": registration.homegrown_basis(w, r, crow), "places": places}

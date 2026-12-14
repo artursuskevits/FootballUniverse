@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 N_ATTRS = 37                      # len(dna.VISIBLE); tested
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
@@ -145,11 +145,15 @@ def _records(name: str, **columns) -> EntityTable:
 def _business_tables() -> dict:
     ids = lambda *n: {k: "i8" for k in n}  # noqa: E731
     econ = dict(assoc_id="i8", population="f8", gdp="f8", interest="f4", infrastructure="f4", investment="f4", appeal="f4",
-                league_rep="f4", market="f8")
+                league_rep="f4", market="f8", coaching="f4", cycle="f4", strength="f4",
+                interest0="f4", infra0="f4", coaching0="f4")
     tables = (
         # what clubs have seen of players (knowledge.py): one row per (club, player, observer); sparse
         # years a young player (15-21) spent at a club: "trained in a country" is a fact of his history, not his passport
         _records("training", person_id="i8", club_id="i8", assoc_id="i8", years="i2"),
+        # v0.5: the periods a young player was actually registered somewhere; end 0 = still there. ``club_id`` is the
+        # organisation (first team, reserves and youth count together); persons.period = row + 1 of the open one
+        _records("regperiods", person_id="i8", club_id="i8", team_id="i8", assoc_id="i8", start="i4", end="i4", loan="i1"),
         # what the director promised a player when he signed; state 0 open, 1 kept, 2 broken (negotiation.py)
         _records("promises", person_id="i8", club_id="i8", kind="i1", made="i4", due="i4", state="i1"),
         _records("know", club_id="i8", person_id="i8", observer="i8", views="f4", looks="i2", level="f4", pot="f4", bias_sd="f4",
@@ -183,6 +187,8 @@ def _business_tables() -> dict:
         _records("obligations", **ids("payer", "payee", "amount", "person_id"), due="i4", apps="i2", paid="i1"),
         # sponsorship contracts (economy2.py): state 0 running, 1 ended
         _records("sponsors", **ids("club_id", "value", "bonus"), start="i4", end="i4", category="i1", state="i1"),
+        # v0.5: one row per notable club and season, for the history pages (reputation.py)
+        _records("clubhist", year="i2", club_id="i8", reputation="i1", brand="f4", strength="f4", elo="f4", revenue="i8"),
         _records("news", **ids("person_id", "club_id", "other_id", "comp_id", "number"), day="i4", etype="i1", note="i2"),
     )
     return {t.name: t for t in tables}
@@ -194,7 +200,7 @@ def make_tables() -> dict:
         "assocs": EntityTable("assocs", Kind.ASSOCIATION,
                               {"confed_id": "i8", "strength": "f4", "start_month": "i1", "start_offset": "i2",
                                "next_start": "i4", "season_year": "i2", "state": "i1", "season_end": "i4",
-                               "youth_index": "f4"},     # how well the country raises players just now (academy.py)
+                               "youth_index": "f4", "cohort": "f4"},     # how well the country raises players just now (academy.py)
                               str_columns=("code", "name")),
         "comps": EntityTable("comps", Kind.COMPETITION,
                              {"assoc_id": "i8", "confed_id": "i8", "tier": "i1", "kind": "i1", "strength": "f4", "origin": "i1"},
@@ -276,7 +282,7 @@ def make_tables() -> dict:
                               "capacity": "i4", "ticket": "f4", "booked": "i8", "debt": "i8", "wage_budget": "i8",
                               "transfer_budget": "i8", "crisis": "i1", "crisis_months": "i2", "att_sum": "i8", "att_n": "i2",
                               "form": "i1", "tv": "i8", "sponsor": "i8", "merch": "i8", "revenue": "i8", "owner": "i4",
-                              "last_pos": "i1",
+                              "last_pos": "i1", "elo": "f4", "brand": "f4", "intl_n": "f4",
                               # insolvency (distress.py): unpaid obligations, liquidation at season end, last restructuring,
                               # professional status lost
                               "overdue": "i8", "closing": "i1", "restr_day": "i4", "amateur": "i1",
@@ -306,7 +312,7 @@ def make_tables() -> dict:
                                 # labour market scope of a player without a club: 0 professional, 1 semi-professional, 2 amateur
                                 "scope": "i1",
                                 # 1 = not on the club's registered list (registration.py): not eligible to be picked
-                                "unlisted": "i1"},
+                                "unlisted": "i1", "period": "i4"},
                                str_columns=("name",), hidden=("ability", "potential")),
         **_business_tables(),
         # facts a source gave about a player, used by the attribute model (dna.py); no row = nothing known

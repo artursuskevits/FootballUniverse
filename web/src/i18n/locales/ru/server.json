@@ -721,5 +721,16 @@
  "cannot be registered": "нельзя зарегистрировать",
  "would improve the first team, but he is beyond our means today": "усилит основу, но сейчас он нам не по средствам",
  "Would improve the first team, but he is beyond our means today": "Усилит основу, но сейчас он нам не по средствам",
- "Candidates: {names:t}. Beyond our means for now: {dear:t}.": "Кандидаты: {names}. Пока не по средствам: {dear}."
+ "Candidates: {names:t}. Beyond our means for now: {dear:t}.": "Кандидаты: {names}. Пока не по средствам: {dear}.",
+ "recorded": "по записанным периодам",
+ "estimated": "оценка",
+ "trained at this club": "подготовлен в этом клубе",
+ "trained in this country": "подготовлен в этой стране",
+ "not homegrown": "не воспитанник",
+ "the registration list is full": "заявка заполнена",
+ "the limit on foreign players is reached": "лимит легионеров исчерпан",
+ "he would not get a work permit": "ему не дадут разрешение на работу",
+ "registration rules would not allow it": "регламент этого не допускает",
+ "the rules of this country are not fully confirmed": "правила этой страны подтверждены не полностью",
+ "where he trained as a youth is not on record": "где он готовился в юности, не записано"
 }

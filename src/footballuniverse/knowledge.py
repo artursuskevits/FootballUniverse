@@ -29,9 +29,12 @@ NOISE_SD = 18.0                 # noise of one full observation
 MEMORY_DAYS = 540.0             # how fast old views lose weight
 MAX_PER_CLUB = 400
 FORGET_DAYS = 3 * 365
-# what everybody knows about ages: teenagers are on average well below the rest of their squad
-PRIOR_AGES = (19.0, 21.0, 34.0)
-PRIOR_OFFSET = np.array([-13.0, -3.0, 1.0, -2.0])
+# What everybody knows about players of an age who play so much, compared with the grown men of their squad. It is not a
+# constant: a new world and a world twenty seasons old have different academies, so it is read from public signals.
+ADULT_AGE = 21.0                  # the level of a squad is that of its adults: a full academy must not pull it down
+PRIOR_AGES = (19.0, 21.0, 24.0, 31.0)
+PRIOR_MINUTES = (1.0, 900.0, 2700.0)         # none, under ten matches, under thirty, more
+PRIOR_MIN_GROUP = 300
 _SEED_PUBLIC, _SEED_PAIR, _SEED_COMMON = 0x9B1C07, 0x5C0017, 0xC0FFEE
 
 
@@ -93,9 +96,25 @@ def visibility(w: World, rows: np.ndarray) -> np.ndarray:
     return np.clip(v, 0.0, 1.0)
 
 
+def _minutes(w: World, rows: np.ndarray) -> np.ndarray:
+    """Minutes played in the last two seasons."""
+    ids, minutes, _capped = _exposure(w)
+    if not len(ids):
+        return np.zeros(len(rows))
+    pid = w.tables["persons"].id[rows]
+    at = np.minimum(np.searchsorted(ids, pid), len(ids) - 1)
+    return np.where(ids[at] == pid, minutes[at], 0.0)
+
+
+def _groups(w: World, rows: np.ndarray) -> tuple:
+    return np.searchsorted(PRIOR_AGES, ages(w, rows), "right"), np.searchsorted(PRIOR_MINUTES, _minutes(w, rows), "right")
+
+
 def _squad_levels(w: World) -> tuple:
-    """(level of every club row as the public sees it, level of players without a club): the mean public signal of the squad.
-    Built from public signals only, so it needs no hidden club attribute."""
+    """(level of every club row as the public sees it, level of players without a club, offsets by age and minutes).
+
+    Everything is built from public signals only, so it needs no hidden attribute. The level of a club is the mean signal of
+    its adults; the offset of a group is how far its signals lie from the level of its clubs."""
     pt, ct = w.tables["persons"], w.tables["clubs"]
     cache = _cache(w)
     key = (w.calendar.today, pt.n, ct.n)
@@ -104,10 +123,22 @@ def _squad_levels(w: World) -> tuple:
         signal = _signal(w, rows)[0]
         cr = club_rows(w, pt.cols["club_id"][rows])
         inside = cr >= 0
-        total = np.bincount(cr[inside], signal[inside], minlength=ct.n)
-        count = np.bincount(cr[inside], minlength=ct.n)
+        adult = inside & (ages(w, rows) >= ADULT_AGE)
+        total = np.bincount(cr[adult], signal[adult], minlength=ct.n)
+        count = np.bincount(cr[adult], minlength=ct.n)
+        every = np.bincount(cr[inside], signal[inside], minlength=ct.n)
+        size = np.bincount(cr[inside], minlength=ct.n)
         free = float(signal[~inside].mean()) if (~inside).any() else 85.0
-        cache["levels_key"], cache["levels"] = key, (np.where(count > 0, total / np.maximum(count, 1), free), free)
+        levels = np.where(count > 0, total / np.maximum(count, 1), np.where(size > 0, every / np.maximum(size, 1), free))
+        age, played = _groups(w, rows[inside])
+        gap = signal[inside] - levels[cr[inside]]
+        shape = (len(PRIOR_AGES) + 1, len(PRIOR_MINUTES) + 1)
+        cell = age * shape[1] + played
+        n = np.bincount(cell, minlength=shape[0] * shape[1]).reshape(shape)
+        sums = np.bincount(cell, gap, minlength=shape[0] * shape[1]).reshape(shape)
+        by_age = sums.sum(axis=1) / np.maximum(n.sum(axis=1), 1)
+        offsets = np.where(n >= PRIOR_MIN_GROUP, sums / np.maximum(n, 1), by_age[:, None])
+        cache["levels_key"], cache["levels"] = key, (levels, free, offsets)
     return cache["levels"]
 
 
@@ -120,9 +151,10 @@ def _signal(w: World, rows: np.ndarray) -> tuple:
 
 def _public_of(w: World, rows: np.ndarray) -> tuple:
     pt = w.tables["persons"]
-    levels, free = _squad_levels(w)
+    levels, free, offsets = _squad_levels(w)
     cr = club_rows(w, pt.cols["club_id"][rows])
-    prior = np.where(cr >= 0, levels[np.maximum(cr, 0)], free) + PRIOR_OFFSET[np.searchsorted(PRIOR_AGES, ages(w, rows), "right")]
+    age, played = _groups(w, rows)
+    prior = np.where(cr >= 0, levels[np.maximum(cr, 0)] + offsets[age, played], free)
     signal, so = _signal(w, rows)
     k = PRIOR_SD ** 2 / (PRIOR_SD ** 2 + so ** 2)
     sd = np.sqrt(PRIOR_SD ** 2 * so ** 2 / (PRIOR_SD ** 2 + so ** 2))
