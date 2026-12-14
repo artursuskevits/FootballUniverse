@@ -9,6 +9,8 @@ const METRICS: [string, string][] = [["league_rep", N_("League standing")], ["ma
   ["interest", N_("Interest in football")], ["infrastructure", N_("Football infrastructure")], ["coaching", N_("Coaching")]];
 const SPANS = [1, 5, 10, 20, 50];
 const TOKENS = ["--accent", "--info", "--warn", "--gold", "--err", "--text-2"];
+const DELTA = N_("Change|delta");
+void DELTA;
 const PURPOSE_NOTE = [N_("squad"), N_("academy"), N_("infrastructure"), N_("financial recovery"), N_("commercial growth"), N_("running"), N_("completed"), N_("stopped")];
 void PURPOSE_NOTE;
 
@@ -25,7 +27,7 @@ function Movers({ title, rows, metric }: { title: string; rows: J[]; metric: str
   return (
     <Card title={title} flush>
       {!rows.length ? <div className="muted pad">{t("Nothing has changed enough yet.")}</div> :
-        <table className="data"><thead><tr><th>{t("Country")}</th><th className="num">{t("Now")}</th><th className="num">{t("Change")}</th></tr></thead>
+        <table className="data"><thead><tr><th>{t("Country")}</th><th className="num">{t("Now")}</th><th className="num">{t("Change|delta")}</th></tr></thead>
           <tbody>{rows.slice(0, 8).map((r: J) => <tr key={r.id}><td><AssocLink id={r.id} name={r.name} /></td><td className="num">{show(metric)(r.now)}</td>
             <td className="num">{r.change > 0 ? "+" : ""}{show(metric)(r.change)}</td></tr>)}</tbody></table>}
     </Card>

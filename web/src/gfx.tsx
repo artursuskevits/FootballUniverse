@@ -249,7 +249,10 @@ export type Series = { name: string; token: string; values: (number | null)[]; a
 /** Values over time. The y axis is fixed by the caller so that charts of different players can be compared by eye. */
 export function LineChart({ labels, series, min, max, height = 190, format = (v: number) => String(Math.round(v * 10) / 10) }:
   { labels: string[]; series: Series[]; min: number; max: number; height?: number; format?: (v: number) => string }) {
-  const W = 640, L = 34, R = 34, T = 14, B = 22;
+  const W = 640, T = 14, B = 22;
+  // the margins make room for the longest number written beside the axis ("€120,6 млн" is much wider than "50")
+  const widest = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((k) => format(min + k * (max - min)).length));
+  const L = Math.max(34, widest * 7 + 12), R = Math.max(34, widest * 7 + 8);
   const x = (i: number) => L + (labels.length > 1 ? (i / (labels.length - 1)) * (W - L - R) : (W - L - R) / 2);
   const y = (v: number) => T + (1 - (v - min) / (max - min || 1)) * (height - T - B);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((k) => min + k * (max - min));
