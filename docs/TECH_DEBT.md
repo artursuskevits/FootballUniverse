@@ -26,8 +26,6 @@ One seed and one scale: the causes are not established. Also open: free agents p
 - The public estimate has small systematic offsets in some groups (teenagers of a new synthetic world about 11 ability
   points low; well-known players about 9-10 low on the full world and after 200 days). The stated ranges stay close to
   nominal overall.
-- A player's wage demand is computed from the true level (as before v0.4), so a counter or refusal gives an indirect hint
-  of hidden ability.
 
 ## Missing features
 
@@ -48,3 +46,14 @@ One seed and one scale: the causes are not established. Also open: free agents p
   only what was newly observed; read the knowledge table for all candidates of a search at once; plan outside transfer
   windows less often.
 - Slower real-world season (+36%) than v0.3.
+
+## v0.5 (measured or known, not done)
+
+- Free players pile up: 17k of 49k after five seasons on the small world (v0.4 and v0.5 alike). No player is deleted; the
+  population has no balance model for amateurs.
+- Global migration (F1-F5), ownership assessment and new clubs (H3-H5), the split of club crises by cash flow (G6), the
+  transfer-quality question (median minutes of bought players) and the controlled experiments A-E are not done.
+- No long run on the real or hybrid world with v0.5; no manual scenarios for mid/top European, South American and Asian clubs.
+- The synthetic generator starts some clubs of tiny countries at reputation 99 (also v0.4).
+- Club strategy changes are not logged as events; line-chart end labels can overlap.
+

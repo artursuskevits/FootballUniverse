@@ -170,3 +170,17 @@ out again. Without it two-season runs took 1.85 times as long as in v0.3, with i
 ## D-092 Test categories and the world cache
 See `docs/TESTING.md`. A cached world is keyed by the hash of every package file, so it cannot hide a code change; tests of
 determinism do not use it.
+
+## D-093 Standing is measured against the world, not inside a league
+Reputation follows squad strength, international form and brand on a scale read from the world at its start and continued
+beyond its ends. League standing is not zero-sum and has no ceiling per country.
+
+## D-094 The level anchor moves, its world average does not
+A club's anchor follows its best sixteen relative to everybody else, so hierarchies can change without inflation.
+
+## D-095 No invented past
+History pages and development baselines start on the day a world first runs v0.5; older saves get no reconstructed decades.
+
+## D-096 A club that cannot field eleven calls boys up
+Instead of stopping the simulation. Found in 30-season baselines of v0.4.
+

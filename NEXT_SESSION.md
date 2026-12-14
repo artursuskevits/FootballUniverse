@@ -1,5 +1,11 @@
 # NEXT_SESSION — start here
 
+**Latest: v0.5 Dynamic Football Universe, partial (2026-12-14), branch `develop`. Not released: no `v0.5` tag.** What is in,
+what is missing and the measurements: `docs/V05_RELEASE_NOTES.md`, `docs/WORLD_EVOLUTION_REPORT.md`; decisions D-093..D-096.
+Next: the items under "v0.5" in `docs/TECH_DEBT.md` (population of free players first). Do not start v0.6.
+
+---
+
 **Latest: v0.4 Director Gameplay Depth (2026-12-14), branch `develop`.** Summary and known limits:
 `docs/V04_RELEASE_NOTES.md`; measurements and scenarios: `docs/V04_GAMEPLAY_QA_REPORT.md`; decisions D-089..D-092.
 The task said to stop after the final report: **do not start v0.5 without the owner.** Open points for the owner: speed

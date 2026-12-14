@@ -94,3 +94,7 @@ The full world then found 10 rest violations in 2028 (a round drawn after the da
 ScheduleInfeasible for 33-36-club synthetic tables after the May-31 season-end cap. Regression test:
 `test_intl::test_a_match_booked_after_todays_matches_keeps_the_minimum_rest_also_after_reload` (fails without the fix).
 
+## Long-run lab (v0.5)
+`experiments/v05_lab.py OUT.json --scale small --seed 3 --seasons 10` writes one summary per season. Run it from a pinned
+worktree (`PYTHONPATH=<worktree>/src`) so later edits do not change a run in progress.
+
