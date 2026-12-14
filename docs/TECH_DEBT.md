@@ -57,3 +57,8 @@ One seed and one scale: the causes are not established. Also open: free agents p
 - The synthetic generator starts some clubs of tiny countries at reputation 99 (also v0.4).
 - Club strategy changes are not logged as events; line-chart end labels can overlap.
 
+- Manager vacancies are filled on the first of the month. In the full run on `910b04e`,
+  `test_staff_do_not_retire_by_player_rules` saw 2 of 424 clubs without a manager on the day it looked; it passes on later code.
+  A gap of days is plausible, but which departure opens it after the monthly fill was not traced.
+- The inbox season test failed in the same full run and passes on later code; the cause was not isolated (likely sensitivity to
+  the world's random path within the test file).

@@ -48,7 +48,10 @@ def test_user_is_the_clubs_director_through_the_staff_tables(started):
 def test_time_modes_stop_where_they_say(started):
     w, sim, cid = started
     n, plan = _run(w, sim, "days", 7)
-    assert n == 7
+    if n < 7:                                                     # something that needs an answer may stop the clock first
+        assert any(m["title"] == plan.reason and m["action"] for m in D.inbox(w, state="all")["messages"]), plan.reason
+    else:
+        assert n == 7
     n, plan = _run(w, sim, "match")
     assert plan.reason == "Match day" or plan.reason
     n, plan = _run(w, sim, "window")
