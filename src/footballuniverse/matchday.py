@@ -250,6 +250,22 @@ def ratings(res: dict, home_goals: np.ndarray, away_goals: np.ndarray) -> np.nda
     return np.clip(6.4 + (mark - 6.4) * weight, 3.0, 10.0)
 
 
+def _call_up_academy(w, rt, team: int) -> None:
+    """A club that cannot put out eleven calls boys up from its academy. It happens to clubs the monthly cover does not look
+    after (outside every league, still in a cup): their contracts run out one by one until nobody is left."""
+    from . import academy, contracts
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    if not ct.has(team):
+        return
+    r = ct.row(team)
+    a = int(ct.cols["assoc_id"][r])
+    academy.fill_squad(w, r, at.row(a) if a and at.has(a) else None, rt.grp.get(team, np.zeros(0, dtype=np.int64)), academy.MIN_SQUAD)
+    if w.tables["economy"].n:
+        contracts.cover(w)
+    w.version += 1
+    rt.refresh()
+
+
 def play(w, rt, rows: np.ndarray, youth: bool = False) -> tuple:
     """Play the day's matches. Returns (home goals, away goals)."""
     mt, pt = w.tables["matches"], w.tables["persons"]
@@ -259,6 +275,8 @@ def play(w, rt, rows: np.ndarray, youth: bool = False) -> tuple:
     teams = np.stack([home, away], axis=1).ravel()
     nteams = w.tables["nteams"]
     for t in teams.tolist():
+        if not youth and not (nteams.n and nteams.has(t)) and len(rt.grp.get(int(t), ())) < 11:
+            _call_up_academy(w, rt, int(t))
         if not len(rt.grp.get(int(t), ())):
             if not (nteams.n and nteams.has(t)):
                 raise RuntimeError(f"team {t} has no players to field")
