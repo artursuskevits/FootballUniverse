@@ -42,5 +42,9 @@ One seed and one scale: the causes are not established. Also open: free agents p
 - Slower than v0.3 (full world +22%, second synthetic season +29%) against a guide of 10%.
 - The integration set is long; international module fixtures dominate it.
 - `test_hybrid_and_real_modes_if_real_data_present` takes 461 s alone (339 s on v0.3) against a 600 s guard, so it times
-  out in a parallel full run. Give it a larger guard or run it alone; its comment ("~1 min") is out of date.
+  out in a full run with six workers. With four it passed in 575 s, a thin margin. Give it a larger guard or run it alone;
+  its comment ("~1 min") is out of date.
+- Possible speed-ups, not yet tried or measured: keep a club's candidate estimates between planning passes and update
+  only what was newly observed; read the knowledge table for all candidates of a search at once; plan outside transfer
+  windows less often.
 - Slower real-world season (+36%) than v0.3.

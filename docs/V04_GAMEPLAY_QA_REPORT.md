@@ -140,10 +140,15 @@ of each candidate and also plan outside transfer windows. No country or club was
 | owner and director tests | `8b2fa8f` | 29 passed |
 | smoke / fast | `8b2fa8f` | 15 passed / 228 passed, 1 skipped |
 | snapshot check of the structural tests | `3539a75` | 3 passed with `FU_STRESS_WORLD=full` |
+| stress on the full pinned snapshot (`FU_STRESS_WORLD=full`, `-n 4`), 1 h 23 min | `8b2fa8f` | 4 passed (smoke and fast passed in the same chain) |
 
 The skipped fast test is `test_pinned_full_snapshot_is_complete_when_it_is_asked_for`: it runs only with
-`FU_STRESS_WORLD=full`. It had never run and looked for the files in the wrong folder; fixed. The full suite was **not**
-repeated after the owner fix, so there is no single all-green run of the final code.
+`FU_STRESS_WORLD=full`. It had never run and looked for the files in the wrong folder; fixed. The full suite was then
+repeated on the final code (table below).
+
+**Release run.** Full suite without stress, `-n 4`, on `9dafc48`: **604 passed, 1 skipped**, 1 h 52 min. The real-world
+API test took 575 s inside it, close to its 600 s guard. Stress ran on `8b2fa8f`; between the two commits only the
+structural snapshot test (run separately, above) and documents changed. Later commits are documents only.
 
 ## Not done
 
