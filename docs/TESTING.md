@@ -98,6 +98,11 @@ ScheduleInfeasible for 33-36-club synthetic tables after the May-31 season-end c
 Test processes get an empty saves folder (`tests/conftest.py`). Start a server for checks only with
 `scripts/qa_server.py <folder>`; it refuses the repository's `saves`.
 
+## Real data and repository copies
+
+Real-data tests look for `..\FootballGame\data` next to the repository. From a copy or worktree elsewhere set
+`FU_LEGACY_DATA`; otherwise they are skipped without failing the run. Check the skip count with `-rs`.
+
 ## Long-run lab (v0.5)
 `experiments/v05_lab.py OUT.json --scale small --seed 3 --seasons 10` writes one summary per season. Run it from a pinned
 worktree (`PYTHONPATH=<worktree>/src`) so later edits do not change a run in progress.

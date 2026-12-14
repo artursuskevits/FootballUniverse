@@ -37,10 +37,18 @@ Schema 17. A v0.4 save opens and plays on; history and development baselines sta
 
 ## Checks
 
-| Run | Code | Result |
-| --- | --- | --- |
-| Full suite on a pinned snapshot with verified data checksums (19,608 files) | `910b04e` | 600 passed, 20 skipped, **2 failed** |
-| Stress, full real world, same snapshot | `910b04e` | 1 passed, 3 skipped |
-| The two failed tests and their files | later code | passed; see TECH_DEBT |
+Final runs, code `bbbdac4`, one pinned snapshot, data checksums (19,608 files) verified before and after.
 
-No full or stress run has been made on the current code, so the release criteria are not met and there is **no `v0.5` tag**.
+| Run | Result |
+| --- | --- |
+| Full suite (`-n 4`) | 612 passed, 20 skipped, 1 h 26 min |
+| The 10 files with real-data tests, with `FU_LEGACY_DATA` set | 109 passed, none skipped |
+| Stress with `FU_STRESS_WORLD=full`, with `FU_LEGACY_DATA` set | 4 passed, about 2 h 20 min |
+| `test_stress_structure` with `FU_STRESS_WORLD=full` | 3 passed |
+
+The full suite and the first stress run started from a copy of the repository that could not see the legacy data, so their
+real-data tests were skipped; the second and third rows ran them on the same code. The first stress run (1 passed, 3 skipped)
+is not a full-world result, and neither is the one recorded earlier for `910b04e` (also 1 passed, 3 skipped), which these
+notes had called a full real world run. On `910b04e` the full suite had 600 passed, 20 skipped, 2 failed (see TECH_DEBT).
+
+The checks pass. There is still **no `v0.5` tag**: several parts of the task are partial or missing (above).

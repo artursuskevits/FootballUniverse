@@ -49,13 +49,16 @@ One seed and one scale: the causes are not established. Also open: free agents p
 
 ## v0.5 (measured or known, not done)
 
-- Free players pile up: 17k of 49k after five seasons on the small world (v0.4 and v0.5 alike). No player is deleted; the
-  population has no balance model for amateurs.
-- Global migration (F1-F5), ownership assessment and new clubs (H3-H5), the split of club crises by cash flow (G6), the
-  transfer-quality question (median minutes of bought players) and the controlled experiments A-E are not done.
-- No long run on the real or hybrid world with v0.5; no manual scenarios for mid/top European, South American and Asian clubs.
-- The synthetic generator starts some clubs of tiny countries at reputation 99 (also v0.4).
+- Population over decades is not measured on the final code. Small world before the fixes: 17k free of 49k after five
+  seasons. Real world, final code: 23,957 without a club of 238,397 after two seasons. No player is deleted.
+- Migration: no work permits or quotas; adaptation only affects selection. See GLOBAL_MIGRATION_ENGINE.
+- Financial crises are fewer, not solved; contracts beyond budget remain. A great club recovers from a debt crisis in a year.
+- No 100-season run and no long run of the final code; continental champion diversity came out empty in the lab.
+- Manual scenarios not covered: a completed signing, South American and mid/top European careers, real/hybrid in the UI.
 - Club strategy changes are not logged as events; line-chart end labels can overlap.
+- Full-world intl stress (three seasons): `IntlDrawConstraintRelaxed` 8 and `IntlPotAdjusted` 9, against 1 and 2 recorded at
+  stage E3. Invariants hold; payloads not inspected, cause unknown.
+- `scripts/test.py` run from a copy of the repository silently skips real-data tests unless `FU_LEGACY_DATA` is set.
 
 - Manager vacancies are filled on the first of the month. In the full run on `910b04e`,
   `test_staff_do_not_retire_by_player_rules` saw 2 of 424 clubs without a manager on the day it looked; it passes on later code.
