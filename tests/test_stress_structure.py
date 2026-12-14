@@ -46,5 +46,7 @@ def test_pinned_full_snapshot_is_complete_when_it_is_asked_for():
     latest = tm_world.snapshot_dir() / "latest.json"
     assert latest.exists(), latest
     meta = json.loads(latest.read_text(encoding="utf-8"))
-    missing = [f for f in meta.get("files", []) if isinstance(f, str) and not (latest.parent / f).exists() and not Path(f).exists()]
-    assert not missing, missing[:5]
+    raw = Path(meta["dir"])
+    assert meta["files"]
+    missing = [name for name in meta["files"] if not (raw / name).is_file()]
+    assert not missing, (len(missing), missing[:5])
