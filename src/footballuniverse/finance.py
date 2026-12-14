@@ -507,6 +507,7 @@ def _club_year(w: World, rows: np.ndarray) -> None:
     post(w, rows, "loan repayment", -clear)
     keep, out = (0.22, 0.7) if economy2.active(w) else (0.4, 0.6)
     excess = np.clip(ct.cols["balance"][rows] - keep * revenue, 0, None) * out
+    excess[(ct.cols["debt"][rows] > 0) | (ct.cols["overdue"][rows] > 0)] = 0.0       # who owes money pays no dividend
     ow.cols["wealth"][o] += excess
     post(w, rows, "dividends", -excess)
     ow.cols["wealth"][o] *= np.exp(rng.normal(0.02, 0.1, len(rows)))

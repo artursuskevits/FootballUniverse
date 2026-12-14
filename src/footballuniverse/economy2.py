@@ -356,6 +356,9 @@ def update_following(w: World, rows: np.ndarray) -> None:
 
 
 # ---------------------------------------------------------------------------------------------------------- budgets
+LASTING_SHARE = 0.3          # of the continental money a club expects, what its wage budget counts on
+
+
 def budgets(w: World, only: np.ndarray | None = None) -> None:
     """Wage and transfer budgets from what the club expects to earn, what it holds, what it owes, what players sales have
     brought and how much its owner is prepared to risk. A rich club with debts or a heavy wage bill gets little."""
@@ -368,7 +371,10 @@ def budgets(w: World, only: np.ndarray | None = None) -> None:
     crisis = ct.cols["crisis"][rows]
     burden = distress.burden(w, rows)
     cut = np.array([1.0, 0.93, 0.8, 0.65])[crisis] * np.where(ct.cols["amateur"][rows] == 1, 0.3, 1.0)
-    wage = revenue * owners.column(w, "wage", rows) * cut * (1.0 - 0.2 * np.clip(burden, 0, 1))
+    # wages are promised for years, continental money comes only in the years a club qualifies: most of it is not built on
+    once = _continental_expected(w, rows, finance._club_tiers(w)[rows])
+    steady = revenue - (1.0 - LASTING_SHARE) * np.minimum(once, revenue)
+    wage = steady * owners.column(w, "wage", rows) * cut * (1.0 - 0.2 * np.clip(burden, 0, 1))
     ct.cols["wage_budget"][rows] = wage
     service = (ct.cols["debt"][rows] * distress.rate(burden) + ct.cols["overdue"][rows])
     surplus = revenue * (1.0 - OTHER_COSTS) - np.maximum(wage * 0.95, _wage_bill(w)[rows]) - service
