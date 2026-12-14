@@ -926,7 +926,7 @@ def main(argv=None) -> int:
     import argparse
     import uvicorn
     ap = argparse.ArgumentParser(prog="fu-serve", description="Football Universe: API + Football Browser")
-    ap.add_argument("--saves", default="saves")
+    ap.add_argument("--saves", default=os.environ.get("FU_SAVES", "saves"))     # the variable is honoured too
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args(argv)

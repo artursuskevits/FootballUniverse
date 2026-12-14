@@ -21,6 +21,8 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("FU_TM_SNAPSHOT", "off")
+# a test process never sees the player's own saved games: whatever does not name a folder gets an empty one
+os.environ["FU_SAVES"] = tempfile.mkdtemp(prefix="fu_test_saves_")
 os.environ.setdefault("FU_WYSCOUT_DIR", os.path.join(tempfile.gettempdir(), "fu-no-wyscout"))   # never local data
 os.environ.setdefault("FU_STATSBOMB_DIR", os.path.join(tempfile.gettempdir(), "fu-no-statsbomb"))
 os.environ.setdefault("FU_NET_STATE", str(Path(tempfile.mkdtemp(prefix="fu_test_net_")) / "host_state.sqlite"))
