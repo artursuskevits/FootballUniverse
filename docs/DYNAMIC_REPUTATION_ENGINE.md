@@ -17,3 +17,10 @@
 Tests: `tests/test_reputation.py`. Known limits: all national top flights share one scale of results until clubs meet abroad;
 the synthetic generator starts some clubs of very small countries at reputation 99 (as in v0.4), and the engine then has to
 correct that over years.
+
+## Synthetic starting values (added 2026-12-14)
+
+The generator drew a club's level around its association's strength and cut it at 99, so in a small synthetic world 19 of
+1,200 clubs (in some small countries too) started at 96 or above. This is older than v0.5 and was the same in v0.4. The
+starting reputation now approaches 99 above 80 instead of being cut off (`generator.starting_reputation`); squad levels are
+unchanged and nothing limits later growth. Real-data worlds are not affected. Existing saves keep their values.
