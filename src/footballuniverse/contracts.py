@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import dna, finance, owners
+from . import dna, finance, knowledge, owners
 from .ids import Kind
 from . import staff as staff_module
 from .state import ACTIVE, ROLE_PLAYER, ROLE_STAFF, STAFF_MANAGER, World
@@ -256,11 +256,40 @@ def monthly_wages(w: World) -> None:
     finance.post(w, rows, "performance bonuses", -bonus[rows])
 
 
-def demand(w: World, person_rows: np.ndarray, club_rows) -> np.ndarray:
-    """What a player asks of this club: the club's usual pay for the level, more for the ambitious and the sought-after,
-    less the longer a free agent has waited."""
+SELF_SD = 4.0                    # how far a player's opinion of himself strays from what the public sees
+INTEREST_STEP, INTEREST_MAX = 0.03, 0.12
+
+
+def self_level(w: World, person_rows: np.ndarray) -> np.ndarray:
+    """How good a player thinks he is: what the public sees of him (reports, results, minutes, the club he plays for) moved
+    by a stable streak of self-belief of his own. Never his true level: a wage demand can be probed again and again, so
+    whatever it is built on can be read back."""
     pt = w.tables["persons"]
-    ability = pt.cols["ability"][person_rows].astype(np.float64)
+    u = dna._uniform(w.seed ^ 0x5E1F, pt.id[person_rows], 2)
+    return knowledge.public(w, person_rows)[0] + SELF_SD * dna._normal(u[:, 0], u[:, 1])
+
+
+def _interest(w: World, person_rows: np.ndarray) -> np.ndarray:
+    """How much more a player asks because several clubs are talking about him at once."""
+    from . import market
+    deals = w.tables["deals"]
+    if not deals.n:
+        return np.ones(len(person_rows))
+    live = deals.col("person_id")[deals.col("stage") <= market.TERMS]
+    ids, count = np.unique(live, return_counts=True)
+    if not len(ids):
+        return np.ones(len(person_rows))
+    pid = w.tables["persons"].id[person_rows]
+    at = np.minimum(np.searchsorted(ids, pid), len(ids) - 1)
+    others = np.where(ids[at] == pid, count[at] - 1, 0)
+    return 1.0 + np.clip(others * INTEREST_STEP, 0.0, INTEREST_MAX)
+
+
+def demand(w: World, person_rows: np.ndarray, club_rows) -> np.ndarray:
+    """What a player asks of this club: the club's usual pay for the level he believes he has, more for the ambitious and the
+    sought-after, less the longer a free agent has waited. Built from public information and personality only."""
+    pt = w.tables["persons"]
+    ability = self_level(w, person_rows)
     greed = 1.0 + (dna.hidden_traits(w, pt.id[person_rows])[:, dna.HIDDEN.index("ambition")] - 11.0) / 50.0
     base = market_wage(w, ability, club_rows)
     rows = pt.cols["contract"][person_rows] - 1
@@ -270,7 +299,7 @@ def demand(w: World, person_rows: np.ndarray, club_rows) -> np.ndarray:
     out = (pt.cols["club_id"][person_rows] == 0) & (pt.cols["released_day"][person_rows] > 0)
     months = np.where(out, (w.calendar.today - pt.cols["released_day"][person_rows]) / 30.4, 0.0)
     semi = np.where(pt.cols["scope"][person_rows] >= 1, 0.45, 1.0)               # he has accepted semi-professional pay
-    return base * greed * semi * np.where(out, np.clip(0.92 ** (months / 2.0), 0.3, 1.0), 1.0)
+    return base * greed * semi * _interest(w, person_rows) * np.where(out, np.clip(0.92 ** (months / 2.0), 0.3, 1.0), 1.0)
 
 
 def renewals(w: World) -> None:

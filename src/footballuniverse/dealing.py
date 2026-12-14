@@ -95,7 +95,8 @@ def availability(w: World, pid: int) -> dict:
     noise = float(rng.uniform(0.92, 1.08))                       # clubs do not name an exact figure when asked
     owner_open = market.owners.of(w, seller)["plan"]["sell"]
     team = D.squad_rows(w, int(ct.id[seller]))
-    better = int((pt.cols["ability"][team] > pt.cols["ability"][p]).sum())
+    seen = knowledge.perceived(w, int(ct.id[seller]), np.append(team, p))         # the seller's own judgement, never the truth
+    better = int((seen[:-1] > seen[-1]).sum())
     if better < 3 and owner_open < 0.35:
         status, msg = "not for sale", "The club regards him as untouchable."
     elif asking > 4 * max(float(ct.cols["transfer_budget"][crow]), 1.0) and not clause:

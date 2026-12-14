@@ -518,3 +518,6 @@ div.start-date { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var
 .scatter circle { fill: var(--accent); opacity: .75; } .scatter circle:hover { opacity: 1; }
 .area { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr 34px; gap: var(--s-3); align-items: center; }
 tr.gone td { opacity: .5; }
+
+.th-sort { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.th-sort:hover { color: var(--text); }

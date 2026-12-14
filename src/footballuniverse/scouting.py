@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import director as D, dna, knowledge as K, staff
+from . import affordability as A, director as D, dna, knowledge as K, staff
 from .calendar import format_day
 from .state import ACTIVE, ROLE_PLAYER, STAFF_SCOUT, World
 
@@ -19,7 +19,11 @@ POSITIONS = ("GK", "DEF", "MID", "FWD")
 SKILL_BANDS = ((8, "poor"), (12, "fair"), (16, "good"), (21, "excellent"))
 MAX_FOLLOWED = 6                                     # players one scout can follow at once
 WEEK_COST = 0.00002                                  # travel per scout on a search, share of yearly revenue
-FILTERS = ("pos", "role", "age_min", "age_max", "rating_min", "rating_max", "potential_min", "value_max", "wage_max")
+FILTERS = ("pos", "role", "age_min", "age_max", "rating_min", "rating_max", "potential_min", "value_max", "wage_max", "budget")
+# how a search treats money: look mostly at players the club can get (default), only at them, or at everybody
+BUDGET_MODES = ("prefer", "only", "any")
+FUTURE_SHARE = 4                                     # in "prefer", one new name in four may be beyond the club for now
+STALE_DAYS = 365
 
 
 def band(skill: int) -> str:
@@ -213,13 +217,18 @@ def club_level(w: World, club_id: int) -> float:
 
 def recommend(w: World, pid: int, est: dict) -> str:
     """A scout's advice from his own estimate against the level of the club (not from the truth)."""
-    level = club_level(w, D.user_club_id(w)) / 10.0
+    club = D.user_club_id(w)
+    level = club_level(w, club) / 10.0
+    pt = w.tables["persons"]
+    dear = pt.has(pid) and int(pt.cols["club_id"][pt.row(pid)]) != club \
+        and int(A.assess(w, club, np.array([pt.row(pid)]))["status"][0]) == A.TOO_DEAR
     lo, hi = est["range"] if "range" in est else (est["lo"], est["hi"])
     plo, phi = est["potential"] if "potential" in est else (est["plo"], est["phi"])
     if hi < level - 1.5:
         return "a prospect worth following" if phi > level + 0.5 else "not good enough for us"
     if lo > level - 0.5:
-        return "would improve the first team: recommend a bid"
+        return "would improve the first team, but he is beyond our means today" if dear else \
+            "would improve the first team: recommend a bid"
     if phi > hi + 1.5 and plo > level - 1.0:
         return "a prospect worth following"
     return "useful depth; keep watching"
@@ -260,6 +269,7 @@ def report(w: World, pid: int) -> dict | None:
     wage = float(contracts.market_wage(w, np.array([mu]), np.array([crow]))[0])
     value = float(market.market_value(w, rows)[0])
     budget, wages = float(ct.cols["transfer_budget"][crow]), float(ct.cols["wage_budget"][crow])
+    deal = A.assess(w, club, rows, registration=True)
     home = int(ct.cols["assoc_id"][crow])
     where = int(K.assoc_of(w, rows)[0])
     confeds = K.confederations(w)
@@ -290,7 +300,9 @@ def report(w: World, pid: int) -> dict | None:
                 strengths=[a for _x, a in flat[:3]], weaknesses=[a for _x, a in flat[-3:]], squad_status=status,
                 expected_wage=int(wage), public_value=int(value), adaptation=adaptation, risks=risks,
                 resale="good" if age < 24 and pot > mu + 8 else "limited" if age < 29 else "poor",
-                recommendation=recommend(w, pid, v), reasons=reasons)
+                recommendation=recommend(w, pid, v), reasons=reasons,
+                affordability={"status": A.STATUS[int(deal["status"][0])], "fee": int(deal["fee"][0]),
+                               "wage": int(deal["wage"][0]), "total": int(deal["total"][0]), "years": A.CONTRACT_YEARS})
 
 
 # ------------------------------------------------------------------------------------------------------------------ assignments
@@ -303,6 +315,8 @@ def assign(w: World, kind: str, scout: int, target: int = 0, pos: str = "", age_
     unknown = set(filters) - set(FILTERS)
     if unknown:
         raise D.DirectorError(f"unknown filter: {', '.join(sorted(unknown))}")
+    if filters.get("budget") and filters["budget"] not in BUDGET_MODES:
+        raise D.DirectorError(f"budget must be one of {BUDGET_MODES}")
     pt, at, co, ct = (w.tables[k] for k in ("persons", "assocs", "comps", "clubs"))
     busy = [a for a in _assign(w) if a["scout"] == scout and not a["done"]]
     if kind in ("player", "replacement"):
@@ -385,6 +399,8 @@ def pool(w: World, a: dict) -> np.ndarray:
         rows = rows[(rating >= int(low or 1)) & (rating <= int(f.get("rating_max") or 20))]
     if len(rows) and f.get("role") in dna.ROLES:
         rows = rows[dna.roles_of(w, rows) == dna.ROLES.index(f["role"])]
+    if len(rows) and f.get("budget") == "only":
+        rows = rows[A.within_reach(w, cid, rows)]
     if len(rows) and (f.get("value_max") or f.get("wage_max") or f.get("potential_min")):
         from . import contracts, market
         if f.get("value_max"):
@@ -402,12 +418,15 @@ def _choose(w: World, a: dict, rows: np.ndarray, n: int) -> np.ndarray:
     from . import planning
     pt = w.tables["persons"]
     club = D.user_club_id(w)
+    mode = a.get("filters", {}).get("budget", "prefer")
     known = K.studied(w, club)
     seen = np.array([int(pt.id[r]) in known for r in rows.tolist()], dtype=bool)
     rng = w.rng.get("scouting")
     young = np.clip(23.0 - K.ages(w, rows), 0, 6) * 4.0
     out: list = []
     again = rows[seen]
+    if len(again) and mode != "any":                           # a second look goes to players the club could get
+        again = again[A.within_reach(w, club, again)]
     if len(again):
         est = K.estimate(w, club, again)
         order = np.argsort(-(est["mu"] + 0.5 * (est["pot"] - est["mu"])) + 3.0 * est["views"], kind="stable")
@@ -417,8 +436,22 @@ def _choose(w: World, a: dict, rows: np.ndarray, n: int) -> np.ndarray:
         mu = K.public(w, fresh)[0] + young[~seen] + rng.normal(0.0, 12.0, len(fresh))
         if len(fresh) > 4 * n:                                   # the director's policy decides between near equals
             close = np.argsort(-mu, kind="stable")[: 8 * n]
+            if mode != "any":
+                reach = np.nonzero(A.within_reach(w, club, fresh))[0]
+                close = np.union1d(close, reach[np.argsort(-mu[reach], kind="stable")][: 8 * n])
             fresh, mu = fresh[close], mu[close] + 15.0 * planning.policy_fit(w, fresh[close])
-        out.extend(fresh[np.argsort(-mu, kind="stable")][: n - len(out)].tolist())
+        ranked = fresh[np.argsort(-mu, kind="stable")]
+        room = n - len(out)
+        if mode == "any":
+            out.extend(ranked[:room].tolist())
+        else:
+            # the money is checked before the watching: otherwise the department spends its weeks on players it can never sign
+            every = ranked
+            reach = A.within_reach(w, club, every)
+            dear = max(1, room // FUTURE_SHARE) if mode == "prefer" else 0
+            take = every[reach][: max(room - dear, 0)].tolist()
+            take += every[~reach][: room - len(take)].tolist() if mode == "prefer" else []
+            out.extend(take)
     return np.array(out[:n], dtype=np.int64)
 
 
@@ -499,9 +532,17 @@ def _summary(w: World, a: dict) -> None:
     found = [pid for pid in a["found"] if pt.has(pid)]
     if found:
         est = K.estimate(w, D.user_club_id(w), np.array([pt.row(p) for p in found]))
-        found = [found[i] for i in np.argsort(-(est["mu"] + 0.4 * (est["pot"] - est["mu"])), kind="stable")[:6].tolist()]
-    names = ", ".join(pt.str_cols["name"][pt.row(p)] for p in found) or "nobody who would help"
-    D.post(w, "scouting", f"{scout} has finished scouting {what}", f"Candidates: {names}.", {"type": "scouting"}, key=f"sum{a['id']}")
+        reach = A.within_reach(w, D.user_club_id(w), np.array([pt.row(p) for p in found]))
+        order = np.lexsort((-(est["mu"] + 0.4 * (est["pot"] - est["mu"])), ~reach))
+        found = [found[i] for i in order[:6].tolist()]
+        dear = [pt.str_cols["name"][pt.row(found[k])] for k, i in enumerate(order[:6].tolist()) if not reach[i]]
+    else:
+        dear = []
+    names = ", ".join(pt.str_cols["name"][pt.row(p)] for p in found if pt.str_cols["name"][pt.row(p)] not in dear)
+    body = f"Candidates: {names or 'nobody who would help'}."
+    if dear:
+        body += f" Beyond our means for now: {', '.join(dear)}."
+    D.post(w, "scouting", f"{scout} has finished scouting {what}", body, {"type": "scouting"}, key=f"sum{a['id']}")
     a["found"] = found
     for pid in found:
         if str(pid) not in D.career(w)["watch"]:
@@ -522,6 +563,73 @@ def _target_name(w: World, a: dict) -> str:
     return ""
 
 
+SORTS = ("last", "name", "age", "rating", "potential", "views", "value", "wage", "fee")
+
+
+def studied(w: World, q: str = "", pos: str = "", status: str = "", stale: str = "", sort: str = "last", desc: bool = True,
+            page: int = 1, size: int = 40) -> dict:
+    """Every player the club has watched: searched, filtered, sorted and paged. Nothing is dropped from the list; a report
+    older than a year is marked as out of date."""
+    c = D.career(w)
+    if sort not in SORTS:
+        raise D.DirectorError(f"sort must be one of {SORTS}")
+    empty = {"rows": [], "total": 0, "page": 1, "pages": 0, "size": size}
+    if c is None or not c["club_id"]:
+        return empty
+    from . import market
+    club = int(c["club_id"])
+    pt, ct, t = w.tables["persons"], w.tables["clubs"], w.tables["know"]
+    known = K.studied(w, club)
+    ids = [p for p in sorted(known) if pt.has(p)]
+    if not ids:
+        return empty
+    rows = np.array([pt.row(p) for p in ids], dtype=np.int64)
+    last = np.array([max(int(t.cols["last_day"][r]) for r in known[p]) for p in ids], dtype=np.int64)
+    keep = np.ones(len(ids), dtype=bool)
+    if pos in POSITIONS:
+        keep &= pt.cols["position"][rows] == POSITIONS.index(pos)
+    if stale in ("current", "stale"):
+        keep &= (w.calendar.today - last > STALE_DAYS) == (stale == "stale")
+    if q.strip():
+        needle = q.strip().casefold()
+        keep &= np.array([needle in str(pt.str_cols["name"][r]).casefold() for r in rows.tolist()], dtype=bool)
+    rows, last = rows[keep], last[keep]
+    if not len(rows):
+        return empty
+    deal = A.assess(w, club, rows)
+    if status:
+        match = np.array([A.STATUS[int(x)] == status for x in deal["status"]], dtype=bool)
+        rows, last = rows[match], last[match]
+        deal = {k: v[match] for k, v in deal.items()}
+    if not len(rows):
+        return empty
+    est = K.estimate(w, club, rows)
+    value = market.market_value(w, rows)
+    key = {"last": last, "age": -pt.cols["birth_day"][rows], "rating": est["mu"], "potential": est["pot"], "views": est["views"],
+           "value": value, "wage": deal["wage"], "fee": deal["fee"]}
+    if sort == "name":
+        order = np.array(sorted(range(len(rows)), key=lambda i: str(pt.str_cols["name"][rows[i]]).casefold(), reverse=desc))
+    else:
+        order = np.lexsort((pt.id[rows], -key[sort] if desc else key[sort]))
+    total = len(rows)
+    size = int(np.clip(size, 10, 200))
+    pages = (total + size - 1) // size
+    page = int(np.clip(page, 1, pages))
+    out = []
+    for i in order[(page - 1) * size: page * size].tolist():
+        r = int(rows[i])
+        cl = int(pt.cols["club_id"][r])
+        mu, sd = float(est["mu"][i]), float(est["sd"][i])
+        out.append({"id": int(pt.id[r]), "name": pt.str_cols["name"][r],
+                    "age": int((w.calendar.today - pt.cols["birth_day"][r]) / 365.25),
+                    "position": POSITIONS[int(pt.cols["position"][r])], "club": ct.str_cols["name"][ct.row(cl)] if cl else None,
+                    "range": list(_range(mu, sd)), "potential": list(_range(float(est["pot"][i]), float(est["pot_sd"][i]))),
+                    "confidence": _confidence(sd), "views": int(est["views"][i]), "last": format_day(int(last[i])),
+                    "stale": bool(w.calendar.today - int(last[i]) > STALE_DAYS), "value": int(value[i]),
+                    "fee": int(deal["fee"][i]), "wage": int(deal["wage"][i]), "status": A.STATUS[int(deal["status"][i])]})
+    return {"rows": out, "total": total, "page": page, "pages": pages, "size": size}
+
+
 def overview(w: World) -> dict:
     c = D.career(w)
     pt, ct = w.tables["persons"], w.tables["clubs"]
@@ -532,25 +640,13 @@ def overview(w: World) -> dict:
                       "age_max": a["age_max"], "week": a["week"], "weeks": a["weeks"], "done": a["done"], "found": len(a["found"]),
                       "filters": a.get("filters", {})})
     club = int(c["club_id"])
-    studied, network, total = [], [], 0
+    network, total, cash = [], 0, None
     if club:
-        known = K.studied(w, club)
-        total = len(known)
-        from . import market
-        t = w.tables["know"]
-        recent = sorted(known, key=lambda p: (-max(int(t.cols["last_day"][r]) for r in known[p]), p))[:40]
-        for pid in recent:
-            if not pt.has(pid):
-                continue
-            v = view(w, pid)
-            r = pt.row(pid)
-            cl = int(pt.cols["club_id"][r])
-            studied.append({"id": int(pid), "name": pt.str_cols["name"][r], "age": int((w.calendar.today - pt.cols["birth_day"][r]) / 365.25),
-                            "position": POSITIONS[int(pt.cols["position"][r])], "club": ct.str_cols["name"][ct.row(cl)] if cl else None,
-                            "range": v["range"], "potential": v["potential"], "confidence": v["confidence"], "views": v["views"],
-                            "last": v["last"], "value": int(market.market_value(w, np.array([r]))[0])})
+        total = len(K.studied(w, club))
+        have = A.money(w, club)
+        cash = {"budget": int(have["budget"]), "wage_room": int(have["wage_room"]), "crisis": have["crisis"]}
         net = sorted(K.network(w, club).items(), key=lambda kv: (-kv[1], kv[0]))[:20]
         network = [{"id": int(a), "country": _assoc_name(w, a), "strength": "strong" if s >= 0.75 else "fair" if s >= 0.35 else "weak"}
                    for a, s in net if _assoc_name(w, a)]
-    return {"scouts": scouts(w) if club else [], "assignments": items, "studied": studied, "studied_total": total,
+    return {"scouts": scouts(w) if club else [], "assignments": items, "studied": studied(w)["rows"], "studied_total": total, "money": cash,
             "network": network, "automation": bool(c.get("scout_auto"))}

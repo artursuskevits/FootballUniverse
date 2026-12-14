@@ -408,6 +408,11 @@ def create_app(saves_dir: str | Path | None = None, static_dir: str | Path | Non
     def dir_scouting():
         return user(lambda: SC.overview(w()))
 
+    @app.get("/api/director/scouting/studied")
+    def dir_studied(q: str = "", pos: str = "", status: str = "", stale: str = "", sort: str = "last", order: str = "desc", page: int = 1,
+                    size: int = 40):
+        return user(lambda: SC.studied(w(), q, pos, status, stale, sort, order != "asc", page, size))
+
     @app.post("/api/director/scouting/assign")
     def dir_assign(body: dict):
         given = body.get("filters") or {}

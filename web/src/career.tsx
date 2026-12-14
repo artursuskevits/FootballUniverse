@@ -48,6 +48,59 @@ function useAction(reload: () => void) {
 }
 
 // ------------------------------------------------------------------------------------------------------------ scouting centre
+const AFFORD: [string, string][] = [["affordable", N_("affordable")], ["affordable in instalments", N_("affordable in instalments")],
+  ["beyond our means", N_("beyond our means")], ["unlikely to come", N_("unlikely to come")]];
+const SORT_HEADS: [string, string][] = [["name", N_("Name")], ["age", N_("Age")], ["rating", N_("Level")], ["potential", N_("Potential")], ["views", N_("Looks")],
+  ["value", N_("Public value")], ["wage", N_("Wage demand")], ["last", N_("Last")]];
+
+/** Every player the scouts have watched: search, filters, sorting, pages and a side-by-side comparison. */
+function Studied({ total, cash, tick }: { total: number; cash: J | null; tick: unknown }) {
+  const [f, setF] = useState<J>({ q: "", pos: "", status: "", stale: "", sort: "last", order: "desc", page: 1 });
+  const [picked, setPicked] = useState<J[]>([]);
+  const d = useApi<J>("/api/director/scouting/studied", f, [tick, JSON.stringify(f)]);
+  const set = (k: string) => (e: J) => setF({ ...f, [k]: e.target.value, page: 1 });
+  const sortBy = (k: string) => setF({ ...f, sort: k, order: f.sort === k && f.order === "desc" ? "asc" : "desc", page: 1 });
+  const toggle = (row: J) => setPicked(picked.some((p) => p.id === row.id) ? picked.filter((p) => p.id !== row.id) : [...picked, row].slice(-4));
+  const rows: J[] = d.data?.rows ?? [];
+  return <>
+    <p className="muted small">{t("Players watched: {n}. No report is removed; one older than a year is marked as out of date.", { n: total })}</p>
+    {cash && <Facts items={[[t("Transfer budget"), money(cash.budget)], [t("Room in the wage budget"), money(cash.wage_room)]]} />}
+    <div className="toolbar">
+      <input aria-label={t("Search by name")} placeholder={t("Search by name")} value={f.q} onChange={set("q")} />
+      <select aria-label={t("Position")} value={f.pos} onChange={set("pos")}><option value="">{t("Any position")}</option>{POS.map((p) => <option key={p} value={p}>{t(p)}</option>)}</select>
+      <select aria-label={t("Can we get him")} value={f.status} onChange={set("status")}><option value="">{t("Affordable or not")}</option>{AFFORD.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select>
+      <select aria-label={t("Reports")} value={f.stale} onChange={set("stale")}><option value="">{t("All reports")}</option><option value="current">{t("Current reports")}</option><option value="stale">{t("Out of date")}</option></select>
+    </div>
+    {picked.length > 1 && <Card title={t("Comparison")}>
+      <div className="wide-table"><table className="data"><thead><tr><th /><>{picked.map((p) => <th key={p.id}><PlayerLink id={p.id} name={p.name} /></th>)}</></tr></thead><tbody>
+        {([[N_("Age"), (p: J) => p.age], [N_("Level"), (p: J) => <RangeBar value={p.range} />], [N_("Potential"), (p: J) => <RangeBar value={p.potential} />],
+          [N_("Confidence"), (p: J) => srv(p.confidence)], [N_("Public value"), (p: J) => money(p.value)], [N_("Wage demand"), (p: J) => money(p.wage)],
+          [N_("Can we get him"), (p: J) => srv(p.status)]] as [string, (p: J) => J][]).map(([label, show]) =>
+          <tr key={label}><th>{t(label)}</th>{picked.map((p) => <td key={p.id}>{show(p)}</td>)}</tr>)}
+      </tbody></table></div>
+    </Card>}
+    {!d.data ? <Loading error={d.error} loading /> : <>
+      <ValueScatter rows={rows} />
+      <div className="wide-table"><table className="data"><thead><tr><th>{t("Compare")}</th><th>{t("Pos.")}</th>
+        {SORT_HEADS.map(([k, l]) => <th key={k} aria-sort={f.sort === k ? (f.order === "asc" ? "ascending" : "descending") : "none"}>
+          <button className="th-sort" onClick={() => sortBy(k)}>{t(l)}{f.sort === k ? (f.order === "asc" ? " ↑" : " ↓") : ""}</button></th>)}
+        <th>{t("Club")}</th><th>{t("Can we get him")}</th></tr></thead><tbody>
+        {rows.length === 0 && <tr><td colSpan={12} className="empty">{total ? t("No player matches these filters.") : t("Nobody has been watched yet: give a scout a task.")}</td></tr>}
+        {rows.map((s) => <tr key={s.id}><td><input type="checkbox" aria-label={t("Compare")} checked={picked.some((p) => p.id === s.id)} onChange={() => toggle(s)} /></td>
+          <td>{t(s.position)}</td><td><PlayerLink id={s.id} name={s.name} /></td><td>{s.age}</td><td><RangeBar value={s.range} /></td><td><RangeBar value={s.potential} /></td>
+          <td>{s.views}</td><td className="num">{money(s.value)}</td><td className="num">{money(s.wage)}</td>
+          <td className="muted">{date(s.last)}{s.stale && <span className="chip">{t("out of date")}</span>}</td><td>{s.club ?? t("free agent")}</td>
+          <td className={s.status === "beyond our means" ? "loss" : ""}>{srv(s.status)}</td></tr>)}
+      </tbody></table></div>
+      {d.data.pages > 1 && <div className="toolbar">
+        <button disabled={d.data.page <= 1} onClick={() => setF({ ...f, page: d.data!.page - 1 })}>{t("Back")}</button>
+        <span className="muted small">{t("Page {n} of {total}", { n: d.data.page, total: d.data.pages })}</span>
+        <button disabled={d.data.page >= d.data.pages} onClick={() => setF({ ...f, page: d.data!.page + 1 })}>{t("Next")}</button>
+      </div>}
+    </>}
+  </>;
+}
+
 const KINDS: [string, string][] = [["region", N_("Scout a country")], ["competition", N_("Scout a competition")], ["club", N_("Scout a club")],
   ["profile", N_("Search for a profile")], ["free", N_("Free agents")], ["expiring", N_("Expiring contracts")]];
 
@@ -57,7 +110,7 @@ export function ScoutingCentre() {
   const [tab, setTab] = useState("Assignments");
   const d = useApi<J>("/api/director/scouting", undefined, [tick, n]);
   const assocs = useApi<J>("/api/associations", { size: 200 }, []);
-  const [f, setF] = useState<J>({ kind: "region", scout: 0, target: 0, weeks: "6", pos: "", age_min: "", age_max: "", rating_min: "", potential_min: "", value_max: "", wage_max: "" });
+  const [f, setF] = useState<J>({ kind: "region", scout: 0, target: 0, weeks: "6", pos: "", age_min: "", age_max: "", rating_min: "", potential_min: "", value_max: "", wage_max: "", budget: "prefer" });
   const { run, note } = useAction(() => setN((x) => x + 1));
   if (status?.career && !status.career.club) return <NoClub />;
   if (!d.data) return <Loading error={d.error} loading />;
@@ -68,6 +121,7 @@ export function ScoutingCentre() {
   const send = () => {
     const filters: J = {};
     for (const k of ["pos", "age_min", "age_max", "rating_min", "potential_min", "value_max", "wage_max"]) if (f[k] !== "") filters[k] = k === "pos" ? f[k] : Number(f[k]);
+    filters.budget = f.budget;
     run("/api/director/scouting/assign", { kind: f.kind, scout, target: Number(f.target), weeks: Number(f.weeks), filters });
   };
   return (
@@ -88,6 +142,8 @@ export function ScoutingCentre() {
             {number("age_min", t("Min age"))}{number("age_max", t("Max age"))}{number("rating_min", t("Min public rating"))}
             {number("potential_min", t("Min estimated potential"))}{number("value_max", t("Max value (€)"))}{number("wage_max", t("Max wage a year (€)"))}
             {number("weeks", t("Weeks"))}
+            <label>{t("Money")}<select value={f.budget} onChange={set("budget")}><option value="prefer">{t("Mostly players we can get")}</option>
+              <option value="only">{t("Only players we can get")}</option><option value="any">{t("Ignore our budget")}</option></select></label>
           </div>
           <div className="toolbar"><button className="primary" onClick={send}>{t("Send")}</button>
             <label className="check"><input type="checkbox" checked={x.automation} onChange={(e) => run("/api/director/scouting/automation", { on: e.target.checked })} /> {t("Idle scouts look for cover in weak positions on their own")}</label></div>
@@ -100,15 +156,7 @@ export function ScoutingCentre() {
             <td>{!a.done && <button onClick={() => run("/api/director/scouting/cancel", { id: a.id })}>{t("Call off")}</button>}</td></tr>)}
         </tbody></table></div>
       </>}
-      {tab === "Studied players" && <>
-        <p className="muted small">{t("Players watched: {n}. The newest are shown.", { n: x.studied_total })}</p>
-        <ValueScatter rows={x.studied} />
-        <div className="wide-table"><table className="data"><thead><tr><th>{t("Pos.")}</th><th>{t("Name")}</th><th>{t("Age")}</th><th>{t("Club")}</th><th>{t("Level")}</th><th>{t("Potential")}</th><th>{t("Confidence")}</th><th>{t("Looks")}</th><th>{t("Last")}</th></tr></thead><tbody>
-          {x.studied.length === 0 && <tr><td colSpan={9} className="empty">{t("Nobody has been watched yet: give a scout a task.")}</td></tr>}
-          {x.studied.map((s: J) => <tr key={s.id}><td>{t(s.position)}</td><td><PlayerLink id={s.id} name={s.name} /></td><td>{s.age}</td><td>{s.club ?? t("free agent")}</td>
-            <td><RangeBar value={s.range} /></td><td><RangeBar value={s.potential} /></td><td>{srv(s.confidence)}</td><td>{s.views}</td><td className="muted">{date(s.last)}</td></tr>)}
-        </tbody></table></div>
-      </>}
+      {tab === "Studied players" && <Studied total={x.studied_total} cash={x.money} tick={`${tick}.${n}`} />}
       {tab === "Scouts" && <div className="wide-table"><table className="data"><thead><tr><th>{t("Name")}</th><th>{t("Skill")}</th><th>{t("Knows")}</th><th>{t("Speciality")}</th><th>{t("Judging potential")}</th><th>{t("Capacity a week")}</th><th>{t("Tasks")}</th></tr></thead><tbody>
         {x.scouts.map((s: J) => <tr key={s.id}><td>{srv(s.name)}</td><td>{srv(s.skill)}</td><td>{s.countries.map((c: string) => country(c)).join(", ")}</td>
           <td>{[s.position ? t(s.position) : "", s.ages ? srv(s.ages) : ""].filter(Boolean).join(" · ") || "–"}</td><td>{srv(s.potential_skill)}</td><td>{s.capacity}</td><td>{s.busy}</td></tr>)}

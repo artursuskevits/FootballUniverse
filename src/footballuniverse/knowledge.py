@@ -331,6 +331,9 @@ def forget(w: World) -> None:
     drop = np.zeros(t.n, dtype=bool)
     drop[order] = rank >= MAX_PER_CLUB
     drop |= last < w.calendar.today - FORGET_DAYS
+    career = w.meta.get("career")
+    if career and career.get("club_id"):
+        drop &= club != int(career["club_id"])                # the director's own reports are kept: old ones are marked, not lost
     if drop.any():
         from . import archive
         archive._drop(t, drop)

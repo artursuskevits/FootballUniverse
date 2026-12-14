@@ -378,6 +378,8 @@ export function ScoutReport({ p }: { p: J }) {
           <Facts items={[[t("Role"), srv(r.role)], [t("Squad status"), srv(r.squad_status)], [t("Expected wage"), money(r.expected_wage)], [t("Public value"), money(r.public_value)],
             [t("Adaptation"), srv(r.adaptation)], [t("Resale"), srv(r.resale)]]} />
           <p>{t("Recommendation")}: <b>{srv(r.recommendation)}</b></p>
+          {r.affordability && <p className={r.affordability.status === "beyond our means" ? "loss" : "muted"}>{t("Can we get him")}: <b>{srv(r.affordability.status)}</b>.{" "}
+            {t("Estimated fee {fee}, wage {wage} a year, {total} over {years} years.", { fee: money(r.affordability.fee), wage: money(r.affordability.wage), total: money(r.affordability.total), years: r.affordability.years })}</p>}
           <p>{t("Strengths")}: {r.strengths.map(attrName).join(", ")}. {t("Weaknesses")}: {r.weaknesses.map(attrName).join(", ")}.</p>
           <p className="muted">{r.reasons.map((a: string) => srv(a)).join("; ")}.{r.risks.length > 0 && <> {t("Risks")}: {r.risks.map((a: string) => srv(a)).join("; ")}.</>}</p>
           <div className="grid3">{Object.entries(r.attributes).map(([block, values]) => (
