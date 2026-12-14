@@ -61,6 +61,11 @@ def max_table(fifa_code: str, confed: str, start_year: int) -> int:
     return best
 
 
+def starting_reputation(x: float, soft: float = 80.0) -> float:
+    """Unchanged up to ``soft``; above it the rest of the scale is approached and never piled up on."""
+    return x if x <= soft else soft + (99.0 - soft) * (1.0 - math.exp(-(x - soft) / (99.0 - soft)))
+
+
 def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", start_year: int = 2026,
                    total_clubs: int | None = None, squad: int | None = None,
                    exclude_assoc_codes: frozenset | set = frozenset(), start_day: int | None = None, min_league: int = 0) -> tuple:
@@ -149,6 +154,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     club_ids_all = w.ids.allocate_many(Kind.CLUB, tc)
     club_assoc = np.repeat(np.arange(n_a), n_clubs)
     rep = np.empty(tc, dtype=np.int64)
+    level = np.empty(tc, dtype=np.int64)
     club_comp = np.empty(tc, dtype=np.int64)
     pos = 0
     club_rows = []
@@ -157,14 +163,16 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
         k = int(n_clubs[i])
         if k == 0:
             continue
-        r = np.clip(a_strength[i] + rng.normal(0, 12, k), 1, 99)
-        r = np.sort(r)[::-1]
+        r = np.sort(a_strength[i] + rng.normal(0, 12, k))[::-1]
         tiers = comp_by_assoc[i]
         chunks = np.array_split(np.arange(k), len(tiers))
         for ti, ch in enumerate(chunks):
             for j in ch.tolist():
                 club_comp[pos + j] = tiers[ti]
-                rep[pos + j] = int(np.clip(r[j] - 6 * ti, 1, 99))
+                # the squad is built on the level drawn; the name is eased towards the top instead of being cut off there,
+                # where a whole group of clubs used to start at exactly 99 (nothing limits where a club can go later)
+                level[pos + j] = int(np.clip(r[j] - 6 * ti, 1, 99))
+                rep[pos + j] = int(np.clip(starting_reputation(r[j] - 6 * ti), 1, 99))
         pos += k
     seen_club = set()
     for c in range(tc):
@@ -185,7 +193,7 @@ def generate_world(scale: str = "tiny", seed: int = 1, catalog_path=":memory:", 
     p_club_idx = np.repeat(np.arange(tc), sq)
     age = np.clip(rng.normal(25.5, 4.6, n_p), 16, 39)
     birth = (today - (age * 365.25).astype(np.int64) - rng.integers(0, 365, n_p)).astype(np.int64)
-    base = rep[p_club_idx] * 1.3 + 20
+    base = level[p_club_idx] * 1.3 + 20
     ab = np.clip(base + rng.normal(0, 14, n_p), 10, 195).astype(np.int16)
     pot = np.clip(ab + np.clip((27 - age), 0, None) * rng.uniform(0, 4, n_p), ab, 200).astype(np.int16)
     posn = rng.choice(4, n_p, p=[0.10, 0.35, 0.35, 0.20]).astype(np.int8)
