@@ -114,3 +114,33 @@ def test_no_number_of_observations_reveals_the_truth():
     _watch(w, rows, 900008, 20, 60, familiarity=0.75)
     err = K.estimate(w, 900008, rows)["mu"] - w.tables["persons"].cols["ability"][rows]
     assert np.abs(err).mean() > 3.0
+
+
+def test_public_view_is_as_uncertain_as_it_says_for_every_seed_and_position(worlds):
+    for w in worlds:
+        pt = w.tables["persons"]
+        rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER))[0]
+        mu, sd = K.public(w, rows)
+        z = (mu - pt.cols["ability"][rows]) / sd
+        for position in np.unique(pt.cols["position"][rows]):
+            of = z[pt.cols["position"][rows] == position]
+            assert 0.9 < of.std() < 1.25 and 0.70 < (np.abs(of) < 1.2816).mean() < 0.90
+
+
+def test_potential_does_not_reach_the_public_or_a_club_that_has_not_studied_a_player():
+    w = generate_world("small", seed=SEEDS[0])[0]
+    pt = w.tables["persons"]
+    rows = _sample(w)
+    club = int(w.tables["clubs"].id[0])
+    rows = rows[pt.cols["club_id"][rows] != club]
+    everyone = np.arange(pt.n)
+
+    def view():
+        w._knowledge = None
+        e = K.estimate(w, club, rows)
+        return [K.public_rating(w, everyone), e["mu"], e["sd"], e["pot"], e["pot_sd"]]
+
+    before = view()
+    pt.cols["potential"][:pt.n] = np.random.default_rng(5).integers(10, 195, pt.n)
+    for a, b in zip(before, view()):
+        assert np.array_equal(a, b)

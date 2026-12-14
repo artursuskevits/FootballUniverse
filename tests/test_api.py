@@ -96,12 +96,22 @@ def test_perceived_rating_is_not_true_ability(client):
     world = client.app.state.session.world
     import numpy as np
     from footballuniverse.api.queries import perceived_rating
+    from footballuniverse import knowledge
+    from footballuniverse.state import ACTIVE, ROLE_PLAYER
     pt = world.tables["persons"]
-    ab = pt.col("ability")
-    pr = perceived_rating(world, np.arange(pt.n))
-    err = np.abs(pr - np.clip(np.rint(ab / 10.0), 1, 20))
-    # noisy by construction, and not absurd: an unseen player is judged by his club's level, so single misses can be large
-    assert 0.5 < err.mean() < 1.6 and np.percentile(err, 99) <= 5 and err.max() <= 10
+    rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER))[0]
+    ab = pt.cols["ability"][rows]
+    err = np.abs(perceived_rating(world, rows) - np.clip(np.rint(ab / 10.0), 1, 20))
+    # The rating is a Bayesian estimate that states its own error, so it is held to that statement (v0.3 added bounded noise
+    # to the truth, and a largest miss of 4 points was its construction). For a normal error the mean miss is 0.798 sd, the
+    # 80% range holds 80% of the truth, and a 6 sd miss does not happen among tens of thousands of players. Margins allow for
+    # rounding to whole points and for squads that are not exactly normal (measured over seeds: docs/V04_GAMEPLAY_QA_REPORT.md).
+    mu, sd = knowledge.public(world, rows)
+    z = (mu - ab) / sd
+    expected = 0.798 * sd.mean() / 10.0
+    assert 0.75 * expected < err.mean() < 1.35 * expected
+    assert 0.70 < (np.abs(z) < 1.2816).mean() < 0.90
+    assert np.abs(z).max() < 6.0
 
 
 def test_server_side_pagination_filters_sorting(client):
