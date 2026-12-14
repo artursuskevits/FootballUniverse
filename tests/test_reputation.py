@@ -75,7 +75,9 @@ def test_a_historic_name_outlives_a_bad_year_but_not_a_bad_decade(world):
     after_one = ct.cols["brand"][giants].mean()
     assert after_one > brand - 3
     _years(w, 11)
-    assert ct.cols["brand"][giants].mean() < brand - 8
+    # a fifth of what was lost on the pitch has gone from the name too (giants start near 92 since the top of the synthetic
+    # scale is no longer cut off at 99, so the fall in points is smaller than it was)
+    assert brand - ct.cols["brand"][giants].mean() > 6
     assert ct.cols["reputation"][giants].mean() < ct.cols["brand"][giants].mean() + 2
 
 
