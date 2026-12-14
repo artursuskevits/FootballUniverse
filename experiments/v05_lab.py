@@ -55,6 +55,11 @@ def snapshot(w, since: int, seconds: float) -> dict:
         d = {"clubs": len(clubs), "strength": round(float(np.mean(strength)), 2),
              "reputation": round(float(np.sort(ct.col("reputation")[clubs].astype(float))[::-1][:8].mean()), 2),
              "anchor": round(float(np.mean(ct.col("level_anchor")[clubs])), 2)}
+        if "elo" in ct.cols:
+            d["elo"] = round(float(np.sort(ct.col("elo")[clubs].astype(float))[::-1][:4].mean()), 1)
+        d["revenue"] = int(ct.col("revenue")[clubs].sum())
+        d["crisis"] = int((ct.col("crisis")[clubs] >= 2).sum())
+        d["top_club"] = int(ct.col("reputation")[clubs].max())
         for col in ("repute",):
             if col in ct.cols:
                 d["repute"] = round(float(np.sort(ct.col("repute")[clubs])[::-1][:8].mean()), 2)
@@ -102,6 +107,16 @@ def snapshot(w, since: int, seconds: float) -> dict:
         if v.get("champion"):
             champions[key] = ct.str_cols["name"][ct.row(int(v["champion"]))] if ct.has(int(v["champion"])) else str(v["champion"])
     out["continental_champions"] = champions
+    out["population"] = (w.meta.get("population") or [None])[-1]
+    if tr.n:
+        assoc = {int(i): int(a) for i, a in zip(ct.ids().tolist(), ct.col("assoc_id").tolist())}
+        sel = np.nonzero((tr.col("day") >= since) & (tr.col("from_club") != 0) & (tr.col("to_club") != 0) & (tr.col("kind") != 4))[0]
+        for i in sel.tolist():
+            a, b = assoc.get(int(tr.cols["from_club"][i])), assoc.get(int(tr.cols["to_club"][i]))
+            if a and b and a != b and code.get(a) in countries:
+                d = countries[code[a]]
+                d["sold_abroad"] = d.get("sold_abroad", 0) + 1
+                d["export_fees"] = d.get("export_fees", 0) + int(tr.cols["fee"][i])
     return out
 
 

@@ -182,7 +182,7 @@ export function TransferCentre() {
       {tab === "Free agents" && <>
         <div className="toolbar filters"><select value={position} onChange={(e) => change(() => setPosition(e.target.value))} aria-label={t("Position")}><option value="">{t("All positions")}</option>
           {["GK", "DEF", "MID", "FWD"].map((p) => <option key={p}>{p}</option>)}</select></div>
-        <ServerTable url="/api/free-agents" params={{ position }} page={tbl.page} onPage={tbl.setPage} columns={[...lineCols, { key: "since", label: t("Without a club since") }]} />
+        <ServerTable url="/api/free-agents" params={{ position }} page={tbl.page} onPage={tbl.setPage} columns={[...lineCols, { key: "path", label: t("Career path"), render: (r: J) => t(r.path) }, { key: "since", label: t("Without a club since") }]} />
       </>}
       {tab === "Expiring contracts" && <>
         <div className="toolbar filters"><select value={months} onChange={(e) => change(() => setMonths(Number(e.target.value)))} aria-label={t("Window")}>

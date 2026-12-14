@@ -231,7 +231,7 @@ def _player_line(w, p: int) -> dict:
 
 
 def free_agents(w, page: int = 1, size: int = 25, position: str = "") -> dict:
-    from .. import academy
+    from .. import academy, labour
     from ..state import POSITIONS
     pt = w.tables["persons"]
     rows = np.nonzero(academy.free_agent_mask(w))[0]
@@ -241,7 +241,8 @@ def free_agents(w, page: int = 1, size: int = 25, position: str = "") -> dict:
         rows = rows[np.argsort(-knowledge.public(w, rows)[0], kind="stable")]
     out = []
     for p in rows[_page(len(rows), page, size)].tolist():
-        out.append(dict(_player_line(w, p), since=format_day(int(pt.cols["released_day"][p]))))
+        out.append(dict(_player_line(w, p), since=format_day(int(pt.cols["released_day"][p])),
+                        path=labour.SCOPE_NAMES[int(pt.cols["scope"][p])]))
     return {"total": int(len(rows)), "rows": out}
 
 

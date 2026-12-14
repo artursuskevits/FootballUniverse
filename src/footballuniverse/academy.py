@@ -162,7 +162,8 @@ def _unemployment_hazard(w: World, rows: np.ndarray, age: np.ndarray) -> np.ndar
     """Extra yearly chance that a player without a club gives up. Grows with the time out and with age, shrinks with ambition
     and level. Young players rarely give up here; those without prospects move down or become amateurs (labour.py)."""
     pt = w.tables["persons"]
-    free = (pt.cols["club_id"][rows] == 0) & (pt.cols["released_day"][rows] > 0)
+    # an amateur without a club has a life outside the game and nothing to give up: age alone decides when he stops
+    free = (pt.cols["club_id"][rows] == 0) & (pt.cols["released_day"][rows] > 0) & (pt.cols["scope"][rows] < 2)
     years = np.where(free, (w.calendar.today - pt.cols["released_day"][rows]) / 365.25, 0.0)
     ambition = dna.hidden_traits(w, pt.id[rows])[:, dna.HIDDEN.index("ambition")]
     young = np.clip(0.07 * (years - 1.5), 0.0, 0.25)

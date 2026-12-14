@@ -38,9 +38,25 @@ def test_a_short_squad_takes_existing_players_before_new_ones_are_made():
     pt.cols["club_id"][out] = 0                                  # six of them are let go and drift into amateur football
     pt.cols["released_day"][out] = w.calendar.today
     pt.cols["scope"][out] = 2
+    pt.cols["birth_day"][out] = w.calendar.today - 25 * 365              # young enough and not above the club's level
+    pt.cols["ability"][out] = np.minimum(pt.cols["ability"][out], int(ct.cols["level_anchor"][r]))
     pt.cols["nation_assoc"][out] = ct.cols["assoc_id"][r]
     before = pt.n
     a = int(ct.cols["assoc_id"][r])
     academy.fill_squad(w, r, at.row(a), mine[6:], len(mine))
     assert pt.n == before                                        # nobody new was invented
     assert (pt.col("club_id")[out] == ct.id[r]).sum() >= 4 and (pt.col("scope")[out][pt.col("club_id")[out] == ct.id[r]] <= 1).all()
+
+
+def test_an_amateur_is_not_pushed_out_of_the_game_for_having_no_club():
+    from footballuniverse import academy
+    w = world_after(40)
+    pt = w.tables["persons"]
+    rows = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER))[0][:50]
+    pt.cols["club_id"][rows] = 0
+    pt.cols["released_day"][rows] = w.calendar.today - 3 * 365
+    age = (w.calendar.today - pt.cols["birth_day"][rows]) / 365.25
+    pt.cols["scope"][rows] = 0
+    assert academy._unemployment_hazard(w, rows, age).mean() > 0.05
+    pt.cols["scope"][rows] = 2
+    assert academy._unemployment_hazard(w, rows, age).max() == 0.0
