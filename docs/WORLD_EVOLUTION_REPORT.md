@@ -52,3 +52,22 @@ to 66, MSR 64 to 51, OMA 72 to 60. In v0.4 no league reputation rose over thirty
 - One hundred seasons.
 - Long runs of the final code.
 - Continental champion diversity: the lab did not record it (the field came out empty).
+
+## Real and hybrid worlds (added 2026-12-14, code after the population, migration and budget changes)
+
+Local pinned data, no network requests. No invariant problems and no club folded in either.
+
+| | Real, start | Real, season 1 | Real, season 2 | Hybrid, season 1 |
+| --- | --- | --- | --- | --- |
+| Clubs in the world | 9,025 | | | 10,633 |
+| Active players | 225,127 | 238,867 | 238,397 | 270,487 |
+| Without a club | 0 | 6,392 | 23,957 | 7,714 |
+| Clubs in crisis (level 2+) | 0 | 12 | 27 | 41 |
+| Clubs with a negative balance | 0 | 225 | 408 | 429 |
+| Moves abroad in the season | | 2,481 | 3,036 | 3,429 |
+
+- Players without a club in the real world reached 10% after two seasons, measured at the end of the season just after
+  contracts ran out. The yearly census, taken earlier in the year, counted 6,358. Whether the figure settles is **not
+  measured**: this is the main open population question.
+- Two seasons are too few to judge the movement of league reputations (England 92.4 to 92.6, Brazil 57.5 to 61.8).
+- About 15 minutes of computing per season for the real world on this machine.
