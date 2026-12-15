@@ -101,11 +101,14 @@ def snapshot(w, since: int, seconds: float) -> dict:
             intl += bool(a and b and a != b)
         out.update(moves=int(len(sel)), international=int(intl), fees=int(tr.col("fee")[sel].sum()),
                    paid=int((tr.col("fee")[sel] > 0).sum()))
-    ed = w.meta.get("intl", {}).get("editions", {})
+    # winners of finished continental tournaments: the world keeps them as history[confed:code] = [[season, winner, runner-up], ...]
+    hist = w.meta.get("intl", {}).get("history", {})
     champions = {}
-    for key, v in ed.items():
-        if v.get("champion"):
-            champions[key] = ct.str_cols["name"][ct.row(int(v["champion"]))] if ct.has(int(v["champion"])) else str(v["champion"])
+    for key, rows in hist.items():
+        won = [int(r[1]) for r in rows if int(r[1])]
+        if won:
+            champions[key] = {"titles": len(won), "distinct": len(set(won)), "top_share": round(max(map(won.count, set(won))) / len(won), 3),
+                              "last": ct.str_cols["name"][ct.row(won[-1])] if ct.has(won[-1]) else str(won[-1])}
     out["continental_champions"] = champions
     out["population"] = (w.meta.get("population") or [None])[-1]
     if tr.n:
@@ -130,26 +133,45 @@ def main() -> None:
     ap.add_argument("--save", default="")
     ap.add_argument("--load", default="")
     ap.add_argument("--intervention", default="")
+    ap.add_argument("--checkpoint", default="", help="folder: the world and the record are saved after every season")
+    ap.add_argument("--resume", action="store_true", help="continue from --checkpoint (state and random streams are restored)")
     a = ap.parse_args()
     t0 = time.time()
-    w = load_world(Path(a.load))[0] if a.load else create_world(a.mode, a.scale, seed=a.seed)[0]
+    ck = Path(a.checkpoint) if a.checkpoint else None
+    done = None
+    if a.resume and ck and (ck / "record.json").exists():
+        w = load_world(ck / "world")[0]
+        done = json.loads((ck / "record.json").read_text(encoding="utf-8"))
+        print(f"resumed after season {len(done['seasons'])}", flush=True)
+    else:
+        w = load_world(Path(a.load))[0] if a.load else create_world(a.mode, a.scale, seed=a.seed)[0]
     sim = Simulation(w)
     hook = None
     if a.intervention:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import v05_interventions
         hook = v05_interventions.build(w, a.intervention)
-    record = {"args": vars(a), "clubs": int(w.tables["clubs"].n), "persons": int(w.tables["persons"].n), "seasons": []}
-    record["start"] = snapshot(w, w.calendar.today, time.time() - t0)
-    year = w.calendar.date.year
-    for i in range(a.seasons):
+    record = done or {"args": vars(a), "clubs": int(w.tables["clubs"].n), "persons": int(w.tables["persons"].n), "seasons": []}
+    if not done:
+        record["start"] = snapshot(w, w.calendar.today, time.time() - t0)
+    year = int(record["args"].get("start_year") or (w.calendar.date.year if not done else 2026))
+    record["args"]["start_year"] = year
+    me = psutil.Process()
+    for i in range(len(record["seasons"]), a.seasons):
         since, t = w.calendar.today, time.time()
         end = ymd_to_day(year + i + 1, 6, 25)
         while w.calendar.today < end:
             sim.step_day()
             if hook and w.calendar.date.day == 1:
                 hook(w)
-        record["seasons"].append(snapshot(w, since, time.time() - t))
+        snap = snapshot(w, since, time.time() - t)
+        snap["rss_mb"] = round(me.memory_info().rss / 2 ** 20)
+        record["seasons"].append(snap)
+        if ck:
+            ck.mkdir(parents=True, exist_ok=True)
+            save_world(w, ck / "world")
+            snap["save_mb"] = round(sum(f.stat().st_size for f in (ck / "world").rglob("*") if f.is_file()) / 2 ** 20, 1)
+            (ck / "record.json").write_text(json.dumps(record), encoding="utf-8")
         Path(a.out).write_text(json.dumps(record), encoding="utf-8")
         print(f"season {i + 1}/{a.seasons} {time.time() - t:.0f}s", flush=True)
     if a.save:
