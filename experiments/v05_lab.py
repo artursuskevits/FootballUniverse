@@ -166,10 +166,14 @@ def main() -> None:
     ap.add_argument("--save", default="")
     ap.add_argument("--load", default="")
     ap.add_argument("--intervention", default="")
+    ap.add_argument("--lasting", type=float, default=None, help="economy2.LASTING_SHARE: share of continental money a wage budget counts on")
     ap.add_argument("--watch", default="", help="country code: the events of its clubs are counted per season and the notable ones kept in order")
     ap.add_argument("--checkpoint", default="", help="folder: the world and the record are saved after every season")
     ap.add_argument("--resume", action="store_true", help="continue from --checkpoint (state and random streams are restored)")
     a = ap.parse_args()
+    if a.lasting is not None:
+        from footballuniverse import economy2
+        economy2.LASTING_SHARE = a.lasting
     t0 = time.time()
     ck = Path(a.checkpoint) if a.checkpoint else None
     done = None

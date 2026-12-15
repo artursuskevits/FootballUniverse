@@ -26,3 +26,17 @@ that is not solved. One seed, three years.
 Signings' minutes (same runs): the median rose from 730 to 945 over four seasons, so the fall seen in the earlier run
 (710 to 515) did not reproduce on current code. Players under 21 stay well below older ones (642 against 1,025) and free
 signings below paid ones (760 against 1,065). The cause of the earlier fall was not isolated.
+
+## Measured: the 30% rule for continental money (v0.5, 2026-12-15)
+
+Small synthetic world, seed 3, 4 seasons, `experiments/v05_lab.py --lasting X` (X = share of the expected continental income a
+wage budget counts on). One seed: indicative only.
+
+| X | wage budget / revenue (yr 4) | clubs in crisis level 2-3 (yr 4) | total debt (yr 4) | dead clubs |
+|---|---|---|---|---|
+| 0.0 | 0.476 | 14 | 74 M | 0 |
+| 0.3 (rule) | 0.489 | 16 | 74 M | 0 |
+| 1.0 | 0.515 | 22 | 116 M | 0 |
+
+Counting on all the continental money (1.0) raises wage budgets, crises (+57% against 0) and debt (+57%); counting on none costs
+about 2.7% of the wage share. 0.3 sits next to the cautious end without any visible loss. No catastrophic case in any setting; more seeds needed before the value is called calibrated.
