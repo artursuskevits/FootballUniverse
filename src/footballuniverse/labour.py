@@ -78,6 +78,14 @@ def monthly(w: World) -> None:
             w.version += 1
 
 
+def note(w: World, key: str, n: int = 1) -> None:
+    """Count what happened to the population this calendar year (new players by the code path that asked for them, calls for
+    existing players, short-handed sides). Kept in ``meta["flow"]``, one line a year, for the world pages and the lab."""
+    if n:
+        line = w.meta.setdefault("flow", {}).setdefault(str(w.calendar.date.year), {})
+        line[key] = line.get(key, 0) + int(n)
+
+
 def census(w: World) -> dict:
     """How many people play on each career path just now, and how many of them have no club. An amateur without a club is not
     a jobless professional: he plays for pleasure."""

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import archive, contracts, cups, development, dna, matchengine as E, matchrules, nations, registration, staff, tables, tactics as T
+from . import archive, contracts, cups, development, dna, labour, matchengine as E, matchrules, nations, registration, staff, tables, tactics as T
 from .ids import Kind
 from .matchskills import NAMES, _M
 
@@ -259,7 +259,8 @@ def _call_up_academy(w, rt, team: int) -> None:
         return
     r = ct.row(team)
     a = int(ct.cols["assoc_id"][r])
-    academy.fill_squad(w, r, at.row(a) if a and at.has(a) else None, rt.grp.get(team, np.zeros(0, dtype=np.int64)), academy.MIN_SQUAD)
+    labour.note(w, "senior_short_calls")
+    academy.fill_squad(w, r, at.row(a) if a and at.has(a) else None, rt.grp.get(team, np.zeros(0, dtype=np.int64)), academy.MIN_SQUAD, "matchday")
     if w.tables["economy"].n:
         contracts.cover(w)
     w.version += 1
@@ -289,6 +290,9 @@ def play(w, rt, rows: np.ndarray, youth: bool = False) -> tuple:
     max_subs, et_subs, bench = matchrules.arrays(w, comp)
     sq_rows[np.broadcast_to(np.arange(E.SQUAD)[None, None, :] >= 11 + bench[:, None, None], sq_rows.shape)] = -1
     present = sq_rows >= 0
+    starters = present[:, :, :11].sum(axis=2)
+    labour.note(w, "matches_below_11", int((starters < 11).any(axis=1).sum()))
+    labour.note(w, "matches_below_7", int((starters < 7).any(axis=1).sum()))
     rng = w.rng.get("match")
     skill = pick["skill"].reshape(n, 2, E.SQUAD, len(NAMES)).copy()
     hidden = pick["hidden"].reshape(n, 2, E.SQUAD, 3)

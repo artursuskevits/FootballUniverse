@@ -85,12 +85,13 @@ def _names(rng, n: int) -> list:
     return names(rng, n, ())
 
 
-def youth_intake(w: World, club_row: int, assoc_row: int | None, n: int, ages: tuple = (15, 18), have=None) -> np.ndarray:
+def youth_intake(w: World, club_row: int, assoc_row: int | None, n: int, ages: tuple = (15, 18), have=None, why: str = "intake") -> np.ndarray:
     """``n`` new players of the club's academy: level, potential, position and nationality; the rest of the person (build,
     character, style) follows from the new id in the DNA engine, so nobody is a copy of anybody."""
     if n <= 0:
         return np.zeros(0, dtype=np.int64)
     ct, pt, at = w.tables["clubs"], w.tables["persons"], w.tables["assocs"]
+    labour.note(w, f"created_{why}", n)
     rng = w.rng.get("youth")
     today = w.calendar.today
     traits = nation_traits(w, assoc_row) if assoc_row is not None else {"shift": 0.0, "star": 1.0}
@@ -275,7 +276,7 @@ def _keep_score(w: World, rows: np.ndarray) -> np.ndarray:
     return pt.cols["ability"][rows] + promise - 0.7 * np.clip(age - 31, 0, None)
 
 
-def fill_squad(w: World, club_row: int, assoc_row: int | None, rows: np.ndarray, floor: int) -> None:
+def fill_squad(w: World, club_row: int, assoc_row: int | None, rows: np.ndarray, floor: int, site: str = "yearly") -> None:
     """A team that plays must be able to: what it still lacks comes up from the academy of its organisation."""
     pt, ct = w.tables["persons"], w.tables["clubs"]
     keepers = max(0, 2 - int((pt.cols["position"][rows] == 0).sum()))
@@ -283,18 +284,24 @@ def fill_squad(w: World, club_row: int, assoc_row: int | None, rows: np.ndarray,
     if keepers <= 0 and short <= 0:
         return
     # people who already exist come first: a new boy is made only for a place nobody in the country can take
+    labour.note(w, "squad_cover_calls")
+    labour.note(w, f"cover_calls_{site}_type{int(ct.cols['team_type'][club_row])}")
+    labour.note(w, "cover_missing_keepers", keepers)
+    labour.note(w, "cover_missing_places", max(short, 0))
     back = _recall(w, club_row, assoc_row, keepers, max(short, keepers))
+    labour.note(w, "recalled", len(back))
     if len(back):
         rows = np.concatenate([rows, back])
         keepers -= int((pt.cols["position"][back] == 0).sum())
         keepers = max(keepers, 0)
         short -= len(back)
+    labour.note(w, f"cover_still_short_{site}_type{int(ct.cols['team_type'][club_row])}", max(short, 0) + keepers)
     if keepers:
-        ids = youth_intake(w, club_row, assoc_row, keepers, ages=(17, 20))
+        ids = youth_intake(w, club_row, assoc_row, keepers, ages=(17, 20), why="squad_cover")
         pt.cols["position"][[pt.row(int(i)) for i in ids]] = 0
         short -= keepers
     if short > 0:
-        youth_intake(w, club_row, assoc_row, short, ages=(17, 20), have=rows)
+        youth_intake(w, club_row, assoc_row, short, ages=(17, 20), have=rows, why="squad_cover")
 
 
 RECALL_AGE = 33.0
@@ -309,13 +316,19 @@ def _recall(w: World, club_row: int, assoc_row: int | None, keepers: int, short:
         return none
     pool = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0)
                       & (pt.col("released_day") > 0) & (pt.col("nation_assoc") == at.id[assoc_row]))[0]
-    if len(pool):
+    if not len(pool):
+        labour.note(w, "recall_country_pool_empty")
+    else:
         pool = pool[(w.calendar.today - pt.cols["birth_day"][pool]) / 365.25 < RECALL_AGE]
+        if not len(pool):
+            labour.note(w, "recall_pool_all_too_old")
     if not len(pool):
         return none
     pool = pool[np.argsort(-_keep_score(w, pool), kind="stable")]
     # a club cannot call someone far above its own level back to play for it
     pool = pool[pt.cols["ability"][pool] <= float(ct.cols["level_anchor"][club_row]) + 15.0]
+    if not len(pool):
+        labour.note(w, "recall_pool_all_too_good")
     goal = pool[pt.cols["position"][pool] == 0][:keepers]
     rest = pool[(pt.cols["position"][pool] != 0)][:max(short - len(goal), 0)]
     back = np.concatenate([goal, rest])
@@ -445,7 +458,7 @@ def yearly(w: World, month: int) -> None:
     for r in club_rows.tolist():
         rows = squads.get(int(ct.id[r]), nothing)
         floor = max(MIN_SQUAD, (int(ct.cols["squad_target"][r]) or 24) - 2)
-        fill_squad(w, r, row_of.get(int(ct.cols["assoc_id"][r])), rows, floor)
+        fill_squad(w, r, row_of.get(int(ct.cols["assoc_id"][r])), rows, floor, "yearly")
     development.ensure(w)
 
 
@@ -502,7 +515,7 @@ def sys_careers(w: World) -> None:
         rows = squads.get(int(ct.id[r]), np.zeros(0, dtype=np.int64))
         if len(rows) < 16:
             a = int(ct.cols["assoc_id"][r])
-            fill_squad(w, r, at.row(a) if a and at.has(a) else None, rows, MIN_SQUAD)
+            fill_squad(w, r, at.row(a) if a and at.has(a) else None, rows, MIN_SQUAD, "monthly")
     development.ensure(w)
     if finance.enabled(w) and w.tables["economy"].n:
         contracts.cover(w)

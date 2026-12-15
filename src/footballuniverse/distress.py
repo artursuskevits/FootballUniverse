@@ -272,7 +272,7 @@ def _found_squad(w, n: int) -> None:
     have = int(((pt.col("club_id") == int(ct.id[n])) & (pt.col("status") == 0) & (pt.col("role") == 0)).sum())
     if have < academy.MIN_SQUAD:
         arow = w.tables["assocs"].row(int(ct.cols["assoc_id"][n]))
-        academy.youth_intake(w, n, arow, academy.MIN_SQUAD - have, ages=(16, 19), have=np.zeros(0, dtype=np.int64))
+        academy.youth_intake(w, n, arow, academy.MIN_SQUAD - have, ages=(16, 19), have=np.zeros(0, dtype=np.int64), why="successor")
     systems._fill_manager_vacancies(w)
 
 

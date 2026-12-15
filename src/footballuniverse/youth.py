@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import academy, cups, orgs
+from . import academy, cups, labour, orgs
 from .calendar import day_to_date, ymd_to_day
 from .formats import league_rounds
 from .ids import Kind
@@ -140,7 +140,7 @@ def _fill_pools(w, rt, teams: list, assoc_row: int) -> None:
         n = int(np.clip(rng.poisson(5 * (0.5 + cl.cols["youth_facilities"][row] / 11.0) * scale), 0, 24)) - len(have)
         if n <= 0:
             continue
-        ids = academy.youth_intake(w, row, assoc_row, n, ages=(15, 19), have=have)
+        ids = academy.youth_intake(w, row, assoc_row, n, ages=(15, 19), have=have, why="youth_seed")
         rows = np.array([pt.row(int(i)) for i in ids], dtype=np.int64)
         pt.cols["squad"][rows] = 1
         _register(w, rt, org, rows)
@@ -325,17 +325,21 @@ def ensure_fieldable(w, rt, teams: np.ndarray, comps: np.ndarray) -> None:
     cl, at, pt = w.tables["clubs"], w.tables["assocs"], w.tables["persons"]
     for t, comp in zip(teams.tolist(), comps.tolist()):
         compose(rt, int(t))
+        roster = len(rt.grp.get(int(t), ()))
         have = _available(w, rt, int(t), int(comp))
         if len(have) < 11 and str(t) in entries:
             compose(rt, int(t), widen=True)                    # a young player of the core steps in before anybody is invented
             have = _available(w, rt, int(t), int(comp))
+        if len(have) < 11:                                    # why: nobody of the age in the club, or the ones there are hurt / banned
+            labour.note(w, "youth_sides_below_11")
+            labour.note(w, "youth_roster_below_11" if roster < 11 else "youth_unavailable_below_11")
         short = FEWEST - len(have)
         if short <= 0:
             continue
         w.log_event("SyntheticYouthPlayers", {"team": int(t), "n": int(short), "note": "no eligible player left to field a side"})
         r = cl.row(int(t))
         org = orgs.org_of(w, int(t))
-        ids = academy.youth_intake(w, cl.row(org), at.row(int(cl.cols["assoc_id"][r])), short, ages=(15, 17), have=have)
+        ids = academy.youth_intake(w, cl.row(org), at.row(int(cl.cols["assoc_id"][r])), short, ages=(15, 17), have=have, why="youth_fewest")
         rows = np.array([pt.row(int(i)) for i in ids], dtype=np.int64)
         pt.cols["squad"][rows] = 1
         if str(t) in entries:
