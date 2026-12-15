@@ -91,7 +91,13 @@ def _entrants(w, assoc_row: int, limit: int) -> tuple:
     pools = _pools(w, assoc_row, limit)
     rows = np.array([cl.row(o) for o in pools], dtype=np.int64)
     capable = dict(zip(pools, (academy.intake_scale(w, rows) >= CAPACITY).tolist())) if len(rows) else {}
-    own = [o for o, n in pools.items() if n >= MIN_POOL or capable[o] or o in youth_team and len(squads.get(youth_team[o], ())) >= 11]
+    # a side enters on the players its organisation really has. Until v0.5 a club with a capable academy entered whatever its
+    # pool in every season, and the shortfall was made up with new players each time (1,000 to 2,700 a year in the small world,
+    # twice the regular intake). Now the academy's one-off seeding of a new organisation (an initial condition, `_fill_pools`)
+    # lets a capable club in once; after that the side must be there: otherwise it does not enter, and its boys join a joint team.
+    seeded = set(w.meta.get("academies_seeded", []))
+    own = [o for o, n in pools.items() if n >= MIN_POOL or (capable[o] and o not in seeded)
+           or o in youth_team and len(squads.get(youth_team[o], ())) >= 11]
     small = sorted((o for o, n in pools.items() if MIN_PART <= n < MIN_POOL and o not in own),
                    key=lambda o: (int(cl.cols["region"][cl.row(o)]), o))
     joint, cur, size = [], [], 0
@@ -228,6 +234,7 @@ def start_season(w: World, rt, assoc_row: int, season: int, start: int, window_e
             last = max(last, _schedule(w, rt, comp, season, chunk.tolist(), start + 14, window_end))
         if window_end - start >= 160:
             last = max(last, _cup(w, rt, aid, season, teams, start + 30, limit))
+        labour.note(w, "youth_sides_entered", len(teams))
         w.log_event("YouthSeasonStarted", {"assoc_id": aid, "season": season, "teams": len(teams), "age_limit": limit,
                                            "over_age": over, "format_origin": ORIGIN})
     reserves = _reserve_teams(w, aid)
