@@ -116,6 +116,8 @@ def test_renewals_in_one_month_share_the_room_that_is_left(monkeypatch):
     bill = float(co.col("wage")[act].sum())                                         # the bill renewals itself reckons with
     room = 60_000
     monkeypatch.setattr(contracts, "demand", lambda w_, p_, c_: np.full(len(p_), 51_000.0))      # each one asks 50,000 more
+    from footballuniverse import knowledge
+    monkeypatch.setattr(knowledge, "training_view", lambda w_, c_, r_: np.full(len(r_), 150.0))     # the club thinks all six are worth keeping
     ct.cols["wage_budget"][r] = bill + room
     old = co.cols["wage"][cur].astype(float).copy()
     contracts.renewals(w)

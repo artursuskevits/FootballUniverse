@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import academy, cups, labour, orgs
+from . import academy, cups, knowledge, labour, orgs
 from .calendar import day_to_date, ymd_to_day
 from .formats import league_rounds
 from .ids import Kind
@@ -25,7 +25,8 @@ DEFAULT_CATEGORY = (19, 3)
 OVERAGE_SPAN = 3            # an over-age player is at most this many years above the limit
 CORE = 16                   # the best players of a first team do not play youth football
 FEWEST = 7                  # the Laws of the Game: a match can be played with seven (short of that the academy finds more)
-MIN_POOL, MIN_PART, MAX_GROUP = 14, 5, 20
+MIN_POOL, MIN_PART, MAX_GROUP = 14, 2, 20
+MAX_PARTNERS = 6            # clubs in one joint youth team (a youth cooperation, as the German youth development associations)
 CAPACITY = 0.45             # academy capacity (academy.intake_scale) at which a club raises youth players to fill its side
 _TYPE_OF_LIMIT = {19: 5, 20: 4, 21: 4}
 _YOUTH_TYPES = (3, 4, 5, 6, 7)
@@ -70,13 +71,51 @@ def _pools(w, assoc_row: int, limit: int) -> dict:
     return out
 
 
+TRIAL_MIN_AGE = 15.0
+
+
+def recruit_trialists(w, assoc_row: int, limit: int) -> int:
+    """Boys of the country who have no club (released at the end of a scholarship, or refused new terms) are the existing supply
+    for the youth sides that are short: an academy with a capable staff takes them on trial and signs them, up to the pool a
+    side needs, the best academies first. Nobody is created here and nobody is taken from another club. Returns how many signed."""
+    cl, pt, at = w.tables["clubs"], w.tables["persons"], w.tables["assocs"]
+    aid = int(at.id[assoc_row])
+    ref = ymd_to_day(w.calendar.date.year, 1, 1)
+    age = (ref - pt.col("birth_day")) / 365.25
+    boys = np.nonzero((pt.col("status") == 0) & (pt.col("role") == 0) & (pt.col("club_id") == 0) & (pt.col("nation_assoc") == aid)
+                      & (age >= TRIAL_MIN_AGE) & (age < limit + 0.5))[0]
+    if not len(boys):
+        return 0
+    pools = _pools(w, assoc_row, limit)
+    rows = np.array([cl.row(o) for o in pools], dtype=np.int64)
+    if not len(rows):
+        return 0
+    scale = academy.intake_scale(w, rows)
+    capable = [(o, r) for o, r, s in zip(pools, rows.tolist(), scale.tolist()) if s >= CAPACITY and pools[o] < MIN_POOL]
+    capable.sort(key=lambda x: (-int(cl.cols["youth_facilities"][x[1]]), x[0]))
+    seen = knowledge.public(w, boys)[0]
+    boys = boys[np.argsort(-seen, kind="stable")]               # the best of them are noticed first
+    taken = 0
+    free = list(boys.tolist())
+    for o, r in capable:
+        if not free:
+            break
+        need = MIN_POOL - pools[o]
+        pick, free = free[:need], free[need:]
+        academy._sign(w, r, np.array(pick, dtype=np.int64))
+        pt.cols["squad"][np.array(pick, dtype=np.int64)] = 1
+        taken += len(pick)
+    labour.note(w, "youth_trialists_signed", taken)
+    return taken
+
+
 def _entrants(w, assoc_row: int, limit: int) -> tuple:
     """(team ids, {team: partner organisations}) of the youth competition. SYNTHETIC rules, from what clubs really have:
 
     * an organisation with a pool of ``MIN_POOL`` eligible players enters its own team (any division: a small club with
       a good youth intake qualifies, a big one with an empty academy does not);
     * organisations with a smaller pool (at least ``MIN_PART``) of the same region combine into one joint team of up to
-      four clubs: their players stay at their clubs, one person, one record;
+      ``MAX_PARTNERS`` clubs: their players stay at their clubs, one person, one record;
     * existing youth teams that own players (imported data) keep them and may also borrow."""
     cl, at = w.tables["clubs"], w.tables["assocs"]
     aid = int(at.id[assoc_row])
@@ -102,14 +141,15 @@ def _entrants(w, assoc_row: int, limit: int) -> tuple:
                    key=lambda o: (int(cl.cols["region"][cl.row(o)]), o))
     joint, cur, size = [], [], 0
     for o in small:
-        if cur and (size >= MIN_POOL or len(cur) == 4 or cl.cols["region"][cl.row(o)] != cl.cols["region"][cl.row(cur[0])]):
-            if size >= MIN_POOL:
-                joint.append(cur)
+        if cur and cl.cols["region"][cl.row(o)] != cl.cols["region"][cl.row(cur[0])]:
+            cur, size = [], 0                                     # a group never spans regions: what is left of a region's clubs is left out
+        if len(cur) == MAX_PARTNERS:
             cur, size = [], 0
         cur.append(o)
         size += pools[o]
-    if cur and size >= MIN_POOL:
-        joint.append(cur)
+        if size >= MIN_POOL:                                      # the group is complete as soon as it has a side's worth of boys
+            joint.append(cur)
+            cur, size = [], 0
     out, partners = [], {}
     for o in own + [g[0] for g in joint]:
         if o not in youth_team:
@@ -218,6 +258,7 @@ def start_season(w: World, rt, assoc_row: int, season: int, start: int, window_e
     aid = int(at.id[assoc_row])
     limit, over = category(w, assoc_row)
     academy.ensure_clubs(w)
+    recruit_trialists(w, assoc_row, limit)
     teams, partners = _entrants(w, assoc_row, limit)
     last = 0
     if len(teams) >= 4:

@@ -1,0 +1,40 @@
+# Youth football and the labour market: findings and proposal (v0.5, 2026-12-15)
+
+Status: findings are measured (small synthetic world, seed 3, `experiments/v05_popwatch.py`, `v05_cohort.py`, `v05_youth_trace.py`).
+The proposal is NOT implemented; the committed mechanics are the interim state described under "What is in the code".
+
+## What was measured
+
+| Question | Result |
+|---|---|
+| Why did youth sides fall 1101 -> 58 -> 4? | A side entered in year one only through the one-off seeding of "capable" academies (pool about 10 boys, under `MIN_POOL` 14). From year two it needed 14 eligible boys of its own. Regular intake is about 1 boy per club a year (ages 15-17, eligible under 19 for about 3.5 years): about 3,500 boys in the whole small world, about 16 a country. A four-team league of 14 needs about 56. No club is excluded for good: it simply never again has the boys. |
+| Are boys lost? | Yes, at contract expiry. Of 4,589 boys under 17.5, 25% had no club a year later. Released by `contracts.expire` (not renewed): the renewal rule compared a 16-year-old with the first-team anchor (median 27 points below), so he was let go. About half of the renewal talks of boys ended in a refusal (the general acceptance model, plus 14% where the wage budget left no room). |
+| Order of events | Youth competitions are formed at the season start; the yearly academy intake runs on the association's start month. A youth side is formed from the players on the roster on that day. |
+| Population | Without any youth support the free pool grows without an exit: amateurs are exempt from the unemployment hazard and retire only at their personal horizon (about 35). |
+
+## What is in the code (interim)
+
+1. A club with a capable academy keeps the boys its youth side needs at contract end (`contracts._youth_side_keeps`).
+2. Boys without a club join academies that are short (`youth.recruit_trialists`): existing persons only.
+3. Joint teams: up to 6 clubs of a region, from 2 boys each, a group is complete at 14 (`youth._entrants`).
+4. Upkeep intake: a capable academy takes on what its side lacks, over years of eligibility (`academy.upkeep_intake`), throttled by the share of boys under 20 who have no club (`queue_pressure`: 15% -> full, 40% -> none). The 40% figure is an experimental throttle, not a design.
+5. `academy._keep_score` and renewals read the knowledge model (club view / public estimate), not true ability and potential.
+
+Result (8 seasons): sides 243, 297, 262, 185, 120, 141, 159 (not 4, not zero); matches below 7 players 0-4 a year; creation for squad cover 3-4 a year; active players 35.9k -> 45.8k; free agents 1.6k -> 15.5k, of which amateurs 11.4k and rising.
+The free pool still grows: amateurs have no exit that is not "retire".
+
+## Proposal: separate youth supply from the professional labour market
+
+1. **Youth reservoir by country, not by club.** Boys of youth age who play organised football are a function of the country (population, participation, facilities, coaching), materialised as persistent persons when they reach 15, and assigned to the nearest youth-running organisation. The demand of youth leagues (sides x pool / years of eligibility) is then met by the country's reservoir, not by each club's pro academy. Population grows with the number of youth sides a country really runs; nothing is created to fill a squad.
+2. **Levels of detail, one person each, never deleted.**
+   - *Active professional / semi-professional*: full daily simulation (as now).
+   - *Registered amateur*: monthly step; plays in amateur and youth football; keeps ability decline, injuries, contracts.
+   - *Dormant*: not on the labour market and not in the daily systems; ability and age advance lazily once a year; identity, history, ratings kept; can return (`comeback`) by a hazard that depends on age, country demand and former level, or be recalled by a club short of players. Dormant is not retirement.
+   Move between levels by what a person does (months without a club, age, scope), not by a quota; no cap on the total.
+3. **Separate throttles.** Youth intake responds to boys under 20 without a club; the adult labour market has its own; neither uses a global share of free agents.
+4. **Order in the year.** Run the yearly intake and the age-category roll-over before the youth competitions are formed; record the pool at formation (done in `v05_youth_trace.py`).
+
+## Not yet decided / open
+
+- Whether the amateur and dormant tiers are worth their cost in the full real world (about 196k real persons): needs a measurement of the daily systems' cost per person.
+- Calibration of the country reservoir against real participation (SYNTHETIC until sourced).

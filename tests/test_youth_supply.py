@@ -1,4 +1,5 @@
 """v0.5: a youth side enters on the players its organisation really has; the academy is not asked to invent the rest."""
+import numpy as np
 import pytest
 
 from footballuniverse import orgs, youth
@@ -32,6 +33,43 @@ def test_fewest_is_a_last_resort_and_counted():
     made = sum(v.get("created_youth_fewest", 0) for v in flow.values())
     played = sum(v.get("youth_sides_below_11", 0) for v in flow.values())
     assert made <= max(played, 1)                     # never more than one person is made for a short side on a match day
+
+
+def test_a_club_with_a_youth_side_keeps_the_boys_the_side_needs():
+    from footballuniverse import academy, contracts, youth
+    w = world_after(430)
+    ct, pt = w.tables["clubs"], w.tables["persons"]
+    age = (w.calendar.today - pt.col("birth_day")) / 365.25
+    boys = np.nonzero((pt.col("status") == 0) & (pt.col("role") == 0) & (pt.col("club_id") != 0) & (age < 19))[0]
+    club = contracts.rows_of_clubs(w, pt.cols["club_id"][boys])
+    capable = academy.intake_scale(w, club) >= youth.CAPACITY
+    assert capable.any()
+    score = np.full(len(boys), -30.0)                       # far below what a first team keeps
+    stay = np.zeros(ct.n, dtype=np.int64)
+    kept = contracts._youth_side_keeps(w, boys, club, age[boys], score, stay)
+    assert kept[capable].any()                              # a capable academy keeps boys it would have released
+    assert not kept[~capable].any()                         # a small academy keeps no youth side
+    per_club = np.bincount(club[kept], minlength=ct.n)
+    assert per_club.max() <= youth.MIN_POOL                 # never more than a side needs
+    assert not contracts._youth_side_keeps(w, boys, club, age[boys] + 10, score, stay).any()     # grown men are not scholars
+
+
+def test_free_boys_join_academies_that_are_short_and_nobody_is_created():
+    from footballuniverse import youth
+    w = world_after(430)
+    pt, at = w.tables["persons"], w.tables["assocs"]
+    ar = next(r for r in range(at.n) if int(at.cols["start_month"][r] or 7) == 7)
+    limit = youth.category(w, ar)[0]
+    ref = youth.ymd_to_day(w.calendar.date.year, 1, 1)
+    age = (ref - pt.col("birth_day")) / 365.25
+    aid = int(at.id[ar])
+    pool = np.nonzero((pt.col("status") == 0) & (pt.col("role") == 0) & (pt.col("nation_assoc") == aid) & (age >= 15) & (age < limit + 0.5))[0]
+    assert len(pool) > 10
+    pt.cols["club_id"][pool[:12]] = 0                                   # twelve boys of the country without a club
+    persons_before, free_before = pt.n, int((pt.col("club_id")[pool[:12]] == 0).sum())
+    signed = youth.recruit_trialists(w, ar, limit)
+    assert pt.n == persons_before                                       # nobody was created
+    assert 0 <= signed <= 12 and int((pt.col("club_id")[pool[:12]] == 0).sum()) == free_before - signed
 
 
 def test_upkeep_intake_follows_the_gap_and_stops_when_the_queue_is_long():

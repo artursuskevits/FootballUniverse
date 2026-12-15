@@ -319,6 +319,39 @@ def demand(w: World, person_rows: np.ndarray, club_rows) -> np.ndarray:
     return base * greed * semi * migration.reluctance(w, person_rows, club_rows) * _interest(w, person_rows) * np.where(out, np.clip(0.92 ** (months / 2.0), 0.3, 1.0), 1.0)
 
 
+def _youth_side_keeps(w: World, p: np.ndarray, club: np.ndarray, age: np.ndarray, score: np.ndarray, staying: np.ndarray) -> np.ndarray:
+    """A club that runs a youth side (a capable academy) keeps the boys the side needs: it compares a scholar with his peers,
+    not with its first team (a 16-year-old is 25 points below a first-team anchor and nobody would ever keep him). Until v0.5
+    a boy of the academy was let go at the end of his first contract unless he already played at the level of the first team:
+    a quarter of each cohort was without a club a year later and the club's youth side lost its players. The boys kept are
+    the best of those whose contract ends, up to the pool a side needs (``youth.MIN_POOL``) counting the boys who stay."""
+    from . import academy, youth
+    out = np.zeros(len(p), dtype=bool)
+    boys = np.nonzero(age < 19.0)[0]
+    if not len(boys) or w.meta.get("youth") is False:
+        return out
+    ct, pt = w.tables["clubs"], w.tables["persons"]
+    uniq = np.unique(club[boys])
+    capable = np.zeros(ct.n, dtype=bool)
+    capable[uniq] = academy.intake_scale(w, uniq) >= youth.CAPACITY
+    all_age = (w.calendar.today - pt.col("birth_day")) / 365.25
+    young_stay = np.zeros(ct.n, dtype=np.int64)
+    here = (pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") != 0) & (all_age < 19.0)
+    rows = np.nonzero(here)[0]
+    due_rows = set(p.tolist())
+    stay = np.array([r for r in rows.tolist() if r not in due_rows], dtype=np.int64)
+    if len(stay):
+        cr = rows_of_clubs(w, pt.cols["club_id"][stay])
+        np.add.at(young_stay, cr[cr >= 0], 1)
+    need = np.maximum(youth.MIN_POOL - young_stay, 0)
+    order = boys[np.lexsort((-score[boys], club[boys]))]
+    start = np.searchsorted(club[order], club[order], "left")
+    rank = np.arange(len(order)) - start
+    keep = capable[club[order]] & (rank < need[club[order]])
+    out[order[keep]] = True
+    return out
+
+
 def renewals(w: World) -> None:
     """Monthly: contracts with half a year left. The club decides whom it wants to keep and what it can pay; the player
     may refuse (and then leaves when the contract ends, or signs elsewhere first)."""
@@ -338,7 +371,11 @@ def renewals(w: World) -> None:
     due, p, club = due[ok], p[ok], club[ok]
     co.cols["talks"][due] = 1
     age = (today - pt.cols["birth_day"][p]) / 365.25
-    level = pt.cols["ability"][p] - ct.cols["level_anchor"][club]
+    seen = pt.cols["ability"][p].astype(float)                   # the club's own view of its players (knowledge.training_view), not the truth
+    for c in np.unique(club).tolist():
+        sel = np.nonzero(club == c)[0]
+        seen[sel] = knowledge.training_view(w, int(ct.id[c]), p[sel])
+    level = seen - ct.cols["level_anchor"][club]
     score = level + np.where(age < 23, 14.0, 0.0) - np.clip(age - 31, 0, None) * 3.0 + rng.normal(0, 5.0, len(due))
     wanted = score > -8.0
     # a club does not let its squad run empty: the best of the leaving are offered terms while places are open
@@ -353,6 +390,7 @@ def renewals(w: World) -> None:
     rank = np.empty(len(due), dtype=np.int64)
     rank[order] = np.arange(len(due)) - start
     wanted |= (rank < places[club]) & (score > -25.0)
+    wanted |= _youth_side_keeps(w, p, club, age, score, size - expiring)
     ask = demand(w, p, club)
     wage_bill = np.zeros(ct.n)
     act = co.col("state") == ACTIVE_C

@@ -154,15 +154,18 @@ def _labour_pressure(w: World) -> float:
 
 
 def queue_pressure(w: World) -> float:
-    """Boys and clubs see the whole queue, amateurs included: with few players without a club the academies recruit for their
-    youth sides in full, and the more people wait the less (from 15% of all players without a club down to nothing at 40%).
-    A feedback on supply, not a cap and not a retirement."""
+    """How much the academies take on for their youth sides. Youth football has its own supply: what matters is the boys of
+    youth age (under 20) who are waiting without a club, not the adult labour market (which has its own throttle,
+    ``_labour_pressure``). With few boys waiting the academies recruit for their youth sides in full, with more the trials
+    (``youth.recruit_trialists``) take them first and intake falls (from 15% of the boys without a club down to nothing at
+    40%). A feedback on supply, not a cap and not a retirement."""
     pt = w.tables["persons"]
-    act = (pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER)
-    n = int(act.sum())
+    age = (w.calendar.today - pt.col("birth_day")) / 365.25
+    boys = (pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (age < 20.0)
+    n = int(boys.sum())
     if not n:
         return 1.0
-    share = float((act & (pt.col("club_id") == 0)).sum()) / n
+    share = float((boys & (pt.col("club_id") == 0)).sum()) / n
     return float(np.clip(1.0 - 4.0 * (share - 0.15), 0.0, 1.0))
 
 
@@ -225,7 +228,7 @@ def sign_free_agents(w: World, club_rows: np.ndarray, emergency: bool = False) -
             if p not in take:
                 take.append(p)
         if not emergency and len(rows) + len(take) < target + 2 and len(rows) and rng.random() < 0.5:
-            bar = np.sort(_keep_score(w, rows))[::-1][min(15, len(rows) - 1)]
+            bar = np.sort(_keep_score(w, rows, int(ct.id[r])))[::-1][min(15, len(rows) - 1)]
             take += [p for p, v in pool if v >= bar - 4 and p not in take][:1]
         if take:
             _sign(w, r, np.array(take, dtype=np.int64))
@@ -286,14 +289,23 @@ def _sign(w: World, club_row: int, rows: np.ndarray) -> None:
         w.log_event("FreeAgentsSigned", {"club_id": int(ct.id[club_row]), "person_ids": pt.id[rows]})
 
 
-def _keep_score(w: World, rows: np.ndarray) -> np.ndarray:
-    """How the club's staff value a player: level now and, for the young, what they THINK he may become."""
-    pt = w.tables["persons"]
-    age = (w.calendar.today - pt.cols["birth_day"][rows]) / 365.25
-    u = dna._uniform(w.seed ^ 0x5C07, pt.id[rows], 2)
-    guess = pt.cols["potential"][rows] + 9.0 * dna._normal(u[:, 0], u[:, 1])          # scouts are often wrong
-    promise = np.clip(guess - pt.cols["ability"][rows], 0, None) * np.clip((24.0 - age) / 7.0, 0, 1) * 0.45
-    return pt.cols["ability"][rows] + promise - 0.7 * np.clip(age - 31, 0, None)
+def _keep_score(w: World, rows: np.ndarray, club_id: int = 0) -> np.ndarray:
+    """How the club's staff value a player: the level they believe and, for the young, what they think he may become. It is
+    the one knowledge model of the game (``knowledge``) the transfer market and the user's reports use: a club sees its own
+    players through its training view and everybody else through the public numbers and what it has scouted. Until v0.5 this
+    read the true ability and potential and added noise. With no club (``club_id`` 0: the whole free market) the public
+    estimate and the age curve stand in for what a scout would say."""
+    from . import knowledge
+    rows = np.asarray(rows, dtype=np.int64)
+    age = (w.calendar.today - w.tables["persons"].cols["birth_day"][rows]) / 365.25
+    if club_id:
+        est = knowledge.estimate(w, club_id, rows)
+        level, guess = est["mu"], est["pot"]
+    else:
+        level = knowledge.public(w, rows)[0]
+        guess = level + np.clip(24.0 - age, 0.0, 8.0) * 4.0
+    promise = np.clip(guess - level, 0, None) * np.clip((24.0 - age) / 7.0, 0, 1) * 0.45
+    return level + promise - 0.7 * np.clip(age - 31, 0, None)
 
 
 def fill_squad(w: World, club_row: int, assoc_row: int | None, rows: np.ndarray, floor: int, site: str = "yearly") -> None:
@@ -344,9 +356,11 @@ def _recall(w: World, club_row: int, assoc_row: int | None, keepers: int, short:
             labour.note(w, "recall_pool_all_too_old")
     if not len(pool):
         return none
-    pool = pool[np.argsort(-_keep_score(w, pool), kind="stable")]
-    # a club cannot call someone far above its own level back to play for it
-    pool = pool[pt.cols["ability"][pool] <= float(ct.cols["level_anchor"][club_row]) + 15.0]
+    seen = _keep_score(w, pool, int(ct.id[club_row]))
+    pool = pool[np.argsort(-seen, kind="stable")]
+    # a club cannot call someone far above its own level back to play for it (as the club sees the level)
+    from . import knowledge
+    pool = pool[knowledge.estimate(w, int(ct.id[club_row]), pool)["mu"] <= float(ct.cols["level_anchor"][club_row]) + 15.0]
     if not len(pool):
         labour.note(w, "recall_pool_all_too_good")
     goal = pool[pt.cols["position"][pool] == 0][:keepers]
@@ -473,10 +487,10 @@ def yearly(w: World, month: int) -> None:
         extra = len(rows) - ((int(ct.cols["squad_target"][r]) or 24) + 2)
         if extra <= 0:
             continue
-        score = _keep_score(w, rows)
+        score = _keep_score(w, rows, int(ct.id[r]))
         keepers = rows[pt.cols["position"][rows] == 0]
         young = (w.calendar.today - pt.cols["birth_day"][rows]) / 365.25 < 18
-        safe = np.isin(rows, keepers[np.argsort(-_keep_score(w, keepers), kind="stable")][:3]) | young
+        safe = np.isin(rows, keepers[np.argsort(-_keep_score(w, keepers, int(ct.id[r])), kind="stable")][:3]) | young
         safe |= (pt.cols["loan_from"][rows] != 0) | (pt.cols["contract"][rows] > 0) & finance.enabled(w) & (extra <= 4)
         order = np.argsort(np.where(safe, 1e9, score), kind="stable")
         release(w, rows[order][:min(extra, int((~safe).sum()))])
