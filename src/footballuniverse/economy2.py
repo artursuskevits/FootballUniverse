@@ -375,6 +375,8 @@ def budgets(w: World, only: np.ndarray | None = None) -> None:
     once = _continental_expected(w, rows, finance._club_tiers(w)[rows])
     steady = revenue - (1.0 - LASTING_SHARE) * np.minimum(once, revenue)
     wage = steady * owners.column(w, "wage", rows) * cut * (1.0 - 0.2 * np.clip(burden, 0, 1))
+    cov = distress.covenant(w, rows)
+    wage = np.where(cov, np.minimum(wage, distress.COVENANT_WAGE_CAP * revenue), wage)
     ct.cols["wage_budget"][rows] = wage
     service = (ct.cols["debt"][rows] * distress.rate(burden) + ct.cols["overdue"][rows])
     surplus = revenue * (1.0 - OTHER_COSTS) - np.maximum(wage * 0.95, _wage_bill(w)[rows]) - service
@@ -385,7 +387,7 @@ def budgets(w: World, only: np.ndarray | None = None) -> None:
     plan = (0.45 + 0.55 * owners.column(w, "spend", rows)) * (np.clip(surplus, 0, None) * (0.7 + 0.4 * nerve) + 0.8 * np.clip(spare, 0, None)
                                                             + 0.4 * sales + credit) + np.minimum(spare, 0) * 0.5
     limit = np.clip(ct.cols["balance"][rows], 0, None) + 0.35 * revenue + 0.5 * sales
-    ct.cols["transfer_budget"][rows] = np.where(crisis >= 2, 0.0, np.clip(plan, 0, limit))
+    ct.cols["transfer_budget"][rows] = np.where((crisis >= 2) | cov, 0.0, np.clip(plan, 0, limit))
 
 
 def _wage_bill(w) -> np.ndarray:

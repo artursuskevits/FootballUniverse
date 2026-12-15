@@ -26,6 +26,17 @@ from . import finance, owners
 from .ids import Kind
 
 ADMIN, RESTRUCTURE_AFTER, LIQUIDATE_AFTER, AMATEUR_AFTER = 3, 6, 12, 18
+COVENANT_DAYS = 3 * 365       # creditors who write a debt down tie the club's hands for three years
+COVENANT_WAGE_CAP = 0.6       # wages at most this share of revenue while the covenant lasts
+COVENANT_REPAYMENT = 0.6      # and this share of spare cash goes to the creditors (0.25 otherwise)
+
+
+def covenant(w, rows: np.ndarray) -> np.ndarray:
+    """Clubs whose creditors wrote a debt down in the last three years: no spending on transfer fees, wages capped, most spare
+    cash repays what is left. SYNTHETIC terms; the real ones differ by country and are not modelled."""
+    ct = w.tables["clubs"]
+    day = ct.cols["restr_day"][rows]
+    return (day > 0) & (w.calendar.today - day < COVENANT_DAYS)
 
 
 def rate(burden: np.ndarray) -> np.ndarray:
@@ -95,7 +106,8 @@ def _pay(w, rows: np.ndarray) -> None:
     ct.cols["overdue"][rows] -= arrears
     finance.post(w, rows, "arrears paid", -arrears)
     spare = spare - arrears
-    pay = np.floor(np.minimum(spare * 0.25, ct.cols["debt"][rows])).astype(np.int64)
+    share = np.where(covenant(w, rows), COVENANT_REPAYMENT, 0.25)
+    pay = np.floor(np.minimum(spare * share, ct.cols["debt"][rows])).astype(np.int64)
     ct.cols["debt"][rows] -= pay
     finance.post(w, rows, "loan repayment", -pay)
 
@@ -178,7 +190,8 @@ def _restructure(w, r: int, worth: float, claims: float) -> None:
     ct.cols["crisis_months"][r] = 0
     from . import contracts
     contracts.cut_to_budget(w, r, 0.7 * float(ct.cols["revenue"][r]) * 0.5)
-    w.log_event("DebtRestructured", {"club_id": int(ct.id[r]), "written_off": written})
+    w.log_event("DebtRestructured", {"club_id": int(ct.id[r]), "written_off": written, "claims": int(claims), "kept_share": round(keep, 3),
+                                      "liquidation_value_share": round(recovery, 3), "covenant_days": COVENANT_DAYS})
 
 
 def _lose_status(w, r: int) -> None:

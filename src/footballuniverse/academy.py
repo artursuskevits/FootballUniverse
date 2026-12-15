@@ -153,6 +153,26 @@ def _labour_pressure(w: World) -> float:
     return float(np.clip(1.0 - 6.0 * (share - 0.05), 0.25, 1.0))
 
 
+def queue_pressure(w: World) -> float:
+    """Boys and clubs see the whole queue, amateurs included: with few players without a club the academies recruit for their
+    youth sides in full, and the more people wait the less (from 15% of all players without a club down to nothing at 40%).
+    A feedback on supply, not a cap and not a retirement."""
+    pt = w.tables["persons"]
+    act = (pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER)
+    n = int(act.sum())
+    if not n:
+        return 1.0
+    share = float((act & (pt.col("club_id") == 0)).sum()) / n
+    return float(np.clip(1.0 - 4.0 * (share - 0.15), 0.0, 1.0))
+
+
+def upkeep_intake(rng, pool: np.ndarray, capable: np.ndarray, queue: float, span: float = 4.5, target: int = 14) -> np.ndarray:
+    """Boys a capable academy takes on, over its normal intake, to keep a youth side going: what is missing from the pool of
+    ``target`` eligible players spread over the years a boy stays eligible, scaled by the queue. Zero for a small academy."""
+    gap = np.clip(target - pool, 0, None) / span
+    return np.where(capable, np.minimum(rng.poisson(gap * queue), 4), 0)
+
+
 def free_agent_mask(w: World) -> np.ndarray:
     pt = w.tables["persons"]
     return ((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0) & (pt.col("released_day") > 0)
@@ -428,9 +448,19 @@ def yearly(w: World, month: int) -> None:
     nothing = np.zeros(0, dtype=np.int64)
     firsts = club_rows[ct.cols["team_type"][club_rows] == orgs.FIRST]
     scale = intake_scale(w, firsts) * _labour_pressure(w)
+    from . import youth
+    queue = queue_pressure(w)
+    pools_by = {}
+    capable_of = dict(zip(firsts.tolist(), (intake_scale(w, firsts) >= youth.CAPACITY).tolist()))
     for r, f in zip(firsts.tolist(), scale.tolist()):
         assoc_row = row_of.get(int(ct.cols["assoc_id"][r]))
         n = int(np.clip(rng.poisson((0.5 + ct.cols["youth_facilities"][r] / 11.0) * f), 0, 6))
+        if w.meta.get("youth") is not False and assoc_row is not None and capable_of[r]:
+            if assoc_row not in pools_by:
+                pools_by[assoc_row] = youth._pools(w, assoc_row, youth.category(w, assoc_row)[0])
+            extra = int(upkeep_intake(rng, np.array([pools_by[assoc_row].get(int(ct.id[r]), 0)]), np.array([True]), queue)[0])
+            labour.note(w, "intake_for_youth_sides", extra)
+            n += extra
         have = squads.get(int(ct.id[r]), nothing)
         teens = int(((w.calendar.today - pt.cols["birth_day"][have]) < 19 * 365.25).sum()) if len(have) else 0
         youth_intake(w, r, assoc_row, max(0, n - max(0, teens - 8) // 2), have=have)    # a full academy takes fewer

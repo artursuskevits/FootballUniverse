@@ -59,11 +59,12 @@ def test_open_talks_count_against_the_wage_budget():
     w = world_after(420)
     r, cid, squads = _club_with_squad(w)
     p = _free_player(w)
+    base = market.pending_wages(w, cid)                    # the club may already have talks of its own in this world
     d = _add_deal(w, cid, p, 123_456, market.FREE)
-    assert market.pending_wages(w, cid) == 123_456
-    assert market.pending_wages(w, cid, skip=d) == 0
+    assert market.pending_wages(w, cid) == base + 123_456
+    assert market.pending_wages(w, cid, skip=d) == base
     w.tables["deals"].cols["stage"][d] = market.FAILED
-    assert market.pending_wages(w, cid) == 0
+    assert market.pending_wages(w, cid) == base
 
 
 def test_a_talk_that_no_longer_fits_the_wage_budget_is_dropped(monkeypatch):
@@ -72,7 +73,7 @@ def test_a_talk_that_no_longer_fits_the_wage_budget_is_dropped(monkeypatch):
     ct, pt = w.tables["clubs"], w.tables["persons"]
     r, cid, squads = _club_with_squad(w)
     monkeypatch.setattr(market, "may_register", lambda *a, **k: True)
-    bill = market.wage_bill(w, squads[cid])
+    bill = market.wage_bill(w, squads[cid]) + market.pending_wages(w, cid)         # what the club has already promised in other talks too
     p = _free_player(w)
     ct.cols["balance"][r] = 10 ** 12
     wage = max(50_000, int(bill * 0.05))
@@ -137,3 +138,23 @@ def test_an_emergency_contract_is_paid_from_the_room_the_club_has():
     contracts.cover(w)
     got = float(co.cols["wage"][pt.cols["contract"][p] - 1])
     assert got <= 0.25 * usual + 1 and got >= 600 - 1
+
+
+def test_a_restructured_club_is_under_covenant_for_three_years():
+    from footballuniverse import distress, economy2
+    w = world_after(420)
+    ct = w.tables["clubs"]
+    rows = finance.business_clubs(w)
+    r = int(rows[(ct.cols["comp_id"][rows] != 0)][0])
+    assert not distress.covenant(w, np.array([r]))[0]
+    ct.cols["restr_day"][r] = w.calendar.today - 100
+    assert distress.covenant(w, np.array([r]))[0]
+    economy2.budgets(w, np.array([r]))
+    assert ct.cols["transfer_budget"][r] == 0
+    assert ct.cols["wage_budget"][r] <= distress.COVENANT_WAGE_CAP * ct.cols["revenue"][r] + 1
+    ct.cols["balance"][r], ct.cols["debt"][r], ct.cols["overdue"][r] = int(ct.cols["revenue"][r]) * 2, 10 ** 9, 0
+    spare = ct.cols["balance"][r] - 0.10 * ct.cols["revenue"][r]
+    distress._pay(w, np.array([r]))
+    assert abs((10 ** 9 - ct.cols["debt"][r]) - distress.COVENANT_REPAYMENT * spare) < 2
+    ct.cols["restr_day"][r] = w.calendar.today - 3 * 365 - 1
+    assert not distress.covenant(w, np.array([r]))[0]
