@@ -63,3 +63,10 @@ The free pool still grows: amateurs have no exit that is not "retire".
 
 Active players 45.8k -> 43.9k, but active + dormant 49.5k: the fall is NOT proof of a fix, since part of it is dormant. The
 free pool still grows (+1.5k, +1.5k, +0.9k, +0.4k a year): slowing, not yet at rest. Pros without a club 2.7k. Emergency creation for squad cover 5 a year.
+
+### Second seed, performance, determinism (small world, 8 seasons)
+
+- Seed 11: youth sides 276, 330, 363, 302, 221, 242, 258 (2028-2034); matches under 7 players 0-4 a year; free agents 12.1k (pro 2.7k, semi 1.8k, amateur 7.5k), dormant 5.6k. Same picture as seed 3.
+- Seconds per season, same code before (`df184a3`) and after, runs not isolated from other load: 116-154 against 113-168 (seed 3). Save folder 450 MB -> 474 MB (+5%: the dormant keep their rows).
+- Save/load: a world with 5,731 dormant people run 70 days straight and with a save and load in the middle has the same state hash (`experiments/v05_resume_check.py`).
+- Open: whether the pool comes to rest (30-season run), real-world cost, calibration (all SYNTHETIC).
