@@ -76,6 +76,8 @@ def monthly(w: World) -> None:
             pt.cols["released_day"][again] = w.calendar.today
             w.log_event("PlayersReturnedToMarket", {"person_ids": pt.id[again]})
             w.version += 1
+    from . import levels
+    levels.monthly(w)
 
 
 def note(w: World, key: str, n: int = 1) -> None:
@@ -97,6 +99,8 @@ def census(w: World) -> dict:
     for code, name in ((PRO, "professional"), (SEMI, "semi"), (AMATEUR, "amateur")):
         out[name] = int((path == code).sum())
         out[f"unattached_{name}"] = int(((path == code) & unattached).sum())
+    from . import levels
+    out.update(levels.census(w))               # people by level of detail: dormant people are not counted among the active ones
     return out
 
 

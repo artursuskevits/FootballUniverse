@@ -184,3 +184,33 @@ History pages and development baselines start on the day a world first runs v0.5
 ## D-096 A club that cannot field eleven calls boys up
 Instead of stopping the simulation. Found in 30-season baselines of v0.4.
 
+
+## D-097 Levels of detail: one person, three ways of being looked at
+`persons.status` has a third value, DORMANT (state 2), next to ACTIVE and RETIRED; `persons.dormant_since` is the day. Dormant
+is not retirement: the person keeps the id, history, attributes, contract record, citizenship and club history, and stays in
+the saved world and in every historical page. Every system that works on active players filters on ACTIVE, so a dormant person
+costs nothing per day without a single new `if`. The professional status (`scope`: professional / semi-professional / amateur)
+is untouched by a level. The registered amateur level is a view (`levels.registered`): an active amateur without a club.
+Time away is applied once, when he plays again (`levels.wake`). A dormant person is still subject to the age rule of the yearly
+retirement draw (`academy._retire`), so nobody is dormant for ever.
+
+## D-098 Who goes dormant, and who comes back
+Only an amateur without a club, an adult, after six months without one, with a monthly chance that grows with the time out, the
+age and the gap to what the clubs of his country look for, and shrinks with ambition. Nothing counts the population or aims at
+a number. A dormant person returns by his own wish (ambition, age, former level, years away), because a club that is short of
+players near him asks (`academy._recall` takes dormant people of the country into its pool; the club sees them through the
+knowledge model, never the true ability), or because his country is short of players (a pull on the chance). The numbers are
+SYNTHETIC game rules.
+
+## D-099 The national youth reservoir
+A country brings boys to football by ONE yearly draw (`reservoir.intake`): the places of its academies times participation
+(population as a weak effect, football culture, popularity of the game, infrastructure, education of coaches). It does not look
+at the vacancies of the professional labour market. The boys are placed by need (a side that is short gets more, a crowded
+academy fewer) and three kinds of club are told apart: full professional academies, small academies, and clubs without one
+whose few boys play in joint regional teams. A youth intake that nobody can place is not created. Players for a squad that
+cannot take the field are made only after the existing people (free, dormant) have been asked.
+
+## D-100 The youth year has an order, and it is checked
+Contracts expire and renew, ages move on (development), then trials of free boys, then the yearly intake, then the competitions
+are formed. `youth.note_stage` records the order per association and `youth._check_order` keeps every violation in
+`meta["youth_cycle"]["problems"]`; a test asserts there are none.

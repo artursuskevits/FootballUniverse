@@ -5,7 +5,7 @@ import numpy as np
 
 from .calendar import age_years
 from .ids import Kind, kinds_of, seq_of
-from .state import ACTIVE, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, ROLE_STAFF, STAFF_MANAGER, World
+from .state import ACTIVE, DORMANT, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, ROLE_STAFF, STAFF_MANAGER, World
 
 
 def check_invariants(w: World) -> list:
@@ -28,8 +28,12 @@ def check_invariants(w: World) -> list:
             v.append(f"{t.name}: row index size mismatch")
     if pt.n:
         st, club = pt.col("status"), pt.col("club_id")
-        if np.any((st != ACTIVE) & (st != RETIRED)):
+        if np.any((st != ACTIVE) & (st != RETIRED) & (st != DORMANT)):
             v.append("persons: invalid status")
+        if np.any((st == DORMANT) & ((club != 0) | (pt.col("contract") != 0) | (pt.col("role") != ROLE_PLAYER))):
+            v.append("persons: a dormant person must be a player without a club or a contract")
+        if np.any((st == DORMANT) & (pt.col("dormant_since") <= 0)):
+            v.append("persons: dormant without dormant_since")
         if np.any((st == RETIRED) & (club != 0)):
             v.append("persons: retired person still attached to a club")
         if np.any((st == RETIRED) & (pt.col("retired_day") <= 0)):

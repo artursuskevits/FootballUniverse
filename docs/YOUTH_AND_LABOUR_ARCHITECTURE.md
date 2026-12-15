@@ -1,7 +1,7 @@
 # Youth football and the labour market: findings and proposal (v0.5, 2026-12-15)
 
 Status: findings are measured (small synthetic world, seed 3, `experiments/v05_popwatch.py`, `v05_cohort.py`, `v05_youth_trace.py`).
-The proposal is NOT implemented; the committed mechanics are the interim state described under "What is in the code".
+The proposal was approved on 2026-12-15 and is IMPLEMENTED (see "Implemented" at the end); "What is in the code (interim)" describes the state at df184a3.
 
 ## What was measured
 
@@ -38,3 +38,28 @@ The free pool still grows: amateurs have no exit that is not "retire".
 
 - Whether the amateur and dormant tiers are worth their cost in the full real world (about 196k real persons): needs a measurement of the daily systems' cost per person.
 - Calibration of the country reservoir against real participation (SYNTHETIC until sourced).
+
+
+## Implemented (v0.5, after df184a3)
+
+- `levels.py`: DORMANT life state (`persons.status` 2, `dormant_since`), registered amateur as a view, monthly drift to dormant for
+  amateurs without a club (6+ months out, adult), return by own wish / club call (`academy._recall` pool) / country shortage,
+  `wake` applies the time away once (ability rust, physical attributes, fitness). Retirement by age applies to dormant people.
+- `reservoir.py`: one yearly draw per country (places x participation: population, culture, popularity, infrastructure, coach
+  education), placed by need among full academies / small academies / clubs without one (joint regional teams). Free boys go to
+  trials first. The queue throttle of youth intake (boys under 20 without a club) is separate from the adult labour throttle.
+- `youth.note_stage` / `_check_order`: trials -> intake -> formation, violations kept in `meta["youth_cycle"]["problems"]`.
+- Cost measured before the change (small world, 2034, 69k person rows, 120 days): market 54%, competitions 32%, development 6%,
+  careers 4%. Both big shares scale with clubs, not with free people, so dormant is not a speed measure; its effect is the pool.
+
+### Small world, seed 3, 8 seasons, against df184a3 (same seed, same horizon)
+
+| Year | Youth sides (df184a3 -> now) | Matches <7 players | Free agents (pro/semi/amateur) | Dormant |
+|---|---|---|---|---|
+| 2028 | 243 -> 282 | 7 -> 6 | 5.0k -> 5.7k | 26 |
+| 2030 | 262 -> 366 | 1 -> 5 | 8.2k -> 8.0k | 1,006 |
+| 2032 | 120 -> 261 | 3 -> 0 | 12.6k -> 11.0k (3.2k/1.7k/6.0k) | 3,007 |
+| 2034 | 159 -> 271 | 0 -> 0 | 15.5k -> 12.3k (2.7k/1.8k/7.8k) | 5,555 |
+
+Active players 45.8k -> 43.9k, but active + dormant 49.5k: the fall is NOT proof of a fix, since part of it is dormant. The
+free pool still grows (+1.5k, +1.5k, +0.9k, +0.4k a year): slowing, not yet at rest. Pros without a club 2.7k. Emergency creation for squad cover 5 a year.

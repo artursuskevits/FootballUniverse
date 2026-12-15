@@ -90,3 +90,13 @@ def test_the_queue_pressure_counts_everybody_without_a_club():
     w = world_after(420)
     q = academy.queue_pressure(w)
     assert 0.0 <= q <= 1.0
+
+
+def test_the_youth_year_runs_in_its_order():
+    """Trials of free boys, then the yearly intake, then the formation of the competitions: for every association, every year."""
+    w = world_after(420)
+    cyc = w.meta.get("youth_cycle")
+    assert cyc and cyc["stages"], "no stage of the youth year was recorded"
+    assert cyc["problems"] == [], cyc["problems"][:5]
+    done = [e for e in cyc["stages"].values() if "formation" in e and "intake" in e]
+    assert done and all(e["trials"] <= e["intake"] <= e["formation"] for e in done)

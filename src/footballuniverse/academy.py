@@ -22,7 +22,7 @@ import numpy as np
 
 from . import archive, contracts, development, dna, finance, labour, orgs, owners
 from .ids import Kind
-from .state import ACTIVE, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, World
+from .state import ACTIVE, DORMANT, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, World
 
 YOUTH_OFFSET = 1.0             # mean potential of an average academy over the club's level (calibrated: no inflation)
 STAR_RATE = 0.0006             # chance of an exceptional talent per intake player, before country and academy
@@ -43,7 +43,7 @@ def nation_traits(w, assoc_row: int) -> dict:
     pop = _population().get(at.str_cols["code"][assoc_row], 8.0) if "code" in at.str_cols else 8.0
     u = dna._uniform(w.seed ^ 0xC0DE, at.id[assoc_row:assoc_row + 1], 2)
     culture = float(dna._normal(u[:, 0], u[:, 1])[0] * 2.0)
-    return {"population": pop, "shift": float(np.clip(2.2 * np.log10(pop / 8.0), -3.0, 4.5)) + culture + float(at.cols["youth_index"][assoc_row]) + float(at.cols["cohort"][assoc_row]),
+    return {"population": pop, "culture": culture, "shift": float(np.clip(2.2 * np.log10(pop / 8.0), -3.0, 4.5)) + culture + float(at.cols["youth_index"][assoc_row]) + float(at.cols["cohort"][assoc_row]),
             "star": float(np.clip(np.sqrt(pop / 8.0), 0.4, 3.0))}
 
 
@@ -283,6 +283,9 @@ def release(w: World, rows: np.ndarray, compensate: bool = True) -> None:
 
 def _sign(w: World, club_row: int, rows: np.ndarray) -> None:
     pt, ct = w.tables["persons"], w.tables["clubs"]
+    if len(rows) and (pt.cols["status"][rows] == DORMANT).any():
+        from . import levels
+        levels.wake(w, rows[pt.cols["status"][rows] == DORMANT], "club")        # a club asked: the time away counts first
     pt.cols["club_id"][rows] = ct.id[club_row]
     pt.cols["released_day"][rows] = 0
     if len(rows):
@@ -346,8 +349,10 @@ def _recall(w: World, club_row: int, assoc_row: int | None, keepers: int, short:
     none = np.zeros(0, dtype=np.int64)
     if assoc_row is None or short <= 0:
         return none
-    pool = np.nonzero((pt.col("status") == ACTIVE) & (pt.col("role") == ROLE_PLAYER) & (pt.col("club_id") == 0)
-                      & (pt.col("released_day") > 0) & (pt.col("nation_assoc") == at.id[assoc_row]))[0]
+    # active free players and dormant people of the country (a person who stopped playing may be asked by a club short of players)
+    pool = np.nonzero(((pt.col("status") == ACTIVE) | (pt.col("status") == DORMANT)) & (pt.col("role") == ROLE_PLAYER)
+                      & (pt.col("club_id") == 0) & ((pt.col("released_day") > 0) | (pt.col("status") == DORMANT))
+                      & (pt.col("nation_assoc") == at.id[assoc_row]))[0]
     if not len(pool):
         labour.note(w, "recall_country_pool_empty")
     else:
@@ -455,29 +460,45 @@ def yearly(w: World, month: int) -> None:
         at_ix = np.minimum(np.searchsorted(keys, pt.cols["club_id"][people]), len(keys) - 1)
         known = keys[at_ix] == pt.cols["club_id"][people]
         anchors = np.where(known, ct.col("level_anchor")[order[at_ix]], pt.cols["ability"][people])
+    # dormant people of these countries are still people: the age rule applies to them too (the unemployment rule does not)
+    asleep = np.nonzero((pt.col("status") == DORMANT) & nations_here)[0]
+    if len(asleep):
+        people = np.concatenate([people, asleep])
+        anchors = np.concatenate([anchors, pt.cols["ability"][asleep].astype(float)])
     _retire(w, people, anchors)
 
-    # --- intakes: one academy per organisation, the new players join its first team
-    _, squads = _club_players(w)
+    # --- the national youth reservoir (reservoir.py). Order of the youth year: ages and contracts were settled earlier today (the
+    # market's expiry and renewals, then development); here the boys who already exist are placed first (trials), then the
+    # country's yearly draw is placed by need, then the youth competitions are formed (competitions run after this system)
+    from . import reservoir, youth
     nothing = np.zeros(0, dtype=np.int64)
     firsts = club_rows[ct.cols["team_type"][club_rows] == orgs.FIRST]
-    scale = intake_scale(w, firsts) * _labour_pressure(w)
-    from . import youth
+    assoc_ids = [int(a) for a in assoc_ids]
+    youth_on = w.meta.get("youth") is not False
+    if youth_on:
+        for ar in sorted({row_of[int(ct.cols["assoc_id"][r])] for r in firsts.tolist() if int(ct.cols["assoc_id"][r]) in row_of}):
+            youth.recruit_trialists(w, ar, youth.category(w, ar)[0])
+        youth.note_stage(w, "trials", assoc_ids)
+    _, squads = _club_players(w)
+    base = intake_scale(w, firsts)
     queue = queue_pressure(w)
     pools_by = {}
-    capable_of = dict(zip(firsts.tolist(), (intake_scale(w, firsts) >= youth.CAPACITY).tolist()))
-    for r, f in zip(firsts.tolist(), scale.tolist()):
+    if youth_on:
+        for ar in {row_of[int(ct.cols["assoc_id"][r])] for r in firsts.tolist() if int(ct.cols["assoc_id"][r]) in row_of}:
+            pools_by[ar] = youth._pools(w, ar, youth.category(w, ar)[0])
+    got = reservoir.intake(w, firsts, row_of, base * (0.5 + 0.5 * queue), squads, pools_by, rng, youth.CAPACITY)
+    capable_of = dict(zip(firsts.tolist(), (base >= youth.CAPACITY).tolist()))
+    teams_in = dict(zip(*np.unique(ct.cols["assoc_id"][firsts], return_counts=True)))    # a youth league needs four teams
+    for r in firsts.tolist():
         assoc_row = row_of.get(int(ct.cols["assoc_id"][r]))
-        n = int(np.clip(rng.poisson((0.5 + ct.cols["youth_facilities"][r] / 11.0) * f), 0, 6))
-        if w.meta.get("youth") is not False and assoc_row is not None and capable_of[r]:
-            if assoc_row not in pools_by:
-                pools_by[assoc_row] = youth._pools(w, assoc_row, youth.category(w, assoc_row)[0])
+        n = got.get(r, 0)
+        if youth_on and assoc_row is not None and capable_of[r] and teams_in.get(ct.cols["assoc_id"][r], 0) >= 4:
             extra = int(upkeep_intake(rng, np.array([pools_by[assoc_row].get(int(ct.id[r]), 0)]), np.array([True]), queue)[0])
             labour.note(w, "intake_for_youth_sides", extra)
             n += extra
-        have = squads.get(int(ct.id[r]), nothing)
-        teens = int(((w.calendar.today - pt.cols["birth_day"][have]) < 19 * 365.25).sum()) if len(have) else 0
-        youth_intake(w, r, assoc_row, max(0, n - max(0, teens - 8) // 2), have=have)    # a full academy takes fewer
+        youth_intake(w, r, assoc_row, n, have=squads.get(int(ct.id[r]), nothing))
+    if youth_on:
+        youth.note_stage(w, "intake", assoc_ids)
 
     # --- every team (first, reserve, youth team in a league) back to a workable size
     development.ensure(w)

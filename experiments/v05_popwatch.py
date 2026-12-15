@@ -22,9 +22,10 @@ import numpy as np
 
 from footballuniverse import labour
 from footballuniverse.db.modes import create_world
+from footballuniverse import levels
 from footballuniverse.persistence import load_world, save_world
 from footballuniverse.sim import Simulation
-from footballuniverse.state import ACTIVE, ROLE_PLAYER
+from footballuniverse.state import ACTIVE, ROLE_FORMER_PLAYER, ROLE_PLAYER
 
 EXTRA = {(6, 28), (7, 2), (9, 5)}
 
@@ -55,6 +56,8 @@ def _sample(w, prev_free: set, retired: dict) -> tuple[dict, set]:
         "free_over_365d": int((days > 365).sum()),
         "returned_to_a_club": alive_back,
         "retired_since_last": dict(retired),
+        "levels": levels.census(w),
+        "people_total": int(((pt.col("role") == ROLE_PLAYER) | (pt.col("role") == ROLE_FORMER_PLAYER)).sum()),
     }, free_ids
 
 
@@ -99,7 +102,7 @@ def main() -> None:
             if d.month == 7 and d.day == 1:
                 res["season_seconds"].append(round(time.time() - t0))
                 t0 = time.time()
-                print(f"{d}: active {s['active']} free {s['free']} {s['free_by_scope']} flow {w.meta.get('flow', {}).get(str(d.year - 1), {})}",
+                print(f"{d}: active {s['active']} free {s['free']} {s['free_by_scope']} levels {s['levels']} flow {w.meta.get('flow', {}).get(str(d.year - 1), {})}",
                       flush=True)
                 if ck:
                     ck.mkdir(parents=True, exist_ok=True)

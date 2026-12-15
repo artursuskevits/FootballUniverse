@@ -121,12 +121,17 @@ def _v16_to_v17(meta: dict) -> dict:
     return {**meta, "schema_version": 17}
 
 
+def _v17_to_v18(meta: dict) -> dict:
+    # v18 adds the dormant life state and the day a person went dormant (a missing array loads as zeros: nobody is dormant)
+    return {**meta, "schema_version": 18}
+
+
 def _v13_to_v14(meta: dict) -> dict:
     # v14 adds insolvency columns on clubs, the labour scope of persons and the staff tables (missing arrays load as zeros)
     return {**meta, "schema_version": 14}
 
 
-MIGRATIONS: dict = {15: _v15_to_v16, 16: _v16_to_v17, 14: _v14_to_v15, 13: _v13_to_v14, 12: _v12_to_v13, 11: _v11_to_v12, 10: _v10_to_v11, 1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8, 8: _v8_to_v9, 9: _v9_to_v10}
+MIGRATIONS: dict = {17: _v17_to_v18, 15: _v15_to_v16, 16: _v16_to_v17, 14: _v14_to_v15, 13: _v13_to_v14, 12: _v12_to_v13, 11: _v11_to_v12, 10: _v10_to_v11, 1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 7: _v7_to_v8, 8: _v8_to_v9, 9: _v9_to_v10}
 
 
 def new_world(seed: int, start_day: int) -> World:

@@ -65,3 +65,10 @@ One seed and one scale: the causes are not established. Also open: free agents p
   A gap of days is plausible, but which departure opens it after the monthly fill was not traced.
 - The inbox season test failed in the same full run and passes on later code; the cause was not isolated (likely sensitivity to
   the world's random path within the test file).
+
+## Youth and labour (v0.5, after the levels of detail)
+- The free pool is not yet at rest in 8 seasons (small world, seeds 3 and 11: +1.5k, +1.5k, +0.9k, +0.4k a year; amateurs 7.5k, dormant 5.6k at the end). A 30-season run must show whether it settles; nothing caps it.
+- All dormancy, return, reservoir and participation numbers are SYNTHETIC (levels.py, reservoir.py); none is calibrated to real participation.
+- Registered amateurs are a view, not a cheaper update: they still get the monthly development step. Measured cost (market 54%, competitions 32%, development 6%) says the saving would be under 1%.
+- Dormant people are not shown on the person page beyond the status label; a "returned to football" news item does not exist yet.
+- Real-world (196k) cost of the new monthly step and the dormant pool is not measured yet.

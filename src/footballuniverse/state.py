@@ -12,7 +12,7 @@ from .events import EventLog
 from .ids import IdAllocator, Kind
 from .rng import RngStreams
 
-SCHEMA_VERSION = 17
+SCHEMA_VERSION = 18
 N_ATTRS = 37                      # len(dna.VISIBLE); tested
 # attributes with a statistical signal (equals dna_stats.SIGNALS; tested)
 _DNA_SIGNALS = ("acceleration", "aggression", "anticipation", "area_command", "crossing", "distribution", "dribbling", "finishing",
@@ -130,7 +130,9 @@ class EntityTable:
             h.update(json.dumps(self.str_cols[k], ensure_ascii=False).encode())
 
 
-ACTIVE, RETIRED = 0, 1
+# life state of a person: ACTIVE plays or looks for a club (full daily detail); DORMANT is away from football for now, kept as one
+# person with the whole record and out of the daily systems (levels.py); RETIRED has stopped playing for good (identity stays)
+ACTIVE, RETIRED, DORMANT = 0, 1, 2
 ORIGIN_SYNTHETIC, ORIGIN_REAL, ORIGIN_REAL_BIRTH_ESTIMATED = 0, 1, 2   # data origin at world creation
 ROLE_PLAYER, ROLE_STAFF, ROLE_FORMER_PLAYER = 0, 1, 2   # former player: retired from playing, identity kept
 STAFF_NONE, STAFF_MANAGER, STAFF_SCOUT, STAFF_DIRECTOR, STAFF_NT_COACH = 0, 1, 2, 3, 4
@@ -315,7 +317,9 @@ def make_tables() -> dict:
                                 # labour market scope of a player without a club: 0 professional, 1 semi-professional, 2 amateur
                                 "scope": "i1",
                                 # 1 = not on the club's registered list (registration.py): not eligible to be picked
-                                "unlisted": "i1", "period": "i4"},
+                                "unlisted": "i1", "period": "i4",
+                                # day the person went dormant (0 = never / not now), see levels.py
+                                "dormant_since": "i4"},
                                str_columns=("name",), hidden=("ability", "potential")),
         **_business_tables(),
         # facts a source gave about a player, used by the attribute model (dna.py); no row = nothing known

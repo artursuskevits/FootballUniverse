@@ -71,6 +71,38 @@ def _pools(w, assoc_row: int, limit: int) -> dict:
     return out
 
 
+STAGES = ("trials", "intake", "formation")     # the youth year of an association, in this order
+
+
+def note_stage(w, stage: str, assoc_ids, day: int | None = None) -> None:
+    """Record that a stage of the youth year ran for these associations today. The order is checked where the next stage
+    runs (``_check_order``): trials, then the yearly intake, then the formation of the competitions. A violation is kept in
+    ``meta["youth_cycle"]["problems"]`` (never silently), and a test asserts there are none."""
+    cyc = w.meta.setdefault("youth_cycle", {"stages": {}, "problems": []})
+    day = w.calendar.today if day is None else day
+    for a in ([assoc_ids] if isinstance(assoc_ids, (int, np.integer)) else list(assoc_ids)):
+        entry = cyc["stages"].setdefault(str(int(a)), {})
+        if stage == "formation":
+            _check_order(w, cyc, int(a), entry, day)
+        entry[stage] = int(day)
+
+
+def _check_order(w, cyc: dict, assoc_id: int, entry: dict, day: int) -> None:
+    """The competitions of an association are formed after its trials and intake of the same year and not much later."""
+    problem = None
+    t, i = entry.get("trials"), entry.get("intake")
+    if i is None and t is None and day - w.calendar.start_day < 300:
+        return                                  # the world's first season starts from a registered snapshot: no yearly cycle ran yet
+    if i is None or t is None:
+        problem = "formation without a yearly intake and trials"
+    elif not (t <= i <= day):
+        problem = f"stages out of order (trials {t}, intake {i}, formation {day})"
+    elif day - i > 200:
+        problem = f"formation {day - i} days after the intake"
+    if problem and len(cyc["problems"]) < 100:
+        cyc["problems"].append({"assoc_id": assoc_id, "day": int(day), "problem": problem})
+
+
 TRIAL_MIN_AGE = 15.0
 
 
@@ -259,6 +291,7 @@ def start_season(w: World, rt, assoc_row: int, season: int, start: int, window_e
     limit, over = category(w, assoc_row)
     academy.ensure_clubs(w)
     recruit_trialists(w, assoc_row, limit)
+    note_stage(w, "formation", aid)
     teams, partners = _entrants(w, assoc_row, limit)
     last = 0
     if len(teams) >= 4:

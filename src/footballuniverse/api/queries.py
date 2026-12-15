@@ -15,7 +15,7 @@ from .. import dna
 from ..calendar import age_years, day_to_date, format_day
 from ..calendars import season_label
 from ..competitions import season_label_for
-from ..state import (ACTIVE, POSITIONS, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, ROLE_STAFF, STAFF_DIRECTOR,
+from ..state import (ACTIVE, DORMANT, POSITIONS, RETIRED, ROLE_FORMER_PLAYER, ROLE_PLAYER, ROLE_STAFF, STAFF_DIRECTOR,
                      STAFF_MANAGER, STAFF_SCOUT, World)
 
 STAFF_ROLE_NAMES = {STAFF_MANAGER: "Manager", STAFF_SCOUT: "Scout", STAFF_DIRECTOR: "Director of football", 4: "National team head coach", 5: "Assistant manager",
@@ -94,7 +94,7 @@ def page_args(page: int, size: int) -> tuple:
 
 def status_label(role: int, status: int) -> str:
     if role == ROLE_PLAYER:
-        return "active" if status == ACTIVE else "retired"
+        return "active" if status == ACTIVE else "dormant" if status == DORMANT else "retired"
     if role == ROLE_FORMER_PLAYER:
         return "former player"
     return "active" if status == ACTIVE else "retired"
@@ -1077,10 +1077,12 @@ def players(w: World, views: Views, q: str = "", nation: int = 0, confed: int = 
         mask = (role == ROLE_PLAYER) & (st == ACTIVE) & (pt.col("club_id") == 0) & (pt.col("released_day") > 0)
     elif status == "former":
         mask = role == ROLE_FORMER_PLAYER
+    elif status == "dormant":
+        mask = (role == ROLE_PLAYER) & (st == DORMANT)
     elif status == "all":
         mask = (role == ROLE_PLAYER) | (role == ROLE_FORMER_PLAYER)
     else:
-        raise BadRequest("status must be active|free|former|all")
+        raise BadRequest("status must be active|free|dormant|former|all")
     if nation:
         mask &= pt.col("nation_assoc") == nation
     if confed:
