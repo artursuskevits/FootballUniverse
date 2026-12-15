@@ -1,5 +1,6 @@
 """Controlled experiments for TEST worlds only (v05_lab --intervention NAME:CODE). Nothing here exists in the game.
 
+    develop:EST  grounds and coach education of the country are held 0.5 above where they started (nothing else is touched)
     boost:EST    the country's football facilities, coaching and investment are held well above where they started
     boom:CHN     owners of the country's top division are made rich and keen for four seasons, then lose the money
     crisis:ENG   the biggest club of the country is handed two years' income of debt and an owner who cannot help
@@ -65,6 +66,9 @@ def _one(w, spec: str):
         if name == "boost":
             for col, plus in (("infrastructure", 0.5), ("coaching", 0.5), ("investment", 0.5), ("interest", 0.15)):
                 e.cols[col][k] = max(float(e.cols[col][k]), base[col] + plus)
+        if name == "develop":                       # only the two things a federation can build: grounds and coach education
+            for col in ("infrastructure", "coaching"):
+                e.cols[col][k] = max(float(e.cols[col][k]), base[col] + 0.5)
         if name == "boom" and w.calendar.date.month == 6:
             for r in top().tolist():
                 o = int(ct.cols["owner"][r]) - 1

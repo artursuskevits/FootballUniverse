@@ -61,3 +61,26 @@ def test_a_player_asks_more_to_drop_into_a_weaker_league():
     up = migration.reluctance(w, p, np.full(len(p), buyer))
     assert (down > 1.3).all() and (up < 1.0).all()
     assert (migration.reluctance(w, p, np.full(len(p), seller)) == 1.0).all()
+
+
+def test_a_foreigner_who_has_just_arrived_is_trusted_less_and_it_fades():
+    from footballuniverse import migration
+    w = world_after(420)
+    ct, pt, at = w.tables["clubs"], w.tables["persons"], w.tables["assocs"]
+    from footballuniverse import academy
+    squads = academy._club_players(w)[1]
+    cid = next(c for c, r in squads.items() if len(r) >= 18 and ct.has(c) and ct.cols["team_type"][ct.row(c)] == 0)
+    rows = squads[cid]
+    home = int(ct.cols["assoc_id"][ct.row(cid)])
+    other = next(int(a) for a in at.ids() if int(a) != home)
+    p = rows[:2]
+    pt.cols["nation_assoc"][p[0]], pt.cols["nation_assoc"][p[1]] = other, home        # one foreigner, one local
+    pt.cols["moved_day"][p] = w.calendar.today - 10
+    pen = migration.settling(w, p, np.full(2, cid))
+    assert pen[0] > 0.5 and pen[1] == 0
+    pt.cols["moved_day"][p] = w.calendar.today - 150
+    later = migration.settling(w, p, np.full(2, cid))
+    assert 0 < later[0] < pen[0]
+    pt.cols["moved_day"][p] = w.calendar.today - 500
+    assert migration.settling(w, p, np.full(2, cid)).max() == 0
+    assert migration.settling(w, p, np.zeros(2, dtype=np.int64)).max() == 0         # not a club of the world: nothing to settle into

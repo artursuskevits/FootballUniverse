@@ -123,6 +123,39 @@ def snapshot(w, since: int, seconds: float) -> dict:
     return out
 
 
+NOTABLE = ("InfrastructureStarted", "InfrastructureCompleted", "InvestmentStarted", "InvestmentEnded", "OwnerChanged",
+           "FinancialCrisis", "FinancialRecovery", "StrategyChanged", "StaffSacked", "CoachAppointed")
+
+
+class _Watch:
+    """Counts, per season, the events that belong to the clubs of one country and keeps the notable ones in order with their day:
+    the recorded chain of cause and effect for a controlled experiment."""
+
+    def __init__(self, w, code):
+        at, ct = w.tables["assocs"], w.tables["clubs"]
+        aid = int(at.id[at.str_cols["code"].index(code)])
+        self.aid, self.last = aid, w.events.last_seq
+        self.clubs = set(ct.ids()[ct.col("assoc_id") == aid].tolist())
+        self.names = {int(i): n for i, n in zip(ct.ids().tolist(), ct.str_cols["name"])}
+        self.counts: dict = {}
+
+    def collect(self, w) -> list:
+        out = []
+        for ev in w.events.since(self.last):
+            p = ev.payload
+            club = p.get("club_id") or p.get("to") or 0
+            mine = club in self.clubs
+            if ev.type == "PlayerTransferred" and p.get("from") in self.clubs and p.get("to") not in self.clubs:
+                self.counts["sold_abroad"] = self.counts.get("sold_abroad", 0) + 1
+                self.counts["sold_abroad_fees"] = self.counts.get("sold_abroad_fees", 0) + int(p.get("fee", 0))
+            elif mine and ev.type in NOTABLE:
+                self.counts[ev.type] = self.counts.get(ev.type, 0) + 1
+                out.append({"day": int(getattr(ev, "day", 0)), "type": ev.type, "club": self.names.get(club, club),
+                            **{k: v for k, v in p.items() if k not in ("club_id", "person_ids")}})
+        self.last = w.events.last_seq
+        return out[:400]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -133,6 +166,7 @@ def main() -> None:
     ap.add_argument("--save", default="")
     ap.add_argument("--load", default="")
     ap.add_argument("--intervention", default="")
+    ap.add_argument("--watch", default="", help="country code: the events of its clubs are counted per season and the notable ones kept in order")
     ap.add_argument("--checkpoint", default="", help="folder: the world and the record are saved after every season")
     ap.add_argument("--resume", action="store_true", help="continue from --checkpoint (state and random streams are restored)")
     a = ap.parse_args()
@@ -157,6 +191,7 @@ def main() -> None:
     year = int(record["args"].get("start_year") or (w.calendar.date.year if not done else 2026))
     record["args"]["start_year"] = year
     me = psutil.Process()
+    watch = _Watch(w, a.watch) if a.watch else None
     for i in range(len(record["seasons"]), a.seasons):
         since, t = w.calendar.today, time.time()
         end = ymd_to_day(year + i + 1, 6, 25)
@@ -165,6 +200,10 @@ def main() -> None:
             if hook and w.calendar.date.day == 1:
                 hook(w)
         snap = snapshot(w, since, time.time() - t)
+        if watch:
+            record.setdefault("chain", []).extend(watch.collect(w))
+            snap["watch_counts"] = dict(watch.counts)
+            watch.counts.clear()
         snap["rss_mb"] = round(me.memory_info().rss / 2 ** 20)
         record["seasons"].append(snap)
         if ck:

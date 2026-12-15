@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import archive, contracts, cups, development, dna, labour, matchengine as E, matchrules, nations, registration, staff, tables, tactics as T
+from . import archive, contracts, cups, development, dna, labour, matchengine as E, matchrules, migration, nations, registration, staff, tables, tactics as T
 from .ids import Kind
 from .matchskills import NAMES, _M
 
@@ -162,6 +162,9 @@ def select(rt, teams: np.ndarray, comps: np.ndarray, youth: bool = False) -> dic
     from . import relations
     nudge = relations.coach_nudges(w, teams, R, young, taste)          # advice from the sporting director that the coach has accepted (he may drop it)
     lift = ((youth_pref - 10.0) * 0.12)[:, None] * young + nudge       # a manager who believes in youth picks it a little earlier
+    settle = np.zeros((n, width))                                      # a foreigner who has just arrived is trusted a little less
+    settle[real] = migration.settling(w, flat, np.broadcast_to(teams[:, None], R.shape)[real])
+    lift = lift - settle
     value = np.where(value > -1e8, value + lift[:, :, None], value)
     row = np.arange(n)
     best_total = np.full(n, -np.inf)

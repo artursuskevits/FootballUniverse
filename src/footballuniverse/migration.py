@@ -17,6 +17,41 @@ FIT_ROUTE = 6.0                # what a proven route is worth when a club compar
 FIT_STRANGER = 3.0             # a player from another confederation who has never played abroad needs time
 
 
+ADAPT_DAYS = 300               # a foreigner who has just joined needs this long to be himself (language, football culture, life)
+ADAPT_POINTS = 2.0             # what he is short of in the coach's eyes on the first day, in selection points (a youth squad place is 3)
+
+
+def settling(w: World, person_rows: np.ndarray, club_ids: np.ndarray) -> np.ndarray:
+    """Selection points a player is short of while he is settling into a country that is not his own. Zero for a player of the
+    club's own country, for one who joined more than ``ADAPT_DAYS`` ago, and for national and other non-club teams. A person
+    with an adaptable character settles in half the time, another confederation costs 40% more. The coach simply trusts him less:
+    it is what the minutes of foreign signings and so the clubs' routes feel."""
+    from . import dna
+    from .contracts import rows_of_clubs
+    pt, ct, at = w.tables["persons"], w.tables["clubs"], w.tables["assocs"]
+    out = np.zeros(len(person_rows))
+    if not len(person_rows) or not ct.n:
+        return out
+    club = rows_of_clubs(w, club_ids)
+    assoc = np.where(club >= 0, ct.cols["assoc_id"][np.maximum(club, 0)], 0)
+    since = w.calendar.today - pt.cols["moved_day"][person_rows]
+    near = np.nonzero((club >= 0) & (assoc != 0) & (pt.cols["nation_assoc"][person_rows] != assoc) & (since < ADAPT_DAYS) & (since >= 0)
+                      & (pt.cols["moved_day"][person_rows] > 0))[0]
+    if not len(near):
+        return out
+    adaptable = dna.hidden_traits(w, pt.id[person_rows[near]])[:, dna.HIDDEN.index("adaptability")]
+    days = ADAPT_DAYS * np.clip(1.5 - adaptable / 20.0, 0.5, 1.4)
+    fade = np.clip(1.0 - since[near] / days, 0.0, 1.0)
+    home = np.array([at.has(int(a)) for a in pt.cols["nation_assoc"][person_rows[near]]], dtype=bool)
+    far = np.zeros(len(near), dtype=bool)
+    if home.any():
+        mine = at.cols["confed_id"][[at.row(int(a)) for a in pt.cols["nation_assoc"][person_rows[near]][home]]]
+        there = at.cols["confed_id"][[at.row(int(a)) for a in assoc[near][home]]]
+        far[home] = mine != there
+    out[near] = ADAPT_POINTS * fade * np.where(far, 1.4, 1.0)
+    return out
+
+
 def outcomes(w: World, days: int = WINDOW) -> dict:
     """Arrays for every permanent move of the last ``days`` that has had time to show: ``person, buyer, source, target``
     (countries), ``minutes`` for the buyer, ``fee``, ``age`` at the move."""
