@@ -12,11 +12,19 @@
   .venv\\Scripts\\python scripts\\test.py stress             multi-season and load checks (minutes; FU_STRESS_WORLD=full = 190k world)
   .venv\\Scripts\\python scripts\\test.py files tests/test_x.py ...   given test files / node ids
 
+Real data: integration, full, gameplay and stress run in REAL mode by default: scripts/preflight.py checks the legacy dataset (and, for
+the full stress world, the pinned snapshot) before anything starts and a test that would skip FAILS (FU_REQUIRE_REAL=1). Choose the
+other mode on purpose with `--data open` (real-data tests then skip and the banner says so). Stress defaults to the full pinned
+world; `--stress-world test` picks the small test world. Also: `--manifest FILE` (checksums of data/), `--expect-commit SHA`.
+The user's own saves folder is compared before and after.
+
 Extra pytest arguments go after `--`, e.g. `scripts\\test.py full -- -n 4 --dist loadfile` (needs pytest-xdist) or `-- -x`.
 Nothing is skipped or weakened here: modes only select tests by marker or by import.
 """
 from __future__ import annotations
 
+import json
+import os
 import re
 import subprocess
 import sys
@@ -117,12 +125,55 @@ def affected_tests(files: list[str], deep: bool = False) -> tuple[list[str], boo
     return sorted(tests), widen
 
 
+def _option(argv: list[str], name: str, default=None):
+    """Remove `--name value` from argv and return the value."""
+    if name in argv:
+        i = argv.index(name)
+        v = argv[i + 1]
+        del argv[i:i + 2]
+        return v
+    return default
+
+
+REAL_BY_DEFAULT = {"integration", "full", "gameplay", "stress"}
+
+
 def main(argv: list[str]) -> int:
     extra = []
     if "--" in argv:
         i = argv.index("--")
         argv, extra = argv[:i], argv[i + 1:]
+    argv = list(argv)
     mode = argv[0] if argv else "smoke"
+    data = _option(argv, "--data", "real" if mode in REAL_BY_DEFAULT else "open")
+    stress_world = _option(argv, "--stress-world", "full")
+    manifest = _option(argv, "--manifest")
+    expect = _option(argv, "--expect-commit")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import preflight
+    sys.path.insert(0, str(ROOT / "src"))
+    try:
+        rep = preflight.run(data, stress_world if mode == "stress" else None, Path(manifest) if manifest else None, expect)
+    except preflight.PreflightError as e:
+        print("PREFLIGHT FAILED:", e)
+        return 3
+    print("preflight:", json.dumps(rep, ensure_ascii=False), flush=True)
+    saves_before = preflight.user_saves_state()
+    if data == "real":
+        os.environ["FU_REQUIRE_REAL"] = "1"
+        os.environ["FU_LEGACY_DATA"] = str(preflight.legacy_dir())
+        if mode == "stress" and stress_world == "full":
+            os.environ["FU_STRESS_WORLD"] = "full"
+    else:
+        os.environ["FU_REQUIRE_REAL"] = "0"
+    rc = _dispatch(mode, argv, extra)
+    if preflight.user_saves_state() != saves_before:
+        print("PREFLIGHT: THE USER'S SAVES FOLDER CHANGED DURING THE RUN")
+        return rc or 4
+    return rc
+
+
+def _dispatch(mode: str, argv: list[str], extra: list[str]) -> int:
     py = [sys.executable, "-m", "pytest"]
     if mode in MODES:
         cmd = py + MODES[mode]

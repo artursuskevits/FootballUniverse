@@ -157,3 +157,29 @@ def pytest_collection_modifyitems(config, items):
         stale = (SMOKE_TESTS | SLOW_TESTS | INTEGRATION_TESTS) - seen
         if stale:
             raise pytest.UsageError(f"tests/conftest.py lists tests that do not exist (renamed?): {sorted(stale)}")
+
+
+# --- real-data runs must not pass by skipping ---------------------------------------------------------------------------------
+# scripts/test.py sets FU_REQUIRE_REAL=1 for runs that are meant to use the real data (integration, full, gameplay, stress). In
+# that mode a skipped test is a FAILURE, except for the reasons below, which do not depend on real data. `--data open` is the
+# chosen way to run without it. Without scripts/test.py (plain pytest) nothing changes unless the variable is set.
+_ALLOWED_SKIPS = (
+    "this synthetic world has no division with a configured pool",      # depends on the generated world, not on real data
+)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    if os.environ.get("FU_REQUIRE_REAL") != "1" or not rep.skipped:
+        return
+    reason = rep.longrepr[2] if isinstance(rep.longrepr, tuple) and len(rep.longrepr) == 3 else str(rep.longrepr)
+    reason = reason.removeprefix("Skipped: ")
+    if any(a in reason for a in _ALLOWED_SKIPS):
+        return
+    if "only for a full-world stress run" in reason and os.environ.get("FU_STRESS_WORLD") != "full":
+        return                                      # a stress run on the small test world was chosen with --stress-world test
+    rep.outcome = "failed"
+    rep.longrepr = (f"skipped in a run that requires the real data (FU_REQUIRE_REAL=1): {reason}. "
+                    "Fix the data path (FU_LEGACY_DATA, snapshot) or choose `scripts/test.py ... --data open` on purpose.")

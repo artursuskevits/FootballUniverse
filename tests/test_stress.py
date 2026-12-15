@@ -58,7 +58,8 @@ def _seasons_clean(w, n: int):
 
 @needs_real
 def test_real_world_two_seasons_hold_invariants_every_season():
-    w, _cat, _rep = create_world("real")
+    w, _cat, rep = create_world("real")
+    _require_full_size(w, rep)
     _seasons_clean(w, 2)
 
 
@@ -76,6 +77,14 @@ def test_hybrid_medium_season_then_save_load_equals_continuous():
         assert w2.state_hash() == w.state_hash()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _require_full_size(w, rep):
+    """FU_STRESS_WORLD=full means the pinned full world: fewer clubs or real persons than it has is a lost snapshot, not a result."""
+    if os.environ.get("FU_STRESS_WORLD") == "full":
+        clubs = int((w.tables["clubs"].col("alive") == 1).sum())
+        assert clubs >= X.FULL_MIN_CLUBS and (rep.get("persons_real") or 0) >= X.FULL_MIN_REAL_PERSONS, \
+            f"FU_STRESS_WORLD=full but the world has {clubs} clubs and {rep.get('persons_real')} real persons"
 
 
 def _describe(w, rep, capsys, title):
@@ -124,6 +133,7 @@ def test_real_world_international_editions_over_three_seasons_then_reload_mid_ed
     t0 = time.time()
     w, _cat, rep = create_world("real")
     t1 = time.time()
+    _require_full_size(w, rep)
     _describe(w, rep, capsys, "intl stress")
     _seasons_clean(w, X.STRESS_SEASONS)
     t2 = time.time()
