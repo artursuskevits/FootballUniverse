@@ -72,3 +72,10 @@ One seed and one scale: the causes are not established. Also open: free agents p
 - Registered amateurs are a view, not a cheaper update: they still get the monthly development step. Measured cost (market 54%, competitions 32%, development 6%) says the saving would be under 1%.
 - Dormant people are not shown on the person page beyond the status label; a "returned to football" news item does not exist yet.
 - Real-world (196k) cost of the new monthly step and the dormant pool is not measured yet.
+
+## Draw audit on the real snapshot (v0.5)
+Full real world (9,026 clubs), 3 seasons, every IntlDrawConstraintRelaxed / IntlPotAdjusted event with its payload (`experiments/v05_draw_audit.py`):
+- IntlDrawConstraintRelaxed 3, 4, 2; IntlPotAdjusted 5, 3, 2 a season. In the real world they do not rise; the earlier 1→8 and 2→9 came from the small/hybrid worlds.
+- Every case is a field where one association holds more clubs than the rule can spread: AFC ACLE league phase (KSA 4–5 of 16, JPN 5 of 16), UCL league phase (ENG 6–7 of 36), AFC ACL2 playoff (3 entrants). The reason texts are arithmetic ("no draw with at most 2 opponents per association exists for these pots").
+- Verdict: natural consequence of coefficient-driven berth allocation concentrating slots in a strong association, not a defect. The rule is unchanged; the relaxation is logged as designed (step order: pot adjustment, then the opponent cap, then the same-association tie).
+- Open: whether the allocation should cap berths per association in a 16-club field is a design question, not a draw bug.
