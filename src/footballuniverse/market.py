@@ -26,7 +26,7 @@ TRANSFER, LOAN, FREE, PRE_CONTRACT, LOAN_RETURN, SWAP = 0, 1, 2, 3, 4, 5
 KIND_NAMES = ("transfer", "loan", "free transfer", "end of contract move", "return from loan", "player exchange")
 BID, TERMS, DONE, FAILED = 0, 1, 2, 3
 REASONS = ("", "seller refused", "price too high", "player refused", "player chose another club", "no longer available",
-           "not affordable", "registration rule", "withdrawn", "window closed", "no reply", "exchange player refused")
+           "not affordable", "registration rule", "withdrawn", "window closed", "no reply", "exchange player refused", "wage budget")
 # deals.user states
 U_NONE, U_BUY, U_OFFER, U_COUNTER, U_TERMS = 0, 1, 2, 3, 4
 WAITING_FOR_USER = (U_OFFER, U_COUNTER, U_TERMS)
@@ -278,6 +278,35 @@ def _study(w: World, club_row: int, cands: np.ndarray, promise: np.ndarray) -> N
                       knowledge.bias_sd(skill, knowledge.familiarity(w, cid, fresh), ages), played)
 
 
+def wage_bill(w: World, rows: np.ndarray) -> float:
+    """Yearly wages of the given players' running contracts."""
+    pt, co = w.tables["persons"], w.tables["contracts"]
+    cur = pt.cols["contract"][rows] - 1 if len(rows) else np.zeros(0, dtype=np.int64)
+    return float(co.cols["wage"][cur[cur >= 0]].sum())
+
+
+def pending_wages(w: World, club_id: int, skip: int = -1) -> float:
+    """Wages already promised in talks that are still open (free agents, transfers, agreements for later): a commitment the
+    contract table does not show yet. Two talks that each fit the budget must not both be signed if together they do not."""
+    deals = w.tables["deals"]
+    if not deals.n:
+        return 0.0
+    m = (deals.col("buyer") == club_id) & (deals.col("stage") <= TERMS) & (deals.col("kind") != LOAN)
+    if skip >= 0:
+        m[skip] = False
+    return float(deals.col("wage")[m].sum())
+
+
+def owed_fees(w: World, club_id: int) -> float:
+    """Money a club has promised to pay later: instalments and add-ons not yet paid, and options it is obliged to take up."""
+    ob, loans = w.tables["obligations"], w.tables["loans"]
+    total = float(ob.col("amount")[(ob.col("payer") == club_id) & (ob.col("paid") == 0)].sum()) if ob.n else 0.0
+    if loans.n:
+        due = (loans.col("host") == club_id) & (loans.col("state") == 0) & (loans.col("obligation") == 1)
+        total += float(loans.col("option")[due].sum())
+    return total
+
+
 def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: set, later: bool = False) -> bool:
     """One planning session: the most urgent need, the best target within reach, an opening bid. Returns True if a talk
     started."""
@@ -302,7 +331,7 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
         mine = np.sort(knowledge.perceived(w, cid, rows[pt.cols["position"][rows] == p]))[::-1]
         needs = [(0.5, p, float(mine[:XI[p]].min()) if len(mine) else 40.0)]
     _, pos, level = needs[0]
-    budget = float(ct.cols["transfer_budget"][club_row])
+    budget = max(float(ct.cols["transfer_budget"][club_row]) - owed_fees(w, cid), 0.0)         # what is already promised is not free
     # look at players of the club's own level, not at everybody the money could theoretically buy
     stretch = 22.0 if economy2.active(w) else 10.0          # a club with the money may try for a player clearly better than its own
     sensible = _value_base(w) * np.exp((float(ct.cols["level_anchor"][club_row]) + stretch - 100.0) * 0.075)
@@ -333,7 +362,7 @@ def plan_club(w: World, index: Index, club_row: int, squads: dict, open_deals: s
     fit -= np.where(pt.cols["club_id"][cands] == 0, 4.0 + 4.0 * np.clip(idle, 0, 2), 0.0)     # nobody has seen him play lately
     fit -= 6.0 * cost * (1.0 if plan["strategy"] != 0 else 2.0)
     cur = pt.cols["contract"][rows] - 1
-    bill = float(w.tables["contracts"].cols["wage"][cur[cur >= 0]].sum())          # what his players cost now: the budget is a ceiling for the club's own signings too
+    bill = wage_bill(w, squads.get(cid, rows)) + pending_wages(w, cid)      # what his players cost now and what is promised in open talks: the budget is a ceiling for the club's own signings too
     ceiling = float(ct.cols["wage_budget"][club_row])
     for i in np.argsort(-fit, kind="stable")[:10].tolist():
         p = int(cands[i])
@@ -624,8 +653,13 @@ def _complete(w: World, d: int, p: int, squads: dict) -> None:
     # a later date are signed all year.
     if kind not in (FREE, PRE_CONTRACT) and not window_open(w, w.tables["assocs"].row(int(ct.cols["assoc_id"][buyer]))):
         return _fail(w, d, "window closed")
-    if kind != LOAN and (fee + signing) > max(ct.cols["balance"][buyer], 0) * (1.0 if deals.cols["installments"][d] == 0 else 3.0) + ct.cols["revenue"][buyer] * 0.1:
+    own_deal = int(deals.cols["user"][d]) == 0                  # the club's own decision; the user's director decides for his club
+    owed = owed_fees(w, new) if own_deal else 0.0
+    if kind != LOAN and (fee + signing + owed) > max(ct.cols["balance"][buyer], 0) * (1.0 if deals.cols["installments"][d] == 0 else 3.0) + ct.cols["revenue"][buyer] * 0.1:
         return _fail(w, d, "not affordable")
+    if own_deal and kind != LOAN and len(squads.get(new, ())) >= 16:       # the budget may have fallen, or another deal been signed, since the talk began
+        if wage_bill(w, squads.get(new, np.zeros(0, dtype=np.int64))) + pending_wages(w, new, skip=d) + wage > float(ct.cols["wage_budget"][buyer]):
+            return _fail(w, d, "wage budget")
     deals.cols["stage"][d] = DONE
     if kind == PRE_CONTRACT:
         old_row = contracts.current(w, p)

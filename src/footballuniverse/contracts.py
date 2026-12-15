@@ -222,6 +222,17 @@ def cover(w: World) -> None:
     else:
         wage = market_wage(w, ability, payer) * np.where(age < 18, 0.08, np.where(age < 21, 0.4, 0.85))
         years = np.where(age < 21, rng.integers(2, 4, n), rng.integers(1, 3, n))
+    if not opening:
+        # an emergency or academy contract is paid from what the club's wage budget still has: a club already at its limit
+        # offers the lowest terms (a quarter of the usual wage at the least), not the market rate
+        live = np.nonzero((pt.col("role") == ROLE_PLAYER) & (pt.col("status") == ACTIVE) & (pt.col("club_id") != 0) & (pt.col("contract") > 0)
+                          & (pt.col("loan_from") == 0))[0]
+        crow = rows_of_clubs(w, pt.cols["club_id"][live])
+        bill = np.bincount(crow[crow >= 0], w.tables["contracts"].cols["wage"][pt.cols["contract"][live][crow >= 0] - 1].astype(float), minlength=ct.n)
+        room = np.maximum(ct.cols["wage_budget"][:ct.n] - bill, 0.0)
+        asked = np.bincount(payer[~staff], wage[~staff], minlength=ct.n)
+        factor = np.clip(room / np.maximum(asked, 1.0), 0.25, 1.0)
+        wage = np.where(staff, wage, wage * factor[payer])
     share = np.array([staff_module.SHARE.get(int(r), 0.015) for r in pt.cols["staff_role"][need]])
     wage = np.where(staff, np.maximum(ct.cols["revenue"][payer] * share, 600.0), np.maximum(wage, 600.0))
     kind = np.where(staff, STAFF, np.where(age < 18, YOUTH, PRO))
@@ -346,8 +357,16 @@ def renewals(w: World) -> None:
     wage_bill = np.zeros(ct.n)
     act = co.col("state") == ACTIVE_C
     np.add.at(wage_bill, rows_of_clubs(w, co.col("club_id")[act]), co.col("wage")[act])
-    room = ct.cols["wage_budget"][club] * 1.0 - wage_bill[club] + co.cols["wage"][due]
-    offer = np.minimum(ask * 1.02, np.maximum(room, co.cols["wage"][due] * 0.9))
+    # one club renewing several players in the same month: each raise comes out of the room the earlier ones left
+    old = co.cols["wage"][due].astype(float)
+    offer = np.empty(len(due))
+    raised = np.zeros(ct.n)
+    for i in np.lexsort((-score, club)).tolist():
+        c = int(club[i])
+        room = float(ct.cols["wage_budget"][c]) - wage_bill[c] - raised[c] + old[i]
+        offer[i] = min(ask[i] * 1.02, max(room, old[i] * 0.9))
+        if wanted[i]:
+            raised[c] += offer[i] - old[i]
     ambition = dna.hidden_traits(w, pt.id[p])[:, dna.HIDDEN.index("ambition")]
     outgrown = np.clip(level / 25.0, 0.0, 0.6) * ambition / 20.0
     accept = rng.random(len(due)) < np.clip((offer / np.maximum(ask, 1.0) - 0.75) * 3.0, 0.0, 0.97) - outgrown
