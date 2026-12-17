@@ -537,6 +537,21 @@ def _resign(w: World, rng) -> None:
             _leave(w, int(rows[i]), R_RESIGNED)
 
 
+ABROAD, OTHER_CONFEDERATION = 3.0, 3.0           # SYNTHETIC: skill points a coach must be better by to be fetched from abroad / another confederation
+
+
+def _distance(w: World, club_row: int, from_rows: np.ndarray) -> np.ndarray:
+    """What it costs a club to look for a coach where it knows nobody: 0 in its own association, ABROAD in another one,
+    ABROAD + OTHER_CONFEDERATION in another confederation."""
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    home = int(ct.cols["assoc_id"][club_row])
+    theirs = ct.cols["assoc_id"][from_rows]
+    confed = dict(zip(at.ids().tolist(), at.col("confed_id").tolist()))
+    mine = confed.get(home, 0)
+    far = np.array([confed.get(int(a), mine) != mine for a in theirs.tolist()], dtype=bool)
+    return np.where(theirs == home, 0.0, ABROAD) + np.where(far, OTHER_CONFEDERATION, 0.0)
+
+
 def poach(w: World) -> None:
     """Employed managers and directors look up: a bigger club with an open post may take an ambitious, successful one."""
     from . import contracts
@@ -564,6 +579,7 @@ def poach(w: World) -> None:
             pull = (rep - ct.cols["reputation"][crow]) / 40.0 * (0.4 + st.cols["ambition"][s] / 15.0) \
                 - st.cols["loyalty"][s] / 30.0 - 0.15 + np.clip(tenure - 2, 0, 3) * 0.05 + 0.3 * (st.cols["goal"][s] == 1)
             score = st.cols[SKILL_OF[role]][s] + 0.06 * st.cols["reputation"][s] + rng.normal(0, 1.0, len(cand))
+            score -= _distance(w, club_row, crow)                 # a club looks near home first (SYNTHETIC weights)
             score = np.where(pull > 0, score, -1e9)
             best = int(np.argmax(score))
             if score[best] < -1e8 or rng.random() > 0.35:

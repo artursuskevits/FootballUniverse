@@ -111,3 +111,19 @@ def test_public_views_never_show_character_or_memory(living):
     for secret in ("ambition", "patience", "loyalty", "principle", "youth_pref", "m_owner", "m_conflict", "m_sacked", '"coach":',
                    '"judge"', '"negot"', "potential", '"goal"'):
         assert secret not in text, secret
+
+
+def test_a_club_looks_for_a_coach_near_home_first():
+    """Distance costs skill points: nothing in the own association, more abroad, most in another confederation."""
+    import numpy as np
+    from footballuniverse import staff
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    ct, at = w.tables["clubs"], w.tables["assocs"]
+    alive = np.nonzero(ct.col("alive") == 1)[0]
+    home = int(alive[0])
+    a = int(ct.cols["assoc_id"][home])
+    same = alive[ct.cols["assoc_id"][alive] == a][:1]
+    other = alive[ct.cols["assoc_id"][alive] != a][:1]
+    d = staff._distance(w, home, np.concatenate([same, other]))
+    assert d[0] == 0.0
+    assert d[1] >= staff.ABROAD
