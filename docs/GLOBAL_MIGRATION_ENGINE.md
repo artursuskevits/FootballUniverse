@@ -31,3 +31,11 @@ Work permits, registration quotas, agents as route makers, feeder-club agreement
 
 Effect on real flows over decades is not yet measured: the long runs in `WORLD_EVOLUTION_REPORT.md` were started on the code
 before this engine unless that report says otherwise.
+
+## v0.5 measurements (small world, 8 seasons old, seed 3; `experiments/v05_migration.py`)
+- Permanent moves per season about 3,700; international share about 56% (2,070 of 3,700). Synthetic world with many small countries; not compared with real data.
+- Exports by country group (weak/middle/strong by mean player level): about 720/650/710 a season; imports 440/660/990. Strong countries import 2.2× what weak ones do.
+- Retention of young talents (age ≤ 23, top tenth by true ability; the experiment may read it, the game never shows it): weak countries keep 60–70% at home (30–40% abroad), middle 76–77%, strong 81–82%. Unattached: 4–10%.
+- Route stability: 1,500–1,540 country-to-country routes a season; the 50 biggest overlap 4% year to year, but 43% of moves use a route that existed the year before. Corridors are diffuse, not fixed. Whether the real world is more concentrated (Brazil→Portugal) is a calibration question for the real snapshot.
+- Staff: before the fix managers and directors moved exactly once per role per month and always abroad (the poaching search took the best coach of the whole world). Now a coach is fetched with a distance cost (`staff.ABROAD`, `staff.OTHER_CONFEDERATION`, SYNTHETIC): 4–8 domestic and 16–20 international a year. Still mostly abroad, because vacancies of the biggest clubs draw from a world list; no quota was used.
+- Young signings (age ≤ 19) by AI clubs: 154–200 a season. Per club: "Buy and resell talent" 0.53–0.56, "Academy development" 0.26–0.30, "Financial stability" 0.04, "Win now" 0.02. So youth buying is purposeful by owner strategy, not a by-product. About 30% are placed in the youth squad of the club, 60–65% in the first squad; none goes to a separate youth side. There is no dedicated "academy purchase" session; the strategy only shifts the preferred age and resale weight.
