@@ -79,3 +79,5 @@ Full real world (9,026 clubs), 3 seasons, every IntlDrawConstraintRelaxed / Intl
 - Every case is a field where one association holds more clubs than the rule can spread: AFC ACLE league phase (KSA 4–5 of 16, JPN 5 of 16), UCL league phase (ENG 6–7 of 36), AFC ACL2 playoff (3 entrants). The reason texts are arithmetic ("no draw with at most 2 opponents per association exists for these pots").
 - Verdict: natural consequence of coefficient-driven berth allocation concentrating slots in a strong association, not a defect. The rule is unchanged; the relaxation is logged as designed (step order: pot adjustment, then the opponent cap, then the same-association tie).
 - Open: whether the allocation should cap berths per association in a 16-club field is a design question, not a draw bug.
+- The dormant pool is kept whole until the age rule retires it: save size 1.0 GB after 30 small seasons (all persons 108k). A compact archive of long-dormant people is not built.
+- Small world at 30 seasons is still slowly growing (all persons +6k a year); only tiny (100 seasons) reaches rest.

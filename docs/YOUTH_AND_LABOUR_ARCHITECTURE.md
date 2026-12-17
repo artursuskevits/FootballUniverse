@@ -70,3 +70,20 @@ free pool still grows (+1.5k, +1.5k, +0.9k, +0.4k a year): slowing, not yet at r
 - Seconds per season, same code before (`df184a3`) and after, runs not isolated from other load: 116-154 against 113-168 (seed 3). Save folder 450 MB -> 474 MB (+5%: the dormant keep their rows).
 - Save/load: a world with 5,731 dormant people run 70 days straight and with a save and load in the middle has the same state hash (`experiments/v05_resume_check.py`).
 - Open: whether the pool comes to rest (30-season run), real-world cost, calibration (all SYNTHETIC).
+
+## Long runs on the levels-of-detail code (v0.5)
+Fifteen samples a season (`experiments/v05_popwatch.py`, checkpoint per season). Same code for all runs; nothing capped, nobody deleted.
+
+| Run | Seasons | Seconds a season | Active (end) | Free agents (pro / semi / amateur) | Dormant | All persons | Save |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| small, seed 3 | 30 | 180 | 52,600 | 19,300 (3,750 / 3,100 / 12,500) | 20,100 | 108,000 | 1.0 GB |
+| small, seed 11 | 10 | 132 | 45,000 | 13,200 (2,970 / 1,850 / 8,390) | 8,030 | 62,800 | - |
+| small, seed 23 | 10 | 131 | 45,400 | 13,500 (3,150 / 1,920 / 8,470) | 8,240 | 63,800 | - |
+| tiny, seed 5 | 100 | 59 | 16,200 | 5,500 (1,200 / 1,000 / 3,300) | 4,400 | 44,600 | 0.8 GB |
+
+- Three seeds agree at ten seasons (active 45.0–45.4k, free 13.2–13.5k, dormant 8.0–8.2k).
+- Tiny settles: from about season 70 active 16.2–16.3k, free 5.4–5.5k, dormant 4.4k are flat for thirty seasons. This is a result of the rules (intake, dormancy, return, ageing, retirement at the age rule), not of a cap.
+- Small, 30 seasons: not at rest yet. Active growth slowed (49.6k in 2045, 52.6k in 2054); dormant levelled at about 20k from 2048; free amateurs still rise (+500 a year). All persons grow about 6k a year, the dormant pool being kept until the age rule retires it.
+- Youth sides 280–400 over thirty seasons and rise with the world; squad cover calls fall from 52 (first season) to 1–9 a year; no season shows a collapse of youth competitions.
+- Save size grows with the persons kept: 474 MB at 8 seasons, 1.0 GB at 30 (small). Keeping dormant people costs disk, not daily time (the daily systems skip them).
+- Not shown: whether the dormant pool should be archived to a compact store after many years; recorded as technical debt.
