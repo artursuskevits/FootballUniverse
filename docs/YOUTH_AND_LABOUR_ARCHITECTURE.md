@@ -91,15 +91,15 @@ Fifteen samples a season (`experiments/v05_popwatch.py`, checkpoint per season).
 ## Full real world, 5 seasons (v0.5, pinned snapshot, seed 3, `experiments/v05_lab.py --mode real`)
 9,043 clubs (6,899 senior), 232,683 persons at the start. No invariant problems in any season, no club died.
 
-| Season | Seconds | Process memory | Active players | Free agents | Moves (international) | Clubs in crisis 2 / 3 |
+| Season | Seconds | Process memory | Active players | Free agents | Moves (international) | Clubs in crisis level 1 / 2 / 3 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 909 | 903 MB | 246,340 | 8,644 | 16,797 (2,400) | 8 / 0 |
-| 2 | 915 | 981 MB | 250,276 | 29,860 | 19,507 (3,285) | 23 / 2 |
-| 3 | 914 | 1,212 MB | 252,148 | 36,823 | 19,000 (3,888) | 41 / 5 |
-| 4 | 984 | 1,474 MB | 253,566 | 40,927 | 19,199 (4,266) | 62 / 6 |
-| 5 | 806 | 1,581 MB | 254,402 | 42,469 | 20,443 (4,882) | 45 / 10 |
+| 1 | 909 | 903 MB | 246,340 | 8,644 | 16,797 (2,400) | 8 / 0 / 10 |
+| 2 | 915 | 981 MB | 250,276 | 29,860 | 19,507 (3,285) | 23 / 2 / 19 |
+| 3 | 914 | 1,212 MB | 252,148 | 36,823 | 19,000 (3,888) | 41 / 5 / 18 |
+| 4 | 984 | 1,474 MB | 253,566 | 40,927 | 19,199 (4,266) | 62 / 6 / 23 |
+| 5 | 806 | 1,581 MB | 254,402 | 42,469 | 20,443 (4,882) | 45 / 10 / 27 |
 
 - The free pool keeps rising and the rise is slowing (+21k, +7k, +4k, +1.5k): the real world starts with every squad filled from the data, so the first years load the labour market. Not at rest after five seasons.
 - International moves rise each year (2.4k to 4.9k): clubs learn routes and countries.
 - Memory grows 0.9 to 1.6 GB over five seasons (people, history). One snapshot is about 630 MB; the save folder holds three (1.9 GB) plus a content-addressed archive (330 MB) and the event log (160 MB).
-- Clubs in the deep crisis levels rise (18 to 37 clubs at level 2–3 over the run); these are small clubs of the real data, no big club failed.
+- Clubs in the deep crisis levels rise (10 clubs at level 2–3 in season 1, 37 in season 5); these are small clubs of the real data, no big club failed.
