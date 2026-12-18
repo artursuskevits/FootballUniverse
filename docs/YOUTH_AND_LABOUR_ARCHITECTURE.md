@@ -116,3 +116,17 @@ Fifteen samples a season (`experiments/v05_popwatch.py`, checkpoint per season).
 - Same shape as the full real world: the free pool rises while the real squads are settling, international moves rise each year.
 - Crisis levels 2–3 grow (55 clubs to 82) (top-20 revenue share falls 18.4% to 16.5%; which clubs are in crisis was not broken down).
 - Save size grows fast with three retained snapshots (1.7 GB after three seasons); see technical debt.
+
+## Speed and memory against v0.4 (small synthetic world, seed 3, three seasons, one machine, one run at a time)
+Same script (`experiments/v05_lab.py`) on the tagged v0.4 code (a detached copy of tag `v0.4`) and on v0.5.
+
+| Season | v0.4 seconds | v0.5 seconds | v0.4 memory | v0.5 memory |
+| --- | --- | --- | --- | --- |
+| 1 | 100 | 112 | 244 MB | 243 MB |
+| 2 | 111 | 106 | 340 MB | 321 MB |
+| 3 | 117 | 129 | 399 MB | 349 MB |
+| Total | 328 | 346 (+5%) | | |
+
+- One run per version: season-to-season noise is about ±10%, so the honest reading is "about the same speed". v0.5 does more per day (dormancy, reservoir, ordered youth year, staff distance) and keeps people out of the daily loops, which pays back in memory.
+- The worlds differ (v0.4: 30.6k persons, 43.8k active after three seasons; v0.5: 29.4k, 39.2k): v0.5 holds fewer active players because people can go dormant. Free agents 11.8k (v0.4) against 6.7k (v0.5).
+- 0 invariant problems and no dead clubs in either version.
