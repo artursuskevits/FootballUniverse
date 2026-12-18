@@ -51,7 +51,7 @@ A developer's check in the built-in browser, not a play test by a real player. T
 | Sign a free agent (talks, contract, next day) | completed: "joined our club", status "Completed", the player is in the squad |
 | Save through the button, close the server, load the save from the start page | works; open talks are kept |
 | World overview and world trends after a year | work; rich clubs, a club in financial trouble, owner investments (academy), buyer and seller countries filled; "leading countries" and career-trajectory charts stay empty until two yearly points exist (known) |
-| Hybrid world (real data plus synthetic fill) created from the start page | see below |
+| Hybrid world (real data plus synthetic fill), small scale, created from the start page | works: 6 min 39 s, 10,637 clubs, 261,860 people, a step list is shown while it is made; career at Arsenal FC (real squad names, wage bill €462.6m, budget, owner trust); a month of play; incoming offer from Real Madrid (€154.4m) for a goalkeeper; a counter of "170" is refused with a message in Russian and the offer stays open; accepted offer: "the player refused" and the letter arrived |
 
 ### Found and fixed in this pass
 1. **A counter-offer typed in millions sold nothing but looked like a sale price of 13 euros.** The counter field of an incoming offer had no unit, and the server took any positive number. Now: the field says "(€)", every money field shows what will be sent next to it ("3500000" reads "€3.5m"), and the server refuses a counter below the buyer's own offer (the offer stays open).
@@ -63,3 +63,5 @@ A developer's check in the built-in browser, not a play test by a real player. T
 - On the free-agent negotiation page the labels "selling club" and "offer" stay with empty values.
 - The staff opinion "ready for the first team" is shown for most young players, including a 16-year-old rated 10.
 - After a year of play the "leading countries" and "career trajectories" charts are still empty (they need two yearly points; this was known in the first pass).
+
+Not covered by hand in this pass: the full real world (9,043 clubs) in the interface (made and played by script, see YOUTH_AND_LABOUR_ARCHITECTURE), a completed sale (the one tried ended with the player's refusal), English and the light theme, a South American and an Asian club, owner objectives, resolutions other than the default pane.
