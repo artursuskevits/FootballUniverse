@@ -54,7 +54,8 @@ Code `ee02521`; pinned snapshot; data manifest of 19,608 files made before the r
 | --- | --- |
 | Full suite (`-n 4`, real data) on `174d41d` | 661 passed, 1 skipped, 1 failed (2 h 16 min) |
 | The failure: `test_renewals_in_one_month_share_the_room_that_is_left` | the test depended on the dice (only one of six players had a 77-97% chance of accepting); fixed on `ee02521` by fixing the dice, assertions unchanged; the file then ran 7 passed |
-| The one skip: `test_stress_structure` (full world only) | run on its own with `FU_STRESS_WORLD=full`, see below |
+| The one skip: `test_stress_structure` (full world only) | run with `FU_STRESS_WORLD=full`: 3 passed |
 | Stress, full pinned world, on `ee02521` | 4 passed (4 h 08 min) |
+| Data manifest (19,608 files) checked again after all runs | equal |
 
 The full suite was not re-run after the one-test fix: the change is a test file only, and that file was re-run.
