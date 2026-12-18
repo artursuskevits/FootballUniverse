@@ -214,3 +214,10 @@ cannot take the field are made only after the existing people (free, dormant) ha
 Contracts expire and renew, ages move on (development), then trials of free boys, then the yearly intake, then the competitions
 are formed. `youth.note_stage` records the order per association and `youth._check_order` keeps every violation in
 `meta["youth_cycle"]["problems"]`; a test asserts there are none.
+
+## D-101 A club looks for a coach near home first
+Managers and directors used to be searched for in the whole world with no cost for distance, so in a month exactly one
+manager and one director moved, always abroad. `staff.poach` now takes a distance cost off the score: 0 inside the
+association, `ABROAD` (3.0) for another association, `ABROAD + OTHER_CONFEDERATION` (6.0) for another confederation. Result on
+the small world: 4–8 domestic and 16–20 international coach moves a year. The weights are SYNTHETIC, not calibrated against
+real coach careers (technical debt).
