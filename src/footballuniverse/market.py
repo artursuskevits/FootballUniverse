@@ -503,6 +503,7 @@ def _fail(w, d: int, reason: str) -> None:
     deals = w.tables["deals"]
     deals.cols["stage"][d] = FAILED
     deals.cols["reason"][d] = REASONS.index(reason)
+    deals.cols["exp"][d] = w.calendar.today                              # a closed talk keeps the day it closed (see _prune_deals)
 
 
 def negotiate(w: World, squads: dict) -> None:
@@ -661,6 +662,7 @@ def _complete(w: World, d: int, p: int, squads: dict) -> None:
         if wage_bill(w, squads.get(new, np.zeros(0, dtype=np.int64))) + pending_wages(w, new, skip=d) + wage > float(ct.cols["wage_budget"][buyer]):
             return _fail(w, d, "wage budget")
     deals.cols["stage"][d] = DONE
+    deals.cols["exp"][d] = w.calendar.today
     if kind == PRE_CONTRACT:
         old_row = contracts.current(w, p)
         if old_row < 0 or np.any(co.col("person_id")[co.col("state") == contracts.FUTURE] == pid):
@@ -847,11 +849,14 @@ def _user_expiry(w: World) -> None:
 
 
 def _prune_deals(w: World) -> None:
-    """Closed talks are kept for 120 days (the browser shows them), then dropped; completed moves stay in ``transfers``."""
+    """Closed talks are kept for 120 days after they CLOSED (the browser shows them), then dropped; completed moves stay in
+    ``transfers``. A talk that waited months for a transfer window must not be dropped the day it closes, before the inbox has
+    told the user how it ended; ``exp`` holds the closing day (older saves have the last answer day, which is never later)."""
     from . import archive
     deals = w.tables["deals"]
     if deals.n and w.calendar.date.day == 1:
-        archive._drop(deals, (deals.col("stage") >= DONE) & (deals.col("day") < w.calendar.today - 120))
+        closed = np.maximum(deals.col("exp"), deals.col("day"))
+        archive._drop(deals, (deals.col("stage") >= DONE) & (closed < w.calendar.today - 120))
 
 
 def check(w: World) -> list:

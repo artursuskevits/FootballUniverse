@@ -71,3 +71,28 @@ def test_a_deal_agreed_while_the_window_is_shut_is_completed_when_it_opens(monke
     assert n["done"], n
     assert w.calendar.today >= opening and pt.cols["club_id"][pt.row(pid)] == cid
     assert check_invariants(w) == []
+
+
+def test_a_talk_that_waited_months_is_not_dropped_the_day_it_closes():
+    """Closed talks are dropped 120 days after they CLOSED, not after they began: one that waited for a window must still reach the inbox."""
+    import numpy as np
+    from footballuniverse.db.modes import create_world
+    from footballuniverse.sim import Simulation
+
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    sim.run_days(20)
+    while w.calendar.date.day != 1:
+        sim.step_day()
+    deals = w.tables["deals"]
+    assert deals.n, "the market opened no talks"
+    d = 0
+    pid = int(deals.id[d])
+    deals.cols["day"][d] = w.calendar.today - 300                          # began long ago ...
+    deals.cols["stage"][d] = market.FAILED
+    deals.cols["exp"][d] = w.calendar.today                                # ... and closed today
+    market._prune_deals(w)
+    assert pid in deals.ids().tolist()
+    deals.cols["exp"][np.nonzero(deals.id[:deals.n] == pid)[0][0]] = w.calendar.today - 200   # closed long ago
+    market._prune_deals(w)
+    assert pid not in deals.ids().tolist()
