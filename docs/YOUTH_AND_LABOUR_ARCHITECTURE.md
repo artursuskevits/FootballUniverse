@@ -130,3 +130,6 @@ Same script (`experiments/v05_lab.py`) on the tagged v0.4 code (a detached copy 
 - One run per version: season-to-season noise is about ±10%, so the honest reading is "about the same speed". v0.5 does more per day (dormancy, reservoir, ordered youth year, staff distance) and keeps people out of the daily loops, which pays back in memory.
 - The worlds differ (v0.4: 30.6k persons, 43.8k active after three seasons; v0.5: 29.4k, 39.2k): v0.5 holds fewer active players because people can go dormant. Free agents 11.8k (v0.4) against 6.7k (v0.5).
 - 0 invariant problems and no dead clubs in either version.
+
+## A v0.4 save opened by v0.5 (`experiments/v04_save_check.py`)
+A career made with the tagged v0.4 code (tiny synthetic world, seed 5) was opened with v0.5: schema migrated to 18, club, date, squad, balance, booked money and talks all unchanged, 0 invariant problems after load and after 120 more days, the hash is equal after save and load, and equal again after 20 more days from the reload. Not checked: a v0.4 save of a real or hybrid world.
