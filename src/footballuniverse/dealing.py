@@ -314,6 +314,9 @@ def respond_offer(w: World, deal_id: int, action: str, price: int | None = None)
         raise D.DirectorError("this offer does not wait for your answer")
     today = w.calendar.today
     rng = w.rng.get("market")
+    if action == "counter" and price and 0 < int(price) < int(deals.cols["offer"][d]):
+        # asking less than the buyer already offers can only be a slip of the hand (a price typed in millions, not euros)
+        raise D.DirectorError("your price is below their offer; accept the offer instead, or name a higher price")
     D.resolve(w, "transfer_offer", "deal", deal_id)
     if action == "reject":
         if int(deals.cols["offer"][d]) >= 1.2 * float(deals.cols["value"][d]):

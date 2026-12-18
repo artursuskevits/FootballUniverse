@@ -14,7 +14,9 @@ const PROMISES: [string, string][] = [["starting role", N_("Promise a starting p
   ["development plan", N_("Promise a development plan")], ["continental football", N_("Promise continental football")], ["future move", N_("Promise to let him go for a good offer")]];
 
 function Money({ label, value, set, hint }: { label: string; value: string; set: (v: string) => void; hint?: string }) {
-  return <label>{label}<input type="number" min={0} value={value} onChange={(e) => set(e.target.value)} />{hint && <span className="muted small">{hint}</span>}</label>;
+  // The amount is typed in whole euros; what will be sent is spelled out, so that "13" is seen to be EUR 13 and not 13 million.
+  const said = !hint && label.includes("€") && Number(value) > 0 ? money(Number(value)) : "";
+  return <label>{label}<input type="number" min={0} value={value} onChange={(e) => set(e.target.value)} />{(hint || said) && <span className="muted small">{hint || said}</span>}</label>;
 }
 
 // ------------------------------------------------------------------------------------------------------------ search
@@ -192,13 +194,13 @@ export function NegotiationPage() {
             : t("{club} offer {fee} for {name}. You do not have to sell, and there is no other buyer waiting.", { club: x.other_club, name: x.player.name, fee: money(x.club_terms.offer) })}</p>
           <div className="toolbar"><button className="primary" onClick={() => call(`${base}/answer`, { action: "accept" })}>{t("Accept")}</button>
             <button onClick={() => call(`${base}/answer`, { action: "reject" })}>{t("Reject")}</button>
-            <Money label={t("Counter with")} value={price} set={setPrice} /><button disabled={!price} onClick={() => call(`${base}/answer`, { action: "counter", price: num(price) })}>{t("Name my price")}</button></div>
+            <Money label={t("Counter with (€)")} value={price} set={setPrice} /><button disabled={!price} onClick={() => call(`${base}/answer`, { action: "counter", price: num(price) })}>{t("Name my price")}</button></div>
         </Card>)}
       {x.needs === "answer_counter" && (
         <Card title={t("The seller's price")}>
           <p>{t("They want")}{" "}{money(x.club_terms.asking)}{t(". Your last offer was")}{" "}{money(x.club_terms.offer)}.</p>
           <div className="toolbar"><button className="primary" onClick={() => call(`${base}/counter`, { action: "accept" })}>{t("Accept")}{" "}{money(x.club_terms.asking)}</button>
-            <Money label={t("Or offer")} value={fee} set={setFee} /><button disabled={!fee} onClick={() => call(`${base}/counter`, { action: "revise", fee: num(fee) })}>{t("Revise offer")}</button>
+            <Money label={t("Or offer (€)")} value={fee} set={setFee} /><button disabled={!fee} onClick={() => call(`${base}/counter`, { action: "revise", fee: num(fee) })}>{t("Revise offer")}</button>
             <button onClick={() => call(`${base}/counter`, { action: "reject" })}>{t("Walk away")}</button></div>
         </Card>)}
       {x.needs === "terms" && (

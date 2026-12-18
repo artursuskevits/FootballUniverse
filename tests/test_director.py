@@ -250,6 +250,30 @@ def test_incoming_offer_waits_for_the_user_and_lapses_without_an_answer():
     assert len(still) == len(waiting) and (still == market.BID).all()
 
 
+def test_a_counter_below_the_buyers_own_offer_is_refused_and_the_offer_stays_open():
+    """A price typed in millions where euros are wanted must not sell a player for a few euros."""
+    from footballuniverse import academy, dealing as DL, market
+    w = create_world("synthetic", "tiny", seed=5)[0]
+    sim = Simulation(w)
+    cid = _club(w)
+    D.create(w, "Seller", 41, "ENG", "scout", cid)
+    sim.run_days(20)
+    ct = w.tables["clubs"]
+    mine = D.squad_rows(w, cid)
+    buyer = [r for r in range(ct.n) if ct.cols["alive"][r] == 1 and ct.cols["owner"][r] > 0 and not ct.cols["org_id"][r] and int(ct.id[r]) != cid][3]
+    _, squads = academy._club_players(w)
+    idx = market.Index(w)
+    assert any(market._start_deal(w, idx, int(p), buyer, 2, 100000.0, 1e12, squads, np.zeros(0, dtype=np.int64)) for p in mine.tolist())
+    deals = w.tables["deals"]
+    d = int(np.nonzero((deals.col("seller") == cid) & (deals.col("stage") == market.BID))[0][-1])
+    deal_id = int(deals.id[d])
+    with pytest.raises(D.DirectorError, match="below their offer"):
+        DL.respond_offer(w, deal_id, "counter", 13)
+    assert deals.cols["user"][d] == market.U_OFFER and deals.cols["stage"][d] == market.BID   # still waiting for a real answer
+    DL.respond_offer(w, deal_id, "counter", int(deals.cols["offer"][d]) * 2)
+    assert deals.cols["user"][d] != market.U_OFFER
+
+
 def test_renewal_listing_and_release():
     from footballuniverse import dealing as DL
     w = create_world("synthetic", "tiny", seed=5)[0]

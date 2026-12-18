@@ -227,6 +227,7 @@
  "that exceeds your transfer budget": "Это превышает ваш трансферный бюджет.",
  "name a wage": "Укажите зарплату.",
  "name a price": "Укажите цену.",
+ "your price is below their offer; accept the offer instead, or name a higher price": "Ваша цена ниже их предложения. Примите предложение или назовите цену выше.",
  "name an amount": "Укажите сумму.",
  "this wage takes the wage bill to {bill:money}, above your wage budget of {budget:money}. Ask the owner for room or release someone": "С этой зарплатой фонд вырастет до {bill} — выше бюджета {budget}. Попросите владельца увеличить бюджет или расстаньтесь с кем-нибудь.",
  "the club cannot afford that signing bonus": "Клуб не может позволить такие подъёмные.",
