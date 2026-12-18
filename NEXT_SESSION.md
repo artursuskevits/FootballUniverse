@@ -1,10 +1,10 @@
 # NEXT_SESSION — start here
 
-**Latest: v0.5 Dynamic Football Universe, partial (2026-12-14), branch `develop`. Not released: no `v0.5` tag.** What is in,
-what is missing and the measurements: `docs/V05_RELEASE_NOTES.md`, `docs/WORLD_EVOLUTION_REPORT.md`; decisions D-093..D-096.
-Full and full-world stress runs on `bbbdac4` pass (release notes, "Checks"). Next: long runs of the final code (population
-first), then the items listed as partial or missing. When testing from a repository copy set `FU_LEGACY_DATA`, or real-data
-tests are skipped. Do not start v0.6.
+**Latest: v0.5 Dynamic Football Universe, finished (2026-12-18), branch `develop`.** What is in, what is partial, the checks:
+`docs/V05_RELEASE_NOTES.md`; measurements: `docs/WORLD_EVOLUTION_REPORT.md`, `docs/YOUTH_AND_LABOUR_ARCHITECTURE.md`; play-testing:
+`docs/V05_GAMEPLAY_QA_REPORT.md`; decisions D-093..D-101; open items: `docs/TECH_DEBT.md`. Save schema 18.
+Full-world runs need `FU_LEGACY_DATA` and `FU_TM_SNAPSHOT` (C:/ form) or real-data tests fail; `scripts/test.py` checks this itself.
+**Do not start v0.6 without the owner.** `master`, `v0.1-alpha`, `v0.4` and Legacy stay untouched.
 
 ---
 
