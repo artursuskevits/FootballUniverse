@@ -103,3 +103,16 @@ Fifteen samples a season (`experiments/v05_popwatch.py`, checkpoint per season).
 - International moves rise each year (2.4k to 4.9k): clubs learn routes and countries.
 - Memory grows 0.9 to 1.6 GB over five seasons (people, history). One snapshot is about 630 MB; the save folder holds three (1.9 GB) plus a content-addressed archive (330 MB) and the event log (160 MB).
 - Clubs in the deep crisis levels rise (10 clubs at level 2–3 in season 1, 37 in season 5); these are small clubs of the real data, no big club failed.
+
+## Hybrid world, 3 seasons (v0.5, real data plus synthetic fill, small scale, seed 3)
+8,093 clubs, 0 invariant problems, no club died, in all three seasons.
+
+| Season | Seconds | Process memory | Active players | Free agents | Moves (international) | Clubs in crisis level 1 / 2 / 3 | Save |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 829 | 1,021 MB | 279,390 | 10,337 | 18,575 (3,203) | 27 / 1 / 54 | 442 MB |
+| 2 | 767 | 1,127 MB | 284,701 | 35,063 | 21,855 (4,236) | 48 / 11 / 67 | 1.0 GB |
+| 3 | 820 | 1,409 MB | 287,533 | 43,085 | 21,480 (4,920) | 64 / 14 / 68 | 1.7 GB |
+
+- Same shape as the full real world: the free pool rises while the real squads are settling, international moves rise each year.
+- Crisis levels 2–3 grow (55 clubs to 82); no top-20 club among them (top-20 revenue share falls 18.4% to 16.5%).
+- Save size grows fast with three retained snapshots (1.7 GB after three seasons); see technical debt.
