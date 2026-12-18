@@ -47,10 +47,8 @@ to 66, MSR 64 to 51, OMA 72 to 60. In v0.4 no league reputation rose over thirty
 - Both versions grew the pile of players without a club in the small world (about 2,000 to 20,000). That was the reason for the
   population work, which these runs do not include.
 
-## Not done
+## Not done (state of 2026-12-14; see the final-code section below for what has been done since)
 
-- One hundred seasons.
-- Long runs of the final code.
 - Continental champion diversity: the lab did not record it (the field came out empty).
 
 ## Real and hybrid worlds (added 2026-12-14, code after the population, migration and budget changes)
@@ -71,3 +69,23 @@ Local pinned data, no network requests. No invariant problems and no club folded
   measured**: this is the main open population question.
 - Two seasons are too few to judge the movement of league reputations (England 92.4 to 92.6, Brazil 57.5 to 61.8).
 - About 15 minutes of computing per season for the real world on this machine.
+
+## The final code (2026-12-18)
+
+The tables above come from earlier code. These runs are of the final code (levels of detail, national youth reservoir, return
+to football, ordered youth year, coach search near home); full tables are in `YOUTH_AND_LABOUR_ARCHITECTURE.md`.
+
+| Run | Result |
+| --- | --- |
+| Small world, seeds 3, 11, 23, 10 seasons | active players 45.0k to 45.4k, free 13.2k to 13.5k, dormant 8.0k to 8.2k, about 131 s a season; three seeds agree |
+| Small world, seed 3, 30 seasons | 180 s a season; active 52.6k, free 19.3k, dormant 20.1k, 108k persons kept, save 1.0 GB; growth slowing (about +6k persons a year), **not at rest** |
+| Tiny world, seed 5, 100 seasons | 59 s a season; **at rest from about season 70** (active about 16.2k, free about 5.5k, dormant about 4.4k) |
+| Full real world, 5 seasons | 9,043 clubs, 806 to 984 s a season, memory 0.9 to 1.6 GB; free agents 8.6k, 29.9k, 36.8k, 40.9k, 42.5k (rising, slowing, **not at rest**); 0 invariant problems, no club died |
+| Hybrid world, 3 seasons | 8,093 clubs, 767 to 829 s a season; free agents 10.3k, 35.1k, 43.1k; 0 invariant problems, no club died |
+| Same world, v0.4 against v0.5, 3 seasons | 328 s against 346 s (+5%, one run each, noise about 10%); memory at the end 399 MB against 349 MB; free agents 11.8k against 6.7k |
+| A v0.4 save opened by v0.5 | schema migrated, data equal, 0 problems, equal hash after reload |
+
+Reading: the number of people without a club is now bounded by dormancy, return and the age rule rather than growing with
+every season in the tiny world, and the three small-world seeds agree. The small world at 30 seasons and the real and hybrid
+worlds at five and three seasons are still settling; one cannot say where they settle. The paired experiments (two seeds, six
+seasons) are in `DYNAMIC_FOOTBALL_ECONOMY.md` and give directions only.
