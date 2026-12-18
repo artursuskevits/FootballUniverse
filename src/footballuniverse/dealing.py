@@ -493,6 +493,11 @@ def negotiation(w: World, deal_id: int) -> dict:
                             "signing": int(deals.cols["signing"][d]), "appearance_bonus": int(deals.cols["bonus"][d]), "clause": int(deals.cols["clause"][d]),
                             "option": bool(deals.cols["opt"][d]), "wanted_wage": int(deals.cols["wage_ask"][d]) or None},
            "hints": {"value": int(_public_value(w, p)), "typical_wage": int(_typical_wage(w, p, crow))}, "roles": ROLES}
+    buyer = int(deals.cols["buyer"][d])
+    if stage <= TERMS and user in (U_NONE, U_BUY) and buyer and int(deals.cols["kind"][d]) not in (market.FREE, market.PRE_CONTRACT) \
+            and not D.window_state(w, buyer):
+        # talks that began while the buyer's window was shut wait for it (market._wait_for_window): say so, not "waiting for the other side"
+        out["waiting"], out["window_opens"] = "waiting for the transfer window to open", format_day(D.window_opens(w, buyer))
     return out
 
 

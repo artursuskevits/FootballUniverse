@@ -27,6 +27,7 @@ def test_the_next_opening_is_the_first_day_of_an_open_month(monkeypatch):
 def test_a_deal_agreed_while_the_window_is_shut_is_completed_when_it_opens(monkeypatch):
     import numpy as np
     from footballuniverse import dealing
+    from footballuniverse.calendar import format_day
     from footballuniverse.db.modes import create_world
     from footballuniverse.invariants import check_invariants
     from footballuniverse.sim import Simulation
@@ -60,6 +61,8 @@ def test_a_deal_agreed_while_the_window_is_shut_is_completed_when_it_opens(monke
         if n["closed"]:
             break
         assert pt.cols["club_id"][pt.row(pid)] != cid                      # nobody is registered while it is shut
+        if not n["needs"] and w.calendar.today < opening:                   # the page says what the deal waits for, and until when
+            assert n["waiting"] == "waiting for the transfer window to open" and n["window_opens"] == format_day(opening), n
         if n["needs"] == "answer_counter":
             dealing.respond_counter(w, deal["deal_id"], "accept")
         elif n["needs"] == "terms":
