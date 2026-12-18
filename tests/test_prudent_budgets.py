@@ -120,6 +120,20 @@ def test_renewals_in_one_month_share_the_room_that_is_left(monkeypatch):
     monkeypatch.setattr(knowledge, "training_view", lambda w_, c_, r_: np.full(len(r_), float(ct.cols["level_anchor"][r]) + 5.0))     # all six are worth keeping, none has outgrown the club
     ct.cols["wage_budget"][r] = bill + room
     old = co.cols["wage"][cur].astype(float).copy()
+
+    class Sure:
+        """The dice of the 'contracts' stream, fixed: the player's mood and the club's opinion are not what this test is about.
+        Whoever has any chance of accepting (an offer above three quarters of what he asks) does accept."""
+        def normal(self, loc, scale, size):
+            return np.zeros(size)
+
+        def random(self, size):
+            return np.zeros(size)
+
+        def integers(self, low, high, size):
+            return np.full(size, low)
+    real_get = w.rng.get
+    monkeypatch.setattr(w.rng, "get", lambda name: Sure() if name == "contracts" else real_get(name))
     contracts.renewals(w)
     new = np.array([co.cols["wage"][pt.cols["contract"][p] - 1] for p in rows], dtype=float)
     changed = pt.cols["contract"][rows] - 1 != cur
