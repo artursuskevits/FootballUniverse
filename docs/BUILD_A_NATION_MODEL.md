@@ -43,3 +43,24 @@ The club reaches the worst level and climbs out within about a year. Debt falls 
 a creditors' write-down (`distress.py`) is the likely route; the events of this run were not kept to confirm it. **The crisis
 left no sporting mark:** reputation and budgets were back or higher within two years. For a great club this is too forgiving,
 and it is recorded as a model limit.
+
+### Crisis of a great club with a journal (final code, 2026-12-18, `experiments/v05_giant_crisis.py`, small synthetic, seed 3, ENG, 900 days)
+
+Same shock; this time the events and the financial journal were kept, so the route out is known and no longer a guess.
+
+| Day | Date | Crisis level | Debt, millions | Overdue, millions | Wage budget, millions | Transfer budget, millions | Reputation |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3 | Sep 2026 | 3 | 669 | 310 | 149 | 54 | 68 |
+| 156 | Feb 2027 | 3 | 234 | 112 | 149 | 47 | 66 |
+| 215 | Apr 2027 | 1 | 164 | 0 | 149 | 47 | 66 |
+| 459 | Dec 2027 | 1 | 142 | 0 | 173 | 0 | 69 |
+| 703 | Aug 2028 | 0 | 78 | 0 | 229 | 0 | 71 |
+| 825 | Dec 2028 | 0 | 4 | 0 | 229 | 0 | 70 |
+
+- **Route out, from the events:** day 3 level 3; day 156 `DebtRestructured` (claims 989m, 35% kept, 435m written off, covenant of 1,095 days); day 184 `OwnerChanged` (an investor, strategy "Win now"); day 215 `FinancialRecovery` to level 1. After that the club repays in instalments under the covenant, with a transfer budget of zero from late 2027 to the end, and leaves the crisis in August 2028.
+- **Sporting mark:** reputation dips two points and comes back within two years; the transfer budget is zero for more than a year; the wage budget does not fall. The earlier note that the crisis left no sporting mark stands for the pitch, but not for the club's buying power.
+- The control world (no shock) is in the same folder of results; its ledger shows dividends paid and no restructuring.
+- **Still not covered:** the owner leaving without a successor, a one-off prize as the way out, and obligations to creditors being tested one by one (the covenant is exercised here, not tested case by case).
+
+### Paired experiments (two seeds, six seasons)
+The four interventions of the table in `DYNAMIC_FOOTBALL_ECONOMY.md` ("Controlled paired experiments") each give a direction in two seeds, not an effect size: developing a country raises its youth index and lowers its revenue; a boom followed by withdrawal leaves revenue about 9% under the control. League-strength noise is about +-4, so no claim of "build a nation in N years" is made.
