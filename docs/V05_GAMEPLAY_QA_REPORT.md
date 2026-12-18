@@ -37,3 +37,29 @@ Screenshots: `docs/screenshots/v05/`.
 
 Not covered by hand: a completed signing, a South American career, a mid and a big European club, real and hybrid data in the
 interface, English and light theme in this pass (checked on some pages in the first pass).
+
+## Third pass on the final code (2026-12-18, own QA server on port 8765, own saves folder, synthetic tiny world, then hybrid)
+A developer's check in the built-in browser, not a play test by a real player. Time was skipped with the interface's own buttons (continue, one year, until the window opens). Screenshots: `docs/screenshots/v05/third-pass-*`.
+
+| Scenario | Result |
+| --- | --- |
+| New synthetic tiny world, club from CONCACAF (Henejo FC, Panama), career start | works; 612 clubs, 7,385 people made in 2 seconds, progress list shown |
+| Academy of the club | young players shown with U17/U19/U21 side, level and potential as ranges, no hidden values; after the first season the intake appears (two U17, two U19), ages in order |
+| Free-agent search in the first month | empty (all 6,736 players under contract); filled after the January contracts ended |
+| Incoming offer for one of our players (€11m for a public value of €8.2m), counter-offer | works; **defect found, fixed** (see below) |
+| Buy a player under contract while the window is shut (offer, club agrees, contract terms, wait) | works; time stops on the contract form; **defect found, fixed**: the page said "waiting for the other side" for months, and the talk then vanished without a letter |
+| Sign a free agent (talks, contract, next day) | completed: "joined our club", status "Completed", the player is in the squad |
+| Save through the button, close the server, load the save from the start page | works; open talks are kept |
+| World overview and world trends after a year | work; rich clubs, a club in financial trouble, owner investments (academy), buyer and seller countries filled; "leading countries" and career-trajectory charts stay empty until two yearly points exist (known) |
+| Hybrid world (real data plus synthetic fill) created from the start page | see below |
+
+### Found and fixed in this pass
+1. **A counter-offer typed in millions sold nothing but looked like a sale price of 13 euros.** The counter field of an incoming offer had no unit, and the server took any positive number. Now: the field says "(€)", every money field shows what will be sent next to it ("3500000" reads "€3.5m"), and the server refuses a counter below the buyer's own offer (the offer stays open).
+2. **A deal waiting for a closed transfer window looked frozen.** It now reads "waiting for the transfer window to open · opens 1 Jan 2027".
+3. **A deal that waited months for the window was dropped the day it closed, with no letter.** Cause: the monthly clean-up counted 120 days from the day the talk began, not from the day it closed. The clean-up now counts from the closing day, and the inbox tells the user how it ended (here: "no longer available", the player was not free to move).
+
+### Observed, not fixed
+- The "public value" of a free agent (€382k) is about a hundred times lower than the same player's value after he joins (€36.6m); not investigated.
+- On the free-agent negotiation page the labels "selling club" and "offer" stay with empty values.
+- The staff opinion "ready for the first team" is shown for most young players, including a 16-year-old rated 10.
+- After a year of play the "leading countries" and "career trajectories" charts are still empty (they need two yearly points; this was known in the first pass).
