@@ -114,5 +114,5 @@ Fifteen samples a season (`experiments/v05_popwatch.py`, checkpoint per season).
 | 3 | 820 | 1,409 MB | 287,533 | 43,085 | 21,480 (4,920) | 64 / 14 / 68 | 1.7 GB |
 
 - Same shape as the full real world: the free pool rises while the real squads are settling, international moves rise each year.
-- Crisis levels 2–3 grow (55 clubs to 82); no top-20 club among them (top-20 revenue share falls 18.4% to 16.5%).
+- Crisis levels 2–3 grow (55 clubs to 82) (top-20 revenue share falls 18.4% to 16.5%; which clubs are in crisis was not broken down).
 - Save size grows fast with three retained snapshots (1.7 GB after three seasons); see technical debt.
