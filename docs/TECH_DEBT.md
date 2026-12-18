@@ -71,7 +71,13 @@ One seed and one scale: the causes are not established. Also open: free agents p
 - All dormancy, return, reservoir and participation numbers are SYNTHETIC (levels.py, reservoir.py); none is calibrated to real participation.
 - Registered amateurs are a view, not a cheaper update: they still get the monthly development step. Measured cost (market 54%, competitions 32%, development 6%) says the saving would be under 1%.
 - Dormant people are not shown on the person page beyond the status label; a "returned to football" news item does not exist yet.
-- Real-world (196k) cost of the new monthly step and the dormant pool is not measured yet.
+- Real world (9,043 clubs, 233k persons) measured: 806–984 s a season, 0.9 to 1.6 GB of memory over 5 seasons, one snapshot 630 MB; hybrid 3 seasons 767–829 s. The free pool is still rising after 5 seasons (42.5k, +1.5k last year).
+- The dormant pool is kept whole until the age rule retires it: save size 1.0 GB after 30 small seasons (all persons 108k). A compact archive of long-dormant people is not built.
+- Small world at 30 seasons is still slowly growing (all persons +6k a year); only tiny (100 seasons) reaches rest.
+- Migration: about 56% of permanent moves are international and the routes are diffuse (top-50 route overlap year to year about 4%, 43% of moves on last year's routes). Not compared with real transfer data; SYNTHETIC.
+- Coach search distance cost (`staff.ABROAD`, `OTHER_CONFEDERATION`) is SYNTHETIC and not calibrated against real coach careers (D-101).
+- Paired experiments (docs/DYNAMIC_FOOTBALL_ECONOMY.md) use two seeds and 6 seasons: directions, not effect sizes; league-strength noise is about ±4.
+- AI clubs buy young players through the owner strategy (Buy and resell talent 0.53–0.56 players aged 19 or less per club a season, Academy development 0.26–0.30), not through a dedicated academy-purchase session.
 
 ## Draw audit on the real snapshot (v0.5)
 Full real world (9,026 clubs), 3 seasons, every IntlDrawConstraintRelaxed / IntlPotAdjusted event with its payload (`experiments/v05_draw_audit.py`):
@@ -79,5 +85,3 @@ Full real world (9,026 clubs), 3 seasons, every IntlDrawConstraintRelaxed / Intl
 - Every case is a field where one association holds more clubs than the rule can spread: AFC ACLE league phase (KSA 4–5 of 16, JPN 5 of 16), UCL league phase (ENG 6–7 of 36), AFC ACL2 playoff (3 entrants). The reason texts are arithmetic ("no draw with at most 2 opponents per association exists for these pots").
 - Verdict: natural consequence of coefficient-driven berth allocation concentrating slots in a strong association, not a defect. The rule is unchanged; the relaxation is logged as designed (step order: pot adjustment, then the opponent cap, then the same-association tie).
 - Open: whether the allocation should cap berths per association in a 16-club field is a design question, not a draw bug.
-- The dormant pool is kept whole until the age rule retires it: save size 1.0 GB after 30 small seasons (all persons 108k). A compact archive of long-dormant people is not built.
-- Small world at 30 seasons is still slowly growing (all persons +6k a year); only tiny (100 seasons) reaches rest.
